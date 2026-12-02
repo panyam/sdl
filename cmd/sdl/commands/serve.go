@@ -57,6 +57,10 @@ Example:
 		wsSvc := devenvbe.NewWorkspaceService(fsResolver)
 
 		// Start gRPC server in background
+		// The landing page and the gRPC service share one workspace catalog
+		sdlApp, _, _ := server.NewSdlApp(grpcAddress)
+		wsSvc.Workspaces = sdlApp.WorkspaceSvc
+
 		log.Println("gRPC address:", grpcAddress)
 		grpcSrv := &server.Server{Address: grpcAddress, WorkspaceService: wsSvc}
 		grpcErr := make(chan error, 1)
@@ -67,7 +71,6 @@ Example:
 		}
 
 		// Build HTTP handler
-		sdlApp, _, _ := server.NewSdlApp(grpcAddress)
 		handler := goal.CORS(sdlApp.Handler())
 
 		log.Println("HTTP address:", gatewayAddress)

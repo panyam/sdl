@@ -19,6 +19,11 @@ import (
 type WorkspaceService struct {
 	protoservices.UnimplementedWorkspaceServiceServer
 	DevEnv *services.DevEnv
+
+	// Workspaces serves workspace metadata and design contents (ListWorkspaces,
+	// CreateWorkspace, ...). The server sets it to the landing page's catalog.
+	// When nil, those RPCs return codes.Unimplemented.
+	Workspaces services.WorkspaceCRUD
 }
 
 // NewWorkspaceService creates a local workspace service backed by DevEnv.
