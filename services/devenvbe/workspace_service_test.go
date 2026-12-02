@@ -105,6 +105,11 @@ func TestDevEnvWorkspaceServiceEvaluateFlows(t *testing.T) {
 	ctx := context.Background()
 	loadAndUse(t, svc, "system_with_generators.sdl", "SimpleAppLoadTest")
 
+	// Declared generators start stopped; flows only count running ones
+	_, err := svc.StartAllGenerators(ctx, &protos.StartAllGeneratorsRequest{})
+	require.NoError(t, err)
+	defer svc.StopAllGenerators(ctx, &protos.StopAllGeneratorsRequest{})
+
 	resp, err := svc.EvaluateFlows(ctx, &protos.EvaluateFlowsRequest{
 		Strategy: "runtime",
 	})
@@ -150,6 +155,11 @@ func TestDevEnvWorkspaceServiceGetFlowState(t *testing.T) {
 	svc := newTestService()
 	ctx := context.Background()
 	loadAndUse(t, svc, "system_with_generators.sdl", "SimpleAppLoadTest")
+
+	// Declared generators start stopped; flows only count running ones
+	_, err := svc.StartAllGenerators(ctx, &protos.StartAllGeneratorsRequest{})
+	require.NoError(t, err)
+	defer svc.StopAllGenerators(ctx, &protos.StopAllGeneratorsRequest{})
 
 	// Evaluate first
 	svc.EvaluateFlows(ctx, &protos.EvaluateFlowsRequest{Strategy: "runtime"})
