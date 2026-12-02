@@ -56,7 +56,7 @@ func RunCallInBatches(system *SystemInstance, obj, method string, nbatches, batc
 				// Each run is independent. We capture the latency of each run.
 				for range batchsize {
 					var runLatency core.Duration
-					ce := &CallExpr{Function: &MemberAccessExpr{Receiver: &IdentifierExpr{Value: obj}, Member: &IdentifierExpr{Value: method}}}
+					ce := &CallExpr{Function: buildMemberAccessExpr(append(strings.Split(obj, "."), method))}
 					res, _ := workerSE.Eval(ce, workerEnv, &runLatency) // a fresh runLatency for each call
 					res.Time = runLatency                               // The latency is the duration of this single run
 					workerSimTime += runLatency                         // Accumulate worker's simulation time
