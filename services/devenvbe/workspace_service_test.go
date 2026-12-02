@@ -159,6 +159,32 @@ func TestDevEnvWorkspaceServiceQueryMetrics(t *testing.T) {
 	}
 }
 
+// TestDevEnvWorkspaceServiceGetUtilization checks that a pool shared by two
+// paths is reported once, under its shortest path, with load from running traffic.
+func TestDevEnvWorkspaceServiceGetUtilization(t *testing.T) {
+	svc := newTestService()
+	ctx := context.Background()
+	loadAndUse(t, svc, "system_with_shared_pool.sdl", "SharedPoolTest")
+
+	_, err := svc.StartAllGenerators(ctx, &protos.StartAllGeneratorsRequest{})
+	require.NoError(t, err)
+	defer svc.StopAllGenerators(ctx, &protos.StopAllGeneratorsRequest{})
+
+	resp, err := svc.GetUtilization(ctx, &protos.GetUtilizationRequest{})
+	require.NoError(t, err)
+	require.Len(t, resp.Utilizations, 1, "shared pool should be reported once")
+
+	u := resp.Utilizations[0]
+	assert.Equal(t, "arch.database.pool", u.ComponentPath)
+	assert.Equal(t, "pool", u.ResourceName)
+	assert.InDelta(t, 30.0, u.CurrentLoad, 1.0)
+	assert.InDelta(t, 0.5, u.Utilization, 0.05, "30 RPS * 50ms / 3 slots")
+	assert.Equal(t, 3.0, u.Capacity)
+	assert.Equal(t, 0.8, u.WarningThreshold)
+	assert.Equal(t, 0.95, u.CriticalThreshold)
+	assert.True(t, u.IsBottleneck)
+}
+
 // TestDevEnvWorkspaceServiceGetDiagram verifies that GetSystemDiagram returns
 // a valid diagram with the system name and nodes.
 func TestDevEnvWorkspaceServiceGetDiagram(t *testing.T) {

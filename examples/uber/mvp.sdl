@@ -7,7 +7,7 @@ import SortedFile, NativeDisk as Disk from "@stdlib/common.sdl"
 
 // External Maps API Service (simulated)
 component MapsAPI {
-    uses pool ResourcePool(Size = 10)  // API rate limit simulation
+    uses pool ResourcePool(Size = 10, AvgHoldTime = 100ms)  // API rate limit simulation
     
     method CalculateRoute() Bool {
         let acquired = self.pool.Acquire()
@@ -25,7 +25,7 @@ component MapsAPI {
 
 // Single PostgreSQL Database - stores everything
 component PostgresDatabase {
-    uses pool ResourcePool(Size = 3)  // Very limited connections (MVP budget!)
+    uses pool ResourcePool(Size = 3, AvgHoldTime = 50ms)  // Very limited connections (MVP budget!)
     uses driverTable SortedFile(
         NumRecords = 10000,     // 10k drivers in the city
         RecordSize = 500,       // Driver record with location, status, etc
