@@ -204,43 +204,60 @@ func (c *ComponentInstance) GetFlowPattern(method string, inputRate float64) com
 
 // GetUtilizationInfo returns utilization information for this component and its children.
 // For SDL components, it aggregates info from all child components that support utilization tracking.
+// ComponentPath is relative to this component (e.g. "pool" or "driverTable.disk"); a native
+// component reports "". At most one entry, the most utilized, has IsBottleneck set.
 func (ci *ComponentInstance) GetUtilizationInfo() []components.UtilizationInfo {
-	var allInfos []components.UtilizationInfo
-
-	if ci.IsNative {
-		// For native components, check if they implement UtilizationProvider
-		if provider, ok := ci.NativeInstance.(components.UtilizationProvider); ok {
-			return provider.GetUtilizationInfo()
-		}
-		return allInfos // Empty if not supported
+	var owned []ownedUtilization
+	ci.collectUtilization("", &owned)
+	allInfos := make([]components.UtilizationInfo, len(owned))
+	for i, o := range owned {
+		allInfos[i] = o.Info
+		allInfos[i].IsBottleneck = false
 	}
+	components.GetBottleneckUtilization(allInfos)
+	return allInfos
+}
 
-	// For SDL components, collect utilization from all dependent components
-	if ci.ComponentDecl != nil {
-		deps, _ := ci.ComponentDecl.Dependencies()
-		for _, dep := range deps {
-			// Look up the component instance in the environment
-			if binding, ok := ci.Env.Get(dep.Name.Value); ok {
-				// Check if the binding is a component instance
-				if childComp, ok := binding.Value.(*ComponentInstance); ok && childComp != nil {
-					// Get utilization info from child
-					childInfos := childComp.GetUtilizationInfo()
-					// Update paths to include this component's hierarchy
-					for i := range childInfos {
-						childInfos[i].ComponentPath = dep.Name.Value + "." + childInfos[i].ComponentPath
-					}
-					allInfos = append(allInfos, childInfos...)
-				}
+// ownedUtilization pairs a utilization entry with the native instance that
+// produced it, so a shared instance reached by two paths can be reported once.
+type ownedUtilization struct {
+	Owner *ComponentInstance
+	Info  components.UtilizationInfo
+}
+
+// collectUtilization walks the dependency tree below ci and appends one entry
+// per native resource, with ComponentPath set to its dotted location from the
+// walk's root (e.g. "database.pool"). Natives only know their type name, so
+// the path they report for themselves is replaced by the walk's path.
+func (ci *ComponentInstance) collectUtilization(path string, out *[]ownedUtilization) {
+	if ci.IsNative {
+		if provider, ok := ci.NativeInstance.(components.UtilizationProvider); ok {
+			for _, info := range provider.GetUtilizationInfo() {
+				info.ComponentPath = path
+				*out = append(*out, ownedUtilization{Owner: ci, Info: info})
 			}
 		}
+		return
 	}
-
-	// Find and mark the bottleneck resource
-	if bottleneck := components.GetBottleneckUtilization(allInfos); bottleneck != nil {
-		// The helper already marks the bottleneck
+	if ci.ComponentDecl == nil {
+		return
 	}
-
-	return allInfos
+	deps, _ := ci.ComponentDecl.Dependencies()
+	for _, dep := range deps {
+		binding, ok := ci.Env.Get(dep.Name.Value)
+		if !ok {
+			continue
+		}
+		childComp, ok := binding.Value.(*ComponentInstance)
+		if !ok || childComp == nil {
+			continue
+		}
+		childPath := dep.Name.Value
+		if path != "" {
+			childPath = path + "." + childPath
+		}
+		childComp.collectUtilization(childPath, out)
+	}
 }
 
 type NeighborMethod struct {

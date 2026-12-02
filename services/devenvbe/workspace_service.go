@@ -262,11 +262,19 @@ func (s *WorkspaceService) GetUtilization(_ context.Context, _ *protos.GetUtiliz
 	resp := &protos.GetUtilizationResponse{}
 	for _, u := range utils {
 		for _, info := range u.Infos {
+			path := u.Component
+			if info.ComponentPath != "" {
+				path = u.Component + "." + info.ComponentPath
+			}
 			resp.Utilizations = append(resp.Utilizations, &protos.UtilizationInfo{
-				ComponentPath: u.Component,
-				Utilization:  info.Utilization,
-				Capacity:     float64(info.Capacity),
-				IsBottleneck: info.IsBottleneck,
+				ResourceName:      info.ResourceName,
+				ComponentPath:     path,
+				Utilization:       info.Utilization,
+				Capacity:          info.Capacity,
+				CurrentLoad:       info.CurrentLoad,
+				IsBottleneck:      info.IsBottleneck,
+				WarningThreshold:  info.WarningThreshold,
+				CriticalThreshold: info.CriticalThreshold,
 			})
 		}
 	}

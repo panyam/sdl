@@ -810,10 +810,11 @@ func (d *DevEnv) convertFlowResultToRateMap(result *runtime.FlowAnalysisResult) 
 	rateMap := runtime.NewRateMap()
 
 	for compMethod, rate := range result.Flows.ComponentRates {
+		// Keys are "<component path>.<method>", e.g. "arch.database.FindNearestDriver"
 		parts := strings.Split(compMethod, ".")
 		if len(parts) >= 2 {
-			componentName := parts[0]
-			methodName := strings.Join(parts[1:], ".")
+			componentName := strings.Join(parts[:len(parts)-1], ".")
+			methodName := parts[len(parts)-1]
 			compInst := d.activeSystem.FindComponent(componentName)
 			if compInst != nil {
 				rateMap.SetRate(compInst, methodName, rate)
@@ -824,8 +825,8 @@ func (d *DevEnv) convertFlowResultToRateMap(result *runtime.FlowAnalysisResult) 
 	for compMethod, rate := range d.manualRateOverrides {
 		parts := strings.Split(compMethod, ".")
 		if len(parts) >= 2 {
-			componentName := parts[0]
-			methodName := strings.Join(parts[1:], ".")
+			componentName := strings.Join(parts[:len(parts)-1], ".")
+			methodName := parts[len(parts)-1]
 			compInst := d.activeSystem.FindComponent(componentName)
 			if compInst != nil {
 				rateMap.SetRate(compInst, methodName, rate)

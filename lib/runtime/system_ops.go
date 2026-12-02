@@ -1,6 +1,9 @@
 package runtime
 
 import (
+	"sort"
+	"strings"
+
 	"github.com/panyam/sdl/lib/components"
 )
 
@@ -21,26 +24,61 @@ type ComponentUtilization struct {
 	Infos     []components.UtilizationInfo
 }
 
-// GetSystemUtilization returns utilization info for all components in a system.
+// GetSystemUtilization returns one entry per native resource in the system,
+// with Component set to the resource's dotted path (e.g. "arch.database.pool").
+// A shared instance reached by several paths is reported once, under its
+// shortest path. Exactly one resource, the most utilized, is marked as the
+// bottleneck.
 func GetSystemUtilization(sys *SystemInstance) []*ComponentUtilization {
 	if sys == nil || sys.Env == nil {
 		return nil
 	}
 
-	var results []*ComponentUtilization
+	var owned []ownedUtilization
 	for varName, value := range sys.Env.All() {
 		if varName == "self" {
 			continue
 		}
 		if compInst, ok := value.Value.(*ComponentInstance); ok {
-			infos := compInst.GetUtilizationInfo()
-			if len(infos) > 0 {
-				results = append(results, &ComponentUtilization{
-					Component: varName,
-					Infos:     infos,
-				})
-			}
+			compInst.collectUtilization(varName, &owned)
 		}
 	}
+
+	type key struct {
+		owner    *ComponentInstance
+		resource string
+	}
+	best := map[key]int{}
+	for i, o := range owned {
+		k := key{o.Owner, o.Info.ResourceName}
+		j, seen := best[k]
+		if !seen || shorterPath(o.Info.ComponentPath, owned[j].Info.ComponentPath) {
+			best[k] = i
+		}
+	}
+
+	infos := make([]components.UtilizationInfo, 0, len(best))
+	for _, i := range best {
+		info := owned[i].Info
+		info.IsBottleneck = false
+		infos = append(infos, info)
+	}
+	sort.Slice(infos, func(i, j int) bool { return infos[i].ComponentPath < infos[j].ComponentPath })
+	components.GetBottleneckUtilization(infos)
+
+	results := make([]*ComponentUtilization, len(infos))
+	for i, info := range infos {
+		path := info.ComponentPath
+		info.ComponentPath = ""
+		results[i] = &ComponentUtilization{Component: path, Infos: []components.UtilizationInfo{info}}
+	}
 	return results
+}
+
+func shorterPath(a, b string) bool {
+	da, db := strings.Count(a, "."), strings.Count(b, ".")
+	if da != db {
+		return da < db
+	}
+	return a < b
 }

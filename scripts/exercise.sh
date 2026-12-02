@@ -73,6 +73,11 @@ check_utilization() {
     || fail "utilization shows no load on any resource"
 }
 
+# max_utilization: the highest UTIL % in the last `sdl utilization` output.
+max_utilization() {
+  echo "$OUT" | sed 's/\x1b\[[0-9;]*m//g' | grep -oE '[0-9]+\.[0-9]+%' | tr -d % | sort -n | tail -1
+}
+
 report() {
   run metrics list
   check_metrics
@@ -112,11 +117,17 @@ sleep "$WAIT"
 step "4. Metrics and utilization at the baseline rate"
 report
 
+BEFORE_UTIL="$(max_utilization)"
+
 step "5. Raise baseline to 20 and wait ${WAIT}s"
 run gen update baseline 20
 reject '❌|[Ee]rror' "gen update failed"
 sleep "$WAIT"
 report
+AFTER_UTIL="$(max_utilization)"
+echo "peak utilization: ${BEFORE_UTIL}% -> ${AFTER_UTIL}%"
+awk -v a="$BEFORE_UTIL" -v b="$AFTER_UTIL" 'BEGIN { exit !(b > a) }' \
+  || fail "utilization did not rise after raising the rate (${BEFORE_UTIL}% -> ${AFTER_UTIL}%)"
 
 echo
 echo "✅ exercise passed"
