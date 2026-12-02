@@ -5,8 +5,8 @@
  * example systems and user workspaces into a single landing page:
  * - WorkspaceListingPage template has both Examples and My Workspaces sections
  * - Fork button exists for examples
- * - Old system listing templates moved to attic
- * - Old system-listing-handlers.ts moved to attic
+ * - Old system listing templates removed
+ * - Old system-listing-handlers.ts removed
  * - main.ts no longer imports system-listing-handlers
  * - Routes reference /workspaces/ not /canvases/ or /systems/
  */
@@ -40,26 +40,21 @@ describe('Phase 3: Unified Landing Page Template', () => {
 
 describe('Phase 3: Old Systems Files Moved', () => {
   /**
-   * Verifies that SystemsListingPage.html has been moved out of the
-   * active templates directory to the attic.
+   * Verifies that SystemsListingPage.html is gone from the active templates.
    */
-  it('should have moved SystemsListingPage.html to attic', () => {
+  it('should not have SystemsListingPage.html in templates', () => {
     const activePath = path.join(WEB_DIR, 'templates/systems/SystemsListingPage.html');
-    const atticPath = path.join(WEB_DIR, 'attic/templates/systems/SystemsListingPage.html');
     expect(fs.existsSync(activePath)).toBe(false);
-    expect(fs.existsSync(atticPath)).toBe(true);
   });
 
   /**
-   * Verifies that the old system-listing-handlers.ts has been moved
-   * to attic. The workspace listing page is server-rendered and doesn't
-   * need client-side JS for search/filter.
+   * Verifies that the old system-listing-handlers.ts is gone. The workspace
+   * listing page is server-rendered and doesn't need client-side JS for
+   * search/filter.
    */
-  it('should have moved system-listing-handlers.ts to attic', () => {
+  it('should not have system-listing-handlers.ts in src', () => {
     const activePath = path.join(SRC_DIR, 'system-listing-handlers.ts');
-    const atticPath = path.join(WEB_DIR, 'attic/src/system-listing-handlers.ts');
     expect(fs.existsSync(activePath)).toBe(false);
-    expect(fs.existsSync(atticPath)).toBe(true);
   });
 });
 

@@ -93,15 +93,10 @@ system Twitter(arch TwitterArch) {
 - Many `sdl` commands print `❌ Error` and still exit 0. Scripts must check output, not just exit codes (see `scripts/exercise.sh`, #58).
 - `sdl serve` defaults to :6060 (HTTP) and :7070 (gRPC). Set `CANVAS_GATEWAY_SERVER_ADDRESS` and `CANVAS_GRPC_SERVER_ADDRESS` to run a second server; the CLI reads the same vars.
 
-## Dead Code and Attic
+## Dead Code
 
-- Dead/superseded code is moved to `web/attic/` (not deleted) for reference
-- Includes: dashboard.ts monolith, system-details-page, old panel system, dashboard-coordinator, app-state-manager
-- Dead tests moved to `web/attic/src/__tests__/`
-- When removing code, always move to attic especially if it existed in previously working versions
-- Attic Go files that fail to compile in test mode use `//go:build ignore` to exclude from `go test ./...`
-- WASM-only files (`syscall/js`) also use `//go:build ignore` since they can't compile on native platforms
-- `systemdetail` package lives at `web/attic/systemdetail/` (moved from `tools/systemdetail/`)
+- Delete dead code; git history keeps it. `web/attic/` was removed in #83, so don't add one back.
+- WASM-only Go files (`syscall/js`) need a `js && wasm` build tag, since they can't compile on native platforms.
 
 ## Where to Find Things
 

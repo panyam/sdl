@@ -18,7 +18,7 @@ npm run test:unit:ui
 npm run test:unit:coverage
 
 # Run a specific test file
-npm run test:unit -- src/__tests__/core/event-bus.test.ts
+npm run test:unit -- src/.__tests__/components/metrics-panel.test.ts
 ```
 
 ## Test Structure
