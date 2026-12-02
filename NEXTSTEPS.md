@@ -5,13 +5,11 @@ Maintained by /checkpoint: one thread per branch, pruned when the branch merges.
 
 ## At a glance
 
-- Mission #87 (lean_web: run the dashboard on goapplib and tsappkit, remove sdl's duplicate web code) is active: 2/7. Next ready: #53 (wasm filesystems block on fetch from a synchronous export); #84, #85 and #86 are also ready. #89 (wasmhost worker) waits on #53.
-- Exercise for #87 last ran at c1fa43a (#94 merge): `make wasmbin dash && make dashcheck` passes (7 tests), and so do `make exercise` and `make recipes`.
-- Dead code is deleted now, not moved; `web/attic/` is gone (#94).
+- Mission #87 (lean_web) is active: 3/7. #86 is in progress in worktree `../sdl-86` (branch `page-spec-86`, no commits yet). Open question: goapplib's Header.html always shows Login/Profile and sdl has no auth. Options: add a `ShowAuth`-style flag in goapplib and release v0.7.52 (recommended), or override in sdl. Leaning to split #86 into the page spec now and the header after the goapplib release. #85 (tsappkit-dock) follows.
+- Exercise for #87 last ran at 5d5ae76 (#95 merge): `make wasmbin dash && make dashcheck` passes (10 tests), and so do `make exercise` and `make recipes`.
 - #88 (jitter on `delay()`) waits for a design session.
-- GitHub lists 4 Go Dependabot alerts (grpc, x/net) for versions go.mod is already past. They haven't been rescanned since 2026-09-02.
-- No open branch threads.
-- This run: closed #83 (PR #94).
+- GitHub lists 4 Go Dependabot alerts (grpc, x/net) for versions go.mod is already past; not rescanned since 2026-09-02.
+- This run: closed #84 (PR #95).
 
 ## Across threads
 
