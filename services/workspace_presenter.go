@@ -147,17 +147,27 @@ func (p *WorkspacePresenter) StopGenerator(ctx context.Context, req *protos.Stop
 }
 
 func (p *WorkspacePresenter) StartAllGenerators(ctx context.Context, req *protos.StartAllGeneratorsRequest) (*protos.StartAllGeneratorsResponse, error) {
-	if err := p.DevEnv.StartAllGenerators(); err != nil {
+	total, started, alreadyRunning, err := p.DevEnv.StartAllGenerators()
+	if err != nil {
 		return nil, err
 	}
-	return &protos.StartAllGeneratorsResponse{}, nil
+	return &protos.StartAllGeneratorsResponse{
+		TotalGenerators:     int32(total),
+		StartedCount:        int32(started),
+		AlreadyRunningCount: int32(alreadyRunning),
+	}, nil
 }
 
 func (p *WorkspacePresenter) StopAllGenerators(ctx context.Context, req *protos.StopAllGeneratorsRequest) (*protos.StopAllGeneratorsResponse, error) {
-	if err := p.DevEnv.StopAllGenerators(); err != nil {
+	total, stopped, alreadyStopped, err := p.DevEnv.StopAllGenerators()
+	if err != nil {
 		return nil, err
 	}
-	return &protos.StopAllGeneratorsResponse{}, nil
+	return &protos.StopAllGeneratorsResponse{
+		TotalGenerators:     int32(total),
+		StoppedCount:        int32(stopped),
+		AlreadyStoppedCount: int32(alreadyStopped),
+	}, nil
 }
 
 func (p *WorkspacePresenter) AddMetric(ctx context.Context, req *protos.AddMetricRequest) (*protos.AddMetricResponse, error) {

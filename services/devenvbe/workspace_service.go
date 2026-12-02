@@ -104,17 +104,27 @@ func (s *WorkspaceService) StopGenerator(_ context.Context, req *protos.StopGene
 }
 
 func (s *WorkspaceService) StartAllGenerators(_ context.Context, _ *protos.StartAllGeneratorsRequest) (*protos.StartAllGeneratorsResponse, error) {
-	if err := s.DevEnv.StartAllGenerators(); err != nil {
+	total, started, alreadyRunning, err := s.DevEnv.StartAllGenerators()
+	if err != nil {
 		return nil, err
 	}
-	return &protos.StartAllGeneratorsResponse{}, nil
+	return &protos.StartAllGeneratorsResponse{
+		TotalGenerators:     int32(total),
+		StartedCount:        int32(started),
+		AlreadyRunningCount: int32(alreadyRunning),
+	}, nil
 }
 
 func (s *WorkspaceService) StopAllGenerators(_ context.Context, _ *protos.StopAllGeneratorsRequest) (*protos.StopAllGeneratorsResponse, error) {
-	if err := s.DevEnv.StopAllGenerators(); err != nil {
+	total, stopped, alreadyStopped, err := s.DevEnv.StopAllGenerators()
+	if err != nil {
 		return nil, err
 	}
-	return &protos.StopAllGeneratorsResponse{}, nil
+	return &protos.StopAllGeneratorsResponse{
+		TotalGenerators:     int32(total),
+		StoppedCount:        int32(stopped),
+		AlreadyStoppedCount: int32(alreadyStopped),
+	}, nil
 }
 
 // Metric management

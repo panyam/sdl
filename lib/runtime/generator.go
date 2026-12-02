@@ -3,6 +3,7 @@ package runtime
 import (
 	"log"
 	goruntime "runtime"
+	"strings"
 	"sync"
 	"sync/atomic"
 	"time"
@@ -83,7 +84,9 @@ func (g *Generator) Stop(wait bool) error {
 	g.stopped.Store(true)
 	close(g.stopChan)
 	g.Enabled = false
-	<-g.stopNotifyChan
+	if wait {
+		<-g.stopNotifyChan
+	}
 	return nil
 }
 
@@ -117,7 +120,11 @@ func (g *Generator) run() {
 }
 
 func (g *Generator) runSimple() {
-	interval := time.Second / time.Duration(g.Rate)
+	if g.Rate <= 0 {
+		log.Printf("Generator %s: rate %v is not positive, not running", g.Name, g.Rate)
+		return
+	}
+	interval := time.Duration(float64(time.Second) / g.Rate)
 	ticker := time.NewTicker(interval)
 	defer ticker.Stop()
 
@@ -218,11 +225,9 @@ func (g *Generator) executeAtVirtualTime(virtualTime core.Duration) {
 	env := g.System.Env.Push()
 	currTime := virtualTime
 
+	// Component may be a dotted path into system parameters, e.g. "arch.webserver"
 	callExpr := &decl.CallExpr{
-		Function: &decl.MemberAccessExpr{
-			Receiver: &decl.IdentifierExpr{Value: g.Component},
-			Member:   &decl.IdentifierExpr{Value: g.Method},
-		},
+		Function: buildMemberAccessExpr(append(strings.Split(g.Component, "."), g.Method)),
 	}
 
 	result, _ := eval.Eval(callExpr, env, &currTime)

@@ -240,21 +240,33 @@ func (d *DevEnv) AddGenerator(gen *runtime.Generator) error {
 	return nil
 }
 
-// UpdateGenerator updates an existing generator's rate.
+// UpdateGenerator updates an existing generator's rate. A running generator
+// is restarted, since its loop reads the rate only when it starts.
 func (d *DevEnv) UpdateGenerator(name string, rate float64) error {
 	d.generatorsLock.Lock()
 	gen, ok := d.generators[name]
+	d.generatorsLock.Unlock()
 	if !ok {
-		d.generatorsLock.Unlock()
 		return fmt.Errorf("generator '%s' not found", name)
 	}
+
+	wasRunning := gen.IsRunning()
+	if wasRunning {
+		if err := gen.Stop(true); err != nil {
+			return err
+		}
+	}
 	gen.Rate = rate
-	d.generatorsLock.Unlock()
+	if wasRunning {
+		if err := gen.Start(); err != nil {
+			return err
+		}
+	}
 
 	if page := d.getPage(); page != nil {
 		page.UpdateGenerator(name, gen.Generator)
 	}
-	return nil
+	return d.recomputeSystemFlows()
 }
 
 // RemoveGenerator stops and removes a generator by name.
@@ -298,7 +310,7 @@ func (d *DevEnv) StartGenerator(name string) error {
 	if page := d.getPage(); page != nil {
 		page.UpdateGenerator(name, gen.Generator)
 	}
-	return nil
+	return d.recomputeSystemFlows()
 }
 
 // StopGenerator stops a generator by name.
@@ -317,11 +329,12 @@ func (d *DevEnv) StopGenerator(name string) error {
 	if page := d.getPage(); page != nil {
 		page.UpdateGenerator(name, gen.Generator)
 	}
-	return nil
+	return d.recomputeSystemFlows()
 }
 
-// StartAllGenerators starts all registered generators.
-func (d *DevEnv) StartAllGenerators() error {
+// StartAllGenerators starts all registered generators and reports how many
+// it started and how many were already running.
+func (d *DevEnv) StartAllGenerators() (total, started, alreadyRunning int, err error) {
 	d.generatorsLock.RLock()
 	gens := make([]*runtime.Generator, 0, len(d.generators))
 	for _, gen := range d.generators {
@@ -335,18 +348,29 @@ func (d *DevEnv) StartAllGenerators() error {
 	}
 
 	for _, gen := range gens {
-		gen.Start()
+		if gen.IsRunning() {
+			alreadyRunning++
+			continue
+		}
+		if err := gen.Start(); err != nil {
+			return len(gens), started, alreadyRunning, err
+		}
+		started++
+		if page := d.getPage(); page != nil {
+			page.UpdateGenerator(gen.Name, gen.Generator)
+		}
 	}
-	return nil
+	return len(gens), started, alreadyRunning, d.recomputeSystemFlows()
 }
 
-// StopAllGenerators stops all registered generators.
-func (d *DevEnv) StopAllGenerators() error {
-	d.stopAllGeneratorsInternal()
-	return nil
+// StopAllGenerators stops all registered generators and reports how many
+// it stopped and how many were already stopped.
+func (d *DevEnv) StopAllGenerators() (total, stopped, alreadyStopped int, err error) {
+	total, stopped, alreadyStopped = d.stopAllGeneratorsInternal()
+	return total, stopped, alreadyStopped, d.recomputeSystemFlows()
 }
 
-func (d *DevEnv) stopAllGeneratorsInternal() {
+func (d *DevEnv) stopAllGeneratorsInternal() (total, stopped, alreadyStopped int) {
 	d.generatorsLock.RLock()
 	gens := make([]*runtime.Generator, 0, len(d.generators))
 	for _, gen := range d.generators {
@@ -355,8 +379,17 @@ func (d *DevEnv) stopAllGeneratorsInternal() {
 	d.generatorsLock.RUnlock()
 
 	for _, gen := range gens {
+		if !gen.IsRunning() {
+			alreadyStopped++
+			continue
+		}
 		gen.Stop(false)
+		stopped++
+		if page := d.getPage(); page != nil {
+			page.UpdateGenerator(gen.Name, gen.Generator)
+		}
 	}
+	return len(gens), stopped, alreadyStopped
 }
 
 // Metric management
@@ -633,7 +666,8 @@ func (d *DevEnv) createDeclaredGenerators() error {
 				Method:    gen.Method,
 				Rate:      gen.RPS(),
 				Duration:  gen.Duration,
-				Enabled:   true,
+				// Enabled means running; Start() is a no-op on an enabled generator.
+				Enabled: false,
 			},
 		}
 		genInfo.ResolvedComponent = gen.ResolvedComponent
