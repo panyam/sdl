@@ -4,7 +4,6 @@ on:
   push:
     branches: [main, 'claude/**']
   pull_request:
-    branches: [main]
 
 jobs:
   test:
@@ -24,17 +23,8 @@ jobs:
         working-directory: lib/parser
         run: goyacc -o parser.go -p "SDL" grammar.y
 
-      - name: Parser tests
-        run: go test ./lib/parser/ -count=1 -timeout 30s
+      - name: Go tests
+        run: go test ./... -count=1 -timeout 5m
 
-      - name: Loader tests
-        run: go test ./lib/loader/ -count=1 -timeout 30s
-
-      - name: Runtime tests
-        run: go test ./lib/runtime/ -run "TestUnifiedSystem|TestFlowEvalBasic|TestFlowEvalComparison|TestFlowEvalRuntime|TestSolveSystemFlowsRuntime|TestCacheHitRate" -count=1 -timeout 60s
-
-      - name: Services tests
-        run: go test ./services/ -count=1 -timeout 60s
-
-      - name: DevEnvBE backend tests
-        run: go test ./services/devenvbe/ -count=1 -timeout 60s
+      - name: Exercise (simulation loop end to end)
+        run: make exercise
