@@ -22,5 +22,5 @@ Loaded when a session works in `lib/`. The root CLAUDE.md covers builds and repo
 - Flow solver: fixed-point iteration, 30 max iterations, 0.01 threshold, 0.3 damping (runtime) / 0.7 update rate (string-based). It doesn't apply native outcomes (e.g. cache hit rate) to if/else branch weights.
 - Utilization: natives only know their type name, so `collectUtilization` sets each resource's path from the walk. A `ResourcePool` without `AvgHoldTime` defaults to 1ns and reads 0% (#69).
 - `ResourcePool.Acquire` never returns a latency above `AcquireTimeout` (default 30s). Waits past it, and every acquire on an overloaded pool, fail at the timeout (#72).
-- Latency metric points are stamped at call completion in sim time, so they can land ahead of the wall clock (#80).
+- A metric window is stamped with the start time of its first call. Stamping at completion put points ahead of the wall clock by the call's latency (#80).
 - Tests reach components inside system parameters with `sys.FindComponent("arch.X")`. `NewDisk("HDD")` / `NewDiskWithContention("HDD")` pick a profile (default SSD). `WrappedComponent.Init()` takes no args; use `SetProfile()` after.
