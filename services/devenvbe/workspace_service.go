@@ -165,7 +165,7 @@ func (s *WorkspaceService) SetParameter(_ context.Context, req *protos.SetParame
 		return nil, err
 	}
 	s.DevEnv.EvaluateFlows("runtime")
-	return &protos.SetParameterResponse{}, nil
+	return &protos.SetParameterResponse{Success: true, NewValue: req.NewValue}, nil
 }
 
 func (s *WorkspaceService) GetParameters(_ context.Context, _ *protos.GetParametersRequest) (*protos.GetParametersResponse, error) {

@@ -238,9 +238,16 @@ func (d *DevEnv) AddGenerator(gen *runtime.Generator) error {
 	gen.SimCtx = d
 	gen.System = d.activeSystem
 
-	// Resolve component and method if not already resolved
+	// Resolve component and method if not already resolved. A target that doesn't
+	// resolve is rejected here: its first generated call would panic the evaluator.
 	if gen.ResolvedComponent == nil && gen.Component != "" {
 		gen.ResolvedComponent = d.activeSystem.FindComponent(gen.Component)
+	}
+	if gen.ResolvedComponent == nil {
+		return fmt.Errorf("generator '%s': component '%s' not found in system", gen.Name, gen.Component)
+	}
+	if m, err := gen.ResolvedComponent.ComponentDecl.GetMethod(gen.Method); err != nil || m == nil {
+		return fmt.Errorf("generator '%s': method '%s' not found on '%s'", gen.Name, gen.Method, gen.Component)
 	}
 
 	d.generatorsLock.Lock()
