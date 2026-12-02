@@ -141,6 +141,7 @@ const (
 	WorkspacePresenter_StopAllGenerators_FullMethodName       = "/sdl.v1.WorkspacePresenter/StopAllGenerators"
 	WorkspacePresenter_AddMetric_FullMethodName               = "/sdl.v1.WorkspacePresenter/AddMetric"
 	WorkspacePresenter_DeleteMetric_FullMethodName            = "/sdl.v1.WorkspacePresenter/DeleteMetric"
+	WorkspacePresenter_GetMetricPoints_FullMethodName         = "/sdl.v1.WorkspacePresenter/GetMetricPoints"
 	WorkspacePresenter_SetParameter_FullMethodName            = "/sdl.v1.WorkspacePresenter/SetParameter"
 	WorkspacePresenter_EvaluateFlows_FullMethodName           = "/sdl.v1.WorkspacePresenter/EvaluateFlows"
 	WorkspacePresenter_DiagramComponentClicked_FullMethodName = "/sdl.v1.WorkspacePresenter/DiagramComponentClicked"
@@ -191,6 +192,8 @@ type WorkspacePresenterClient interface {
 	AddMetric(ctx context.Context, in *models.AddMetricRequest, opts ...grpc.CallOption) (*models.AddMetricResponse, error)
 	// Called when user removes a metric
 	DeleteMetric(ctx context.Context, in *models.DeleteMetricRequest, opts ...grpc.CallOption) (*models.DeleteMetricResponse, error)
+	// Called by the page to poll a metric's new points for its chart
+	GetMetricPoints(ctx context.Context, in *models.GetMetricPointsRequest, opts ...grpc.CallOption) (*models.GetMetricPointsResponse, error)
 	// Called when user changes a component parameter
 	SetParameter(ctx context.Context, in *models.SetParameterRequest, opts ...grpc.CallOption) (*models.SetParameterResponse, error)
 	// Called when user wants to evaluate flows
@@ -349,6 +352,16 @@ func (c *workspacePresenterClient) DeleteMetric(ctx context.Context, in *models.
 	return out, nil
 }
 
+func (c *workspacePresenterClient) GetMetricPoints(ctx context.Context, in *models.GetMetricPointsRequest, opts ...grpc.CallOption) (*models.GetMetricPointsResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(models.GetMetricPointsResponse)
+	err := c.cc.Invoke(ctx, WorkspacePresenter_GetMetricPoints_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
 func (c *workspacePresenterClient) SetParameter(ctx context.Context, in *models.SetParameterRequest, opts ...grpc.CallOption) (*models.SetParameterResponse, error) {
 	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
 	out := new(models.SetParameterResponse)
@@ -433,6 +446,8 @@ type WorkspacePresenterServer interface {
 	AddMetric(context.Context, *models.AddMetricRequest) (*models.AddMetricResponse, error)
 	// Called when user removes a metric
 	DeleteMetric(context.Context, *models.DeleteMetricRequest) (*models.DeleteMetricResponse, error)
+	// Called by the page to poll a metric's new points for its chart
+	GetMetricPoints(context.Context, *models.GetMetricPointsRequest) (*models.GetMetricPointsResponse, error)
 	// Called when user changes a component parameter
 	SetParameter(context.Context, *models.SetParameterRequest) (*models.SetParameterResponse, error)
 	// Called when user wants to evaluate flows
@@ -491,6 +506,9 @@ func (UnimplementedWorkspacePresenterServer) AddMetric(context.Context, *models.
 }
 func (UnimplementedWorkspacePresenterServer) DeleteMetric(context.Context, *models.DeleteMetricRequest) (*models.DeleteMetricResponse, error) {
 	return nil, status.Errorf(codes.Unimplemented, "method DeleteMetric not implemented")
+}
+func (UnimplementedWorkspacePresenterServer) GetMetricPoints(context.Context, *models.GetMetricPointsRequest) (*models.GetMetricPointsResponse, error) {
+	return nil, status.Errorf(codes.Unimplemented, "method GetMetricPoints not implemented")
 }
 func (UnimplementedWorkspacePresenterServer) SetParameter(context.Context, *models.SetParameterRequest) (*models.SetParameterResponse, error) {
 	return nil, status.Errorf(codes.Unimplemented, "method SetParameter not implemented")
@@ -776,6 +794,24 @@ func _WorkspacePresenter_DeleteMetric_Handler(srv interface{}, ctx context.Conte
 	return interceptor(ctx, in, info, handler)
 }
 
+func _WorkspacePresenter_GetMetricPoints_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(models.GetMetricPointsRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(WorkspacePresenterServer).GetMetricPoints(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: WorkspacePresenter_GetMetricPoints_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(WorkspacePresenterServer).GetMetricPoints(ctx, req.(*models.GetMetricPointsRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
 func _WorkspacePresenter_SetParameter_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
 	in := new(models.SetParameterRequest)
 	if err := dec(in); err != nil {
@@ -910,6 +946,10 @@ var WorkspacePresenter_ServiceDesc = grpc.ServiceDesc{
 		{
 			MethodName: "DeleteMetric",
 			Handler:    _WorkspacePresenter_DeleteMetric_Handler,
+		},
+		{
+			MethodName: "GetMetricPoints",
+			Handler:    _WorkspacePresenter_GetMetricPoints_Handler,
 		},
 		{
 			MethodName: "SetParameter",

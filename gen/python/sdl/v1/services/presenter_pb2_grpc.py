@@ -6,7 +6,7 @@ from sdl.v1.models import canvas_service_pb2 as sdl_dot_v1_dot_models_dot_canvas
 from sdl.v1.models import presenter_pb2 as sdl_dot_v1_dot_models_dot_presenter__pb2
 
 
-class SingletonInitializerServiceStub(object):
+class SingletonInitializerServiceStub:
     """SingletonInitializerService initializes the WASM singleton with data
     This is called once when the page loads to bootstrap the WASM module
     """
@@ -24,7 +24,7 @@ class SingletonInitializerServiceStub(object):
                 _registered_method=True)
 
 
-class SingletonInitializerServiceServicer(object):
+class SingletonInitializerServiceServicer:
     """SingletonInitializerService initializes the WASM singleton with data
     This is called once when the page loads to bootstrap the WASM module
     """
@@ -51,7 +51,7 @@ def add_SingletonInitializerServiceServicer_to_server(servicer, server):
 
 
  # This class is part of an EXPERIMENTAL API.
-class SingletonInitializerService(object):
+class SingletonInitializerService:
     """SingletonInitializerService initializes the WASM singleton with data
     This is called once when the page loads to bootstrap the WASM module
     """
@@ -84,7 +84,7 @@ class SingletonInitializerService(object):
             _registered_method=True)
 
 
-class WorkspacePresenterStub(object):
+class WorkspacePresenterStub:
     """WorkspacePresenter is the P in Model-View-Presenter.
 
     The frontend/views (WorkspacePage implementations) are kept as dumb as
@@ -175,6 +175,11 @@ class WorkspacePresenterStub(object):
                 request_serializer=sdl_dot_v1_dot_models_dot_canvas__service__pb2.DeleteMetricRequest.SerializeToString,
                 response_deserializer=sdl_dot_v1_dot_models_dot_canvas__service__pb2.DeleteMetricResponse.FromString,
                 _registered_method=True)
+        self.GetMetricPoints = channel.unary_unary(
+                '/sdl.v1.WorkspacePresenter/GetMetricPoints',
+                request_serializer=sdl_dot_v1_dot_models_dot_presenter__pb2.GetMetricPointsRequest.SerializeToString,
+                response_deserializer=sdl_dot_v1_dot_models_dot_presenter__pb2.GetMetricPointsResponse.FromString,
+                _registered_method=True)
         self.SetParameter = channel.unary_unary(
                 '/sdl.v1.WorkspacePresenter/SetParameter',
                 request_serializer=sdl_dot_v1_dot_models_dot_canvas__service__pb2.SetParameterRequest.SerializeToString,
@@ -197,7 +202,7 @@ class WorkspacePresenterStub(object):
                 _registered_method=True)
 
 
-class WorkspacePresenterServicer(object):
+class WorkspacePresenterServicer:
     """WorkspacePresenter is the P in Model-View-Presenter.
 
     The frontend/views (WorkspacePage implementations) are kept as dumb as
@@ -318,6 +323,13 @@ class WorkspacePresenterServicer(object):
         context.set_details('Method not implemented!')
         raise NotImplementedError('Method not implemented!')
 
+    def GetMetricPoints(self, request, context):
+        """Called by the page to poll a metric's new points for its chart
+        """
+        context.set_code(grpc.StatusCode.UNIMPLEMENTED)
+        context.set_details('Method not implemented!')
+        raise NotImplementedError('Method not implemented!')
+
     def SetParameter(self, request, context):
         """=== Parameter Operations ===
 
@@ -425,6 +437,11 @@ def add_WorkspacePresenterServicer_to_server(servicer, server):
                     request_deserializer=sdl_dot_v1_dot_models_dot_canvas__service__pb2.DeleteMetricRequest.FromString,
                     response_serializer=sdl_dot_v1_dot_models_dot_canvas__service__pb2.DeleteMetricResponse.SerializeToString,
             ),
+            'GetMetricPoints': grpc.unary_unary_rpc_method_handler(
+                    servicer.GetMetricPoints,
+                    request_deserializer=sdl_dot_v1_dot_models_dot_presenter__pb2.GetMetricPointsRequest.FromString,
+                    response_serializer=sdl_dot_v1_dot_models_dot_presenter__pb2.GetMetricPointsResponse.SerializeToString,
+            ),
             'SetParameter': grpc.unary_unary_rpc_method_handler(
                     servicer.SetParameter,
                     request_deserializer=sdl_dot_v1_dot_models_dot_canvas__service__pb2.SetParameterRequest.FromString,
@@ -453,7 +470,7 @@ def add_WorkspacePresenterServicer_to_server(servicer, server):
 
 
  # This class is part of an EXPERIMENTAL API.
-class WorkspacePresenter(object):
+class WorkspacePresenter:
     """WorkspacePresenter is the P in Model-View-Presenter.
 
     The frontend/views (WorkspacePage implementations) are kept as dumb as
@@ -836,6 +853,33 @@ class WorkspacePresenter(object):
             '/sdl.v1.WorkspacePresenter/DeleteMetric',
             sdl_dot_v1_dot_models_dot_canvas__service__pb2.DeleteMetricRequest.SerializeToString,
             sdl_dot_v1_dot_models_dot_canvas__service__pb2.DeleteMetricResponse.FromString,
+            options,
+            channel_credentials,
+            insecure,
+            call_credentials,
+            compression,
+            wait_for_ready,
+            timeout,
+            metadata,
+            _registered_method=True)
+
+    @staticmethod
+    def GetMetricPoints(request,
+            target,
+            options=(),
+            channel_credentials=None,
+            call_credentials=None,
+            insecure=False,
+            compression=None,
+            wait_for_ready=None,
+            timeout=None,
+            metadata=None):
+        return grpc.experimental.unary_unary(
+            request,
+            target,
+            '/sdl.v1.WorkspacePresenter/GetMetricPoints',
+            sdl_dot_v1_dot_models_dot_presenter__pb2.GetMetricPointsRequest.SerializeToString,
+            sdl_dot_v1_dot_models_dot_presenter__pb2.GetMetricPointsResponse.FromString,
             options,
             channel_credentials,
             insecure,

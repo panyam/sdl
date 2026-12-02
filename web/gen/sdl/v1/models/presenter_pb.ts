@@ -4,7 +4,7 @@
 
 import type { GenFile, GenMessage } from "@bufbuild/protobuf/codegenv2";
 import { fileDesc, messageDesc } from "@bufbuild/protobuf/codegenv2";
-import type { Generator, Metric, SystemDiagram, Workspace } from "./models_pb";
+import type { Generator, Metric, MetricPoint, SystemDiagram, Workspace } from "./models_pb";
 import { file_sdl_v1_models_models } from "./models_pb";
 import type { SystemInfo } from "./systems_pb";
 import { file_sdl_v1_models_systems } from "./systems_pb";
@@ -14,7 +14,7 @@ import type { Message } from "@bufbuild/protobuf";
  * Describes the file sdl/v1/models/presenter.proto.
  */
 export const file_sdl_v1_models_presenter: GenFile = /*@__PURE__*/
-  fileDesc("Ch1zZGwvdjEvbW9kZWxzL3ByZXNlbnRlci5wcm90bxIGc2RsLnYxIosBChpJbml0aWFsaXplU2luZ2xldG9uUmVxdWVzdBIUCgx3b3Jrc3BhY2VfaWQYASABKAkSEwoLc2RsX2NvbnRlbnQYAiABKAkSEwoLc3lzdGVtX25hbWUYAyABKAkSFwoPZ2VuZXJhdG9yc19kYXRhGAQgASgJEhQKDG1ldHJpY3NfZGF0YRgFIAEoCSKCAQobSW5pdGlhbGl6ZVNpbmdsZXRvblJlc3BvbnNlEg8KB3N1Y2Nlc3MYASABKAgSDQoFZXJyb3IYAiABKAkSFAoMd29ya3NwYWNlX2lkGAMgASgJEi0KEWF2YWlsYWJsZV9zeXN0ZW1zGAQgAygLMhIuc2RsLnYxLlN5c3RlbUluZm8iMgoaSW5pdGlhbGl6ZVByZXNlbnRlclJlcXVlc3QSFAoMd29ya3NwYWNlX2lkGAEgASgJIvIBChtJbml0aWFsaXplUHJlc2VudGVyUmVzcG9uc2USDwoHc3VjY2VzcxgBIAEoCBINCgVlcnJvchgCIAEoCRIUCgx3b3Jrc3BhY2VfaWQYAyABKAkSLQoRYXZhaWxhYmxlX3N5c3RlbXMYBCADKAsyEi5zZGwudjEuU3lzdGVtSW5mbxImCgdkaWFncmFtGAUgASgLMhUuc2RsLnYxLlN5c3RlbURpYWdyYW0SJQoKZ2VuZXJhdG9ycxgGIAMoCzIRLnNkbC52MS5HZW5lcmF0b3ISHwoHbWV0cmljcxgHIAMoCzIOLnNkbC52MS5NZXRyaWMiKgoSQ2xpZW50UmVhZHlSZXF1ZXN0EhQKDHdvcmtzcGFjZV9pZBgBIAEoCSJMChNDbGllbnRSZWFkeVJlc3BvbnNlEg8KB3N1Y2Nlc3MYASABKAgSJAoJd29ya3NwYWNlGAIgASgLMhEuc2RsLnYxLldvcmtzcGFjZSI+ChNGaWxlU2VsZWN0ZWRSZXF1ZXN0EhQKDHdvcmtzcGFjZV9pZBgBIAEoCRIRCglmaWxlX3BhdGgYAiABKAkiRwoURmlsZVNlbGVjdGVkUmVzcG9uc2USDwoHc3VjY2VzcxgBIAEoCBIPCgdjb250ZW50GAIgASgJEg0KBWVycm9yGAMgASgJIkwKEEZpbGVTYXZlZFJlcXVlc3QSFAoMd29ya3NwYWNlX2lkGAEgASgJEhEKCWZpbGVfcGF0aBgCIAEoCRIPCgdjb250ZW50GAMgASgJIjMKEUZpbGVTYXZlZFJlc3BvbnNlEg8KB3N1Y2Nlc3MYASABKAgSDQoFZXJyb3IYAiABKAkiYwoeRGlhZ3JhbUNvbXBvbmVudENsaWNrZWRSZXF1ZXN0EhQKDHdvcmtzcGFjZV9pZBgBIAEoCRIWCg5jb21wb25lbnRfbmFtZRgCIAEoCRITCgttZXRob2RfbmFtZRgDIAEoCSIyCh9EaWFncmFtQ29tcG9uZW50Q2xpY2tlZFJlc3BvbnNlEg8KB3N1Y2Nlc3MYASABKAgiYwoeRGlhZ3JhbUNvbXBvbmVudEhvdmVyZWRSZXF1ZXN0EhQKDHdvcmtzcGFjZV9pZBgBIAEoCRIWCg5jb21wb25lbnRfbmFtZRgCIAEoCRITCgttZXRob2RfbmFtZRgDIAEoCSIyCh9EaWFncmFtQ29tcG9uZW50SG92ZXJlZFJlc3BvbnNlEg8KB3N1Y2Nlc3MYASABKAhChwEKCmNvbS5zZGwudjFCDlByZXNlbnRlclByb3RvUAFaMGdpdGh1Yi5jb20vcGFueWFtL3NkbC9nZW4vZ28vc2RsL3YxL21vZGVscztzZGx2MaICA1NYWKoCBlNkbC5WMcoCBlNkbFxWMeICElNkbFxWMVxHUEJNZXRhZGF0YeoCB1NkbDo6VjFiBnByb3RvMw", [file_sdl_v1_models_models, file_sdl_v1_models_systems]);
+  fileDesc("Ch1zZGwvdjEvbW9kZWxzL3ByZXNlbnRlci5wcm90bxIGc2RsLnYxIosBChpJbml0aWFsaXplU2luZ2xldG9uUmVxdWVzdBIUCgx3b3Jrc3BhY2VfaWQYASABKAkSEwoLc2RsX2NvbnRlbnQYAiABKAkSEwoLc3lzdGVtX25hbWUYAyABKAkSFwoPZ2VuZXJhdG9yc19kYXRhGAQgASgJEhQKDG1ldHJpY3NfZGF0YRgFIAEoCSKCAQobSW5pdGlhbGl6ZVNpbmdsZXRvblJlc3BvbnNlEg8KB3N1Y2Nlc3MYASABKAgSDQoFZXJyb3IYAiABKAkSFAoMd29ya3NwYWNlX2lkGAMgASgJEi0KEWF2YWlsYWJsZV9zeXN0ZW1zGAQgAygLMhIuc2RsLnYxLlN5c3RlbUluZm8iMgoaSW5pdGlhbGl6ZVByZXNlbnRlclJlcXVlc3QSFAoMd29ya3NwYWNlX2lkGAEgASgJIvIBChtJbml0aWFsaXplUHJlc2VudGVyUmVzcG9uc2USDwoHc3VjY2VzcxgBIAEoCBINCgVlcnJvchgCIAEoCRIUCgx3b3Jrc3BhY2VfaWQYAyABKAkSLQoRYXZhaWxhYmxlX3N5c3RlbXMYBCADKAsyEi5zZGwudjEuU3lzdGVtSW5mbxImCgdkaWFncmFtGAUgASgLMhUuc2RsLnYxLlN5c3RlbURpYWdyYW0SJQoKZ2VuZXJhdG9ycxgGIAMoCzIRLnNkbC52MS5HZW5lcmF0b3ISHwoHbWV0cmljcxgHIAMoCzIOLnNkbC52MS5NZXRyaWMiKgoSQ2xpZW50UmVhZHlSZXF1ZXN0EhQKDHdvcmtzcGFjZV9pZBgBIAEoCSJMChNDbGllbnRSZWFkeVJlc3BvbnNlEg8KB3N1Y2Nlc3MYASABKAgSJAoJd29ya3NwYWNlGAIgASgLMhEuc2RsLnYxLldvcmtzcGFjZSI+ChNGaWxlU2VsZWN0ZWRSZXF1ZXN0EhQKDHdvcmtzcGFjZV9pZBgBIAEoCRIRCglmaWxlX3BhdGgYAiABKAkiRwoURmlsZVNlbGVjdGVkUmVzcG9uc2USDwoHc3VjY2VzcxgBIAEoCBIPCgdjb250ZW50GAIgASgJEg0KBWVycm9yGAMgASgJIkwKEEZpbGVTYXZlZFJlcXVlc3QSFAoMd29ya3NwYWNlX2lkGAEgASgJEhEKCWZpbGVfcGF0aBgCIAEoCRIPCgdjb250ZW50GAMgASgJIjMKEUZpbGVTYXZlZFJlc3BvbnNlEg8KB3N1Y2Nlc3MYASABKAgSDQoFZXJyb3IYAiABKAkiYwoeRGlhZ3JhbUNvbXBvbmVudENsaWNrZWRSZXF1ZXN0EhQKDHdvcmtzcGFjZV9pZBgBIAEoCRIWCg5jb21wb25lbnRfbmFtZRgCIAEoCRITCgttZXRob2RfbmFtZRgDIAEoCSIyCh9EaWFncmFtQ29tcG9uZW50Q2xpY2tlZFJlc3BvbnNlEg8KB3N1Y2Nlc3MYASABKAgiYwoeRGlhZ3JhbUNvbXBvbmVudEhvdmVyZWRSZXF1ZXN0EhQKDHdvcmtzcGFjZV9pZBgBIAEoCRIWCg5jb21wb25lbnRfbmFtZRgCIAEoCRITCgttZXRob2RfbmFtZRgDIAEoCSIyCh9EaWFncmFtQ29tcG9uZW50SG92ZXJlZFJlc3BvbnNlEg8KB3N1Y2Nlc3MYASABKAgiYQoWR2V0TWV0cmljUG9pbnRzUmVxdWVzdBIUCgx3b3Jrc3BhY2VfaWQYASABKAkSEwoLbWV0cmljX25hbWUYAiABKAkSDQoFYWZ0ZXIYAyABKAESDQoFbGltaXQYBCABKAUiPgoXR2V0TWV0cmljUG9pbnRzUmVzcG9uc2USIwoGcG9pbnRzGAEgAygLMhMuc2RsLnYxLk1ldHJpY1BvaW50QocBCgpjb20uc2RsLnYxQg5QcmVzZW50ZXJQcm90b1ABWjBnaXRodWIuY29tL3BhbnlhbS9zZGwvZ2VuL2dvL3NkbC92MS9tb2RlbHM7c2RsdjGiAgNTWFiqAgZTZGwuVjHKAgZTZGxcVjHiAhJTZGxcVjFcR1BCTWV0YWRhdGHqAgdTZGw6OlYxYgZwcm90bzM", [file_sdl_v1_models_models, file_sdl_v1_models_systems]);
 
 /**
  * @generated from message sdl.v1.InitializeSingletonRequest
@@ -387,4 +387,63 @@ export type DiagramComponentHoveredResponse = Message<"sdl.v1.DiagramComponentHo
  */
 export const DiagramComponentHoveredResponseSchema: GenMessage<DiagramComponentHoveredResponse> = /*@__PURE__*/
   messageDesc(file_sdl_v1_models_presenter, 13);
+
+/**
+ * GetMetricPointsRequest asks for a metric's aggregated points newer than a cursor.
+ * The page passes the last timestamp it has seen as `after`, so each poll returns
+ * only new points. Timestamps are compared at millisecond precision.
+ *
+ * @generated from message sdl.v1.GetMetricPointsRequest
+ */
+export type GetMetricPointsRequest = Message<"sdl.v1.GetMetricPointsRequest"> & {
+  /**
+   * @generated from field: string workspace_id = 1;
+   */
+  workspaceId: string;
+
+  /**
+   * @generated from field: string metric_name = 2;
+   */
+  metricName: string;
+
+  /**
+   * Unix seconds, exclusive. Zero returns the newest points.
+   *
+   * @generated from field: double after = 3;
+   */
+  after: number;
+
+  /**
+   * Most points to return, newest kept. Zero means 300.
+   *
+   * @generated from field: int32 limit = 4;
+   */
+  limit: number;
+};
+
+/**
+ * Describes the message sdl.v1.GetMetricPointsRequest.
+ * Use `create(GetMetricPointsRequestSchema)` to create a new message.
+ */
+export const GetMetricPointsRequestSchema: GenMessage<GetMetricPointsRequest> = /*@__PURE__*/
+  messageDesc(file_sdl_v1_models_presenter, 14);
+
+/**
+ * @generated from message sdl.v1.GetMetricPointsResponse
+ */
+export type GetMetricPointsResponse = Message<"sdl.v1.GetMetricPointsResponse"> & {
+  /**
+   * Oldest first.
+   *
+   * @generated from field: repeated sdl.v1.MetricPoint points = 1;
+   */
+  points: MetricPoint[];
+};
+
+/**
+ * Describes the message sdl.v1.GetMetricPointsResponse.
+ * Use `create(GetMetricPointsResponseSchema)` to create a new message.
+ */
+export const GetMetricPointsResponseSchema: GenMessage<GetMetricPointsResponse> = /*@__PURE__*/
+  messageDesc(file_sdl_v1_models_presenter, 15);
 

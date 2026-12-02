@@ -2194,6 +2194,19 @@
         }
       }
     },
+    "v1GetMetricPointsResponse": {
+      "type": "object",
+      "properties": {
+        "points": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "$ref": "#/definitions/v1MetricPoint"
+          },
+          "description": "Oldest first."
+        }
+      }
+    },
     "v1GetParametersResponse": {
       "type": "object",
       "properties": {

@@ -6,7 +6,7 @@ from sdl.v1.models import canvas_service_pb2 as sdl_dot_v1_dot_models_dot_canvas
 from sdl.v1.models import workspace_service_pb2 as sdl_dot_v1_dot_models_dot_workspace__service__pb2
 
 
-class WorkspaceServiceStub(object):
+class WorkspaceServiceStub:
     """WorkspaceService is the unified entry point for workspace operations.
     Combines CRUD (create/get/list workspaces) with runtime/simulation
     (load files, manage generators/metrics, evaluate flows).
@@ -177,7 +177,7 @@ class WorkspaceServiceStub(object):
                 _registered_method=True)
 
 
-class WorkspaceServiceServicer(object):
+class WorkspaceServiceServicer:
     """WorkspaceService is the unified entry point for workspace operations.
     Combines CRUD (create/get/list workspaces) with runtime/simulation
     (load files, manage generators/metrics, evaluate flows).
@@ -557,7 +557,7 @@ def add_WorkspaceServiceServicer_to_server(servicer, server):
 
 
  # This class is part of an EXPERIMENTAL API.
-class WorkspaceService(object):
+class WorkspaceService:
     """WorkspaceService is the unified entry point for workspace operations.
     Combines CRUD (create/get/list workspaces) with runtime/simulation
     (load files, manage generators/metrics, evaluate flows).

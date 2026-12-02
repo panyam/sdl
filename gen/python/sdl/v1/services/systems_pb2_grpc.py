@@ -5,7 +5,7 @@ import grpc
 from sdl.v1.models import systems_pb2 as sdl_dot_v1_dot_models_dot_systems__pb2
 
 
-class SystemsServiceStub(object):
+class SystemsServiceStub:
     """SystemsService manages the system examples catalog
     """
 
@@ -32,7 +32,7 @@ class SystemsServiceStub(object):
                 _registered_method=True)
 
 
-class SystemsServiceServicer(object):
+class SystemsServiceServicer:
     """SystemsService manages the system examples catalog
     """
 
@@ -83,7 +83,7 @@ def add_SystemsServiceServicer_to_server(servicer, server):
 
 
  # This class is part of an EXPERIMENTAL API.
-class SystemsService(object):
+class SystemsService:
     """SystemsService manages the system examples catalog
     """
 

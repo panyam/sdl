@@ -1285,6 +1285,28 @@ export interface DiagramComponentHoveredResponse {
 }
 
 
+/**
+ * GetMetricPointsRequest asks for a metric's aggregated points newer than a cursor.
+ The page passes the last timestamp it has seen as `after`, so each poll returns
+ only new points. Timestamps are compared at millisecond precision.
+ */
+export interface GetMetricPointsRequest {
+  workspaceId: string;
+  metricName: string;
+  /** Unix seconds, exclusive. Zero returns the newest points. */
+  after: number;
+  /** Most points to return, newest kept. Zero means 300. */
+  limit: number;
+}
+
+
+
+export interface GetMetricPointsResponse {
+  /** Oldest first. */
+  points?: MetricPoint[];
+}
+
+
 
 export interface CreateWorkspaceRequest {
   workspace?: Workspace;

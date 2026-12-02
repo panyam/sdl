@@ -3533,6 +3533,53 @@ export const DiagramComponentHoveredResponseSchema: MessageSchema = {
 
 
 /**
+ * Schema for GetMetricPointsRequest message
+ */
+export const GetMetricPointsRequestSchema: MessageSchema = {
+  name: "GetMetricPointsRequest",
+  fields: [
+    {
+      name: "workspaceId",
+      type: FieldType.STRING,
+      id: 1,
+    },
+    {
+      name: "metricName",
+      type: FieldType.STRING,
+      id: 2,
+    },
+    {
+      name: "after",
+      type: FieldType.NUMBER,
+      id: 3,
+    },
+    {
+      name: "limit",
+      type: FieldType.NUMBER,
+      id: 4,
+    },
+  ],
+};
+
+
+/**
+ * Schema for GetMetricPointsResponse message
+ */
+export const GetMetricPointsResponseSchema: MessageSchema = {
+  name: "GetMetricPointsResponse",
+  fields: [
+    {
+      name: "points",
+      type: FieldType.MESSAGE,
+      id: 1,
+      messageType: "sdl.v1.MetricPoint",
+      repeated: true,
+    },
+  ],
+};
+
+
+/**
  * Schema for CreateWorkspaceRequest message
  */
 export const CreateWorkspaceRequestSchema: MessageSchema = {
@@ -3912,6 +3959,8 @@ export const sdl_v1SchemaRegistry: Record<string, MessageSchema> = {
   "sdl.v1.DiagramComponentClickedResponse": DiagramComponentClickedResponseSchema,
   "sdl.v1.DiagramComponentHoveredRequest": DiagramComponentHoveredRequestSchema,
   "sdl.v1.DiagramComponentHoveredResponse": DiagramComponentHoveredResponseSchema,
+  "sdl.v1.GetMetricPointsRequest": GetMetricPointsRequestSchema,
+  "sdl.v1.GetMetricPointsResponse": GetMetricPointsResponseSchema,
   "sdl.v1.CreateWorkspaceRequest": CreateWorkspaceRequestSchema,
   "sdl.v1.CreateWorkspaceResponse": CreateWorkspaceResponseSchema,
   "sdl.v1.GetWorkspaceRequest": GetWorkspaceRequestSchema,

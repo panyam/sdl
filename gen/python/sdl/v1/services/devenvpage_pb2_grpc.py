@@ -6,7 +6,7 @@ from sdl.v1.models import dashboardpage_pb2 as sdl_dot_v1_dot_models_dot_dashboa
 from sdl.v1.models import devenvpage_pb2 as sdl_dot_v1_dot_models_dot_devenvpage__pb2
 
 
-class WorkspacePageStub(object):
+class WorkspacePageStub:
     """WorkspacePage is the page/view interface that receives push updates from the
     WorkspacePresenter. Implementations: BrowserWorkspacePage (WASM), ConsoleWorkspacePage (CLI).
     The browser_provided option enables protoc-gen-go-wasmjs to generate browser bindings.
@@ -65,7 +65,7 @@ class WorkspacePageStub(object):
                 _registered_method=True)
 
 
-class WorkspacePageServicer(object):
+class WorkspacePageServicer:
     """WorkspacePage is the page/view interface that receives push updates from the
     WorkspacePresenter. Implementations: BrowserWorkspacePage (WASM), ConsoleWorkspacePage (CLI).
     The browser_provided option enables protoc-gen-go-wasmjs to generate browser bindings.
@@ -202,7 +202,7 @@ def add_WorkspacePageServicer_to_server(servicer, server):
 
 
  # This class is part of an EXPERIMENTAL API.
-class WorkspacePage(object):
+class WorkspacePage:
     """WorkspacePage is the page/view interface that receives push updates from the
     WorkspacePresenter. Implementations: BrowserWorkspacePage (WASM), ConsoleWorkspacePage (CLI).
     The browser_provided option enables protoc-gen-go-wasmjs to generate browser bindings.

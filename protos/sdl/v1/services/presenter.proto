@@ -79,6 +79,9 @@ service WorkspacePresenter {
   // Called when user removes a metric
   rpc DeleteMetric(DeleteMetricRequest) returns (DeleteMetricResponse);
 
+  // Called by the page to poll a metric's new points for its chart
+  rpc GetMetricPoints(GetMetricPointsRequest) returns (GetMetricPointsResponse);
+
   // === Parameter Operations ===
 
   // Called when user changes a component parameter
