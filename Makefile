@@ -20,6 +20,11 @@ run:
 exercise:
 	./scripts/exercise.sh
 
+# Run every demo recipe non-interactively against a fresh server (#62)
+.PHONY: recipes
+recipes:
+	./scripts/check-recipes.sh
+
 # Build targets
 binary:
 	go build -ldflags "$(LDFLAGS)" -o ${GOBIN}/sdl ./cmd/sdl/main.go

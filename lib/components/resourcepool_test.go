@@ -168,8 +168,8 @@ func TestResourcePool_CombinedUsage(t *testing.T) {
 	pool.ArrivalRate = 9.0
 	pool.AvgHoldTime = 0.1
 	workOutcomes := (&Outcomes[sc.AccessResult]{}).
-		Add(0.9, sc.AccessResult{true, sc.Millis(10)}).
-		Add(0.1, sc.AccessResult{false, sc.Millis(5)})
+		Add(0.9, sc.AccessResult{Success: true, Latency: sc.Millis(10)}).
+		Add(0.1, sc.AccessResult{Success: false, Latency: sc.Millis(5)})
 
 	// Simulate Operation: Acquire -> Work
 	// Acquire() now returns the distribution including Wq

@@ -32,7 +32,7 @@ func (h *HeapFile) Scan() (out *Outcomes[sc.AccessResult]) {
 		// TODO - Right now we are not taking into account the 1/NumPages chance that we can stop
 		successes, failures := out.If(sc.AccessResult.IsSuccess,
 			sc.And(h.Disk.Read(), &h.RecordProcessingTime, func(a sc.AccessResult, latency Duration) sc.AccessResult {
-				return sc.AccessResult{a.Success, a.Latency + (Duration(h.RecordsPerPage()) * latency)}
+				return sc.AccessResult{Success: a.Success, Latency: a.Latency + (Duration(h.RecordsPerPage()) * latency)}
 			}),
 			nil,
 			sc.AndAccessResults).Split(sc.AccessResult.IsSuccess)
@@ -50,7 +50,7 @@ func (h *HeapFile) Insert() (out *Outcomes[sc.AccessResult]) {
 	// Just the effect of a write to the last page + cost of processing a record
 	return h.Disk.Read().If(
 		sc.AccessResult.IsSuccess,
-		sc.Map(&h.RecordProcessingTime, func(val Duration) sc.AccessResult { return sc.AccessResult{true, val} }),
+		sc.Map(&h.RecordProcessingTime, func(val Duration) sc.AccessResult { return sc.AccessResult{Success: true, Latency: val} }),
 		nil,
 		sc.AndAccessResults)
 }

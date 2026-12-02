@@ -81,7 +81,7 @@ func (lsm *LSMTree) Write() *Outcomes[sc.AccessResult] {
 	// 1. Base cost: Memtable update (CPU) + WAL write (Disk write)
 	// We approximate this as RecordProcessingTime + one Disk Write.
 	baseWriteCost := sc.And(
-		sc.Map(&lsm.RecordProcessingTime, func(p Duration) sc.AccessResult { return sc.AccessResult{true, p} }), // Map processing time to sc.AccessResult
+		sc.Map(&lsm.RecordProcessingTime, func(p Duration) sc.AccessResult { return sc.AccessResult{Success: true, Latency: p} }), // Map processing time to sc.AccessResult
 		lsm.Disk.Write(),    // Assumes WAL write has similar profile to general disk write
 		sc.AndAccessResults, // Combine CPU + Disk Write
 	)
@@ -146,13 +146,13 @@ func (lsm *LSMTree) Read() *Outcomes[sc.AccessResult] {
 	memtableCheckCost := sc.Map(&lsm.RecordProcessingTime, func(p Duration) sc.AccessResult {
 		// Assume checking memtable always 'succeeds' in the sense the check completes.
 		// Whether the key is *found* is handled by probabilities later.
-		return sc.AccessResult{true, p}
+		return sc.AccessResult{Success: true, Latency: p}
 	})
 
 	// Cost of checking L0 (Bloom filter/index check (CPU) + potential Disk Read)
 	// Simplified: CPU check + 1 Disk Read (could refine later)
 	l0CheckCost := sc.And(
-		sc.Map(&lsm.RecordProcessingTime, func(p Duration) sc.AccessResult { return sc.AccessResult{true, p} }),
+		sc.Map(&lsm.RecordProcessingTime, func(p Duration) sc.AccessResult { return sc.AccessResult{Success: true, Latency: p} }),
 		lsm.Disk.Read(), // Assume need one read for L0 check if memtable misses
 		sc.AndAccessResults,
 	)
@@ -160,7 +160,7 @@ func (lsm *LSMTree) Read() *Outcomes[sc.AccessResult] {
 	// Cost of checking deeper levels (CPU checks + ReadAmpFactor * Disk Reads)
 	// Create base cost: CPU + single disk read
 	deepLevelBaseCheckCost := sc.And(
-		sc.Map(&lsm.RecordProcessingTime, func(p Duration) sc.AccessResult { return sc.AccessResult{true, p} }),
+		sc.Map(&lsm.RecordProcessingTime, func(p Duration) sc.AccessResult { return sc.AccessResult{Success: true, Latency: p} }),
 		lsm.Disk.Read(),
 		sc.AndAccessResults,
 	)

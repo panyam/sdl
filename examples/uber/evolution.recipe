@@ -2,6 +2,9 @@
 # Uber Architecture Evolution Demo
 # Shows the complete journey from MVP to global scale
 
+# The stage recipes load designs by repo-relative path
+cd "$(dirname "$0")/../.."
+
 echo "=== Uber Architecture Evolution Demo ==="
 echo ""
 echo "This demo shows how Uber evolved from a simple monolithic MVP"
@@ -29,29 +32,34 @@ while true; do
   case $choice in
     1)
       echo "Starting MVP demo..."
-      sh ./mvp.recipe
+      bash examples/uber/mvp.recipe
       ;;
     2)
       echo "Starting Intermediate demo..."
-      sh ./intermediate.recipe
+      bash examples/uber/intermediate.recipe
       ;;
     3)
       echo "Starting Modern demo..."
-      sh ./modern.recipe
+      bash examples/uber/modern.recipe
       ;;
     4)
       echo ""
       echo "=== Side-by-Side Comparison ==="
-      echo "Open three terminal windows and run:"
+      echo "Each stage needs its own server. In three terminal pairs, run:"
       echo ""
-      echo "Terminal 1: SDL_CANVAS_ID=ubermvp sh ./mvp.recipe"
-      echo "Terminal 2: SDL_CANVAS_ID=uberv2 sh ./intermediate.recipe"
-      echo "Terminal 3: SDL_CANVAS_ID=uberv3 sh ./modern.recipe"
+      echo "  CANVAS_GATEWAY_SERVER_ADDRESS=:6061 CANVAS_GRPC_SERVER_ADDRESS=:7071 sdl serve"
+      echo "  CANVAS_GATEWAY_SERVER_ADDRESS=:6061 CANVAS_GRPC_SERVER_ADDRESS=:7071 bash examples/uber/mvp.recipe"
+      echo ""
+      echo "  CANVAS_GATEWAY_SERVER_ADDRESS=:6062 CANVAS_GRPC_SERVER_ADDRESS=:7072 sdl serve"
+      echo "  CANVAS_GATEWAY_SERVER_ADDRESS=:6062 CANVAS_GRPC_SERVER_ADDRESS=:7072 bash examples/uber/intermediate.recipe"
+      echo ""
+      echo "  CANVAS_GATEWAY_SERVER_ADDRESS=:6063 CANVAS_GRPC_SERVER_ADDRESS=:7073 sdl serve"
+      echo "  CANVAS_GATEWAY_SERVER_ADDRESS=:6063 CANVAS_GRPC_SERVER_ADDRESS=:7073 bash examples/uber/modern.recipe"
       echo ""
       echo "Then open three browser tabs:"
-      echo "- http://localhost:8080/canvases/ubermvp/"
-      echo "- http://localhost:8080/canvases/uberv2/"
-      echo "- http://localhost:8080/canvases/uberv3/"
+      echo "- http://localhost:6061/workspaces/uber"
+      echo "- http://localhost:6062/workspaces/uber"
+      echo "- http://localhost:6063/workspaces/uber"
       echo ""
       echo "Press enter to continue..."
       read

@@ -9,11 +9,6 @@
 #   metric("maps_latency", arch.mapsService.CalculateRoute, "latency", "p90", 1s)
 #   metric("db_query", arch.database.FindNearestDriver, "latency", "p90", 1s)
 
-export SDL_CANVAS_ID=default
-
-sdl canvas create $SDL_CANVAS_ID
-sdl canvas reset $SDL_CANVAS_ID
-
 function execWithConfirm() {
   msg=$1; shift
   cmd=$1; shift
@@ -28,21 +23,29 @@ function execWithConfirm() {
   $cmd $args
 }
 
+# Waits for enter only when START_PROMPTING=true
+function pause() {
+  if [ "$START_PROMPTING" == "true" ]; then
+    read
+  fi
+}
+
 echo "=== Uber MVP Demo - 'Two friends with an app' ==="
 execWithConfirm "Loading the MVP system" sdl load examples/uber/mvp.sdl
 execWithConfirm "Activate the UberMVP system" sdl use UberMVP
+execWithConfirm "Start the generators declared in the system" sdl gen start
 
 # Generators and metrics are auto-created from SDL on Use()
 
 echo "=== Setting Pool Parameters ==="
-execWithConfirm "Setting database pool hold time" sdl set database.pool.AvgHoldTime 0.15
-execWithConfirm "Setting maps API hold time" sdl set mapsService.pool.AvgHoldTime 0.1
+execWithConfirm "Setting database pool hold time" sdl set arch.database.pool.AvgHoldTime 0.15
+execWithConfirm "Setting maps API hold time" sdl set arch.mapsService.pool.AvgHoldTime 0.1
 
 echo ""
 echo "=== Baseline Traffic ==="
 echo "Traffic running at 5 RPS rides + 10 RPS driver updates (from SDL)"
 echo "Press enter to continue..."
-read
+pause
 
 echo "=== Morning Rush Hour (20 RPS) ==="
 execWithConfirm "Updating baseline to 20 RPS" sdl gen update baseline 20 --apply-flows
@@ -54,7 +57,7 @@ echo "- Database queries taking longer (connection pool contention)"
 echo "- Latency spikes to 500-600ms"
 echo "- Some requests start failing"
 echo "Press enter to simulate surge..."
-read
+pause
 
 echo "=== Surge Event (50 RPS) ==="
 execWithConfirm "Updating baseline to 50 RPS" sdl gen update baseline 50 --apply-flows
@@ -64,7 +67,7 @@ echo "=== System Breakdown ==="
 echo "- Massive failure rate (>50%)"
 echo "- Database completely overwhelmed"
 echo "Press enter to stop..."
-read
+pause
 
 echo "=== Recovery ==="
 execWithConfirm "Reducing to 5 RPS" sdl gen update baseline 5 --apply-flows
@@ -73,18 +76,18 @@ execWithConfirm "Stopping driver updates" sdl gen stop drivers --apply-flows
 echo ""
 echo "=== Disaster: Maps API Outage ==="
 echo "Press enter to simulate slow Maps API..."
-read
+pause
 
-execWithConfirm "Making Maps API slow (2s latency)" sdl set mapsService.pool.AcquireLatency 2000ms
+execWithConfirm "Making Maps API slow (2s latency)" sdl set arch.mapsService.pool.AvgHoldTime 2
 execWithConfirm "Restarting baseline traffic" sdl gen start baseline --apply-flows
 
 echo ""
 echo "With Maps API slow, everything grinds to a halt!"
 echo "Press enter to restore..."
-read
+pause
 
-execWithConfirm "Restoring Maps API" sdl set mapsService.pool.AcquireLatency 10ms
-execWithConfirm "Stopping all generators" sdl gen stop --all
+execWithConfirm "Restoring Maps API" sdl set arch.mapsService.pool.AvgHoldTime 0.1
+execWithConfirm "Stopping all generators" sdl gen stop
 
 echo ""
 echo "=== Key Problems ==="

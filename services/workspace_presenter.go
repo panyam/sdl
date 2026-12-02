@@ -200,7 +200,7 @@ func (p *WorkspacePresenter) SetParameter(ctx context.Context, req *protos.SetPa
 	// Re-evaluate flows after parameter change
 	p.DevEnv.EvaluateFlows("runtime")
 
-	return &protos.SetParameterResponse{}, nil
+	return &protos.SetParameterResponse{Success: true, NewValue: req.NewValue}, nil
 }
 
 func (p *WorkspacePresenter) EvaluateFlows(ctx context.Context, req *protos.EvaluateFlowsRequest) (*protos.EvaluateFlowsResponse, error) {

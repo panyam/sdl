@@ -7,11 +7,6 @@
 #   generator("drivers", arch.gateway.UpdateDriverLocation, rate(1000))
 #   metric("request_latency", ...), metric("location_lookup", ...), metric("notification_send", ...)
 
-export SDL_CANVAS_ID=default
-
-sdl canvas create $SDL_CANVAS_ID
-sdl canvas reset $SDL_CANVAS_ID
-
 function execWithConfirm() {
   msg=$1; shift
   cmd=$1; shift
@@ -26,10 +21,18 @@ function execWithConfirm() {
   $cmd $args
 }
 
+# Waits for enter only when START_PROMPTING=true
+function pause() {
+  if [ "$START_PROMPTING" == "true" ]; then
+    read
+  fi
+}
+
 echo "=== Uber Modern Architecture Demo ==="
 echo "Event-driven, globally distributed architecture."
 execWithConfirm "Loading the modern system" sdl load examples/uber/modern.sdl
 execWithConfirm "Activate the UberModern system" sdl use UberModern
+execWithConfirm "Start the generators declared in the system" sdl gen start
 
 # Generators and metrics auto-created from SDL on Use()
 
@@ -43,50 +46,50 @@ echo "5. Circuit breakers and rate limiting"
 echo ""
 echo "Baseline: 100 RPS rides + 1000 RPS driver updates (from SDL)"
 echo "Press enter to continue..."
-read
+pause
 
 START_PROMPTING=true
 
 echo "=== Peak Hours (1000 RPS) ==="
-execWithConfirm "Adding peak traffic (900 RPS additional)" sdl gen add peak gateway.RequestRide 900 --apply-flows
+execWithConfirm "Adding peak traffic (900 RPS additional)" sdl gen add peak arch.gateway.RequestRide 900 --apply-flows
 execWithConfirm "Starting peak" sdl gen start peak --apply-flows
 
 echo ""
 echo "1000 RPS - 50x MVP breaking point! Still <60ms latency."
 echo "Press enter for surge..."
-read
+pause
 
 echo "=== Regional Surge (2000 RPS) ==="
-execWithConfirm "Adding surge (1000 RPS additional)" sdl gen add surge gateway.RequestRide 1000 --apply-flows
+execWithConfirm "Adding surge (1000 RPS additional)" sdl gen add surge arch.gateway.RequestRide 1000 --apply-flows
 execWithConfirm "Starting surge" sdl gen start surge --apply-flows
 
 echo ""
 echo "2000 RPS handled gracefully. Rate limiter protecting from abuse."
 echo "Press enter for resilience demo..."
-read
+pause
 
 echo "=== Resilience: Read Replica Failure ==="
-execWithConfirm "Increasing read replica latency" sdl set gateway.userService.readDB.pool.AcquireLatency 500ms
+execWithConfirm "Increasing read replica latency" sdl set arch.userService.readDB.ReadLatency 0.5
 
 echo ""
 echo "Circuit breaker: fails fast, serves from cache, partial degradation."
 echo "Press enter to restore..."
-read
+pause
 
-execWithConfirm "Restoring read replica" sdl set gateway.userService.readDB.pool.AcquireLatency 1ms
+execWithConfirm "Restoring read replica" sdl set arch.userService.readDB.ReadLatency 0.01
 
 echo "=== Extreme Scale (5000 RPS) ==="
 execWithConfirm "Stopping surge" sdl gen stop surge --apply-flows
 execWithConfirm "Stopping peak" sdl gen stop peak --apply-flows
-execWithConfirm "Adding extreme (5000 RPS)" sdl gen add extreme gateway.RequestRide 5000 --apply-flows
+execWithConfirm "Adding extreme (5000 RPS)" sdl gen add extreme arch.gateway.RequestRide 5000 --apply-flows
 execWithConfirm "Starting extreme" sdl gen start extreme --apply-flows
 
 echo ""
 echo "250x MVP load! Gateway queuing, rate limiter active, but <150ms for accepted requests."
 echo "Press enter to clean up..."
-read
+pause
 
-execWithConfirm "Stopping all" sdl gen stop --all
+execWithConfirm "Stopping all" sdl gen stop
 
 echo ""
 echo "=== Evolution Summary ==="

@@ -19,6 +19,11 @@ import (
 type WorkspaceService struct {
 	protoservices.UnimplementedWorkspaceServiceServer
 	DevEnv *services.DevEnv
+
+	// Workspaces serves workspace metadata and design contents (ListWorkspaces,
+	// CreateWorkspace, ...). The server sets it to the landing page's catalog.
+	// When nil, those RPCs return codes.Unimplemented.
+	Workspaces services.WorkspaceCRUD
 }
 
 // NewWorkspaceService creates a local workspace service backed by DevEnv.
@@ -160,7 +165,7 @@ func (s *WorkspaceService) SetParameter(_ context.Context, req *protos.SetParame
 		return nil, err
 	}
 	s.DevEnv.EvaluateFlows("runtime")
-	return &protos.SetParameterResponse{}, nil
+	return &protos.SetParameterResponse{Success: true, NewValue: req.NewValue}, nil
 }
 
 func (s *WorkspaceService) GetParameters(_ context.Context, _ *protos.GetParametersRequest) (*protos.GetParametersResponse, error) {

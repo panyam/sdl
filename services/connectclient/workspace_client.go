@@ -120,6 +120,10 @@ func (c *WorkspaceClient) ListMetrics(ctx context.Context, req *protos.ListMetri
 return c.client.ListMetrics(ctx, req)
 }
 
+func (c *WorkspaceClient) QueryMetrics(ctx context.Context, req *protos.QueryMetricsRequest) (*protos.QueryMetricsResponse, error) {
+return c.client.QueryMetrics(ctx, req)
+}
+
 // Parameters
 
 func (c *WorkspaceClient) SetParameter(ctx context.Context, req *protos.SetParameterRequest) (*protos.SetParameterResponse, error) {

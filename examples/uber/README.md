@@ -33,8 +33,10 @@ The demos illustrate three stages of architectural evolution:
 
 2. Open the dashboard in your browser:
    ```
-   http://localhost:8080
+   http://localhost:6060/workspaces/uber
    ```
+
+Run the recipes from the repo root. Each one pauses between steps when `START_PROMPTING=true`, and runs straight through otherwise.
 
 ### Individual Demos
 
@@ -56,22 +58,28 @@ For the full journey:
 
 To see all three architectures simultaneously:
 
-1. Open three terminals and run:
+One server holds one running system, so each stage needs its own server on its own ports.
+The CLI reads the same variables, so each recipe talks to its own server.
+
+1. In three terminal pairs, run:
    ```bash
-   # Terminal 1
-   SDL_CANVAS_ID=uber-mvp ./examples/uber/mvp.recipe
-   
-   # Terminal 2
-   SDL_CANVAS_ID=uber-v2 ./examples/uber/intermediate.recipe
-   
-   # Terminal 3
-   SDL_CANVAS_ID=uber-v3 ./examples/uber/modern.recipe
+   # MVP
+   CANVAS_GATEWAY_SERVER_ADDRESS=:6061 CANVAS_GRPC_SERVER_ADDRESS=:7071 sdl serve
+   CANVAS_GATEWAY_SERVER_ADDRESS=:6061 CANVAS_GRPC_SERVER_ADDRESS=:7071 ./examples/uber/mvp.recipe
+
+   # Intermediate
+   CANVAS_GATEWAY_SERVER_ADDRESS=:6062 CANVAS_GRPC_SERVER_ADDRESS=:7072 sdl serve
+   CANVAS_GATEWAY_SERVER_ADDRESS=:6062 CANVAS_GRPC_SERVER_ADDRESS=:7072 ./examples/uber/intermediate.recipe
+
+   # Modern
+   CANVAS_GATEWAY_SERVER_ADDRESS=:6063 CANVAS_GRPC_SERVER_ADDRESS=:7073 sdl serve
+   CANVAS_GATEWAY_SERVER_ADDRESS=:6063 CANVAS_GRPC_SERVER_ADDRESS=:7073 ./examples/uber/modern.recipe
    ```
 
 2. Open three browser tabs:
-   - http://localhost:8080/canvases/uber/
-   - http://localhost:8080/canvases/uberv2/
-   - http://localhost:8080/canvases/uberv3/
+   - http://localhost:6061/workspaces/uber
+   - http://localhost:6062/workspaces/uber
+   - http://localhost:6063/workspaces/uber
 
 ## Key Metrics Compared
 

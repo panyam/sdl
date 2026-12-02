@@ -91,12 +91,32 @@ func (d *DevEnv) getPage() WorkspacePage {
 
 // Core API
 
-// LoadFile parses an SDL file and makes its systems available.
+// LoadFile parses an SDL file and makes its systems available. Loading a file that is
+// already loaded resets its systems to their declared state.
 func (d *DevEnv) LoadFile(filePath string) error {
-	_, err := d.runtime.LoadFile(filePath)
+	fileInst, err := d.runtime.LoadFile(filePath)
 	if err != nil {
 		return err
 	}
+
+	// Drop this file's cached systems so the next Use builds them fresh (#62).
+	// An active system from this file is rebuilt now, with its generators stopped.
+	if systems, err := fileInst.Decl.GetSystems(); err == nil {
+		activeName := d.GetActiveSystemName()
+		rebuildActive := false
+		for name := range systems {
+			if _, ok := d.loadedSystems[name]; ok {
+				delete(d.loadedSystems, name)
+				rebuildActive = rebuildActive || name == activeName
+			}
+		}
+		if rebuildActive {
+			if err := d.Use(activeName); err != nil {
+				return err
+			}
+		}
+	}
+
 	if page := d.getPage(); page != nil {
 		page.OnAvailableSystemsChanged(d.AvailableSystems())
 	}
@@ -218,9 +238,16 @@ func (d *DevEnv) AddGenerator(gen *runtime.Generator) error {
 	gen.SimCtx = d
 	gen.System = d.activeSystem
 
-	// Resolve component and method if not already resolved
+	// Resolve component and method if not already resolved. A target that doesn't
+	// resolve is rejected here: its first generated call would panic the evaluator.
 	if gen.ResolvedComponent == nil && gen.Component != "" {
 		gen.ResolvedComponent = d.activeSystem.FindComponent(gen.Component)
+	}
+	if gen.ResolvedComponent == nil {
+		return fmt.Errorf("generator '%s': component '%s' not found in system", gen.Name, gen.Component)
+	}
+	if m, err := gen.ResolvedComponent.ComponentDecl.GetMethod(gen.Method); err != nil || m == nil {
+		return fmt.Errorf("generator '%s': method '%s' not found on '%s'", gen.Name, gen.Method, gen.Component)
 	}
 
 	d.generatorsLock.Lock()

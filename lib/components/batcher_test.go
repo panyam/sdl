@@ -22,12 +22,12 @@ func (mp *MockProcessor) ProcessBatch(batchSize uint) *Outcomes[sc.AccessResult]
 	if mp.DefaultOutcome != nil {
 		return mp.DefaultOutcome
 	}
-	return (&Outcomes[sc.AccessResult]{}).Add(1.0, sc.AccessResult{true, sc.Millis(5)})
+	return (&Outcomes[sc.AccessResult]{}).Add(1.0, sc.AccessResult{Success: true, Latency: sc.Millis(5)})
 }
 func NewMockProcessor() *MockProcessor {
 	defaultOutcome := (&Outcomes[sc.AccessResult]{}).
-		Add(0.98, sc.AccessResult{true, sc.Millis(10)}).
-		Add(0.02, sc.AccessResult{false, sc.Millis(5)})
+		Add(0.98, sc.AccessResult{Success: true, Latency: sc.Millis(10)}).
+		Add(0.02, sc.AccessResult{Success: false, Latency: sc.Millis(5)})
 	return &MockProcessor{
 		OutcomeMap:     make(map[uint]*Outcomes[sc.AccessResult]),
 		DefaultOutcome: defaultOutcome,
@@ -87,9 +87,9 @@ func TestBatcher_Init(t *testing.T) {
 func TestBatcher_Submit_Metrics_Policies(t *testing.T) {
 	mockProc := NewMockProcessor()
 	// Setup mock outcomes
-	procOutcomeN8 := (&Outcomes[sc.AccessResult]{}).Add(0.95, sc.AccessResult{true, sc.Millis(50)}).Add(0.05, sc.AccessResult{false, sc.Millis(20)})
+	procOutcomeN8 := (&Outcomes[sc.AccessResult]{}).Add(0.95, sc.AccessResult{Success: true, Latency: sc.Millis(50)}).Add(0.05, sc.AccessResult{Success: false, Latency: sc.Millis(20)})
 	mockProc.OutcomeMap[8] = procOutcomeN8
-	procOutcomeN12 := (&Outcomes[sc.AccessResult]{}).Add(0.93, sc.AccessResult{true, sc.Millis(70)}).Add(0.07, sc.AccessResult{false, sc.Millis(30)})
+	procOutcomeN12 := (&Outcomes[sc.AccessResult]{}).Add(0.93, sc.AccessResult{Success: true, Latency: sc.Millis(70)}).Add(0.07, sc.AccessResult{Success: false, Latency: sc.Millis(30)})
 	mockProc.OutcomeMap[12] = procOutcomeN12
 
 	// --- Test SizeBased ---

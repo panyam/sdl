@@ -26,7 +26,7 @@ var workspaceListCmd = &cobra.Command{
 				return nil
 			}
 
-			fmt.Printf("Workspacees (%d):\n", len(resp.Workspaces))
+			fmt.Printf("Workspaces (%d):\n", len(resp.Workspaces))
 			for _, workspace := range resp.Workspaces {
 				fmt.Printf("  - %s", workspace.Id)
 				if "" != "" {

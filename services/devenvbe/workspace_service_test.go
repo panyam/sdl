@@ -237,3 +237,30 @@ func TestDevEnvWorkspaceServiceGetFlowState(t *testing.T) {
 	assert.Equal(t, "runtime", resp.State.Strategy)
 	assert.NotEmpty(t, resp.State.Rates)
 }
+
+func TestDevEnvWorkspaceServiceSetParameterReportsSuccess(t *testing.T) {
+	svc := newTestService()
+	ctx := context.Background()
+	loadAndUse(t, svc, "system_with_shared_pool.sdl", "SharedPoolTest")
+
+	resp, err := svc.SetParameter(ctx, &protos.SetParameterRequest{Path: "arch.database.pool.Size", NewValue: "10"})
+	require.NoError(t, err)
+	assert.True(t, resp.Success, "a set that applied should report success")
+}
+
+func TestDevEnvWorkspaceServiceAddGeneratorRejectsUnknownTarget(t *testing.T) {
+	svc := newTestService()
+	ctx := context.Background()
+	loadAndUse(t, svc, "system_with_shared_pool.sdl", "SharedPoolTest")
+
+	for _, g := range []*protos.Generator{
+		{Name: "bad_component", Component: "database", Method: "Query", Rate: 1},
+		{Name: "bad_method", Component: "arch.database", Method: "Nope", Rate: 1},
+	} {
+		_, err := svc.AddGenerator(ctx, &protos.AddGeneratorRequest{Generator: g})
+		assert.Error(t, err, g.Name)
+	}
+	list, err := svc.ListGenerators(ctx, &protos.ListGeneratorsRequest{})
+	require.NoError(t, err)
+	assert.Len(t, list.Generators, 1, "only the declared generator should exist")
+}

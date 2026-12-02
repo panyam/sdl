@@ -23,8 +23,14 @@ jobs:
         working-directory: lib/parser
         run: goyacc -o parser.go -p "SDL" grammar.y
 
+      - name: Go vet
+        run: go vet ./...
+
       - name: Go tests
         run: go test ./... -count=1 -timeout 5m
 
       - name: Exercise (simulation loop end to end)
         run: make exercise
+
+      - name: Demo recipes
+        run: make recipes
