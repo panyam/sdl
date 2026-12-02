@@ -34,7 +34,3 @@ require (
 	google.golang.org/genproto/googleapis/rpc v0.0.0-20260414002931-afd174a4e478 // indirect
 	gopkg.in/yaml.v3 v3.0.1 // indirect
 )
-
-replace github.com/panyam/goapplib v0.0.34 => ./locallinks/newstack/goapplib/main
-
-replace github.com/panyam/templar v0.0.32 => ./locallinks/newstack/templar/main
