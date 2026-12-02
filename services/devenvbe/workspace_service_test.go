@@ -5,6 +5,7 @@ import (
 	"path/filepath"
 	goruntime "runtime"
 	"testing"
+	"time"
 
 	protos "github.com/panyam/sdl/gen/go/sdl/v1/models"
 	"github.com/panyam/sdl/lib/loader"
@@ -116,6 +117,46 @@ func TestDevEnvWorkspaceServiceEvaluateFlows(t *testing.T) {
 	require.NoError(t, err)
 	assert.Equal(t, "runtime", resp.Strategy)
 	assert.NotEmpty(t, resp.ComponentRates, "should have flow rates for components")
+}
+
+// TestDevEnvWorkspaceServiceQueryMetrics verifies that a running generator
+// produces metric points that QueryMetrics returns.
+func TestDevEnvWorkspaceServiceQueryMetrics(t *testing.T) {
+	svc := newTestService()
+	ctx := context.Background()
+	loadAndUse(t, svc, "system_with_metrics.sdl", "SimpleAppTest")
+
+	_, err := svc.AddMetric(ctx, &protos.AddMetricRequest{Metric: &protos.Metric{
+		Name:              "fast_count",
+		Component:         "app.server",
+		Methods:           []string{"HandleRequest"},
+		MetricType:        "count",
+		Aggregation:       "sum",
+		AggregationWindow: 1,
+		Enabled:           true,
+	}})
+	require.NoError(t, err)
+
+	_, err = svc.StartAllGenerators(ctx, &protos.StartAllGeneratorsRequest{})
+	require.NoError(t, err)
+	defer svc.StopAllGenerators(ctx, &protos.StopAllGeneratorsRequest{})
+
+	start := time.Now().Add(-time.Minute)
+	var resp *protos.QueryMetricsResponse
+	require.Eventually(t, func() bool {
+		resp, err = svc.QueryMetrics(ctx, &protos.QueryMetricsRequest{
+			MetricName: "fast_count",
+			StartTime:  float64(start.Unix()),
+			EndTime:    float64(time.Now().Add(time.Minute).Unix()),
+			Limit:      100,
+		})
+		return err == nil && len(resp.Points) > 0
+	}, 5*time.Second, 200*time.Millisecond, "expected metric points after generator traffic")
+
+	for _, p := range resp.Points {
+		assert.GreaterOrEqual(t, p.Timestamp, float64(start.Unix()))
+		assert.Greater(t, p.Value, 0.0, "each window should count some requests")
+	}
 }
 
 // TestDevEnvWorkspaceServiceGetDiagram verifies that GetSystemDiagram returns
