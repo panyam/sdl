@@ -15,6 +15,11 @@ LDFLAGS := -X 'github.com/panyam/sdl/cmd/sdl/commands.Version=$(VERSION)' \
 run:
 	 go run cmd/sdl/main.go serve
 
+# End-to-end check of the simulation loop (#58)
+.PHONY: exercise
+exercise:
+	./scripts/exercise.sh
+
 # Build targets
 binary:
 	go build -ldflags "$(LDFLAGS)" -o ${GOBIN}/sdl ./cmd/sdl/main.go
