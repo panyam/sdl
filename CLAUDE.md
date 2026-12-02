@@ -73,6 +73,7 @@ system Twitter(arch TwitterArch) {
 - `make run` - To start the server (go run cmd/sdl/main.go serve)
 - `make webtest` - Run web unit tests (vitest)
 - `make exercise` - End-to-end check of the simulation loop (`scripts/exercise.sh`: serve, load Uber MVP, drive traffic, check metrics and that utilization rises)
+- `make recipes` - Run every demo recipe non-interactively against a fresh server (`scripts/check-recipes.sh`)
 - `make wasmbin` - Build WASM binaries
 - `templar get` - Fetch vendored template dependencies (run from web/templates/)
 
@@ -83,7 +84,7 @@ system Twitter(arch TwitterArch) {
 - **Asset cache busting**: Vite generates `.vite/manifest.json` in dist/. The Go server reads it at startup and provides `viteJS`/`viteCSS` template functions. No post-build script needed — templates use `{{ viteJS "index.html" }}` and `{{ viteCSS "index.html" }}`.
 - **Tailwind content paths**: `web/tailwind.config.js` must scan `./templates/**/*.html` (not `../templates/`). Wrong paths cause Tailwind to purge all utility classes used in Go templates.
 - **Test directory**: Tests live in `web/src/.__tests__/` (with dot prefix). Vitest config must reference `.__tests__` not `__tests__`.
-- **CI**: `.github/workflows/go-tests.yml` runs `go test ./...` and `make exercise` on every PR, any base (#74). Keep both green.
+- **CI**: `.github/workflows/go-tests.yml` runs `go vet ./...`, `go test ./...`, `make exercise` and `make recipes` on every PR, any base (#74). Keep them green.
 
 ## CLI Gotchas
 
@@ -120,5 +121,5 @@ system Twitter(arch TwitterArch) {
 ## Conference Demos
 
 - Uber architecture evolution: `examples/uber/{mvp,intermediate,modern}.{sdl,recipe}`
-- Recipes still call the removed `sdl canvas` commands (#62)
+- Recipes run from the repo root; side by side needs one `sdl serve` per stage (see `examples/uber/README.md`)
 - Three terminals + three browser tabs for side-by-side comparison
