@@ -202,9 +202,8 @@ Canvas remains for server-mode gRPC paths. It implements `SimulationContext` and
 - **Security Constraints**: Single-file SDL approach with only @stdlib imports allowed
 
 ### @stdlib Import Support
-- **Memory Filesystem**: Loads stdlib files from `examples/stdlib/` into memory
-- **Prefix Handling**: Custom resolver that strips `@stdlib/` prefix for file lookups
-- **Path Resolution**: Robust path finding for different runtime environments
+- **Embedded**: the stdlib lives in `lib/stdlib/` and is compiled into every binary (#35)
+- **Loader-native**: `loader.NewLoader` resolves `@stdlib/` itself, so no caller mounts it. `Loader.MountPrefix` overrides it
 - **Complete Integration**: Works seamlessly with existing SDL compilation pipeline
 
 ### Current Status

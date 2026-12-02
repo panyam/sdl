@@ -5,7 +5,6 @@ import (
 	"log/slog"
 	"net/http"
 	"os"
-	"path/filepath"
 	"time"
 
 	goal "github.com/panyam/goapplib"
@@ -51,14 +50,9 @@ Example:
   sdl gen start load1
 `,
 	Run: func(cmd *cobra.Command, args []string) {
-		// Create filesystem with @stdlib/ mounted and local filesystem as fallback
+		// The loader resolves @stdlib/ itself; everything else comes from the local filesystem
 		cfs := loader.NewCompositeFS()
 		cfs.SetFallback(loader.NewLocalFS("")) // handles relative and absolute paths
-		stdlibPath := findStdlibPath()
-		if stdlibPath != "" {
-			cfs.Mount("@stdlib/", loader.NewLocalFS(stdlibPath))
-			log.Printf("Mounted @stdlib/ from %s", stdlibPath)
-		}
 		fsResolver := loader.NewFileSystemResolver(cfs)
 		wsSvc := devenvbe.NewWorkspaceService(fsResolver)
 
@@ -98,22 +92,6 @@ Example:
 		}
 		slog.Info("Server stopped")
 	},
-}
-
-// findStdlibPath looks for the stdlib directory in common locations.
-func findStdlibPath() string {
-	candidates := []string{
-		"cmd/wasm/stdlib",    // running from project root
-		"../cmd/wasm/stdlib", // running from cmd/sdl
-		"stdlib",             // running from cmd/wasm
-	}
-	for _, path := range candidates {
-		if info, err := os.Stat(path); err == nil && info.IsDir() {
-			abs, _ := filepath.Abs(path)
-			return abs
-		}
-	}
-	return ""
 }
 
 func init() {

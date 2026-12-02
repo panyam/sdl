@@ -1,7 +1,7 @@
 // Netflix-style video streaming service
 // This scenario demonstrates capacity modeling, caching, and load balancing
 
-import ResourcePool, delay from "../common.sdl"
+import ResourcePool, delay from "@stdlib/common.sdl"
 
 // Content Delivery Network with geographic distribution
 component CDN {

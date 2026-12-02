@@ -2,6 +2,7 @@ package commands
 
 import (
 	"fmt"
+	"os"
 
 	// Assuming parser is in decl
 	"github.com/panyam/sdl/lib/loader"
@@ -17,7 +18,9 @@ correctness and basic semantic validity. It does not run any simulations.`,
 	Run: func(cmd *cobra.Command, args []string) {
 		fmt.Println("Validating DSL files:")
 		sdlLoader := loader.NewLoader(nil, nil, 10) // Max depth 10
-		sdlLoader.LoadFilesAndValidate(args...)
+		if !sdlLoader.LoadFilesAndValidate(args...) {
+			os.Exit(1)
+		}
 	},
 }
 

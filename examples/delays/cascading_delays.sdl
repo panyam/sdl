@@ -1,7 +1,7 @@
 // Example: Cascading delays and timeout propagation
 // Shows how delays in one component affect the entire chain
 
-import delay from "../common.sdl"
+import delay from "@stdlib/common.sdl"
 
 // Frontend API gateway
 component APIGateway {
@@ -62,7 +62,7 @@ component Database {
 }
 
 // Fast cache (from common.sdl already has timing)
-import Cache from "../common.sdl"
+import Cache from "@stdlib/common.sdl"
 
 // System wiring
 component CascadingDelayDemoArch {

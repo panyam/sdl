@@ -1,6 +1,6 @@
 
-import HashIndex from "../common.sdl" ;
-import BTreeIndex from "../common.sdl" ;
+import HashIndex from "@stdlib/common.sdl" ;
+import BTreeIndex from "@stdlib/common.sdl" ;
 
 enum DBResult { FOUND, NOT_FOUND, INTERNAL_ERROR }
 enum DuplicateCheck { FOUND, NOTFOUND, ERROR }

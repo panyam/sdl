@@ -1,6 +1,6 @@
 
 
-import WaitAll, WaitAny, HttpStatusCode, delay, log from "../common.sdl"
+import WaitAll, WaitAny, HttpStatusCode, delay, log from "@stdlib/common.sdl"
 import Database from "./dbs.sdl"
 
 component TwitterArch {
