@@ -83,7 +83,7 @@ func (bmi *BitmapIndex) Find() *Outcomes[sc.AccessResult] {
 	numOps := 3
 	bitwiseOpDurationOutcomes := (&Outcomes[Duration]{}).Add(100, cpuCostPerOp*float64(numOps))
 	bitwiseOpCost := sc.Map(bitwiseOpDurationOutcomes, func(d Duration) sc.AccessResult {
-		return sc.AccessResult{true, d}
+		return sc.AccessResult{Success: true, Latency: d}
 	})
 
 	// 3. Cost to process resulting bitmap based on selectivity
@@ -100,7 +100,7 @@ func (bmi *BitmapIndex) Find() *Outcomes[sc.AccessResult] {
 	// resultProcessingDurationOutcomes.And = func(a,b Duration) Duration { return a+b }
 	// Now sc.Map the total duration Outcomes to sc.AccessResult Outcomes
 	resultProcessingCost := sc.Map(resultProcessingDurationOutcomes, func(totalProcTime Duration) sc.AccessResult {
-		return sc.AccessResult{true, totalProcTime}
+		return sc.AccessResult{Success: true, Latency: totalProcTime}
 	})
 
 	// 4. Combine costs sequentially: Load -> Bitwise Ops -> Result Processing
@@ -132,7 +132,7 @@ func (bmi *BitmapIndex) modifyBitmapCost() *Outcomes[sc.AccessResult] {
 	})
 	// modifyCpuDurationOutcomes.And = func(a,b Duration) Duration { return a+b } // If needed
 	modifyCpuCost := sc.Map(modifyCpuDurationOutcomes, func(d Duration) sc.AccessResult {
-		return sc.AccessResult{true, d}
+		return sc.AccessResult{Success: true, Latency: d}
 	})
 
 	// 3. Cost to write back modified bitmap(s) - assume 1 write typically

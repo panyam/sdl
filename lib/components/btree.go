@@ -80,7 +80,7 @@ func (bt *BTreeIndex) Range() *Outcomes[sc.AccessResult] {
 	// Let's model it as reading 5 pages.
 	numPagesToRead := 5
 	currentCost := &Outcomes[sc.AccessResult]{And: sc.AndAccessResults}
-	currentCost.Add(1.0, sc.AccessResult{true, 0})
+	currentCost.Add(1.0, sc.AccessResult{Success: true, Latency: 0})
 
 	for i := 0; i < numPagesToRead; i++ {
 		currentCost = sc.And(currentCost, bt.Disk.Read(), sc.AndAccessResults)
@@ -103,12 +103,12 @@ func (bt *BTreeIndex) Find() *Outcomes[sc.AccessResult] {
 	} // Min 1 comparison
 	nodeSearchCpuCost := sc.Map(&bt.RecordProcessingTime, func(p Duration) sc.AccessResult {
 		// Assume search within node always succeeds in finding path/record
-		return sc.AccessResult{true, p * log2Fanout}
+		return sc.AccessResult{Success: true, Latency: p * log2Fanout}
 	})
 
 	// Start with zero cost outcome
 	currentTotalCost := &Outcomes[sc.AccessResult]{And: sc.AndAccessResults}
-	currentTotalCost.Add(1.0, sc.AccessResult{true, 0}) // Initial state: success, zero latency
+	currentTotalCost.Add(1.0, sc.AccessResult{Success: true, Latency: 0}) // Initial state: success, zero latency
 
 	// Traverse levels: For each level (including root and leaf), read page + search node
 	for i := 0; i < height; i++ {
@@ -151,7 +151,7 @@ func (bt *BTreeIndex) Insert() *Outcomes[sc.AccessResult] {
 
 	// 2. Modify leaf node (CPU)
 	modifyLeafCpuCost := sc.Map(&bt.RecordProcessingTime, func(p Duration) sc.AccessResult {
-		return sc.AccessResult{true, p}
+		return sc.AccessResult{Success: true, Latency: p}
 	})
 
 	// 3. Write the modified leaf node back to disk
@@ -202,7 +202,7 @@ func (bt *BTreeIndex) Delete() *Outcomes[sc.AccessResult] {
 
 	// 2. Modify leaf node (CPU)
 	modifyLeafCpuCost := sc.Map(&bt.RecordProcessingTime, func(p Duration) sc.AccessResult {
-		return sc.AccessResult{true, p}
+		return sc.AccessResult{Success: true, Latency: p}
 	})
 
 	// 3. Write the modified leaf node back to disk

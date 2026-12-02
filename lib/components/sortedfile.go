@@ -83,7 +83,7 @@ func (h *SortedFile) Find() (out *Outcomes[sc.AccessResult]) {
 		// Read the page
 		successes, failures := out.If(sc.AccessResult.IsSuccess,
 			sc.And(h.Disk.Read(), &h.RecordProcessingTime, func(a sc.AccessResult, latency Duration) sc.AccessResult {
-				return sc.AccessResult{a.Success, a.Latency + (log2R * latency)}
+				return sc.AccessResult{Success: a.Success, Latency: a.Latency + (log2R * latency)}
 			}),
 			nil,
 			sc.AndAccessResults).Split(sc.AccessResult.IsSuccess)

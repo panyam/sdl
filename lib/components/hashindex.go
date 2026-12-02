@@ -135,7 +135,7 @@ func (h *HashIndex) resizeProbability() float64 {
 func (h *HashIndex) Find() *Outcomes[sc.AccessResult] {
 	// 1. Hash calculation (CPU)
 	hashCpuCost := sc.Map(&h.RecordProcessingTime, func(p Duration) sc.AccessResult {
-		return sc.AccessResult{true, p * 0.5} // Assume hashing is faster than general processing
+		return sc.AccessResult{Success: true, Latency: p * 0.5} // Assume hashing is faster than general processing
 	})
 
 	// 2. Read primary bucket page
@@ -199,7 +199,7 @@ func (h *HashIndex) Insert() *Outcomes[sc.AccessResult] {
 	findTotalReadCost := h.Find() // Or recalculate parts if needed
 
 	// ... (ModifyCPU and WriteCost as before) ...
-	modifyCpuCost := sc.Map(&h.RecordProcessingTime, func(p Duration) sc.AccessResult { return sc.AccessResult{true, p} })
+	modifyCpuCost := sc.Map(&h.RecordProcessingTime, func(p Duration) sc.AccessResult { return sc.AccessResult{Success: true, Latency: p} })
 	writeCost := h.Disk.Write()
 
 	// --- Cost of potential resize operation ---
@@ -263,7 +263,7 @@ func (h *HashIndex) Delete() *Outcomes[sc.AccessResult] {
 
 	// 2. Modify page/slot (CPU cost)
 	modifyCpuCost := sc.Map(&h.RecordProcessingTime, func(p Duration) sc.AccessResult {
-		return sc.AccessResult{true, p}
+		return sc.AccessResult{Success: true, Latency: p}
 	})
 
 	// 3. Write data to the page

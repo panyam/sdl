@@ -18,33 +18,33 @@ var (
 func init() {
 	// --- SSD Profile ---
 	ssdReadOutcomes = (&Outcomes[sc.AccessResult]{And: sc.AndAccessResults}).
-		Add(0.95, sc.AccessResult{true, Micros(100)}). // 95% very fast read (0.1 ms)
-		Add(0.04, sc.AccessResult{true, Micros(500)}). // 4% slightly slower (0.5 ms)
-		Add(0.008, sc.AccessResult{true, Millis(2)}).  // 0.8% slower (2 ms)
-		Add(0.001, sc.AccessResult{false, Millis(1)}). // 0.1% fast failure
-		Add(0.001, sc.AccessResult{false, Millis(5)})  // 0.1% slower failure
+		Add(0.95, sc.AccessResult{Success: true, Latency: Micros(100)}). // 95% very fast read (0.1 ms)
+		Add(0.04, sc.AccessResult{Success: true, Latency: Micros(500)}). // 4% slightly slower (0.5 ms)
+		Add(0.008, sc.AccessResult{Success: true, Latency: Millis(2)}).  // 0.8% slower (2 ms)
+		Add(0.001, sc.AccessResult{Success: false, Latency: Millis(1)}). // 0.1% fast failure
+		Add(0.001, sc.AccessResult{Success: false, Latency: Millis(5)})  // 0.1% slower failure
 
 	ssdWriteOutcomes = (&Outcomes[sc.AccessResult]{And: sc.AndAccessResults}).
-		Add(0.96, sc.AccessResult{true, Micros(150)}). // 96% very fast write (0.15 ms)
-		Add(0.03, sc.AccessResult{true, Micros(800)}). // 3% slower (0.8 ms)
-		Add(0.008, sc.AccessResult{true, Millis(5)}).  // 0.8% much slower (5 ms)
-		Add(0.001, sc.AccessResult{false, Millis(1)}). // 0.1% fast failure
-		Add(0.001, sc.AccessResult{false, Millis(10)}) // 0.1% slower failure
+		Add(0.96, sc.AccessResult{Success: true, Latency: Micros(150)}). // 96% very fast write (0.15 ms)
+		Add(0.03, sc.AccessResult{Success: true, Latency: Micros(800)}). // 3% slower (0.8 ms)
+		Add(0.008, sc.AccessResult{Success: true, Latency: Millis(5)}).  // 0.8% much slower (5 ms)
+		Add(0.001, sc.AccessResult{Success: false, Latency: Millis(1)}). // 0.1% fast failure
+		Add(0.001, sc.AccessResult{Success: false, Latency: Millis(10)}) // 0.1% slower failure
 
 	// --- HDD Profile ---
 	hddReadOutcomes = (&Outcomes[sc.AccessResult]{And: sc.AndAccessResults}).
-		Add(0.85, sc.AccessResult{true, Millis(5)}).    // 85% typical read (5 ms - seek + transfer)
-		Add(0.10, sc.AccessResult{true, Millis(15)}).   // 10% slower seek/contention (15 ms)
-		Add(0.04, sc.AccessResult{true, Millis(100)}).  // 4% very slow (100 ms)
-		Add(0.005, sc.AccessResult{false, Millis(10)}). // 0.5% read failure
-		Add(0.005, sc.AccessResult{false, Millis(50)})  // 0.5% slower failure
+		Add(0.85, sc.AccessResult{Success: true, Latency: Millis(5)}).    // 85% typical read (5 ms - seek + transfer)
+		Add(0.10, sc.AccessResult{Success: true, Latency: Millis(15)}).   // 10% slower seek/contention (15 ms)
+		Add(0.04, sc.AccessResult{Success: true, Latency: Millis(100)}).  // 4% very slow (100 ms)
+		Add(0.005, sc.AccessResult{Success: false, Latency: Millis(10)}). // 0.5% read failure
+		Add(0.005, sc.AccessResult{Success: false, Latency: Millis(50)})  // 0.5% slower failure
 
 	hddWriteOutcomes = (&Outcomes[sc.AccessResult]{And: sc.AndAccessResults}).
-		Add(0.88, sc.AccessResult{true, Millis(8)}).    // 88% typical write (8 ms)
-		Add(0.08, sc.AccessResult{true, Millis(25)}).   // 8% slower write (25 ms)
-		Add(0.03, sc.AccessResult{true, Millis(150)}).  // 3% very slow (150 ms)
-		Add(0.005, sc.AccessResult{false, Millis(10)}). // 0.5% write failure
-		Add(0.005, sc.AccessResult{false, Millis(50)})  // 0.5% slower failure
+		Add(0.88, sc.AccessResult{Success: true, Latency: Millis(8)}).    // 88% typical write (8 ms)
+		Add(0.08, sc.AccessResult{Success: true, Latency: Millis(25)}).   // 8% slower write (25 ms)
+		Add(0.03, sc.AccessResult{Success: true, Latency: Millis(150)}).  // 3% very slow (150 ms)
+		Add(0.005, sc.AccessResult{Success: false, Latency: Millis(10)}). // 0.5% write failure
+		Add(0.005, sc.AccessResult{Success: false, Latency: Millis(50)})  // 0.5% slower failure
 }
 
 // Disk represents a storage device component
