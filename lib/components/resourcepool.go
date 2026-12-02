@@ -7,6 +7,10 @@ import (
 	"github.com/panyam/sdl/lib/core"
 )
 
+// DefaultAcquireTimeout is the acquire timeout of a pool that doesn't set one (seconds).
+// It matches common database connection pool defaults.
+const DefaultAcquireTimeout = 30.0
+
 // factorial calculates n!
 // A helper needed for the M/M/c queuing formulas.
 func factorial(n uint) float64 {
@@ -42,6 +46,11 @@ type ResourcePool struct {
 	ArrivalRate float64 // λ: Average rate requests for this pool arrive (items/sec)
 	AvgHoldTime float64 // Ts: Average time resource is held once acquired (seconds/item)
 
+	// AcquireTimeout is how long a caller waits for a resource before giving up (seconds).
+	// Waits longer than this fail at the timeout, and an overloaded pool fails every
+	// acquire at the timeout. Zero or less means DefaultAcquireTimeout (#72).
+	AcquireTimeout float64
+
 	// --- Computed Metrics (for observability) ---
 	lastUtilization float64 // Last calculated utilization (ρ)
 }
@@ -60,6 +69,9 @@ func (rp *ResourcePool) Init() {
 	}
 	if rp.AvgHoldTime == 0 {
 		rp.AvgHoldTime = 1e-9
+	}
+	if rp.AcquireTimeout == 0 {
+		rp.AcquireTimeout = DefaultAcquireTimeout
 	}
 
 	// Step 3: No derived values to calculate (computed dynamically in methods)
@@ -120,17 +132,20 @@ func (rp *ResourcePool) calculateMMCMetrics() (bool, float64) {
 // the component's current ArrivalRate and AvgHoldTime parameters.
 //
 // Returns Outcomes[AccessResult]:
-//   - Success=true with queuing delay if the pool is stable (utilization < 1).
-//   - Success=false with high latency if the pool is unstable (utilization >= 1).
+//   - Success=true with queuing delay for waits up to AcquireTimeout.
+//   - Success=false with Latency=AcquireTimeout for waits beyond it.
+//   - Success=false with Latency=AcquireTimeout if the pool is unstable (utilization >= 1).
+//
+// No outcome's latency exceeds AcquireTimeout.
 func (rp *ResourcePool) Acquire() *core.Outcomes[core.AccessResult] {
 	// Use the extracted calculation method
 	isStable, avgWaitTimeQ := rp.calculateMMCMetrics()
+	timeout := rp.acquireTimeout()
 
 	outcomes := &core.Outcomes[core.AccessResult]{}
 
-	// If unstable (rho >= 1), return failure with high latency
-	if !isStable || avgWaitTimeQ > 3600.0*24 {
-		outcomes.Add(1.0, core.AccessResult{Success: false, Latency: 3600.0 * 24}) // 1 day timeout
+	if !isStable {
+		outcomes.Add(1.0, core.AccessResult{Success: false, Latency: timeout})
 		return outcomes
 	}
 
@@ -161,10 +176,21 @@ func (rp *ResourcePool) Acquire() *core.Outcomes[core.AccessResult] {
 			if waitTime < 0 {
 				waitTime = 0
 			}
-			outcomes.Add(bucketWeights[i]*totalProb, core.AccessResult{Success: true, Latency: waitTime})
+			if waitTime > timeout {
+				outcomes.Add(bucketWeights[i]*totalProb, core.AccessResult{Success: false, Latency: timeout})
+			} else {
+				outcomes.Add(bucketWeights[i]*totalProb, core.AccessResult{Success: true, Latency: waitTime})
+			}
 		}
 	}
 	return outcomes
+}
+
+func (rp *ResourcePool) acquireTimeout() float64 {
+	if rp.AcquireTimeout <= 0 {
+		return DefaultAcquireTimeout
+	}
+	return rp.AcquireTimeout
 }
 
 // SetArrivalRate sets the arrival rate for a specific method.
