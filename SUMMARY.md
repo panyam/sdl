@@ -58,7 +58,7 @@ The WASM pipeline uses DevEnv directly:
 - `DevEnvPresenter` (services/, WASM-tagged) implements `CanvasViewPresenterServer`, delegates to DevEnv
 - `BrowserDevEnvPage` (cmd/wasm/browser.go) implements `DevEnvPageHandler`, forwards to browser via `DevEnvPageClient`
 - `WorkspaceViewerPageBase` (web/src/) implements `DevEnvPageMethods` with CRUD-by-name for generators/metrics
-- Old `CanvasViewPresenter` and `SingletonCanvasService` moved to attic
+- Old `CanvasViewPresenter` and `SingletonCanvasService` removed (#83)
 
 ### CLI migration (#40, in progress)
 - CLI will use `WorkspaceRuntime` interface — local (devenvbe) or remote (connectclient)
@@ -241,8 +241,7 @@ All Go test packages pass (`go test ./...`). Fixes applied:
 - Distribution edge case: preserved failureRate when no percentile points given
 - SystemDetailTool tests: updated SDL to use component/system unification syntax
 - Recipe test: fixed hardcoded absolute path to use runtime.Caller-based resolution
-- Broken attic/WASM test files tagged with `//go:build ignore`
-- Stale import paths fixed (`tools/systemdetail` → `web/attic/systemdetail`)
+- Broken WASM test files tagged with `//go:build ignore`
 
 ## Known Limitations
 - Only supports latency and count metrics (no utilization/throughput)

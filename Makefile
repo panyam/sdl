@@ -152,17 +152,6 @@ reload: buf
 dash:
 	cd web && pnpm i && pnpm build
 
-# Development workflow: build and test dashboard
-dev-test: binary
-	cd web && ./dev-test.sh
-
-# Quick development validation
-dev-quick: binary
-	cd web && npm run dev-quick
-
-dev-screenshot: binary
-	cd web && npm run dev-screenshot
-
 test:
 	go test ./...
 

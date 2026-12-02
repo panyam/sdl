@@ -2,7 +2,7 @@
  * Phase 1 Verification Tests: Clean Foundation
  *
  * These tests verify that the dead code cleanup from Phase 1 was done correctly:
- * - Dead code files have been moved to attic (not importable from active code)
+ * - Dead code files are gone from active code
  * - Active code has no stale imports referencing moved files
  * - The main entry point (main.ts) only references active page types
  * - DockView theme class is applied to the container
@@ -52,24 +52,12 @@ describe('Phase 1: Dead Code Cleanup', () => {
   ];
 
   /**
-   * Verifies that dead code files have been moved to the attic directory
-   * and no longer exist in the active source tree.
+   * Verifies that dead code files no longer exist in the active source tree.
    */
-  it('should have moved dead code files to attic', () => {
+  it('should not have dead code files in src', () => {
     for (const mod of DEAD_MODULES) {
       const activePath = path.join(SRC_DIR, `${mod}.ts`);
       expect(fs.existsSync(activePath), `${mod}.ts should not exist in active src/`).toBe(false);
-    }
-  });
-
-  /**
-   * Verifies that dead code files exist in the attic directory,
-   * confirming they were moved rather than deleted.
-   */
-  it('should have dead code files preserved in attic', () => {
-    for (const mod of DEAD_MODULES) {
-      const atticPath = path.join(WEB_DIR, 'attic', 'src', `${mod}.ts`);
-      expect(fs.existsSync(atticPath), `${mod}.ts should exist in attic/src/`).toBe(true);
     }
   });
 
@@ -132,7 +120,7 @@ describe('Phase 1: DockView Theme', () => {
   /**
    * Verifies that the WorkspaceViewerPageDockView applies a dockview theme class
    * to the container element. Without this, dockview panels render unstyled.
-   * Reference: system-details-page.ts (now in attic) had this correctly.
+   * Reference: system-details-page.ts (since removed) had this correctly.
    */
   it('should apply dockview theme class in WorkspaceViewerPageDockView', () => {
     const dockviewPath = path.join(SRC_DIR, 'pages/WorkspaceViewerPage/WorkspaceViewerPageDockView.ts');
@@ -174,15 +162,11 @@ describe('Phase 1: Template Integrity', () => {
   });
 
   /**
-   * Verifies that SystemDetailsPage.html has been moved to attic.
-   * This template is no longer served — the unified workspace page
-   * replaces it.
+   * Verifies that SystemDetailsPage.html is gone. This template is no
+   * longer served — the unified workspace page replaces it.
    */
-  it('should have SystemDetailsPage.html in attic', () => {
+  it('should not have SystemDetailsPage.html in templates', () => {
     const activePath = path.join(WEB_DIR, 'templates/systems/SystemDetailsPage.html');
-    const atticPath = path.join(WEB_DIR, 'attic/templates/systems/SystemDetailsPage.html');
-
     expect(fs.existsSync(activePath)).toBe(false);
-    expect(fs.existsSync(atticPath)).toBe(true);
   });
 });
