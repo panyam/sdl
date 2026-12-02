@@ -5,7 +5,7 @@ import grpc
 from sdl.v1.models import filesystem_pb2 as sdl_dot_v1_dot_models_dot_filesystem__pb2
 
 
-class FilesystemServiceStub(object):
+class FilesystemServiceStub:
     """Service for filesystem operations
     """
 
@@ -52,7 +52,7 @@ class FilesystemServiceStub(object):
                 _registered_method=True)
 
 
-class FilesystemServiceServicer(object):
+class FilesystemServiceServicer:
     """Service for filesystem operations
     """
 
@@ -151,7 +151,7 @@ def add_FilesystemServiceServicer_to_server(servicer, server):
 
 
  # This class is part of an EXPERIMENTAL API.
-class FilesystemService(object):
+class FilesystemService:
     """Service for filesystem operations
     """
 

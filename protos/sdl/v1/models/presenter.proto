@@ -109,3 +109,24 @@ message DiagramComponentHoveredResponse {
   bool success = 1;
 }
 
+
+// ============================================================================
+// Metric Data Messages
+// ============================================================================
+
+// GetMetricPointsRequest asks for a metric's aggregated points newer than a cursor.
+// The page passes the last timestamp it has seen as `after`, so each poll returns
+// only new points. Timestamps are compared at millisecond precision.
+message GetMetricPointsRequest {
+  string workspace_id = 1;
+  string metric_name = 2;
+  // Unix seconds, exclusive. Zero returns the newest points.
+  double after = 3;
+  // Most points to return, newest kept. Zero means 300.
+  int32 limit = 4;
+}
+
+message GetMetricPointsResponse {
+  // Oldest first.
+  repeated MetricPoint points = 1;
+}

@@ -83,6 +83,9 @@ const (
 	// WorkspacePresenterDeleteMetricProcedure is the fully-qualified name of the WorkspacePresenter's
 	// DeleteMetric RPC.
 	WorkspacePresenterDeleteMetricProcedure = "/sdl.v1.WorkspacePresenter/DeleteMetric"
+	// WorkspacePresenterGetMetricPointsProcedure is the fully-qualified name of the
+	// WorkspacePresenter's GetMetricPoints RPC.
+	WorkspacePresenterGetMetricPointsProcedure = "/sdl.v1.WorkspacePresenter/GetMetricPoints"
 	// WorkspacePresenterSetParameterProcedure is the fully-qualified name of the WorkspacePresenter's
 	// SetParameter RPC.
 	WorkspacePresenterSetParameterProcedure = "/sdl.v1.WorkspacePresenter/SetParameter"
@@ -198,6 +201,8 @@ type WorkspacePresenterClient interface {
 	AddMetric(context.Context, *connect.Request[models.AddMetricRequest]) (*connect.Response[models.AddMetricResponse], error)
 	// Called when user removes a metric
 	DeleteMetric(context.Context, *connect.Request[models.DeleteMetricRequest]) (*connect.Response[models.DeleteMetricResponse], error)
+	// Called by the page to poll a metric's new points for its chart
+	GetMetricPoints(context.Context, *connect.Request[models.GetMetricPointsRequest]) (*connect.Response[models.GetMetricPointsResponse], error)
 	// Called when user changes a component parameter
 	SetParameter(context.Context, *connect.Request[models.SetParameterRequest]) (*connect.Response[models.SetParameterResponse], error)
 	// Called when user wants to evaluate flows
@@ -303,6 +308,12 @@ func NewWorkspacePresenterClient(httpClient connect.HTTPClient, baseURL string, 
 			connect.WithSchema(workspacePresenterMethods.ByName("DeleteMetric")),
 			connect.WithClientOptions(opts...),
 		),
+		getMetricPoints: connect.NewClient[models.GetMetricPointsRequest, models.GetMetricPointsResponse](
+			httpClient,
+			baseURL+WorkspacePresenterGetMetricPointsProcedure,
+			connect.WithSchema(workspacePresenterMethods.ByName("GetMetricPoints")),
+			connect.WithClientOptions(opts...),
+		),
 		setParameter: connect.NewClient[models.SetParameterRequest, models.SetParameterResponse](
 			httpClient,
 			baseURL+WorkspacePresenterSetParameterProcedure,
@@ -346,6 +357,7 @@ type workspacePresenterClient struct {
 	stopAllGenerators       *connect.Client[models.StopAllGeneratorsRequest, models.StopAllGeneratorsResponse]
 	addMetric               *connect.Client[models.AddMetricRequest, models.AddMetricResponse]
 	deleteMetric            *connect.Client[models.DeleteMetricRequest, models.DeleteMetricResponse]
+	getMetricPoints         *connect.Client[models.GetMetricPointsRequest, models.GetMetricPointsResponse]
 	setParameter            *connect.Client[models.SetParameterRequest, models.SetParameterResponse]
 	evaluateFlows           *connect.Client[models.EvaluateFlowsRequest, models.EvaluateFlowsResponse]
 	diagramComponentClicked *connect.Client[models.DiagramComponentClickedRequest, models.DiagramComponentClickedResponse]
@@ -422,6 +434,11 @@ func (c *workspacePresenterClient) DeleteMetric(ctx context.Context, req *connec
 	return c.deleteMetric.CallUnary(ctx, req)
 }
 
+// GetMetricPoints calls sdl.v1.WorkspacePresenter.GetMetricPoints.
+func (c *workspacePresenterClient) GetMetricPoints(ctx context.Context, req *connect.Request[models.GetMetricPointsRequest]) (*connect.Response[models.GetMetricPointsResponse], error) {
+	return c.getMetricPoints.CallUnary(ctx, req)
+}
+
 // SetParameter calls sdl.v1.WorkspacePresenter.SetParameter.
 func (c *workspacePresenterClient) SetParameter(ctx context.Context, req *connect.Request[models.SetParameterRequest]) (*connect.Response[models.SetParameterResponse], error) {
 	return c.setParameter.CallUnary(ctx, req)
@@ -472,6 +489,8 @@ type WorkspacePresenterHandler interface {
 	AddMetric(context.Context, *connect.Request[models.AddMetricRequest]) (*connect.Response[models.AddMetricResponse], error)
 	// Called when user removes a metric
 	DeleteMetric(context.Context, *connect.Request[models.DeleteMetricRequest]) (*connect.Response[models.DeleteMetricResponse], error)
+	// Called by the page to poll a metric's new points for its chart
+	GetMetricPoints(context.Context, *connect.Request[models.GetMetricPointsRequest]) (*connect.Response[models.GetMetricPointsResponse], error)
 	// Called when user changes a component parameter
 	SetParameter(context.Context, *connect.Request[models.SetParameterRequest]) (*connect.Response[models.SetParameterResponse], error)
 	// Called when user wants to evaluate flows
@@ -573,6 +592,12 @@ func NewWorkspacePresenterHandler(svc WorkspacePresenterHandler, opts ...connect
 		connect.WithSchema(workspacePresenterMethods.ByName("DeleteMetric")),
 		connect.WithHandlerOptions(opts...),
 	)
+	workspacePresenterGetMetricPointsHandler := connect.NewUnaryHandler(
+		WorkspacePresenterGetMetricPointsProcedure,
+		svc.GetMetricPoints,
+		connect.WithSchema(workspacePresenterMethods.ByName("GetMetricPoints")),
+		connect.WithHandlerOptions(opts...),
+	)
 	workspacePresenterSetParameterHandler := connect.NewUnaryHandler(
 		WorkspacePresenterSetParameterProcedure,
 		svc.SetParameter,
@@ -627,6 +652,8 @@ func NewWorkspacePresenterHandler(svc WorkspacePresenterHandler, opts ...connect
 			workspacePresenterAddMetricHandler.ServeHTTP(w, r)
 		case WorkspacePresenterDeleteMetricProcedure:
 			workspacePresenterDeleteMetricHandler.ServeHTTP(w, r)
+		case WorkspacePresenterGetMetricPointsProcedure:
+			workspacePresenterGetMetricPointsHandler.ServeHTTP(w, r)
 		case WorkspacePresenterSetParameterProcedure:
 			workspacePresenterSetParameterHandler.ServeHTTP(w, r)
 		case WorkspacePresenterEvaluateFlowsProcedure:
@@ -698,6 +725,10 @@ func (UnimplementedWorkspacePresenterHandler) AddMetric(context.Context, *connec
 
 func (UnimplementedWorkspacePresenterHandler) DeleteMetric(context.Context, *connect.Request[models.DeleteMetricRequest]) (*connect.Response[models.DeleteMetricResponse], error) {
 	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("sdl.v1.WorkspacePresenter.DeleteMetric is not implemented"))
+}
+
+func (UnimplementedWorkspacePresenterHandler) GetMetricPoints(context.Context, *connect.Request[models.GetMetricPointsRequest]) (*connect.Response[models.GetMetricPointsResponse], error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("sdl.v1.WorkspacePresenter.GetMetricPoints is not implemented"))
 }
 
 func (UnimplementedWorkspacePresenterHandler) SetParameter(context.Context, *connect.Request[models.SetParameterRequest]) (*connect.Response[models.SetParameterResponse], error) {

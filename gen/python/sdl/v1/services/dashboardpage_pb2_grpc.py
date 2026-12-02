@@ -5,7 +5,7 @@ import grpc
 from sdl.v1.models import dashboardpage_pb2 as sdl_dot_v1_dot_models_dot_dashboardpage__pb2
 
 
-class CanvasDashboardPageStub(object):
+class CanvasDashboardPageStub:
     """CanvasDashboardPage is implemented by the browser/frontend.
     The WASM presenter calls these methods to update the UI.
     """
@@ -88,7 +88,7 @@ class CanvasDashboardPageStub(object):
                 _registered_method=True)
 
 
-class CanvasDashboardPageServicer(object):
+class CanvasDashboardPageServicer:
     """CanvasDashboardPage is implemented by the browser/frontend.
     The WASM presenter calls these methods to update the UI.
     """
@@ -284,7 +284,7 @@ def add_CanvasDashboardPageServicer_to_server(servicer, server):
 
 
  # This class is part of an EXPERIMENTAL API.
-class CanvasDashboardPage(object):
+class CanvasDashboardPage:
     """CanvasDashboardPage is implemented by the browser/frontend.
     The WASM presenter calls these methods to update the UI.
     """

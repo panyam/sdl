@@ -67,6 +67,8 @@ type WorkspacePresenterServer interface {
 	AddMetric(context.Context, *v1models.AddMetricRequest) (*v1models.AddMetricResponse, error)
 	/** Called when user removes a metric */
 	DeleteMetric(context.Context, *v1models.DeleteMetricRequest) (*v1models.DeleteMetricResponse, error)
+	/** Called by the page to poll a metric's new points for its chart */
+	GetMetricPoints(context.Context, *v1models.GetMetricPointsRequest) (*v1models.GetMetricPointsResponse, error)
 	/** Called when user changes a component parameter */
 	SetParameter(context.Context, *v1models.SetParameterRequest) (*v1models.SetParameterResponse, error)
 	/** Called when user wants to evaluate flows */

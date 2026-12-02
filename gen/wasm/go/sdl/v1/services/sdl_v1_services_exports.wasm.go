@@ -109,6 +109,9 @@ func (exports *Sdl_v1ServicesExports) RegisterAPI() {
 			"deleteMetric": js.FuncOf(func(this js.Value, args []js.Value) any {
 				return exports.workspacePresenterDeleteMetric(this, args)
 			}),
+			"getMetricPoints": js.FuncOf(func(this js.Value, args []js.Value) any {
+				return exports.workspacePresenterGetMetricPoints(this, args)
+			}),
 			"setParameter": js.FuncOf(func(this js.Value, args []js.Value) any {
 				return exports.workspacePresenterSetParameter(this, args)
 			}),
@@ -1274,6 +1277,54 @@ func (exports *Sdl_v1ServicesExports) workspacePresenterDeleteMetric(this js.Val
 
 	// Call service method
 	resp, err := exports.WorkspacePresenter.DeleteMetric(ctx, req)
+	if err != nil {
+		return wasm.CreateJSResponse(false, fmt.Sprintf("Service call failed: %v", err), nil)
+	}
+
+	// Marshal response with options for better TypeScript compatibility
+	responseJSON, err := marshaller.Marshal(resp, wasm.MarshalOptions{
+		UseProtoNames:   false, // Use JSON names (camelCase) instead of proto names
+		EmitUnpopulated: true,  // Emit zero values to avoid undefined in JavaScript
+		UseEnumNumbers:  false, // Use enum string values
+	})
+	if err != nil {
+		return wasm.CreateJSResponse(false, fmt.Sprintf("Failed to marshal response: %v", err), nil)
+	}
+
+	return wasm.CreateJSResponse(true, "Success", json.RawMessage(responseJSON))
+}
+
+// workspacePresenterGetMetricPoints handles the GetMetricPoints method for WorkspacePresenter
+func (exports *Sdl_v1ServicesExports) workspacePresenterGetMetricPoints(this js.Value, args []js.Value) any {
+	if exports.WorkspacePresenter == nil {
+		return wasm.CreateJSResponse(false, "WorkspacePresenter not initialized", nil)
+	}
+	// Synchronous method
+	if len(args) < 1 {
+		return wasm.CreateJSResponse(false, "Request JSON required", nil)
+	}
+
+	requestJSON := args[0].String()
+	if requestJSON == "" {
+		return wasm.CreateJSResponse(false, "Request JSON is empty", nil)
+	}
+
+	// Parse request
+	req := &v1models.GetMetricPointsRequest{}
+	marshaller := wasm.GetGlobalMarshaller()
+	if err := marshaller.Unmarshal([]byte(requestJSON), req, wasm.UnmarshalOptions{
+		DiscardUnknown: true,
+		AllowPartial:   true, // Allow partial messages for better compatibility
+	}); err != nil {
+		return wasm.CreateJSResponse(false, fmt.Sprintf("Failed to parse request: %v", err), nil)
+	}
+
+	// Create context with timeout
+	ctx, cancel := context.WithTimeout(context.Background(), 10*time.Second)
+	defer cancel()
+
+	// Call service method
+	resp, err := exports.WorkspacePresenter.GetMetricPoints(ctx, req)
 	if err != nil {
 		return wasm.CreateJSResponse(false, fmt.Sprintf("Service call failed: %v", err), nil)
 	}

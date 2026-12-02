@@ -2,10 +2,14 @@ import { LCMComponent } from '@panyam/tsappkit';
 import { DockviewApi, DockviewComponent } from 'dockview-core';
 import { Graphviz } from "@hpcc-js/wasm-graphviz";
 import { WorkspaceViewerPageBase, PanelId } from './WorkspaceViewerPageBase';
+import { WorkspacePresenterClient } from '../../../gen/wasmjs/sdl/v1/services/workspacePresenterClient';
 import { SystemDiagram, Generator, Metric } from '../../../gen/wasmjs/sdl/v1/models/interfaces';
 import { TabbedEditor } from '../../components/tabbed-editor';
 import { ConsolePanel } from '../../components/console-panel';
 import { DesignSelector } from '../../components/design-selector';
+import { GeneratorsPanel } from '../../components/generators-panel';
+import { MetricsPanel } from '../../components/metrics-panel';
+import { createChartJsMetricChart } from '../../components/metric-chart';
 
 /**
  * DockView-based implementation of WorkspaceViewerPage
@@ -21,12 +25,12 @@ export class WorkspaceViewerPageDockView extends WorkspaceViewerPageBase {
     private tabbedEditor: TabbedEditor | null = null;
     private consolePanel: ConsolePanel | null = null;
     private designSelector: DesignSelector | null = null;
+    private generatorsPanel: GeneratorsPanel | null = null;
+    private metricsPanel: MetricsPanel | null = null;
 
     // Panel containers
     private diagramContainer: HTMLElement | null = null;
     private editorContainer: HTMLElement | null = null;
-    private generatorsContainer: HTMLElement | null = null;
-    private metricsContainer: HTMLElement | null = null;
     private flowRatesContainer: HTMLElement | null = null;
 
     // =========================================================================
@@ -146,38 +150,11 @@ export class WorkspaceViewerPageDockView extends WorkspaceViewerPageBase {
     }
 
     protected renderGenerators(generators: Generator[]): void {
-        if (!this.generatorsContainer) return;
-
-        const html = generators.length === 0
-            ? '<div class="p-4 text-gray-500">No generators configured</div>'
-            : generators.map(g => `
-                <div class="generator-item p-2 border-b border-gray-200 dark:border-gray-700 flex justify-between items-center">
-                    <div>
-                        <span class="font-medium">${g.name || 'Unnamed'}</span>
-                        <span class="text-sm text-gray-500 ml-2">${g.rate || 0} req/s</span>
-                    </div>
-                    <span class="px-2 py-1 text-xs rounded ${g.enabled ? 'bg-green-100 text-green-800' : 'bg-gray-100 text-gray-800'}">
-                        ${g.enabled ? 'Running' : 'Stopped'}
-                    </span>
-                </div>
-            `).join('');
-
-        this.generatorsContainer.innerHTML = html;
+        this.generatorsPanel?.render(generators);
     }
 
     protected renderMetrics(metrics: Metric[]): void {
-        if (!this.metricsContainer) return;
-
-        const html = metrics.length === 0
-            ? '<div class="p-4 text-gray-500">No metrics configured</div>'
-            : metrics.map(m => `
-                <div class="metric-item p-2 border-b border-gray-200 dark:border-gray-700">
-                    <span class="font-medium">${m.name || 'Unnamed'}</span>
-                    <span class="text-sm text-gray-500 ml-2">${m.metricType || ''}</span>
-                </div>
-            `).join('');
-
-        this.metricsContainer.innerHTML = html;
+        this.metricsPanel?.setMetrics(metrics);
     }
 
     protected renderFlowRates(rates: Record<string, number>): void {
@@ -318,6 +295,32 @@ export class WorkspaceViewerPageDockView extends WorkspaceViewerPageBase {
     }
 
     // =========================================================================
+    // Generator Controls
+    // =========================================================================
+
+    private workspaceId(): string {
+        return this.currentWorkspaceId || 'default';
+    }
+
+    private async callPresenter(what: string, call: (client: WorkspacePresenterClient) => unknown): Promise<void> {
+        try {
+            await call(this.workspacePresenterClient);
+        } catch (err) {
+            this.logToConsole('error', `Failed to ${what}: ${err}`);
+        }
+    }
+
+    private setGeneratorRate(name: string, rate: number): Promise<void> {
+        const current = this.currentGenerators.find(g => g.name === name);
+        if (!current) return Promise.resolve();
+        return this.callPresenter(`set the rate of ${name}`, c => c.updateGenerator({
+            workspaceId: this.workspaceId(),
+            generator: { ...current, rate },
+            applyFlows: true,
+        }));
+    }
+
+    // =========================================================================
     // DockView Helpers
     // =========================================================================
 
@@ -356,13 +359,16 @@ export class WorkspaceViewerPageDockView extends WorkspaceViewerPageBase {
             position: { direction: 'within', referencePanel: 'console' },
         });
 
-        // Add metrics panel (tabbed with console)
-        this.dockview.addPanel({
+        // Add metrics panel (right of the console group, so the charts and the
+        // generator controls show at the same time)
+        const metrics = this.dockview.addPanel({
             id: 'metrics',
             component: 'metrics',
             title: 'Metrics',
-            position: { direction: 'within', referencePanel: 'console' },
+            position: { direction: 'right', referencePanel: 'console' },
         });
+        metrics.api.onDidVisibilityChange((e) => this.metricsPanel?.setActive(e.isVisible));
+        this.metricsPanel?.setActive(metrics.api.isVisible);
 
         // Add flow rates panel (tabbed with console)
         this.dockview.addPanel({
@@ -393,13 +399,25 @@ export class WorkspaceViewerPageDockView extends WorkspaceViewerPageBase {
                 break;
 
             case 'generators':
-                this.generatorsContainer = container;
-                container.innerHTML = '<div class="p-4 text-gray-500">No generators configured</div>';
+                this.generatorsPanel = new GeneratorsPanel(container, {
+                    startAll: () => this.callPresenter('start all generators', c => c.startAllGenerators({ workspaceId: this.workspaceId() })),
+                    stopAll: () => this.callPresenter('stop all generators', c => c.stopAllGenerators({ workspaceId: this.workspaceId() })),
+                    start: (name) => this.callPresenter(`start ${name}`, c => c.startGenerator({ workspaceId: this.workspaceId(), generatorName: name })),
+                    stop: (name) => this.callPresenter(`stop ${name}`, c => c.stopGenerator({ workspaceId: this.workspaceId(), generatorName: name })),
+                    setRate: (name, rate) => this.setGeneratorRate(name, rate),
+                });
+                this.generatorsPanel.render(this.currentGenerators);
                 break;
 
             case 'metrics':
-                this.metricsContainer = container;
-                container.innerHTML = '<div class="p-4 text-gray-500">No metrics configured</div>';
+                this.metricsPanel = new MetricsPanel(
+                    container,
+                    (name, after) => this.workspacePresenterClient.getMetricPoints({
+                        workspaceId: this.workspaceId(), metricName: name, after, limit: 0,
+                    }).points || [],
+                    createChartJsMetricChart,
+                );
+                this.metricsPanel.setMetrics(this.currentMetrics);
                 break;
 
             case 'flow-rates':

@@ -3,7 +3,9 @@ package services
 import (
 	"context"
 	"fmt"
+	"math"
 	"strconv"
+	"time"
 
 	protos "github.com/panyam/sdl/gen/go/sdl/v1/models"
 	"github.com/panyam/sdl/lib/runtime"
@@ -189,6 +191,38 @@ func (p *WorkspacePresenter) DeleteMetric(ctx context.Context, req *protos.Delet
 		return nil, err
 	}
 	return &protos.DeleteMetricResponse{}, nil
+}
+
+// defaultMetricPointsLimit caps a GetMetricPoints reply when the request sets no limit.
+const defaultMetricPointsLimit = 300
+
+// GetMetricPoints returns a metric's aggregated points newer than req.After, oldest first.
+// Timestamps go out and come back as Unix seconds rounded to the millisecond, so a
+// page that passes back the last timestamp it received never gets that point again.
+// With more points than the limit, the newest are kept.
+func (p *WorkspacePresenter) GetMetricPoints(ctx context.Context, req *protos.GetMetricPointsRequest) (*protos.GetMetricPointsResponse, error) {
+	limit := int(req.Limit)
+	if limit <= 0 {
+		limit = defaultMetricPointsLimit
+	}
+	afterMs := int64(math.Round(req.After * 1000))
+	result, err := p.DevEnv.QueryMetrics(req.MetricName, runtime.QueryOptions{
+		StartTime: time.UnixMilli(afterMs + 1),
+		EndTime:   time.Date(9999, 1, 1, 0, 0, 0, 0, time.UTC),
+		Limit:     limit,
+	})
+	if err != nil {
+		return nil, err
+	}
+	// The store returns newest first.
+	resp := &protos.GetMetricPointsResponse{Points: make([]*protos.MetricPoint, len(result.Points))}
+	for i, pt := range result.Points {
+		resp.Points[len(result.Points)-1-i] = &protos.MetricPoint{
+			Timestamp: float64(pt.Timestamp.UnixMilli()) / 1000,
+			Value:     pt.Value,
+		}
+	}
+	return resp, nil
 }
 
 func (p *WorkspacePresenter) SetParameter(ctx context.Context, req *protos.SetParameterRequest) (*protos.SetParameterResponse, error) {

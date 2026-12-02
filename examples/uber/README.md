@@ -38,6 +38,16 @@ The demos illustrate three stages of architectural evolution:
 
 Run the recipes from the repo root. Each one pauses between steps when `START_PROMPTING=true`, and runs straight through otherwise.
 
+### In the Browser
+
+The dashboard runs each design in the browser, so it needs no recipe.
+
+1. Open http://localhost:6060/workspaces/uber/view and pick **UberMVP** in the Design selector.
+2. In the **Generators** tab, press **Start all**. The **Metrics** panel on the right draws a p90 latency chart per metric, about 235 ms for `request_latency` at the declared 5 req/s.
+3. Set `baseline` to 20 and press Tab. `request_latency` rises to about 550 ms within a few seconds.
+4. Set `baseline` to 50. The database pool saturates, and `request_latency` and `db_query` hold at 1000 ms, the pool's `AcquireTimeout`.
+5. Press **Stop all**.
+
 ### Individual Demos
 
 Run any demo directly:

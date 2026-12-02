@@ -25,6 +25,8 @@ import {
     FileSavedResponse,
     FileSelectedRequest,
     FileSelectedResponse,
+    GetMetricPointsRequest,
+    GetMetricPointsResponse,
     InitializePresenterRequest,
     InitializePresenterResponse,
     SetParameterRequest,
@@ -61,6 +63,7 @@ export interface WorkspacePresenterMethods {
     stopAllGenerators(request: StopAllGeneratorsRequest): StopAllGeneratorsResponse;
     addMetric(request: AddMetricRequest): AddMetricResponse;
     deleteMetric(request: DeleteMetricRequest): DeleteMetricResponse;
+    getMetricPoints(request: GetMetricPointsRequest): GetMetricPointsResponse;
     setParameter(request: SetParameterRequest): SetParameterResponse;
     evaluateFlows(request: EvaluateFlowsRequest): EvaluateFlowsResponse;
     diagramComponentClicked(request: DiagramComponentClickedRequest): DiagramComponentClickedResponse;
@@ -112,6 +115,9 @@ export class WorkspacePresenterClient extends ServiceClient implements Workspace
         }
         deleteMetric(request: DeleteMetricRequest): DeleteMetricResponse {
             return this.callMethodSync('workspacePresenter.deleteMetric', request);
+        }
+        getMetricPoints(request: GetMetricPointsRequest): GetMetricPointsResponse {
+            return this.callMethodSync('workspacePresenter.getMetricPoints', request);
         }
         setParameter(request: SetParameterRequest): SetParameterResponse {
             return this.callMethodSync('workspacePresenter.setParameter', request);

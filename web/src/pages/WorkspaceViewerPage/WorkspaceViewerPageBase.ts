@@ -272,6 +272,11 @@ export abstract class WorkspaceViewerPageBase extends BasePage implements LCMCom
 
     onSystemChanged(request: DevEnvSystemChangedRequest): DevEnvSystemChangedResponse {
         console.log('[WorkspaceViewerPage] onSystemChanged:', request.systemName);
+        // The new system's generators and metrics are pushed right after this.
+        this.currentGenerators = [];
+        this.currentMetrics = [];
+        this.renderGenerators(this.currentGenerators);
+        this.renderMetrics(this.currentMetrics);
         return {};
     }
 

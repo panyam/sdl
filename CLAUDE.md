@@ -84,6 +84,7 @@ system Twitter(arch TwitterArch) {
 - **Asset cache busting**: Vite generates `.vite/manifest.json` in dist/. The Go server reads it at startup and provides `viteJS`/`viteCSS` template functions. No post-build script needed — templates use `{{ viteJS "index.html" }}` and `{{ viteCSS "index.html" }}`.
 - **Tailwind content paths**: `web/tailwind.config.js` must scan `./templates/**/*.html` (not `../templates/`). Wrong paths cause Tailwind to purge all utility classes used in Go templates.
 - **Test directory**: Tests live in `web/src/.__tests__/` (with dot prefix). Vitest config must reference `.__tests__` not `__tests__`.
+- **`make buf`** deletes `gen/` and `web/gen/` before it checks for `protos/buf.yaml` and `buf.gen.yaml`, which are gitignored symlinks to the `.dev` files. Link them first, and install the local plugins `buf.gen.yaml` names at the versions in the committed `gen/` headers. `git checkout -- gen web/gen` undoes a failed run (#65).
 - **CI**: `.github/workflows/go-tests.yml` runs `go vet ./...`, `go test ./...`, `make exercise` and `make recipes` on every PR, any base (#74). Keep them green.
 
 ## CLI Gotchas
