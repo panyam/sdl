@@ -38,6 +38,8 @@ async function expectTheme(page: Page, theme: Theme): Promise<void> {
 }
 
 async function shot(page: Page, name: string): Promise<void> {
+  // The splash fades out and is then removed; a shot taken mid-fade differs run to run.
+  await expect(page.locator('#splash-screen')).toHaveCount(0, { timeout: 10_000 });
   const path = `${SHOTS}/${name}.png`;
   await page.screenshot({ path });
   console.log(`screenshot: ${path}`);
@@ -49,6 +51,10 @@ async function waitForWorkspace(page: Page): Promise<void> {
   // The diagram is drawn from the WASM presenter's push, so this waits on WASM too.
   await expect(page.locator('.diagram-container svg g.node, #dockview-container svg g.node').first())
     .toBeVisible({ timeout: 30_000 });
+  // The dock fills the space below the header and ends at the window's bottom edge (#84).
+  const dock = await page.locator('#dockview-container').boundingBox();
+  const viewport = page.viewportSize();
+  expect(dock && viewport && Math.round(dock.y + dock.height)).toBe(viewport?.height);
 }
 
 for (const theme of ['light', 'dark'] as Theme[]) {
@@ -83,6 +89,24 @@ for (const theme of ['light', 'dark'] as Theme[]) {
       await shot(page, `workspace-${theme}`);
       expect(unexpected(errors)).toEqual([]);
     });
+  });
+}
+
+// The header's theme toggle works on every page (#84).
+for (const [name, path] of [
+  ['workspace listing', '/workspaces/'],
+  ['create workspace', '/workspaces/new'],
+  ['uber workspace view', '/workspaces/uber/view'],
+] as const) {
+  test(`theme toggle on ${name}`, async ({ page }) => {
+    const errors = collectErrors(page);
+    await useTheme(page, 'light');
+    await page.goto(path);
+    if (path.endsWith('/view')) await waitForWorkspace(page);
+    await expectTheme(page, 'light');
+    await page.locator('#theme-toggle-button').click();
+    await expectTheme(page, 'dark');
+    expect(unexpected(errors)).toEqual([]);
   });
 }
 

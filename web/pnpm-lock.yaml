@@ -21,8 +21,8 @@ importers:
         specifier: ^1.21.2
         version: 1.21.2
       '@panyam/tsappkit':
-        specifier: ^0.7.50
-        version: 0.7.50
+        specifier: ^0.7.51
+        version: 0.7.51
       '@protoc-gen-go-wasmjs/runtime':
         specifier: ^0.0.33
         version: 0.0.33
@@ -369,8 +369,8 @@ packages:
     resolution: {integrity: sha512-oGB+UxlgWcgQkgwo8GcEGwemoTFt3FIO9ababBmaGwXIoBKZ+GTy0pP185beGg7Llih/NSHSV2XAs1lnznocSg==}
     engines: {node: '>= 8'}
 
-  '@panyam/tsappkit@0.7.50':
-    resolution: {integrity: sha512-HIGtBmtxeU/CEr79T/RL9BFhD5/oYbfNn8snhtOQs/Bvb591+VScIogVFcT2Av84RTyb+yupFGV1q22ZE8kjbQ==}
+  '@panyam/tsappkit@0.7.51':
+    resolution: {integrity: sha512-6YGM6ywU6i98VuV4NRw7N1FNQt9p4kBxQvfXE4uvTlva60zUxtr9V7MUGSfdRXB6SGLEjGrLarwI4SPDr2U+ZQ==}
     peerDependencies:
       ace-builds: ^1.0.0
     peerDependenciesMeta:
@@ -1521,7 +1521,7 @@ snapshots:
       '@nodelib/fs.scandir': 2.1.5
       fastq: 1.19.1
 
-  '@panyam/tsappkit@0.7.50': {}
+  '@panyam/tsappkit@0.7.51': {}
 
   '@playwright/test@1.65.2':
     dependencies:
