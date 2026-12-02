@@ -27,3 +27,9 @@
 **Why**: Workarounds accumulate and hide the real problem.
 **Verify**: manual
 **Scope**: project-wide
+
+### @stdlib Comes From the Loader
+**Rule**: `@stdlib/` resolves inside `loader.NewLoader` from the embedded `lib/stdlib`. Callers don't mount it or keep their own copy of `common.sdl`. The one exception is WASM's file-explorer mount, which reads `stdlib.Files()`.
+**Why**: three hand-made mounts from three copies left the CLI with none, and `serve` worked only inside the repo (#35).
+**Verify**: `grep -rn 'Mount("@stdlib/"' --include='*.go' . | grep -v -e _test.go -e cmd/wasm/ -e attic/` returns nothing, and `find . -name common.sdl -not -path '*/node_modules/*'` lists only `lib/stdlib/common.sdl`
+**Scope**: project-wide

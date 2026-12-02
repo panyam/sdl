@@ -72,6 +72,7 @@ system Twitter(arch TwitterArch) {
 - `make dash` - To rebuild the web dashboard
 - `make run` - To start the server (go run cmd/sdl/main.go serve)
 - `make webtest` - Run web unit tests (vitest)
+- `make exercise` - End-to-end check of the simulation loop (`scripts/exercise.sh`: serve, load Uber MVP, drive traffic, check metrics and that utilization rises)
 - `make wasmbin` - Build WASM binaries
 - `templar get` - Fetch vendored template dependencies (run from web/templates/)
 
@@ -82,73 +83,12 @@ system Twitter(arch TwitterArch) {
 - **Asset cache busting**: Vite generates `.vite/manifest.json` in dist/. The Go server reads it at startup and provides `viteJS`/`viteCSS` template functions. No post-build script needed — templates use `{{ viteJS "index.html" }}` and `{{ viteCSS "index.html" }}`.
 - **Tailwind content paths**: `web/tailwind.config.js` must scan `./templates/**/*.html` (not `../templates/`). Wrong paths cause Tailwind to purge all utility classes used in Go templates.
 - **Test directory**: Tests live in `web/src/.__tests__/` (with dot prefix). Vitest config must reference `.__tests__` not `__tests__`.
-- **Pre-push hook**: `.git/hooks/pre-push` runs web tests before push. All Go tests now pass (`go test ./...`).
+- **CI**: `.github/workflows/go-tests.yml` runs `go test ./...` and `make exercise` on every PR, any base (#74). Keep both green.
 
-## Template System (Templar)
+## CLI Gotchas
 
-- Templates use templar vendoring with `@source/` prefix syntax for external dependencies
-- Config: `web/templates/templar.yaml` defines sources (currently goapplib)
-- Vendored templates: `web/templates/templar_modules/` (checked into git, like go vendor/)
-- To update vendored templates: `cd web/templates && templar get`
-- Template references must use `@goapplib/...` prefix (not bare `goapplib/...`)
-- Go server uses `tmplr.NewSourceLoaderFromConfig()` to resolve `@source/` paths
-- SDL BasePage.html extends GoalBase:BasePage — all pages must define `PostBodySection` block (even if empty)
-
-## Template Block Names (SDL BasePage)
-
-The SDL BasePage extends goapplib BasePage with these mappings:
-- `GoalBase:CSSSection` -> `SDLCSSSection`
-- `GoalBase:HeaderSection` -> `SDLHeaderSection`
-- `GoalBase:BodySection` -> `BodySection`
-- `GoalBase:AppContainerSection` -> `SDLAppContainerSection`
-- `GoalBase:AppScriptSection` -> `SDLAppScriptSection`
-- `GoalBase:PostScriptsSection` -> `PostBodySection`
-
-Pages that include BasePage.html must define: `BodySection`, `PostBodySection`, optionally `ExtraHeadSection`.
-
-## tsappkit (TypeScript dependency)
-
-- Located at `~/newstack/goapplib/main/tsappkit/`
-- Linked via pnpm in web/package.json as `@panyam/tsappkit`
-- Symlinked through node_modules to the goapplib repo
-- Must be built (`cd ~/newstack/goapplib/main/tsappkit && pnpm build`) if dist/ is missing
-- Provides: EventBus, BasePage, LCMComponent, ThemeManager, LifecycleController
-
-## EntityListingData URL Formats
-
-- goapplib EntityListingData uses `fmt.Sprintf(ViewUrlFormat, id)` for links
-- URL format strings must contain `%s` placeholder for the entity ID
-- Example: `/canvases/%s/view` not `/canvases`
-
-## Value Type System (lib/decl)
-
-- Type names are lowercase: `"bool"`, `"int"`, `"float"`, `"string"`, `"nil"`
-- `Value.String()` format: `RV(type: value)` — e.g., `RV(int: 10)`
-- List type string uses brackets: `List[int]`, `Outcomes[string]`
-- `NilType` is a `SimpleType` (tag `TypeTagSimple`), not `TypeTagNil` — check with `r.Type == NilType`, not `r.Type.Tag == TypeTagNil`
-- `Value.Deref()` returns `(r, error)` not `(nil, error)` for nil values — prevents nil pointer panics in callers
-
-## Flow Solver Convergence
-
-- Both string-based and runtime-based solvers use fixed-point iteration with damping
-- Parameters: 30 max iterations, 0.01 convergence threshold, 0.3 damping factor (runtime) / 0.7 update rate (string-based)
-- Known limitation: flow evaluator doesn't apply native component outcomes (e.g., cache hit rate) to branch weighting in if/else
-
-## Test Status
-
-- All Go test packages pass: `go test ./...` should be fully green
-- Runtime tests use `sys.FindComponent("arch.X")` to access components inside system parameters
-- `Disk` supports profiles via `NewDisk("HDD")` — default is SSD. `DiskWithContention` similarly: `NewDiskWithContention("HDD")`
-- `WrappedComponent` interface requires `Init()` with no args — use `SetProfile()` for post-init configuration
-
-## Stack Audit (March 2026)
-
-GitHub issues created for stack alignment:
-- #1: Migrate systems templates to namespace/extend pattern
-- #2: Migrate systems listing to goapplib EntityListingData mixin
-- #3: Use servicekit OutgoingMessage instead of custom CanvasWSMessage
-- #4: Use ProtoJSON/TypedJSON codec for WebSocket
-- #5: Use goapplib ViewContext instead of manual maps
+- Many `sdl` commands print `❌ Error` and still exit 0. Scripts must check output, not just exit codes (see `scripts/exercise.sh`, #58).
+- `sdl serve` defaults to :6060 (HTTP) and :7070 (gRPC). Set `CANVAS_GATEWAY_SERVER_ADDRESS` and `CANVAS_GRPC_SERVER_ADDRESS` to run a second server; the CLI reads the same vars.
 
 ## Dead Code and Attic
 
@@ -160,22 +100,6 @@ GitHub issues created for stack alignment:
 - WASM-only files (`syscall/js`) also use `//go:build ignore` since they can't compile on native platforms
 - `systemdetail` package lives at `web/attic/systemdetail/` (moved from `tools/systemdetail/`)
 
-## DockView Theming
-
-- Container must have `dockview-theme-dark` or `dockview-theme-light` class
-- Use MutationObserver on `document.documentElement` class changes to toggle theme
-- CSS variables defined in `web/src/style.css` (not inline in templates)
-- Panel content containers need explicit `bg-white dark:bg-gray-900` (dockview only themes chrome, not content)
-- For pages with header: use flex fill pattern (`flex: 1 1 0%; min-height: 0`) not `position: absolute` — absolute covers the header
-- See goapplib/tsappkit `BESTPRACTICES.md` for the canonical dockview pattern
-
-## Monaco Editor Theming
-
-- Monaco theme is global (`monaco.editor.setTheme()`), not per-editor
-- Define light+dark variants for custom languages: `sdl-dark`/`sdl-light`, `recipe-dark`/`recipe-light`
-- Don't hardcode `editor.background` in custom themes — inherit from `vs`/`vs-dark` base
-- Known issue: theme toggle doesn't update Monaco editors (needs investigation)
-
 ## Where to Find Things
 
 - Architecture and patterns: SUMMARY.md
@@ -186,42 +110,15 @@ GitHub issues created for stack alignment:
 - WASM browser code: `cmd/wasm/browser.go`
 - Page/presenter: `services/workspace_presenter.go`, `services/panels.go`
 - Workspace manifests: `examples/*/sdl.json`
+- Subsystem notes: `web/CLAUDE.md` (templates, dockview, Monaco, ScriptTagFS), `lib/CLAUDE.md` (value types, loader, runtime)
 
-## ScriptTagFS (SDL embedding in pages)
+## Imports and @stdlib
 
-- Server embeds SDL files in hidden `<textarea class="sdl-design-source">` elements
-- WASM `ScriptTagFS` (cmd/wasm/filesystem.go) reads from DOM via `querySelector`
-- Mounted at `/designs/` in WASM CompositeFS
-- Uses textareas not script tags — Go templates HTML-escape script tag content
-- Flow: page load → discover textareas → `fileSelected("/designs/X.sdl")` → ScriptTagFS reads DOM → parser runs
-
-## CompositeFS Prefix Stripping
-
-- `CompositeFS.findFS()` strips mount prefix before passing to underlying FS
-- `@stdlib/common.sdl` → MemoryFS receives `common.sdl`
-- Exception: URL-based mounts (`://`, `.com/`) keep full path for their FS implementations
-- This is critical for `@stdlib/` imports to resolve correctly
-
-## Import Standardization
-
-- All SDL files should use `@stdlib/common.sdl` (not relative `../common.sdl`)
-- Named source prefixes (`@name/`) preferred over relative imports
-- Relative imports not forbidden, but discouraged — makes modules harder to relocate
-
-## Architecture Direction: Workspace Consolidation
-
-GitHub issues (Phases 1-3 complete, 4+5 in PR #17):
-- #6: Phase 1 — Clean foundation (PR #12, merged)
-- #7: Phase 2 — Route consolidation (PR #13, merged)
-- #8: Phase 3 — Unified landing page (PR #14, merged)
-- #9/#10: Phase 4+5 — Workspace proto + manifests (PR #15, merged)
-- #11: Phase 6 — Diagram upgrade (Vis.js)
-- #16: Design selector UI (PR #17, in progress)
-- #19: CompilationUnit — clean Workspace→AST→Canvas separation (high priority, future)
+- SDL files import the standard library as `@stdlib/common.sdl`, never by relative path. It lives in `lib/stdlib/` and is embedded; the loader resolves `@stdlib/` itself, so don't add mounts for it (#35).
+- Named source prefixes (`@name/`) preferred over relative imports.
 
 ## Conference Demos
 
 - Uber architecture evolution: `examples/uber/{mvp,intermediate,modern}.{sdl,recipe}`
-- Run via CLI: `SDL_CANVAS_ID=ubermvp sh ./examples/uber/mvp.recipe`
+- Recipes still call the removed `sdl canvas` commands (#62)
 - Three terminals + three browser tabs for side-by-side comparison
-- Last known working commit for demo: `13a91ef` (before goapplib migration)

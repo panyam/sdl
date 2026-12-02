@@ -1,0 +1,24 @@
+# lib/ notes
+
+Loaded when a session works in `lib/`. The root CLAUDE.md covers builds and repo-wide rules.
+
+## Value Type System (lib/decl)
+
+- Type names are lowercase: `"bool"`, `"int"`, `"float"`, `"string"`, `"nil"`
+- `Value.String()` format: `RV(type: value)` — e.g., `RV(int: 10)`
+- List type string uses brackets: `List[int]`, `Outcomes[string]`
+- `NilType` is a `SimpleType` (tag `TypeTagSimple`), not `TypeTagNil` — check with `r.Type == NilType`, not `r.Type.Tag == TypeTagNil`
+- `Value.Deref()` returns `(r, error)` not `(nil, error)` for nil values — prevents nil pointer panics in callers
+
+## Loader and @stdlib (lib/loader, lib/stdlib)
+
+- `lib/stdlib` embeds the standard library. `loader.NewLoader` resolves `@stdlib/` from it before its resolver, so callers never mount it. `Loader.MountPrefix` overrides a prefix (#35).
+- `CompositeFS.findFS()` strips the mount prefix before calling the underlying FS (`@examples/x.sdl` → `x.sdl`). URL mounts (`://`, `.com/`) keep the full path.
+
+## Runtime (lib/runtime)
+
+- Systems take parameters, so component paths are dotted (`arch.database`). Anything that splits a `"comp.method"` key must split on the last dot (#69).
+- `Generator.Enabled` means its loop is running. `Start()` is a no-op on an enabled generator, so declared generators are created stopped (#59, #68).
+- Flow solver: fixed-point iteration, 30 max iterations, 0.01 threshold, 0.3 damping (runtime) / 0.7 update rate (string-based). It doesn't apply native outcomes (e.g. cache hit rate) to if/else branch weights.
+- Utilization: natives only know their type name, so `collectUtilization` sets each resource's path from the walk. A `ResourcePool` without `AvgHoldTime` defaults to 1ns and reads 0% (#69).
+- Tests reach components inside system parameters with `sys.FindComponent("arch.X")`. `NewDisk("HDD")` / `NewDiskWithContention("HDD")` pick a profile (default SSD). `WrappedComponent.Init()` takes no args; use `SetProfile()` after.
