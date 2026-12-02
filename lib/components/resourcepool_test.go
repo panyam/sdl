@@ -193,3 +193,50 @@ func TestResourcePool_CombinedUsage(t *testing.T) {
 		t.Errorf("Manual Check - Combined mean mismatch (Actual: %.6f vs Expected: %.6f)", resAnalysis.Metrics[sc.MeanLatencyMetric], expMeanCombined)
 	}
 }
+
+func TestResourcePool_Acquire_UnstableFailsAtTimeout(t *testing.T) {
+	rp := NewResourcePool("Overloaded")
+	rp.Size = 1
+	rp.ArrivalRate = 11.0
+	rp.AvgHoldTime = 0.1 // rho = 1.1
+
+	out := rp.Acquire()
+	if out.Len() != 1 || out.Buckets[0].Value.Success {
+		t.Fatalf("expected one failed outcome, got %+v", out.Buckets)
+	}
+	if got := out.Buckets[0].Value.Latency; got != DefaultAcquireTimeout {
+		t.Errorf("default timeout: expected latency %v, got %v", DefaultAcquireTimeout, got)
+	}
+
+	rp.AcquireTimeout = 2.0
+	if got := rp.Acquire().Buckets[0].Value.Latency; got != 2.0 {
+		t.Errorf("AcquireTimeout=2: expected latency 2, got %v", got)
+	}
+}
+
+func TestResourcePool_Acquire_CapsWaitsAtTimeout(t *testing.T) {
+	rp := NewResourcePool("NearSaturation")
+	rp.Size = 1
+	rp.ArrivalRate = 9.9
+	rp.AvgHoldTime = 0.1 // rho = 0.99, Wq = 9.9s
+	rp.AcquireTimeout = 5.0
+
+	out := rp.Acquire()
+	successes, failures := 0, 0
+	for _, b := range out.Buckets {
+		if b.Value.Latency > rp.AcquireTimeout {
+			t.Errorf("bucket latency %v exceeds AcquireTimeout %v", b.Value.Latency, rp.AcquireTimeout)
+		}
+		if b.Value.Success {
+			successes++
+		} else {
+			failures++
+			if b.Value.Latency != rp.AcquireTimeout {
+				t.Errorf("failed bucket latency: expected %v, got %v", rp.AcquireTimeout, b.Value.Latency)
+			}
+		}
+	}
+	if successes == 0 || failures == 0 {
+		t.Errorf("expected short waits to succeed and long waits to time out, got %d successes and %d failures", successes, failures)
+	}
+}

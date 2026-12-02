@@ -25,7 +25,7 @@ component MapsAPI {
 
 // Single PostgreSQL Database - stores everything
 component PostgresDatabase {
-    uses pool ResourcePool(Size = 3, AvgHoldTime = 50ms)  // Very limited connections (MVP budget!)
+    uses pool ResourcePool(Size = 3, AvgHoldTime = 50ms, AcquireTimeout = 1s)  // Very limited connections (MVP budget!)
     uses driverTable SortedFile(
         NumRecords = 10000,     // 10k drivers in the city
         RecordSize = 500,       // Driver record with location, status, etc
