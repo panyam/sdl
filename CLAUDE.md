@@ -74,6 +74,7 @@ system Twitter(arch TwitterArch) {
 - `make webtest` - Run web unit tests (vitest)
 - `make exercise` - End-to-end check of the simulation loop (`scripts/exercise.sh`: serve, load Uber MVP, drive traffic, check metrics and that utilization rises)
 - `make recipes` - Run every demo recipe non-interactively against a fresh server (`scripts/check-recipes.sh`)
+- `make dashcheck` - Load the dashboard pages in Playwright, light and dark, and fail on console errors (`scripts/dashcheck.sh`). Needs `make wasmbin dash` and, once per Playwright version, `cd web && npx playwright install chromium` (#82)
 - `make wasmbin` - Build WASM binaries
 - `templar get` - Fetch vendored template dependencies (run from web/templates/)
 
@@ -85,7 +86,7 @@ system Twitter(arch TwitterArch) {
 - **Tailwind content paths**: `web/tailwind.config.js` must scan `./templates/**/*.html` (not `../templates/`). Wrong paths cause Tailwind to purge all utility classes used in Go templates.
 - **Test directory**: Tests live in `web/src/.__tests__/` (with dot prefix). Vitest config must reference `.__tests__` not `__tests__`.
 - **`make buf`** deletes `gen/` and `web/gen/` before it checks for `protos/buf.yaml` and `buf.gen.yaml`, which are gitignored symlinks to the `.dev` files. Link them first, and install the local plugins `buf.gen.yaml` names at the versions in the committed `gen/` headers. `git checkout -- gen web/gen` undoes a failed run (#65).
-- **CI**: `.github/workflows/go-tests.yml` runs `go vet ./...`, `go test ./...`, `make exercise` and `make recipes` on every PR, any base (#74). Keep them green.
+- **CI**: `.github/workflows/go-tests.yml` runs `go vet ./...`, `go test ./...`, `make exercise` and `make recipes` on every PR, any base (#74), and a second job builds wasm and the dashboard and runs `make dashcheck` (#82). Keep them green.
 
 ## CLI Gotchas
 

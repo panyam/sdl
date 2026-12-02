@@ -20,6 +20,12 @@ run:
 exercise:
 	./scripts/exercise.sh
 
+# Load the dashboard pages in Playwright and fail on console errors (#82).
+# Needs `make wasmbin dash` first.
+.PHONY: dashcheck
+dashcheck:
+	./scripts/dashcheck.sh
+
 # Run every demo recipe non-interactively against a fresh server (#62)
 .PHONY: recipes
 recipes:

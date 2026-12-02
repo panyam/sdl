@@ -114,6 +114,7 @@ export class MetricsPanel {
         title.textContent = `${m.name}${m.aggregation ? ` (${m.aggregation})` : ''}`;
         const latest = document.createElement('span');
         latest.className = 'font-mono text-gray-600 dark:text-gray-300';
+        latest.dataset.latest = '';
         latest.textContent = '–';
         header.append(title, latest);
 
