@@ -70,12 +70,12 @@ describe('Phase 3: Main Entry Point Cleanup', () => {
   });
 
   /**
-   * Verifies main.ts handles the workspace-listing page type
-   * (even if it's a no-op for server-rendered pages).
+   * Verifies main.ts gives server-rendered pages, such as the workspace
+   * listing, a page object, which wires the header's theme toggle (#84).
    */
-  it('should handle workspace-listing page type', () => {
+  it('should load a page object for server-rendered pages', () => {
     const content = fs.readFileSync(path.join(SRC_DIR, 'main.ts'), 'utf-8');
-    expect(content).toContain('workspace-listing');
+    expect(content).toContain('ServerRenderedPage');
   });
 });
 

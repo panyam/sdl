@@ -176,11 +176,6 @@ document.addEventListener('DOMContentLoaded', function() {
 <link rel="stylesheet" href="{{ viteCSS "index.html" }}">
 {{ end }}
 
-<!-- SDL app container with page type data -->
-{{ define "SDLAppContainerSection" }}
-<div id="app" data-page-type="{{.PageType}}"></div>
-{{ end }}
-
 <!-- SDL main app script -->
 {{ define "SDLAppScriptSection" }}
 <script type="module" src="{{ viteJS "index.html" }}"></script>
@@ -190,6 +185,5 @@ document.addEventListener('DOMContentLoaded', function() {
            "GoalBase:CSSSection" "SDLCSSSection"
            "GoalBase:HeaderSection" "SDLHeaderSection"
            "GoalBase:BodySection" "BodySection"
-           "GoalBase:AppContainerSection" "SDLAppContainerSection"
            "GoalBase:AppScriptSection" "SDLAppScriptSection"
            "GoalBase:PostScriptsSection" "PostBodySection" #}}

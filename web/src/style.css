@@ -12,8 +12,8 @@ html, body {
   padding: 0;
 }
 
+/* BorderLayout's center sizes #app; the toolbar sits above the dock, which takes the rest. */
 #app {
-  height: 100vh;
   display: flex;
   flex-direction: column;
 }

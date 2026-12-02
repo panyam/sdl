@@ -26,9 +26,7 @@ const TEMPLATES_FOLDER = "web/templates"
 // All pages should embed this.
 type BasePage struct {
 	goal.BasePage
-	Title     string
-	PageType  string
-	ActiveTab string
+	PageType string
 }
 
 // ViteManifestEntry represents one entry in Vite's .vite/manifest.json
