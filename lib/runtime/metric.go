@@ -139,34 +139,48 @@ func (m *Metric) run() {
 	currentWindow := make([]float64, 0)
 	var currentWindowStart time.Time
 
+	addEvent := func(evt *TraceEvent) {
+		if evt == nil || m.store == nil {
+			return
+		}
+		var value float64
+		if m.MetricType == MetricLatency {
+			value = float64(evt.Duration)
+		} else {
+			value = 1.0
+		}
+
+		if len(currentWindow) == 0 {
+			if m.simCtx != nil && m.simCtx.IsSimulationStarted() {
+				// Stamp at the call's start: its finish time runs ahead of the wall clock by its latency (#80).
+				callStart := evt.Timestamp - evt.Duration
+				currentWindowStart = m.simCtx.GetSimulationStartTime().Add(time.Duration(callStart * float64(time.Second)))
+			} else {
+				currentWindowStart = time.Now()
+			}
+		}
+
+		currentWindow = append(currentWindow, value)
+	}
+
 	for {
 		select {
 		case <-m.stopChan:
+			// select picks among ready cases at random, so events can still be queued (#91).
+			for drained := false; !drained; {
+				select {
+				case evt := <-m.eventChan:
+					addEvent(evt)
+				default:
+					drained = true
+				}
+			}
 			if len(currentWindow) > 0 && m.store != nil {
 				m.flushAggregatedWindow(ctx, currentWindow, currentWindowStart)
 			}
 			return
 		case evt := <-m.eventChan:
-			if evt != nil && m.store != nil {
-				var value float64
-				if m.MetricType == MetricLatency {
-					value = float64(evt.Duration)
-				} else {
-					value = 1.0
-				}
-
-				if len(currentWindow) == 0 {
-					if m.simCtx != nil && m.simCtx.IsSimulationStarted() {
-						// Stamp at the call's start: its finish time runs ahead of the wall clock by its latency (#80).
-						callStart := evt.Timestamp - evt.Duration
-						currentWindowStart = m.simCtx.GetSimulationStartTime().Add(time.Duration(callStart * float64(time.Second)))
-					} else {
-						currentWindowStart = time.Now()
-					}
-				}
-
-				currentWindow = append(currentWindow, value)
-			}
+			addEvent(evt)
 		case <-aggregationTicker.C:
 			if len(currentWindow) > 0 && m.store != nil {
 				m.flushAggregatedWindow(ctx, currentWindow, currentWindowStart)

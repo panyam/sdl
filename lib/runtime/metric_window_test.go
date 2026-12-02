@@ -31,8 +31,6 @@ func TestLatencyWindowStampedAtCallStart(t *testing.T) {
 	m.Start()
 	// Finished at 10s after a 4s call, so it started at 6s.
 	m.eventChan <- &TraceEvent{Kind: EventExit, Timestamp: 10, Duration: 4}
-	// Stop races the queued event in run's select, so let the event drain first.
-	require.Eventually(t, func() bool { return len(m.eventChan) == 0 }, time.Second, time.Millisecond)
 	m.Stop()
 
 	var points []*MetricPoint
@@ -44,4 +42,29 @@ func TestLatencyWindowStampedAtCallStart(t *testing.T) {
 
 	assert.Equal(t, start.Add(6*time.Second), points[0].Timestamp)
 	assert.Equal(t, 4.0, points[0].Value)
+}
+
+// Stopping a metric counts the events still queued in its last window (#91).
+func TestMetricStopKeepsQueuedEvents(t *testing.T) {
+	store, err := NewRingBufferStore(MetricStoreConfig{Type: "ringbuffer", Config: map[string]any{}})
+	require.NoError(t, err)
+	start := time.Unix(1_800_000_000, 0)
+	m := &Metric{
+		Metric: &protos.Metric{Name: "calls", MetricType: MetricCount, Aggregation: "sum", AggregationWindow: 60},
+		store:  store,
+		simCtx: fixedSimCtx{start: start},
+	}
+	m.Start()
+	for i := 0; i < 500; i++ {
+		m.eventChan <- &TraceEvent{Kind: EventExit, Timestamp: 1, Duration: 0.5}
+	}
+	m.Stop()
+
+	var points []*MetricPoint
+	require.Eventually(t, func() bool {
+		res, err := store.Query(context.Background(), m.Metric, QueryOptions{StartTime: start, EndTime: start.Add(time.Hour)})
+		points = res.Points
+		return err == nil && len(points) == 1
+	}, time.Second, 10*time.Millisecond)
+	assert.Equal(t, 500.0, points[0].Value)
 }
