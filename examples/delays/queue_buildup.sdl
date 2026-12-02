@@ -1,7 +1,7 @@
 // Example: Queue buildup due to processing delays
 // Demonstrates how delays cause backpressure and dropped requests
 
-import delay from "../common.sdl"
+import delay from "@stdlib/common.sdl"
 
 // SlowProcessor simulates a service with fixed processing time
 // At 100 RPS with 10ms processing, it reaches capacity

@@ -87,8 +87,12 @@ report() {
   check_utilization
 }
 
-step "1. Build sdl and start the server"
+step "1. Build sdl, validate the design from outside the repo, start the server"
 go build -o "$SDL" ./cmd/sdl || fail "go build ./cmd/sdl"
+echo "\$ (cd $WORKDIR && sdl validate $PWD/$SDL_FILE)"
+(cd "$WORKDIR" && "$SDL" validate "$OLDPWD/$SDL_FILE") >"$WORKDIR/validate.log" 2>&1 \
+  || { cat "$WORKDIR/validate.log"; fail "sdl validate $SDL_FILE"; }
+echo "validated"
 "$SDL" serve >"$SERVER_LOG" 2>&1 &
 SERVER_PID=$!
 for _ in $(seq 1 30); do

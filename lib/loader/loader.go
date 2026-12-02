@@ -53,6 +53,8 @@ type Loader struct {
 
 // NewLoader creates a new SDL loader.
 // maxDepth specifies the maximum import recursion depth (0 means no limit, 1 means root only, etc.).
+// Imports under "@stdlib/" resolve from the embedded standard library before resolver is
+// consulted, so callers don't need to mount it. Use MountPrefix to override.
 func NewLoader(parser Parser, resolver FileResolver, maxDepth int) *Loader {
 	if parser == nil {
 		parser = &SDLParserAdapter{}
@@ -62,11 +64,20 @@ func NewLoader(parser Parser, resolver FileResolver, maxDepth int) *Loader {
 	}
 	return &Loader{
 		parser:       parser,
-		resolver:     resolver,
+		resolver:     newPrefixResolver(resolver),
 		maxDepth:     maxDepth,
 		fileStatuses: make(map[string]*FileStatus),
 		pending:      make(map[string]bool),
 	}
+}
+
+// MountPrefix serves imports that start with prefix (e.g. "@stdlib/") from fs,
+// with the prefix removed from the path passed to fs. It replaces any existing
+// mount for that prefix, including the embedded standard library. The longest
+// matching prefix wins. Mounted files keep the import path as their canonical
+// path, so the same file imported from two places is loaded once.
+func (l *Loader) MountPrefix(prefix string, fs FileSystem) {
+	l.resolver.(*prefixResolver).mount(prefix, fs)
 }
 
 func (l *Loader) LoadFiles(paths ...string) (allValid bool, results map[string]*FileStatus) {

@@ -9,7 +9,6 @@ package main
 
 import (
 	"context"
-	"embed"
 	"fmt"
 	"strings"
 	"syscall/js"
@@ -17,13 +16,9 @@ import (
 	protos "github.com/panyam/sdl/gen/go/sdl/v1/models"
 	wasmservices "github.com/panyam/sdl/gen/wasm/go/sdl/v1/services"
 	"github.com/panyam/sdl/lib/loader"
+	"github.com/panyam/sdl/lib/stdlib"
 	"github.com/panyam/sdl/services"
 )
-
-// Embed stdlib SDL files
-//
-//go:embed stdlib/*.sdl
-var stdlibFiles embed.FS
 
 // Global filesystem for WASM
 var fileSystem loader.FileSystem
@@ -162,7 +157,7 @@ func createWASMFileSystem() loader.FileSystem {
 
 	// Mount stdlib files at @stdlib prefix
 	stdlibFS := loader.NewMemoryFS()
-	stdlibFS.PreloadFiles(getStdlibFiles())
+	stdlibFS.PreloadFiles(stdlib.Files())
 	cfs.Mount("@stdlib/", stdlibFS)
 
 	// Script tag resolver — reads SDL from embedded <script type="text/sdl"> tags
@@ -337,27 +332,3 @@ func getEmbeddedFiles() map[string][]byte {
 	return map[string][]byte{}
 }
 
-// getStdlibFiles returns the standard library SDL files from embedded FS
-func getStdlibFiles() map[string][]byte {
-	files := make(map[string][]byte)
-
-	// Read all files from the embedded stdlib directory
-	entries, err := stdlibFiles.ReadDir("stdlib")
-	if err != nil {
-		fmt.Printf("Failed to read stdlib directory: %v\n", err)
-		return files
-	}
-
-	for _, entry := range entries {
-		if !entry.IsDir() && strings.HasSuffix(entry.Name(), ".sdl") {
-			data, err := stdlibFiles.ReadFile("stdlib/" + entry.Name())
-			if err != nil {
-				fmt.Printf("Failed to read stdlib file %s: %v\n", entry.Name(), err)
-				continue
-			}
-			files[entry.Name()] = data
-		}
-	}
-
-	return files
-}

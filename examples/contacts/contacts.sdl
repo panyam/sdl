@@ -1,7 +1,7 @@
 // Simple contacts lookup service for Canvas API validation
 // Demonstrates: AppServer with cache-aside pattern → Cache and Database → HashIndex
 
-import ResourcePool, HashIndex, Cache, delay from "../common.sdl"
+import ResourcePool, HashIndex, Cache, delay from "@stdlib/common.sdl"
 
 // Database component with connection pooling (no cache simulation)
 component ContactDatabase {
