@@ -281,3 +281,18 @@ func TestDevEnvClose(t *testing.T) {
 	err = dev.Close()
 	require.NoError(t, err)
 }
+
+// TestDevEnvReloadResetsSystems checks that loading a file again discards its
+// systems' runtime state, so a demo can start over without restarting the server.
+func TestDevEnvReloadResetsSystems(t *testing.T) {
+	dev := newTestDevEnv()
+	path := testFixturePath("system_with_shared_pool.sdl")
+	require.NoError(t, dev.LoadFile(path))
+	require.NoError(t, dev.Use("SharedPoolTest"))
+	require.NoError(t, dev.SetParameter("arch.database.pool.Size", int64(10)))
+	require.Equal(t, 10.0, dev.GetUtilization()[0].Infos[0].Capacity)
+
+	require.NoError(t, dev.LoadFile(path))
+	require.NoError(t, dev.Use("SharedPoolTest"))
+	assert.Equal(t, 3.0, dev.GetUtilization()[0].Infos[0].Capacity, "reload should restore the declared Size")
+}
