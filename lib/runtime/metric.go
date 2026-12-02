@@ -157,7 +157,9 @@ func (m *Metric) run() {
 
 				if len(currentWindow) == 0 {
 					if m.simCtx != nil && m.simCtx.IsSimulationStarted() {
-						currentWindowStart = m.simCtx.GetSimulationStartTime().Add(time.Duration(evt.Timestamp * float64(time.Second)))
+						// Stamp at the call's start: its finish time runs ahead of the wall clock by its latency (#80).
+						callStart := evt.Timestamp - evt.Duration
+						currentWindowStart = m.simCtx.GetSimulationStartTime().Add(time.Duration(callStart * float64(time.Second)))
 					} else {
 						currentWindowStart = time.Now()
 					}
