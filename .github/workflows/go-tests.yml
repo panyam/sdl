@@ -34,3 +34,49 @@ jobs:
 
       - name: Demo recipes
         run: make recipes
+
+  dashcheck:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Go
+        uses: actions/setup-go@v5
+        with:
+          go-version-file: go.mod
+
+      - name: Set up pnpm
+        uses: pnpm/action-setup@v4
+        with:
+          version: 12
+
+      - name: Set up Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+          cache-dependency-path: web/pnpm-lock.yaml
+
+      - name: Build WASM
+        run: make wasmbin
+
+      - name: Build dashboard
+        working-directory: web
+        run: pnpm install --frozen-lockfile && pnpm build
+
+      - name: Install Chromium for Playwright
+        working-directory: web
+        run: npx playwright install --with-deps chromium
+
+      - name: Dashboard check
+        run: make dashcheck
+        env:
+          DASHCHECK_SHOTS: ${{ runner.temp }}/dashcheck
+
+      - name: Upload screenshots
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: dashcheck-screenshots
+          path: ${{ runner.temp }}/dashcheck
+          if-no-files-found: ignore

@@ -1,0 +1,107 @@
+import { test, expect, Page } from '@playwright/test';
+
+// Loads each dashboard page in light and dark mode and fails on console errors (#82).
+// Mission #87's exercise: `make wasmbin dash && make dashcheck`.
+
+const SHOTS = process.env.DASHCHECK_SHOTS || 'test-results/shots';
+
+// Console errors that are known and harmless. Anything else fails the check.
+const ALLOWED_ERRORS: RegExp[] = [
+  /favicon\.ico/,
+  /Could not create web worker/i,
+];
+
+type Theme = 'light' | 'dark';
+
+function collectErrors(page: Page): string[] {
+  const errors: string[] = [];
+  page.on('console', (msg) => {
+    if (msg.type() === 'error') {
+      errors.push(`console: ${msg.text()} @ ${msg.location().url}`);
+    }
+  });
+  page.on('pageerror', (err) => errors.push(`pageerror: ${err.message}`));
+  return errors;
+}
+
+function unexpected(errors: string[]): string[] {
+  return errors.filter((e) => !ALLOWED_ERRORS.some((re) => re.test(e)));
+}
+
+async function useTheme(page: Page, theme: Theme): Promise<void> {
+  await page.emulateMedia({ colorScheme: theme });
+  await page.addInitScript((t) => localStorage.setItem('theme', t), theme);
+}
+
+async function expectTheme(page: Page, theme: Theme): Promise<void> {
+  await expect(page.locator('html')).toHaveAttribute('data-theme', theme);
+}
+
+async function shot(page: Page, name: string): Promise<void> {
+  const path = `${SHOTS}/${name}.png`;
+  await page.screenshot({ path });
+  console.log(`screenshot: ${path}`);
+}
+
+async function waitForWorkspace(page: Page): Promise<void> {
+  await expect(page.locator('#dockview-container .dv-default-tab').first()).toBeVisible({ timeout: 30_000 });
+  await expect(page.locator('.monaco-editor').first()).toBeVisible({ timeout: 30_000 });
+  // The diagram is drawn from the WASM presenter's push, so this waits on WASM too.
+  await expect(page.locator('.diagram-container svg g.node, #dockview-container svg g.node').first())
+    .toBeVisible({ timeout: 30_000 });
+}
+
+for (const theme of ['light', 'dark'] as Theme[]) {
+  test.describe(`${theme} mode`, () => {
+    test.beforeEach(async ({ page }) => {
+      await useTheme(page, theme);
+    });
+
+    test('workspace listing', async ({ page }) => {
+      const errors = collectErrors(page);
+      await page.goto('/workspaces/');
+      await expectTheme(page, theme);
+      await expect(page.locator('a[href^="/workspaces/uber"]').first()).toBeVisible();
+      await shot(page, `listing-${theme}`);
+      expect(unexpected(errors)).toEqual([]);
+    });
+
+    test('create workspace', async ({ page }) => {
+      const errors = collectErrors(page);
+      await page.goto('/workspaces/new');
+      await expectTheme(page, theme);
+      await expect(page.locator('form[action="/workspaces/new"] input#name')).toBeVisible();
+      await shot(page, `create-${theme}`);
+      expect(unexpected(errors)).toEqual([]);
+    });
+
+    test('uber workspace view', async ({ page }) => {
+      const errors = collectErrors(page);
+      await page.goto('/workspaces/uber/view');
+      await expectTheme(page, theme);
+      await waitForWorkspace(page);
+      await shot(page, `workspace-${theme}`);
+      expect(unexpected(errors)).toEqual([]);
+    });
+  });
+}
+
+// The flow from #65: start the MVP's traffic and see a latency chart get a value.
+test('uber MVP traffic reaches the metrics chart', async ({ page }) => {
+  const errors = collectErrors(page);
+  await useTheme(page, 'light');
+  await page.goto('/workspaces/uber/view');
+  await waitForWorkspace(page);
+
+  await page.locator('#workspace-toolbar select').selectOption('UberMVP');
+  await expect(page.locator('[data-metric="request_latency"]')).toBeVisible({ timeout: 15_000 });
+  await page.locator('.dv-default-tab-content', { hasText: /^Generators$/ }).click();
+  await page.locator('[data-action="start-all"]').click();
+
+  const latest = page.locator('[data-metric="request_latency"] [data-latest]');
+  await expect(latest).toHaveText(/\d+(\.\d+)? ms/, { timeout: 30_000 });
+  await shot(page, 'workspace-traffic');
+
+  await page.locator('[data-action="stop-all"]').click();
+  expect(unexpected(errors)).toEqual([]);
+});

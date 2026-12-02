@@ -25,7 +25,7 @@
     "dev-screenshot": "playwright test development-loop.spec.ts --grep='quick dashboard validation' --reporter=line"
   },
   "devDependencies": {
-    "@playwright/test": "^1.53.0",
+    "@playwright/test": "^1.65.2",
     "@testing-library/dom": "^10.4.0",
     "@testing-library/jest-dom": "^6.6.3",
     "@testing-library/user-event": "^14.6.1",
