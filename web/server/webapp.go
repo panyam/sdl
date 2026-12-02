@@ -100,7 +100,7 @@ func NewSdlApp(grpcAddress string) (sdlApp *SdlApp, goalApp *goal.App[*SdlApp], 
 	sourceLoader, err := tmplr.NewSourceLoaderFromConfig(configPath)
 	if err != nil {
 		log.Printf("Warning: Could not load templar.yaml: %v. Falling back to basic loader.", err)
-		templates.Loader = tmplr.NewFileSystemLoader(TEMPLATES_FOLDER)
+		templates.Loader = tmplr.NewFileSystemLoader(tmplr.LocalFolder(TEMPLATES_FOLDER))
 	} else {
 		templates.Loader = sourceLoader
 	}

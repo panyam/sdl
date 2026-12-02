@@ -7,7 +7,7 @@ Loaded when a session works in `web/`. The root CLAUDE.md covers builds and repo
 - Templates use templar vendoring with `@source/` prefix syntax for external dependencies
 - Config: `web/templates/templar.yaml` defines sources (currently goapplib)
 - Vendored templates: `web/templates/templar_modules/` (checked into git, like go vendor/)
-- To update vendored templates: `cd web/templates && templar get`
+- To update vendored templates: `cd web/templates && go run github.com/panyam/templar/cmd/templar@v0.1.4 get`
 - Template references must use `@goapplib/...` prefix (not bare `goapplib/...`)
 - Go server uses `tmplr.NewSourceLoaderFromConfig()` to resolve `@source/` paths
 - SDL BasePage.html extends GoalBase:BasePage — all pages must define `PostBodySection` block (even if empty)
@@ -26,9 +26,8 @@ Pages that include BasePage.html must define: `BodySection`, `PostBodySection`, 
 
 ## tsappkit (TypeScript dependency)
 
-- Located at `~/newstack/goapplib/main/tsappkit/`
-- Linked via pnpm in web/package.json as `@panyam/tsappkit` (#55 moves it to the npm release)
-- Must be built (`cd ~/newstack/goapplib/main/tsappkit && pnpm build`) if dist/ is missing
+- `@panyam/tsappkit` comes from npm. Keep its version in step with goapplib in go.mod and the `ref:` in `web/templates/templar.yaml` (#55)
+- `web/pnpm-workspace.yaml` allows esbuild's install script and exempts fresh tsappkit releases from pnpm's minimum release age
 - Provides: EventBus, BasePage, LCMComponent, ThemeManager, LifecycleController
 
 ## EntityListingData URL Formats
