@@ -5,10 +5,10 @@ Maintained by /checkpoint: one thread per branch, pruned when the branch merges.
 
 ## At a glance
 
-- Mission #66 (drive an SDL design with traffic and watch latency respond): 8/11 tickets closed. Next ready: #55, the goapplib/templar/tsappkit upgrade, which unblocks the dashboard check in #65. #72 (latency model quirks) is the other one left.
-- Exercise last ran at f515383 (#78 merge): `make exercise` and `make recipes` pass. CI runs both, plus `go vet` and `go test ./...`.
+- Mission #66 (drive an SDL design with traffic and watch latency respond): 9/12 tickets closed. Next ready: #55, the goapplib/templar/tsappkit upgrade, which unblocks the dashboard check in #65. #80 (latency points stamped in the future; pick start-time stamps or dated `list` plus an end time on `query`) is the other one left.
+- Exercise last ran at c91599e (#79 merge): `make exercise` and `make recipes` pass. CI runs both, plus `go vet` and `go test ./...`.
 - No open branch threads.
-- This run: closed #61, #62 and #63 (PR #78), and #40, since its remaining gaps are done.
+- This run: closed #72 (PR #79: `ResourcePool.AcquireTimeout`, `sdl run` on dotted targets); filed #80.
 
 ## Across threads
 
