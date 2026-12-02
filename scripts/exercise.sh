@@ -1,0 +1,122 @@
+#!/usr/bin/env bash
+# End-to-end check of the simulation loop (#58): serve, load the Uber MVP,
+# drive traffic, read metrics and utilization, raise the rate, read again.
+# Exits non-zero on the first step that fails. Many sdl commands print an
+# error and still exit 0, so each step also checks the output.
+set -uo pipefail
+
+cd "$(dirname "$0")/.."
+
+SDL_FILE="${SDL_FILE:-examples/uber/mvp.sdl}"
+SYSTEM="${SYSTEM:-UberMVP}"
+WAIT="${WAIT:-10}"
+# Non-default ports so a running dev server doesn't collide with this one.
+export CANVAS_GATEWAY_SERVER_ADDRESS="${CANVAS_GATEWAY_SERVER_ADDRESS:-:16060}"
+export CANVAS_GRPC_SERVER_ADDRESS="${CANVAS_GRPC_SERVER_ADDRESS:-:17070}"
+
+WORKDIR="$(mktemp -d)"
+SDL="$WORKDIR/sdl"
+SERVER_LOG="$WORKDIR/server.log"
+SERVER_PID=""
+
+cleanup() {
+  if [ -n "$SERVER_PID" ]; then
+    kill "$SERVER_PID" 2>/dev/null
+    wait "$SERVER_PID" 2>/dev/null
+  fi
+  rm -rf "$WORKDIR"
+}
+trap cleanup EXIT
+
+fail() {
+  echo
+  echo "❌ FAILED: $*"
+  if [ -f "$SERVER_LOG" ]; then
+    echo "--- last 20 lines of server log ---"
+    tail -20 "$SERVER_LOG"
+  fi
+  exit 1
+}
+
+step() {
+  echo
+  echo "=== $* ==="
+}
+
+# run <cmd...>: runs an sdl command, prints its output, fails on a non-zero exit.
+# The output is left in $OUT for checks.
+run() {
+  echo "\$ sdl $*"
+  OUT="$("$SDL" "$@" 2>&1)"
+  local rc=$?
+  echo "$OUT"
+  [ $rc -eq 0 ] || fail "sdl $* exited with $rc"
+}
+
+# reject <pattern> <why>: fails if the last output matches the pattern.
+reject() {
+  if echo "$OUT" | grep -qE "$1"; then
+    fail "$2"
+  fi
+}
+
+# check_metrics: every metric in `metrics list` has at least one point.
+check_metrics() {
+  local empty
+  empty="$(echo "$OUT" | awk 'NR>2 && NF>=6 && $6=="0" {print $1}')"
+  [ -z "$empty" ] || fail "metrics with no data points: $(echo $empty)"
+}
+
+# check_utilization: at least one resource has non-zero utilization.
+check_utilization() {
+  echo "$OUT" | grep -qE '[1-9][0-9]*\.[0-9]%|0\.[1-9]%' \
+    || fail "utilization shows no load on any resource"
+}
+
+report() {
+  run metrics list
+  check_metrics
+  run metrics query request_latency
+  reject 'not yet available' "sdl metrics query is not implemented (#60)"
+  run utilization
+  check_utilization
+}
+
+step "1. Build sdl and start the server"
+go build -o "$SDL" ./cmd/sdl || fail "go build ./cmd/sdl"
+"$SDL" serve >"$SERVER_LOG" 2>&1 &
+SERVER_PID=$!
+for _ in $(seq 1 30); do
+  kill -0 "$SERVER_PID" 2>/dev/null || fail "sdl serve exited during startup"
+  if nc -z localhost "${CANVAS_GRPC_SERVER_ADDRESS##*:}" 2>/dev/null; then
+    READY=1
+    break
+  fi
+  sleep 1
+done
+[ -n "${READY:-}" ] || fail "server not listening on $CANVAS_GRPC_SERVER_ADDRESS after 30s"
+echo "server pid $SERVER_PID, grpc $CANVAS_GRPC_SERVER_ADDRESS, http $CANVAS_GATEWAY_SERVER_ADDRESS"
+
+step "2. Load $SDL_FILE and use $SYSTEM"
+run load "$SDL_FILE"
+reject '❌|[Ee]rror' "load failed"
+run use "$SYSTEM"
+reject '❌|[Ee]rror' "use failed"
+
+step "3. Start the generators and wait ${WAIT}s"
+run gen start
+reject '❌|[Ee]rror' "gen start failed"
+reject 'No generators configured' "gen start found no generators (#59)"
+sleep "$WAIT"
+
+step "4. Metrics and utilization at the baseline rate"
+report
+
+step "5. Raise baseline to 20 and wait ${WAIT}s"
+run gen update baseline 20
+reject '❌|[Ee]rror' "gen update failed"
+sleep "$WAIT"
+report
+
+echo
+echo "✅ exercise passed"
