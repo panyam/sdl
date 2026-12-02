@@ -5,10 +5,10 @@ Maintained by /checkpoint: one thread per branch, pruned when the branch merges.
 
 ## At a glance
 
-- Mission #66 (drive an SDL design with traffic and watch latency respond): 5/11 tickets closed. Next ready: #55, the goapplib/templar/tsappkit upgrade, which unblocks the dashboard check in #65.
-- Exercise last ran at 4d1659d (#75 merge): `make exercise` passes, with peak utilization going from 33.3% to 83.3% after `gen update baseline 20`. CI runs it on every PR.
+- Mission #66 (drive an SDL design with traffic and watch latency respond): 8/11 tickets closed. Next ready: #55, the goapplib/templar/tsappkit upgrade, which unblocks the dashboard check in #65. #72 (latency model quirks) is the other one left.
+- Exercise last ran at f515383 (#78 merge): `make exercise` and `make recipes` pass. CI runs both, plus `go vet` and `go test ./...`.
 - No open branch threads.
-- This run: replaced the old TODO-list NEXTSTEPS.MD with this format (history is in git). Closed out #67, #70, #71, #73, #74, #75.
+- This run: closed #61, #62 and #63 (PR #78), and #40, since its remaining gaps are done.
 
 ## Across threads
 
