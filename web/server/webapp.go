@@ -12,6 +12,7 @@ import (
 	"path/filepath"
 
 	goal "github.com/panyam/goapplib"
+	"github.com/panyam/goapplib/page"
 	protos "github.com/panyam/sdl/gen/go/sdl/v1/models"
 	"github.com/panyam/sdl/services"
 	"github.com/panyam/sdl/services/inmem"
@@ -26,7 +27,6 @@ const TEMPLATES_FOLDER = "web/templates"
 // All pages should embed this.
 type BasePage struct {
 	goal.BasePage
-	PageType string
 }
 
 // ViteManifestEntry represents one entry in Vite's .vite/manifest.json
@@ -302,7 +302,6 @@ type WorkspaceListingPage struct {
 
 func (p *WorkspaceListingPage) Load(r *http.Request, w http.ResponseWriter, app *goal.App[*SdlApp]) (err error, finished bool) {
 	p.Title = "Workspaces"
-	p.PageType = "workspace-listing"
 	p.ActiveTab = "workspaces"
 
 	p.Header.Load(r, w, app)
@@ -331,6 +330,25 @@ type WorkspacePage struct {
 	Workspace   *protos.Workspace
 	ReadOnly    bool
 	DesignFiles map[string]string
+	// Spec is written into the page as JSON; main.ts mounts its islands (#86).
+	Spec page.Spec
+}
+
+// workspacePageSpec is the workspace view's page spec: one "workspace" island
+// in #app, configured with the workspace's id, name and read-only flag.
+func workspacePageSpec(ws *protos.Workspace, readonly bool) page.Spec {
+	return page.Spec{
+		Layout: "workspace",
+		Islands: []page.Island{{
+			Name: "workspace",
+			Slot: "app",
+			Config: map[string]any{
+				"workspaceId":   ws.Id,
+				"workspaceName": ws.Name,
+				"readonly":      readonly,
+			},
+		}},
+	}
 }
 
 func (p *WorkspacePage) Load(r *http.Request, w http.ResponseWriter, app *goal.App[*SdlApp]) (err error, finished bool) {
@@ -358,8 +376,8 @@ func (p *WorkspacePage) Load(r *http.Request, w http.ResponseWriter, app *goal.A
 		return nil, true
 	}
 	p.Workspace = wsResp.Workspace
+	p.Spec = workspacePageSpec(p.Workspace, p.ReadOnly)
 
-	p.PageType = "workspace-dashboard"
 	if p.ReadOnly {
 		p.Title = p.Workspace.Name
 	} else {
@@ -383,7 +401,6 @@ type CreateWorkspacePage struct {
 
 func (p *CreateWorkspacePage) Load(r *http.Request, w http.ResponseWriter, app *goal.App[*SdlApp]) (err error, finished bool) {
 	p.Title = "Create Workspace"
-	p.PageType = "workspace-create"
 	p.ActiveTab = "workspaces"
 
 	// Load header
