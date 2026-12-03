@@ -136,15 +136,18 @@ component WebServer {
 Systems compose components into architectures:
 
 ```sdl
-system EcommerceSystem {
+component EcommerceSystemArch {
     // Instantiate components with specific configurations
-    use web WebServer(MaxConnections = 5000)
-    use api APIServer(
+    uses web WebServer(MaxConnections = 5000)
+    uses api APIServer(
         db = postgres,
         cache = redis
     )
-    use postgres Database(ConnectionPoolSize = 100)
-    use redis Cache(HitRate = 0.9)
+    uses postgres Database(ConnectionPoolSize = 100)
+    uses redis Cache(HitRate = 0.9)
+}
+
+system EcommerceSystem(arch EcommerceSystemArch) {
 }
 ```
 
@@ -243,11 +246,14 @@ method ProcessBatch() Bool {
 Define your system structure:
 
 ```sdl
-system UserService {
-    use api APIGateway
-    use auth AuthService
-    use users UserDatabase
-    use cache UserCache
+component UserServiceArch {
+    uses api APIGateway()
+    uses auth AuthService()
+    uses users UserDatabase()
+    uses cache UserCache()
+}
+
+system UserService(arch UserServiceArch) {
 }
 ```
 

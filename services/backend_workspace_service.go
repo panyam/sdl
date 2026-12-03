@@ -12,7 +12,9 @@ import (
 )
 
 // WorkspaceStorageProvider is implemented by concrete backends (in-memory, fsbe, DB)
-// to provide raw storage operations.
+// to provide raw storage operations. The Load methods return a connect.CodeNotFound
+// error when the workspace or design doesn't exist. BackendWorkspaceService passes the
+// error through, so clients get not_found rather than unknown.
 type WorkspaceStorageProvider interface {
 	LoadWorkspace(ctx context.Context, id string) (*protos.Workspace, error)
 	SaveWorkspace(ctx context.Context, id string, ws *protos.Workspace) error

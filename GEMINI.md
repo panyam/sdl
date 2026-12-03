@@ -32,12 +32,20 @@
 
 
 ## SDL System Declaration Notes
-- In SDL system declaration you can declare the components in any order. There are no "set" statements. You pass the dependencies in the constructor of a "use" keyword.  For example:
-```system Twitter {
-    use app AppServer(db = database)
-    use db Database
-}```
-- Here the AppServer component has a "db" dependency that is set by the "database" component declared in the next line.
+- Components do all the wiring with `uses`, in any order. There are no "set" statements, and the `use` keyword has been removed. A system takes the top-level component as a typed parameter. For example:
+```
+component TwitterArch {
+    uses app AppServer(db = database)
+    uses database Database()
+}
+
+system Twitter(arch TwitterArch) {
+    generator("baseline", arch.app.GetTimeline, rate(100))
+    metric("timeline_latency", arch.app.GetTimeline, "latency", "p95", 5s)
+}
+```
+- Here `app` gets its `db` dependency from the sibling `database`. `uses x Foo()` creates a default instance, and `uses x Foo` with no parentheses must be provided by a parent component.
+- The system body accepts only `generator(...)` and `metric(...)` calls.
 
 ## Available commands
 

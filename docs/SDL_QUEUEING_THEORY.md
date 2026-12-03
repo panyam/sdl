@@ -352,18 +352,21 @@ component AutoScalingService {
 
 SDL provides metrics for queue analysis:
 
-```sdl
-// In your simulation
-sdl measure add queue_util server.pool utilization
-sdl measure add queue_wait server.pool.WaitTime latency
-sdl measure add queue_length server.pool.QueueLength count
+```bash
+# With the system loaded and selected (sdl load, sdl use)
+sdl metrics add queue_util arch.server.pool --type utilization --aggregation avg
+sdl metrics add handle_latency arch.server Handle --type latency --aggregation p95
 
-// Run simulation
-sdl gen add load server.Handle 100  // 100 RPS
+# Run simulation
+sdl gen add load arch.server.Handle 100  # 100 RPS
+sdl gen start
 
-// View results
-sdl measure stats
+# View results
+sdl metrics list
+sdl metrics query handle_latency
 ```
+
+`sdl utilization` also prints each resource's current utilization.
 
 ## Common Pitfalls
 
