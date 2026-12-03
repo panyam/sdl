@@ -53,6 +53,9 @@ export class WorkspaceViewerPageDockView extends WorkspaceViewerPageBase {
     private designSelector: DesignSelector | null = null;
     private generatorsPanel: GeneratorsPanel | null = null;
     private metricsPanel: MetricsPanel | null = null;
+    private currentDesign: string | null = null;
+    /** Whether the current worker has run traffic, so the next run needs a fresh one (#89). */
+    private hasRun = false;
 
     // Panel containers
     private diagramContainer: HTMLElement | null = null;
@@ -255,26 +258,12 @@ export class WorkspaceViewerPageDockView extends WorkspaceViewerPageBase {
     async activate(): Promise<void> {
         await super.activate();
 
-        // The server embeds each design in a hidden textarea. Each one goes into the
-        // worker's designs mount, then the presenter loads it from there (#53).
-        const sdlScripts = document.querySelectorAll<HTMLTextAreaElement>('textarea.sdl-design-source');
-        const loadedDesigns: string[] = [];
-
-        for (const script of sdlScripts) {
+        // The server embeds each design in a hidden textarea.
+        for (const script of document.querySelectorAll<HTMLTextAreaElement>('textarea.sdl-design-source')) {
             const designName = script.dataset.design || '';
-            if (!designName) continue;
-
-            try {
-                await this.workspacePresenterClient.fileSelected({
-                    workspaceId: this.currentWorkspaceId || 'default',
-                    filePath: await this.putDesign(`${designName}.sdl`, script.value),
-                });
-                loadedDesigns.push(designName);
-                console.log(`[WorkspaceViewerPageDockView] Loaded design: ${designName}`);
-            } catch (err) {
-                console.warn(`[WorkspaceViewerPageDockView] Failed to load ${designName}:`, err);
-            }
+            if (designName) this.designSources.set(`${designName}.sdl`, script.value);
         }
+        const loadedDesigns = await this.loadDesigns();
 
         // Populate design selector and auto-select first
         if (this.designSelector && loadedDesigns.length > 0) {
@@ -283,15 +272,72 @@ export class WorkspaceViewerPageDockView extends WorkspaceViewerPageBase {
         }
     }
 
+    /**
+     * Pushes each design into the worker's designs mount, then has the presenter
+     * load it from there (#53). Returns the designs that loaded.
+     */
+    private async loadDesigns(): Promise<string[]> {
+        const loaded: string[] = [];
+        for (const [file, content] of this.designSources) {
+            const designName = file.replace(/\.sdl$/, '');
+            try {
+                await this.workspacePresenterClient.fileSelected({
+                    workspaceId: this.workspaceId(),
+                    filePath: await this.putDesign(file, content),
+                });
+                loaded.push(designName);
+                console.log(`[WorkspaceViewerPageDockView] Loaded design: ${designName}`);
+            } catch (err) {
+                console.warn(`[WorkspaceViewerPageDockView] Failed to load ${designName}:`, err);
+            }
+        }
+        return loaded;
+    }
+
+    /**
+     * Starts every generator. A run after an earlier one gets a fresh worker, so
+     * the earlier run's memory is freed; after Stop all its charts stay up until
+     * then (#89). Start all while anything is running keeps the current worker.
+     */
+    private async startRun(): Promise<void> {
+        if (this.hasRun && !this.currentGenerators.some(g => g.enabled)) {
+            try {
+                await this.restartSimulation();
+            } catch (err) {
+                this.logToConsole('error', `Failed to restart the simulation: ${err}`);
+                return;
+            }
+        }
+        this.hasRun = true;
+        await this.callPresenter('start all generators', c => c.startAllGenerators({ workspaceId: this.workspaceId() }));
+    }
+
+    /**
+     * Replaces the simulation's worker and loads the designs, the selected system
+     * and the page's generator settings into the new one.
+     */
+    private async restartSimulation(): Promise<void> {
+        const generators = [...this.currentGenerators];
+        await this.simulation.restart();
+        this.hasRun = false;
+        await this.initializePresenter();
+        await this.loadDesigns();
+        if (!this.currentDesign) return;
+        await this.workspacePresenterClient.useSystem({ workspaceId: this.workspaceId(), systemName: this.currentDesign });
+        for (const generator of generators) {
+            await this.workspacePresenterClient.updateGenerator({ workspaceId: this.workspaceId(), generator: { ...generator, enabled: false }, applyFlows: false });
+        }
+    }
+
     /** Called when user selects a different design from the dropdown */
     private async onDesignSelected(systemName: string): Promise<void> {
         console.log(`[WorkspaceViewerPageDockView] Switching to design: ${systemName}`);
+        this.currentDesign = systemName;
 
         // Open the SDL source in the editor
-        const textarea = document.querySelector(`textarea.sdl-design-source[data-design="${systemName}"]`) as HTMLTextAreaElement;
-        if (textarea && this.tabbedEditor) {
-            const content = textarea.value || '';
-            const filePath = `${systemName}.sdl`;
+        const filePath = `${systemName}.sdl`;
+        const content = this.designSources.get(filePath);
+        if (content !== undefined && this.tabbedEditor) {
             await this.tabbedEditor.openFile(filePath, content, this.readonly, 'designs', systemName);
         }
 
@@ -359,9 +405,12 @@ export class WorkspaceViewerPageDockView extends WorkspaceViewerPageBase {
         this.consolePanel = new ConsolePanel(this.panelHost('console'));
 
         this.generatorsPanel = new GeneratorsPanel(this.panelHost('generators'), {
-            startAll: () => this.callPresenter('start all generators', c => c.startAllGenerators({ workspaceId: this.workspaceId() })),
+            startAll: () => this.startRun(),
             stopAll: () => this.callPresenter('stop all generators', c => c.stopAllGenerators({ workspaceId: this.workspaceId() })),
-            start: (name) => this.callPresenter(`start ${name}`, c => c.startGenerator({ workspaceId: this.workspaceId(), generatorName: name })),
+            start: (name) => {
+                this.hasRun = true;
+                return this.callPresenter(`start ${name}`, c => c.startGenerator({ workspaceId: this.workspaceId(), generatorName: name }));
+            },
             stop: (name) => this.callPresenter(`stop ${name}`, c => c.stopGenerator({ workspaceId: this.workspaceId(), generatorName: name })),
             setRate: (name, rate) => this.setGeneratorRate(name, rate),
         });
