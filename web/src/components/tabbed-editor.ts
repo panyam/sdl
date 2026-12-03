@@ -425,7 +425,7 @@ export class TabbedEditor {
     
     // Update dockview panel title if this is the active tab
     if (this.activeTab === tabKey && this.dockview) {
-      const panel = this.dockview.getPanel('codeEditor');
+      const panel = this.dockview.getPanel('editor');
       if (panel) {
         const fileName = tab.path.split('/').pop() || 'untitled';
         const baseTitle = tab.fsName ? `${tab.fsName}:${fileName}` : fileName;
@@ -537,7 +537,7 @@ export class TabbedEditor {
       
       // Update panel title
       if (this.dockview) {
-        const panel = this.dockview.getPanel('codeEditor');
+        const panel = this.dockview.getPanel('editor');
         if (panel) {
           panel.api.setTitle('Code Editor');
         }

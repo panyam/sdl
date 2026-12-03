@@ -1,5 +1,5 @@
 /* Import DockView CSS */
-@import 'dockview-core/dist/styles/dockview.css';
+@import 'dockview/dist/styles/dockview.css';
 
 @tailwind base;
 @tailwind components;

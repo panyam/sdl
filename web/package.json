@@ -37,10 +37,11 @@
     "@connectrpc/connect-web": "^2.0.2",
     "@hpcc-js/wasm-graphviz": "^1.21.2",
     "@panyam/tsappkit": "^0.7.51",
+    "@panyam/tsappkit-dock": "^0.7.51",
     "@protoc-gen-go-wasmjs/runtime": "^0.0.33",
     "chart.js": "^4.4.0",
-    "dockview": "^1.0.0",
-    "dockview-core": "^1.0.0",
+    "dockview": "^8.11.0",
+    "dockview-core": "^8.11.0",
     "monaco-editor": "^0.52.2"
   }
 }
