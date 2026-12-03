@@ -19,9 +19,8 @@ var (
 var dslFilePath string
 
 var (
-	grpcAddress    string
 	gatewayAddress string
-	workspaceID       string
+	workspaceID    string
 )
 
 var rootCmd = &cobra.Command{
@@ -52,8 +51,7 @@ func init() {
 	rootCmd.PersistentFlags().StringVar(&workspaceID, "workspace", defaultCanvasID, "Workspace ID to use for operations (default: SDL_WORKSPACE_ID env var or 'default')")
 
 	// Serve command flags
-	rootCmd.PersistentFlags().StringVar(&gatewayAddress, "gwaddr", DefaultGatewayAddress(), "Host/Port of the Gateway Server (default: CANVAS_GATEWAY_SERVER_ADDRESS env var or localhost)")
-	rootCmd.PersistentFlags().StringVar(&grpcAddress, "grpcaddr", DefaultServiceAddress(), "Host/Port of the GRPC Server (default: CANVAS_GRPC_SERVER_ADDRESS env var or localhost)")
+	rootCmd.PersistentFlags().StringVar(&gatewayAddress, "gwaddr", DefaultGatewayAddress(), "Host/Port of the SDL server, for the dashboard and the CLI's RPCs (default: CANVAS_GATEWAY_SERVER_ADDRESS env var or :6060)")
 }
 
 // AddCommand allows adding subcommands from other files.
@@ -67,12 +65,4 @@ func DefaultGatewayAddress() string {
 		return gateway_addr
 	}
 	return ":6060"
-}
-
-func DefaultServiceAddress() string {
-	port := os.Getenv("CANVAS_GRPC_SERVER_ADDRESS")
-	if port != "" {
-		return port
-	}
-	return ":7070"
 }

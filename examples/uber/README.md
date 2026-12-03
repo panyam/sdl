@@ -68,22 +68,22 @@ For the full journey:
 
 To see all three architectures simultaneously:
 
-One server holds one running system, so each stage needs its own server on its own ports.
+One server holds one running system, so each stage needs its own server on its own port.
 The CLI reads the same variables, so each recipe talks to its own server.
 
 1. In three terminal pairs, run:
    ```bash
    # MVP
-   CANVAS_GATEWAY_SERVER_ADDRESS=:6061 CANVAS_GRPC_SERVER_ADDRESS=:7071 sdl serve
-   CANVAS_GATEWAY_SERVER_ADDRESS=:6061 CANVAS_GRPC_SERVER_ADDRESS=:7071 ./examples/uber/mvp.recipe
+   CANVAS_GATEWAY_SERVER_ADDRESS=:6061 sdl serve
+   CANVAS_GATEWAY_SERVER_ADDRESS=:6061 ./examples/uber/mvp.recipe
 
    # Intermediate
-   CANVAS_GATEWAY_SERVER_ADDRESS=:6062 CANVAS_GRPC_SERVER_ADDRESS=:7072 sdl serve
-   CANVAS_GATEWAY_SERVER_ADDRESS=:6062 CANVAS_GRPC_SERVER_ADDRESS=:7072 ./examples/uber/intermediate.recipe
+   CANVAS_GATEWAY_SERVER_ADDRESS=:6062 sdl serve
+   CANVAS_GATEWAY_SERVER_ADDRESS=:6062 ./examples/uber/intermediate.recipe
 
    # Modern
-   CANVAS_GATEWAY_SERVER_ADDRESS=:6063 CANVAS_GRPC_SERVER_ADDRESS=:7073 sdl serve
-   CANVAS_GATEWAY_SERVER_ADDRESS=:6063 CANVAS_GRPC_SERVER_ADDRESS=:7073 ./examples/uber/modern.recipe
+   CANVAS_GATEWAY_SERVER_ADDRESS=:6063 sdl serve
+   CANVAS_GATEWAY_SERVER_ADDRESS=:6063 ./examples/uber/modern.recipe
    ```
 
 2. Open three browser tabs:

@@ -7,7 +7,7 @@ import (
 	"strings"
 
 	v1 "github.com/panyam/sdl/gen/go/sdl/v1/models"
-	v1s "github.com/panyam/sdl/gen/go/sdl/v1/services"
+	"github.com/panyam/sdl/gen/go/sdl/v1/services/sdlv1connect"
 	"github.com/spf13/cobra"
 )
 
@@ -48,7 +48,7 @@ var genAddCmd = &cobra.Command{
 			fmt.Printf("❌ Invalid rate '%s': must be a number\n", rateStr)
 			return
 		}
-		err = withWorkspaceClient(func(client v1s.WorkspaceServiceClient, ctx context.Context) error {
+		err = withWorkspaceClient(func(client sdlv1connect.WorkspaceServiceClient, ctx context.Context) error {
 			_, err := client.AddGenerator(ctx, &v1.AddGeneratorRequest{
 				Generator: &v1.Generator{
 					Name:      id,
@@ -82,9 +82,8 @@ var genListCmd = &cobra.Command{
 	Use:   "list",
 	Short: "List all traffic generators",
 	Run: func(cmd *cobra.Command, args []string) {
-		err := withWorkspaceClient(func(client v1s.WorkspaceServiceClient, ctx context.Context) error {
-			resp, err := client.ListGenerators(ctx, &v1.ListGeneratorsRequest{
-			})
+		err := withWorkspaceClient(func(client sdlv1connect.WorkspaceServiceClient, ctx context.Context) error {
+			resp, err := client.ListGenerators(ctx, &v1.ListGeneratorsRequest{})
 			if err != nil {
 				return err
 			}
@@ -119,10 +118,9 @@ var genStartCmd = &cobra.Command{
 		if len(args) == 0 {
 			// Start all generators
 			var resp *v1.StartAllGeneratorsResponse
-			err := withWorkspaceClient(func(client v1s.WorkspaceServiceClient, ctx context.Context) error {
+			err := withWorkspaceClient(func(client sdlv1connect.WorkspaceServiceClient, ctx context.Context) error {
 				var err error
-				resp, err = client.StartAllGenerators(ctx, &v1.StartAllGeneratorsRequest{
-				})
+				resp, err = client.StartAllGenerators(ctx, &v1.StartAllGeneratorsRequest{})
 				if err != nil {
 					return err
 				}
@@ -158,7 +156,7 @@ var genStartCmd = &cobra.Command{
 		} else {
 			// Start specific generators
 			for _, id := range args {
-				err := withWorkspaceClient(func(client v1s.WorkspaceServiceClient, ctx context.Context) error {
+				err := withWorkspaceClient(func(client sdlv1connect.WorkspaceServiceClient, ctx context.Context) error {
 					_, err := client.StartGenerator(ctx, &v1.StartGeneratorRequest{
 						GeneratorName: id,
 					})
@@ -182,10 +180,9 @@ var genStopCmd = &cobra.Command{
 		if len(args) == 0 {
 			// Stop all generators
 			var resp *v1.StopAllGeneratorsResponse
-			err := withWorkspaceClient(func(client v1s.WorkspaceServiceClient, ctx context.Context) error {
+			err := withWorkspaceClient(func(client sdlv1connect.WorkspaceServiceClient, ctx context.Context) error {
 				var err error
-				resp, err = client.StopAllGenerators(ctx, &v1.StopAllGeneratorsRequest{
-				})
+				resp, err = client.StopAllGenerators(ctx, &v1.StopAllGeneratorsRequest{})
 				if err != nil {
 					return err
 				}
@@ -221,7 +218,7 @@ var genStopCmd = &cobra.Command{
 		} else {
 			// Stop specific generators
 			for _, id := range args {
-				err := withWorkspaceClient(func(client v1s.WorkspaceServiceClient, ctx context.Context) error {
+				err := withWorkspaceClient(func(client sdlv1connect.WorkspaceServiceClient, ctx context.Context) error {
 					_, err := client.StopGenerator(ctx, &v1.StopGeneratorRequest{
 						GeneratorName: id,
 					})
@@ -241,10 +238,8 @@ var genStatusCmd = &cobra.Command{
 	Use:   "status",
 	Short: "Show generator status",
 	Run: func(cmd *cobra.Command, args []string) {
-		err := withWorkspaceClient(func(client v1s.WorkspaceServiceClient, ctx context.Context) error {
-			resp, err := client.GetWorkspace(ctx, &v1.GetWorkspaceRequest{
-				
-			})
+		err := withWorkspaceClient(func(client sdlv1connect.WorkspaceServiceClient, ctx context.Context) error {
+			resp, err := client.GetWorkspace(ctx, &v1.GetWorkspaceRequest{})
 			if err != nil {
 				return err
 			}
@@ -287,7 +282,7 @@ var genUpdateCmd = &cobra.Command{
 			return
 		}
 
-		err = withWorkspaceClient(func(client v1s.WorkspaceServiceClient, ctx context.Context) error {
+		err = withWorkspaceClient(func(client sdlv1connect.WorkspaceServiceClient, ctx context.Context) error {
 			_, err := client.UpdateGenerator(ctx, &v1.UpdateGeneratorRequest{
 				Generator: &v1.Generator{
 					Name: id,
@@ -320,7 +315,7 @@ var genRemoveCmd = &cobra.Command{
 
 		removedCount := 0
 		for _, id := range args {
-			err := withWorkspaceClient(func(client v1s.WorkspaceServiceClient, ctx context.Context) error {
+			err := withWorkspaceClient(func(client sdlv1connect.WorkspaceServiceClient, ctx context.Context) error {
 				_, err := client.DeleteGenerator(ctx, &v1.DeleteGeneratorRequest{
 					GeneratorName: id,
 				})
@@ -336,7 +331,7 @@ var genRemoveCmd = &cobra.Command{
 
 		// Apply flows if requested and at least one generator was removed
 		if removedCount > 0 {
-			err := withWorkspaceClient(func(client v1s.WorkspaceServiceClient, ctx context.Context) error {
+			err := withWorkspaceClient(func(client sdlv1connect.WorkspaceServiceClient, ctx context.Context) error {
 				return applyFlowsIfRequested(client, ctx)
 			})
 			if err != nil {
@@ -370,7 +365,7 @@ func init() {
 }
 
 // applyFlowsIfRequested evaluates and applies flows if the --apply-flows flag is set
-func applyFlowsIfRequested(client v1s.WorkspaceServiceClient, ctx context.Context) error {
+func applyFlowsIfRequested(client sdlv1connect.WorkspaceServiceClient, ctx context.Context) error {
 	if !applyFlows {
 		return nil
 	}

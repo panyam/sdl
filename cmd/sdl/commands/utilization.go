@@ -8,7 +8,7 @@ import (
 	"strings"
 
 	v1 "github.com/panyam/sdl/gen/go/sdl/v1/models"
-	v1s "github.com/panyam/sdl/gen/go/sdl/v1/services"
+	"github.com/panyam/sdl/gen/go/sdl/v1/services/sdlv1connect"
 	"github.com/spf13/cobra"
 )
 
@@ -44,10 +44,10 @@ func init() {
 
 func showUtilization(components []string, jsonOutput bool, threshold float64) {
 
-	err := withWorkspaceClient(func(client v1s.WorkspaceServiceClient, ctx context.Context) error {
+	err := withWorkspaceClient(func(client sdlv1connect.WorkspaceServiceClient, ctx context.Context) error {
 		req := &v1.GetUtilizationRequest{
-			WorkspaceId:   workspaceID,
-			Components: components,
+			WorkspaceId: workspaceID,
+			Components:  components,
 		}
 
 		resp, err := client.GetUtilization(ctx, req)
@@ -124,7 +124,7 @@ func displayUtilizationTable(utilizations []*v1.UtilizationInfo, threshold float
 
 		// Show additional details for high utilization
 		if u.Utilization >= u.WarningThreshold {
-			fmt.Printf("  └─ Load: %.2f RPS, Capacity: %.0f\n", 
+			fmt.Printf("  └─ Load: %.2f RPS, Capacity: %.0f\n",
 				u.CurrentLoad, u.Capacity)
 		}
 	}

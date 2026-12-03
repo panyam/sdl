@@ -8,7 +8,7 @@ import (
 	"strings"
 
 	v1 "github.com/panyam/sdl/gen/go/sdl/v1/models"
-	v1s "github.com/panyam/sdl/gen/go/sdl/v1/services"
+	"github.com/panyam/sdl/gen/go/sdl/v1/services/sdlv1connect"
 	"github.com/spf13/cobra"
 )
 
@@ -43,13 +43,13 @@ Prerequisites:
 		componentName := methodCallString[:lastDot]
 		methodName := methodCallString[lastDot+1:]
 
-		// Execute path traversal via gRPC
-		err := withWorkspaceClient(func(client v1s.WorkspaceServiceClient, ctx context.Context) error {
+		// Execute path traversal on the server
+		err := withWorkspaceClient(func(client sdlv1connect.WorkspaceServiceClient, ctx context.Context) error {
 			req := &v1.TraceAllPathsRequest{
-				WorkspaceId:  workspaceID,
-				Component: componentName,
-				Method:    methodName,
-				MaxDepth:  maxDepth,
+				WorkspaceId: workspaceID,
+				Component:   componentName,
+				Method:      methodName,
+				MaxDepth:    maxDepth,
 			}
 
 			resp, err := client.TraceAllPaths(ctx, req)

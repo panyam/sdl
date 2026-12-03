@@ -12,7 +12,6 @@ SYSTEM="${SYSTEM:-UberMVP}"
 WAIT="${WAIT:-10}"
 # Non-default ports so a running dev server doesn't collide with this one.
 export CANVAS_GATEWAY_SERVER_ADDRESS="${CANVAS_GATEWAY_SERVER_ADDRESS:-:16060}"
-export CANVAS_GRPC_SERVER_ADDRESS="${CANVAS_GRPC_SERVER_ADDRESS:-:17070}"
 
 WORKDIR="$(mktemp -d)"
 SDL="$WORKDIR/sdl"
@@ -97,14 +96,14 @@ echo "validated"
 SERVER_PID=$!
 for _ in $(seq 1 30); do
   kill -0 "$SERVER_PID" 2>/dev/null || fail "sdl serve exited during startup"
-  if nc -z localhost "${CANVAS_GRPC_SERVER_ADDRESS##*:}" 2>/dev/null; then
+  if nc -z localhost "${CANVAS_GATEWAY_SERVER_ADDRESS##*:}" 2>/dev/null; then
     READY=1
     break
   fi
   sleep 1
 done
-[ -n "${READY:-}" ] || fail "server not listening on $CANVAS_GRPC_SERVER_ADDRESS after 30s"
-echo "server pid $SERVER_PID, grpc $CANVAS_GRPC_SERVER_ADDRESS, http $CANVAS_GATEWAY_SERVER_ADDRESS"
+[ -n "${READY:-}" ] || fail "server not listening on $CANVAS_GATEWAY_SERVER_ADDRESS after 30s"
+echo "server pid $SERVER_PID, http $CANVAS_GATEWAY_SERVER_ADDRESS"
 
 step "2. Load $SDL_FILE and use $SYSTEM"
 run load "$SDL_FILE"

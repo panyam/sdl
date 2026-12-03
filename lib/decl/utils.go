@@ -2,10 +2,8 @@ package decl
 
 import (
 	"fmt"
-	"testing"
 
 	"github.com/panyam/sdl/lib/core"
-	"github.com/stretchr/testify/require"
 )
 
 var ZL = Location{}
@@ -157,15 +155,6 @@ func NewDelayStmt(duration Expr) *DelayStmt {
 
 func NewWaitExpr(idents ...*IdentifierExpr) *WaitExpr {
 	return &WaitExpr{FutureNames: idents}
-}
-
-// Helper assertion for BinaryOpNode structure
-func assertBinaryOpNode(t *testing.T, node OpNode, expectedOp string) *BinaryOpNode {
-	t.Helper()
-	binOp, ok := node.(*BinaryOpNode)
-	require.True(t, ok, "Expected *BinaryOpNode, got %T", node)
-	require.Equal(t, expectedOp, binOp.Op, "Binary operator mismatch")
-	return binOp
 }
 
 // outcomeToVarState converts a result from a native Go component call

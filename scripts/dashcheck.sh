@@ -8,7 +8,6 @@ cd "$(dirname "$0")/.."
 
 # Non-default ports so a dev server or `make exercise` can run alongside.
 export CANVAS_GATEWAY_SERVER_ADDRESS="${CANVAS_GATEWAY_SERVER_ADDRESS:-:16061}"
-export CANVAS_GRPC_SERVER_ADDRESS="${CANVAS_GRPC_SERVER_ADDRESS:-:17071}"
 PORT="${CANVAS_GATEWAY_SERVER_ADDRESS##*:}"
 
 WORKDIR="$(mktemp -d)"

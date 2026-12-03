@@ -184,7 +184,7 @@ func (p *WorkspacePresenter) AddMetric(ctx context.Context, req *protos.AddMetri
 
 	spec := &runtime.Metric{Metric: m}
 	if err := p.DevEnv.AddMetric(spec); err != nil {
-		return nil, err
+		return nil, RPCError(err)
 	}
 
 	return &protos.AddMetricResponse{Metric: m}, nil

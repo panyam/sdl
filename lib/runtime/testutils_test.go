@@ -54,14 +54,3 @@ func AssertLogContains(t *testing.T, logs string, expected string) {
 		t.Errorf("Expected log message not found.\nExpected: %s\nActual logs:\n%s", expected, logs)
 	}
 }
-
-// TestLogLevel sets log level for a specific test
-// Useful for debugging individual tests
-func TestLogLevel(t *testing.T, level LogLevel) func() {
-	oldLevel := GetLogLevel()
-	SetLogLevel(level)
-	t.Logf("Set log level to %s for test %s", level.String(), t.Name())
-	return func() {
-		SetLogLevel(oldLevel)
-	}
-}

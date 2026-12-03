@@ -24,7 +24,7 @@ SDL is a language and runtime for modeling and simulating distributed system per
 - **Metrics Collection**: Asynchronous event processing and aggregation
 
 ### 4. **Console Server**
-- gRPC API with HTTP gateway (grpc-gateway)
+- Connect API on the web port (#43)
 - Canvas-based session management
 - Generator lifecycle (start/stop/pause/resume)
 - Real-time metrics with MetricStore architecture
@@ -50,7 +50,7 @@ DevEnv replaces Canvas + CanvasViewPresenter as the single simulation coordinato
 The service layer follows lilbattle's GamesService pattern with proto-typed interfaces and pluggable backends:
 - `WorkspaceService` = `WorkspaceCRUD` + `WorkspaceRuntime` (composed interfaces)
 - `devenvbe.WorkspaceService` — local mode, wraps DevEnv (no server needed)
-- `connectclient.WorkspaceClient` — remote mode, wraps gRPC with auth support
+- `connectclient.WorkspaceClient` — remote mode, a Connect client with auth support
 - Backend selection follows lilbattle: profile/env determines local vs remote
 
 ### WASM pipeline

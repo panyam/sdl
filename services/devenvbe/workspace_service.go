@@ -7,17 +7,17 @@ import (
 	"time"
 
 	protos "github.com/panyam/sdl/gen/go/sdl/v1/models"
-	protoservices "github.com/panyam/sdl/gen/go/sdl/v1/services"
+	"github.com/panyam/sdl/gen/go/sdl/v1/services/sdlv1connect"
 	"github.com/panyam/sdl/lib/loader"
 	"github.com/panyam/sdl/lib/runtime"
 	"github.com/panyam/sdl/services"
 )
 
-// WorkspaceService implements the generated WorkspaceServiceServer by wrapping DevEnv.
+// WorkspaceService implements the generated Connect WorkspaceServiceHandler by wrapping DevEnv.
 // This is the local-mode backend — no server needed. Follows the lilbattle
 // fsbe.GamesService pattern where a backend wraps a local storage/runtime.
 type WorkspaceService struct {
-	protoservices.UnimplementedWorkspaceServiceServer
+	sdlv1connect.UnimplementedWorkspaceServiceHandler
 	DevEnv *services.DevEnv
 
 	// Workspaces serves workspace metadata and design contents (ListWorkspaces,
@@ -141,7 +141,7 @@ func (s *WorkspaceService) AddMetric(_ context.Context, req *protos.AddMetricReq
 	}
 	spec := &runtime.Metric{Metric: m}
 	if err := s.DevEnv.AddMetric(spec); err != nil {
-		return nil, err
+		return nil, services.RPCError(err)
 	}
 	return &protos.AddMetricResponse{Metric: m}, nil
 }

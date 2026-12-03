@@ -11,8 +11,6 @@ import (
 	protos "github.com/panyam/sdl/gen/go/sdl/v1/models"
 	"github.com/panyam/sdl/lib/core"
 	"github.com/panyam/sdl/lib/decl"
-	"google.golang.org/grpc/codes"
-	"google.golang.org/grpc/status"
 )
 
 // The main tracer that processes TraceEvents and generates metrics from them
@@ -71,24 +69,24 @@ func (mt *MetricTracer) AddMetric(spec *Metric) error {
 	defer mt.seriesLock.Unlock()
 
 	if spec.Name == "" {
-		return status.Error(codes.InvalidArgument, fmt.Sprintf("measurement ID cannot be empty"))
+		return fmt.Errorf("%w: measurement ID cannot be empty", ErrInvalidMetric)
 	}
 
 	if mt.seriesMap[spec.Name] != nil {
-		return status.Error(codes.AlreadyExists, fmt.Sprintf("Metric already exists"))
+		return fmt.Errorf("%w: %s", ErrMetricExists, spec.Name)
 	}
 
 	if spec.Component == "" {
-		return status.Error(codes.InvalidArgument, fmt.Sprintf("component cannot be empty"))
+		return fmt.Errorf("%w: component cannot be empty", ErrInvalidMetric)
 	}
 
 	// For utilization metrics, methods are optional
 	if spec.MetricType != MetricUtilization && len(spec.Methods) == 0 {
-		return status.Error(codes.InvalidArgument, fmt.Sprintf("at least one method must be specified for %s metrics", spec.MetricType))
+		return fmt.Errorf("%w: at least one method must be specified for %s metrics", ErrInvalidMetric, spec.MetricType)
 	}
 
 	if spec.MetricType != MetricCount && spec.MetricType != MetricLatency && spec.MetricType != MetricUtilization {
-		return status.Error(codes.InvalidArgument, fmt.Sprintf("invalid metric type: %s", spec.MetricType))
+		return fmt.Errorf("%w: invalid metric type: %s", ErrInvalidMetric, spec.MetricType)
 	}
 
 	// Set the system reference
@@ -96,11 +94,11 @@ func (mt *MetricTracer) AddMetric(spec *Metric) error {
 
 	// Resolve the component instance from the system
 	if mt.system == nil || mt.system.Env == nil {
-		return status.Error(codes.FailedPrecondition, "system or its env not defined")
+		return ErrNoActiveSystem
 	}
 	resolvedComponent := mt.system.FindComponent(spec.Component)
 	if resolvedComponent == nil {
-		return status.Error(codes.InvalidArgument, fmt.Sprintf("component '%s' not found in system", spec.Component))
+		return fmt.Errorf("%w: component '%s' not found in system", ErrInvalidMetric, spec.Component)
 	}
 
 	if spec.AggregationWindow < 0 {

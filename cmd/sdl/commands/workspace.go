@@ -5,7 +5,7 @@ import (
 	"fmt"
 
 	v1 "github.com/panyam/sdl/gen/go/sdl/v1/models"
-	v1s "github.com/panyam/sdl/gen/go/sdl/v1/services"
+	"github.com/panyam/sdl/gen/go/sdl/v1/services/sdlv1connect"
 	"github.com/spf13/cobra"
 )
 
@@ -18,9 +18,9 @@ var loadCmd = &cobra.Command{
 	Short: "Load an SDL file into the server",
 	Args:  cobra.ExactArgs(1),
 	Run: func(cmd *cobra.Command, args []string) {
-		err := withWorkspaceClient(func(client v1s.WorkspaceServiceClient, ctx context.Context) error {
+		err := withWorkspaceClient(func(client sdlv1connect.WorkspaceServiceClient, ctx context.Context) error {
 			_, err := client.LoadFile(ctx, &v1.LoadFileRequest{
-				WorkspaceId:    workspaceID,
+				WorkspaceId: workspaceID,
 				SdlFilePath: args[0],
 			})
 			return err
@@ -44,10 +44,10 @@ var useCmd = &cobra.Command{
 	Short: "Select the active system",
 	Args:  cobra.ExactArgs(1),
 	Run: func(cmd *cobra.Command, args []string) {
-		err := withWorkspaceClient(func(client v1s.WorkspaceServiceClient, ctx context.Context) error {
+		err := withWorkspaceClient(func(client sdlv1connect.WorkspaceServiceClient, ctx context.Context) error {
 			_, err := client.UseSystem(ctx, &v1.UseSystemRequest{
-				WorkspaceId:   workspaceID,
-				SystemName: args[0],
+				WorkspaceId: workspaceID,
+				SystemName:  args[0],
 			})
 			return err
 		})
@@ -66,11 +66,11 @@ var setCmd = &cobra.Command{
 	Short: "Set a parameter value",
 	Args:  cobra.ExactArgs(2),
 	Run: func(cmd *cobra.Command, args []string) {
-		err := withWorkspaceClient(func(client v1s.WorkspaceServiceClient, ctx context.Context) error {
+		err := withWorkspaceClient(func(client sdlv1connect.WorkspaceServiceClient, ctx context.Context) error {
 			resp, err := client.SetParameter(ctx, &v1.SetParameterRequest{
 				WorkspaceId: workspaceID,
-				Path:     args[0],
-				NewValue: args[1],
+				Path:        args[0],
+				NewValue:    args[1],
 			})
 			if err != nil {
 				return err
@@ -95,7 +95,7 @@ var getCmd = &cobra.Command{
 	Short: "View parameter values",
 	Args:  cobra.MaximumNArgs(1),
 	Run: func(cmd *cobra.Command, args []string) {
-		err := withWorkspaceClient(func(client v1s.WorkspaceServiceClient, ctx context.Context) error {
+		err := withWorkspaceClient(func(client sdlv1connect.WorkspaceServiceClient, ctx context.Context) error {
 			path := ""
 			if len(args) > 0 {
 				path = args[0]
@@ -103,7 +103,7 @@ var getCmd = &cobra.Command{
 
 			resp, err := client.GetParameters(ctx, &v1.GetParametersRequest{
 				WorkspaceId: workspaceID,
-				Path:     path,
+				Path:        path,
 			})
 			if err != nil {
 				return err
@@ -136,7 +136,7 @@ var infoCmd = &cobra.Command{
 	Use:   "info",
 	Short: "Show current canvas state",
 	Run: func(cmd *cobra.Command, args []string) {
-		err := withWorkspaceClient(func(client v1s.WorkspaceServiceClient, ctx context.Context) error {
+		err := withWorkspaceClient(func(client sdlv1connect.WorkspaceServiceClient, ctx context.Context) error {
 			resp, err := client.GetWorkspace(ctx, &v1.GetWorkspaceRequest{
 				Id: workspaceID,
 			})

@@ -6,6 +6,10 @@ set -uo pipefail
 
 cd "$(dirname "$0")/.."
 
+# Gzipped wasm ceiling in KiB: the size after #111 (5456) plus about 5%.
+# Lower it when a cut lands; raise it only with a reason in the PR.
+WASM_GZ_CEILING_KIB=5730
+
 WORKDIR="$(mktemp -d)"
 trap 'rm -rf "$WORKDIR"' EXIT
 
@@ -45,8 +49,10 @@ report "wasm imports" $?
 if GOOS=js GOARCH=wasm go build -o "$WORKDIR/sdl.wasm" ./cmd/wasm; then
   RAW=$(wc -c <"$WORKDIR/sdl.wasm" | tr -d ' ')
   GZ=$(gzip -9 -c "$WORKDIR/sdl.wasm" | wc -c | tr -d ' ')
-  echo "        wasm size: $((RAW / 1024)) KiB raw, $((GZ / 1024)) KiB gzipped"
+  echo "        wasm size: $((RAW / 1024)) KiB raw, $((GZ / 1024)) KiB gzipped (ceiling ${WASM_GZ_CEILING_KIB} KiB)"
   report "wasm build" 0
+  [ $((GZ / 1024)) -le "$WASM_GZ_CEILING_KIB" ]
+  report "wasm size" $?
 else
   report "wasm build" 1
 fi
