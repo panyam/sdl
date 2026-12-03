@@ -87,7 +87,7 @@ system Twitter(arch TwitterArch) {
 - **Tailwind content paths**: `web/tailwind.config.js` must scan `./templates/**/*.html` (not `../templates/`). Wrong paths cause Tailwind to purge all utility classes used in Go templates.
 - **Test directory**: Tests live in `web/src/.__tests__/` (with dot prefix). Vitest config must reference `.__tests__` not `__tests__`.
 - **`make buf`** deletes `gen/` and `web/gen/` before it checks for `protos/buf.yaml` and `buf.gen.yaml`, which are gitignored symlinks to the `.dev` files. Link them first, and install the local plugins `buf.gen.yaml` names at the versions in the committed `gen/` headers. `git checkout -- gen web/gen` undoes a failed run (#65).
-- **CI**: `.github/workflows/go-tests.yml` runs `go vet ./...`, `go test ./...`, `make exercise` and `make recipes` on every PR, any base (#74), and a second job builds wasm and the dashboard and runs `make dashcheck` (#82). Keep them green.
+- **CI** runs on local-ci (#56). `make ci` runs `scripts/ci.sh`: `ci-go` (workflow check, parser regen check, vet, `go test ./...`, `make exercise`, `make recipes`, #74) and `ci-dash` (wasm, dashboard, `make dashcheck`, #82). Workflows only set up tools and call `make ci-<group>`; new CI commands go in `scripts/ci.sh`. `make hooks` installs the pre-push hook.
 
 ## CLI Gotchas
 

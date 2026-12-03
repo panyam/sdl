@@ -31,6 +31,19 @@ dashcheck:
 recipes:
 	./scripts/check-recipes.sh
 
+# CI (#56): GitHub's jobs call these, and so does a local run. See scripts/ci.sh.
+.PHONY: ci ci-go ci-dash hooks
+ci:
+	./scripts/ci.sh all
+ci-go:
+	./scripts/ci.sh go
+ci-dash:
+	./scripts/ci.sh dash
+
+# Install local-ci's pre-push hook into this clone
+hooks:
+	scripts/local-ci install-hook
+
 # Build targets
 binary: install
 

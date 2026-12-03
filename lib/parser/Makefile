@@ -2,7 +2,7 @@
 all: clean test
 
 parser.go: ./grammar.y ./lexer.go imports.go utils.go chainexpr.go
-	goyacc -o parser.go -p "SDL" grammar.y
+	go run golang.org/x/tools/cmd/goyacc@v0.53.0 -o parser.go -p "SDL" grammar.y
 
 clean: 
 	rm -f parser.go

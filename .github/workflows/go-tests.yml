@@ -7,6 +7,7 @@ on:
 
 jobs:
   test:
+    if: vars.CI_MODE != 'local'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -16,26 +17,22 @@ jobs:
         with:
           go-version-file: go.mod
 
-      - name: Install goyacc
-        run: go install golang.org/x/tools/cmd/goyacc@latest
+      # check-workflows compares the Node and pnpm majors the workflows set up with this runner's.
+      - name: Set up pnpm
+        uses: pnpm/action-setup@v4
+        with:
+          version: 12
 
-      - name: Regenerate parser
-        working-directory: lib/parser
-        run: goyacc -o parser.go -p "SDL" grammar.y
+      - name: Set up Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
 
-      - name: Go vet
-        run: go vet ./...
-
-      - name: Go tests
-        run: go test ./... -count=1 -timeout 5m
-
-      - name: Exercise (simulation loop end to end)
-        run: make exercise
-
-      - name: Demo recipes
-        run: make recipes
+      - name: Vet, tests, exercise and recipes
+        run: make ci-go
 
   dashcheck:
+    if: vars.CI_MODE != 'local'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -57,19 +54,8 @@ jobs:
           cache: pnpm
           cache-dependency-path: web/pnpm-lock.yaml
 
-      - name: Build WASM
-        run: make wasmbin
-
-      - name: Build dashboard
-        working-directory: web
-        run: pnpm install --frozen-lockfile && pnpm build
-
-      - name: Install Chromium for Playwright
-        working-directory: web
-        run: npx playwright install --with-deps chromium
-
-      - name: Dashboard check
-        run: make dashcheck
+      - name: Wasm, dashboard and dashcheck
+        run: make ci-dash
         env:
           DASHCHECK_SHOTS: ${{ runner.temp }}/dashcheck
 
