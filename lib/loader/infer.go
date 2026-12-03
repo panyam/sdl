@@ -1015,6 +1015,9 @@ func (i *Inference) EvalForSystemDecl(systemDecl *SystemDecl, nodeScope *TypeSco
 			switch funcIdent.Value {
 			case "generator":
 				spec, err := resolveGeneratorCall(callExpr)
+				if err == nil {
+					err = checkSystemTarget(nodeScope, spec.ComponentPath, spec.MethodName, false)
+				}
 				if err != nil {
 					i.Errorf(callExpr.Pos(), "invalid generator() call: %s", err.Error())
 					ok = false
@@ -1024,6 +1027,9 @@ func (i *Inference) EvalForSystemDecl(systemDecl *SystemDecl, nodeScope *TypeSco
 				}
 			case "metric":
 				spec, err := resolveMetricCall(callExpr)
+				if err == nil {
+					err = checkSystemTarget(nodeScope, spec.ComponentPath, spec.MethodName, spec.MetricType == "utilization")
+				}
 				if err != nil {
 					i.Errorf(callExpr.Pos(), "invalid metric() call: %s", err.Error())
 					ok = false
@@ -1041,6 +1047,43 @@ func (i *Inference) EvalForSystemDecl(systemDecl *SystemDecl, nodeScope *TypeSco
 		}
 	}
 	return
+}
+
+// checkSystemTarget checks that a generator or metric target names a real
+// method, walking from a system parameter through each component's `uses`.
+// A utilization metric may also name a component instead of a method.
+func checkSystemTarget(scope *TypeScope, componentPath, methodName string, componentOK bool) error {
+	parts := strings.Split(componentPath, ".")
+	node, found := scope.env.Get(parts[0])
+	comp, isComp := node.(*ComponentDecl)
+	if !found || !isComp {
+		return fmt.Errorf("target %s.%s: '%s' is not a system parameter", componentPath, methodName, parts[0])
+	}
+	for _, part := range parts[1:] {
+		uses, _ := comp.GetDependency(part)
+		if uses == nil {
+			return fmt.Errorf("target %s.%s: component '%s' has no dependency '%s'", componentPath, methodName, comp.Name.Value, part)
+		}
+		next := uses.ResolvedComponent
+		if next == nil {
+			if n, ok := scope.env.Get(uses.ComponentName.Value); ok {
+				next, _ = n.(*ComponentDecl)
+			}
+		}
+		if next == nil {
+			return fmt.Errorf("target %s.%s: unknown component type '%s'", componentPath, methodName, uses.ComponentName.Value)
+		}
+		comp = next
+	}
+	if method, _ := comp.GetMethod(methodName); method != nil {
+		return nil
+	}
+	if componentOK {
+		if uses, _ := comp.GetDependency(methodName); uses != nil {
+			return nil
+		}
+	}
+	return fmt.Errorf("target %s.%s: component '%s' has no method '%s'", componentPath, methodName, comp.Name.Value, methodName)
 }
 
 // resolveGeneratorCall validates and extracts a GeneratorSpec from a generator(...) CallExpr.
