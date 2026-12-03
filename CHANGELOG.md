@@ -7,6 +7,30 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.1.0] - 2026-12-03
+
+SDL's first tagged release. The full notes are in [docs/releases/v0.1.0.md](docs/releases/v0.1.0.md).
+
+### Added
+- Declarative `generator(...)` and `metric(...)` calls in system bodies, and an embedded `@stdlib`.
+- `sdl gen start` drives load from a design's generators; `sdl metrics query` works again; utilization per resource path.
+- A dashboard that runs a design's traffic and charts its metrics, built on goapplib and tsappkit 0.7.53, with a dock that saves its layout.
+- `make exercise`, `make recipes` and `make dashcheck`, all run in CI on every PR.
+
+### Changed
+- Systems take typed parameters and components compose through `uses`.
+- Workspaces replace the canvas and systems services.
+- Metric windows are stamped at the start of each call.
+
+### Removed
+- Unused web code, the web attic and the canvas WebSocket handler.
+
+## Before 0.1.0
+
+The entries below predate tagged releases. None of them, 0.9.0 included, was tagged.
+
+### Unreleased at the time
+
 ### Added
 - Comprehensive documentation suite
   - SDL Language Reference with complete syntax guide
