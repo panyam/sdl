@@ -2,10 +2,9 @@ package runtime
 
 // FlowState represents the current flow analysis state
 type FlowState struct {
-	Strategy         string             `json:"strategy"`
-	AppliedAt        string             `json:"appliedAt,omitempty"`
-	Rates            map[string]float64 `json:"rates"`
-	ManualOverrides  map[string]float64 `json:"manualOverrides,omitempty"`
+	Strategy  string             `json:"strategy"`
+	AppliedAt string             `json:"appliedAt,omitempty"`
+	Rates     map[string]float64 `json:"rates"`
 }
 
 // ArrivalRateUpdate represents a request to update a component method's arrival rate

@@ -1,4 +1,4 @@
-# SDL Canvas Web Dashboard
+# SDL Web Dashboard
 
 🎉 **Successfully implemented!** A TypeScript + Tailwind web interface featuring a simple 2-row dynamic layout for real-time SDL system visualization and parameter manipulation.
 
@@ -6,18 +6,16 @@
 
 1. **Build & Start the Server:**
    ```bash
-   # Build frontend
-   cd web && npm install && npm run build && cd ..
-   
-   # Build backend
-   go build -o sdl ./cmd/sdl
-   
-   # Start server
-   ./sdl serve --port 8080
+   # Build the wasm worker and the dashboard bundle
+   make wasmbin dash
+
+   # Install the CLI and start the server
+   make install
+   sdl serve
    ```
 
 2. **Open Dashboard:**
-   - Navigate to: http://localhost:8080
+   - Navigate to: http://localhost:6060
    - You'll see the new 2-row dynamic "Incredible Machine" interface
 
 ## 🎛️ Simple 2-Row Dynamic Layout
@@ -47,7 +45,7 @@
 - **Cache Hit Rate** (0-100%): Database cache effectiveness
 
 ### **Row 2 (50% height): Dynamic Metrics Grid**
-- **Unlimited Scrollable Charts**: Supports infinite metrics via `canvas.Measure()` calls
+- **Unlimited Scrollable Charts**: One chart for each `metric(...)` the system declares
 - **Automatic Grid Layout**: 3-column responsive grid (adjusts to screen size)
 - **Color-Coded Charts**: 
   - Red: Latency metrics (p95, p99)
@@ -56,15 +54,14 @@
   - Purple: Cache hit rate metrics
   - Blue: Utilization metrics
   - Pink: Memory metrics
-- **Real-time Updates**: WebSocket-powered live chart updates
+- **Real-time Updates**: Charts poll the simulation worker for new points
 - **Proper Clipping**: All charts contained within panel boundaries
 
 ## 🔄 Real-time Features
 
-### **WebSocket Updates**
-- Instant parameter synchronization across all connected dashboards
-- Live simulation progress updates
-- Real-time metric refreshes
+### **Live Updates**
+- The simulation worker streams diagram, generator, metric and flow-rate changes on `WatchWorkspace`
+- Charts refresh from `GetMetricPoints`
 
 ### **Auto-simulation**
 - Parameter changes automatically trigger new simulations
@@ -112,28 +109,18 @@
 ## 🛠️ Technical Architecture
 
 ### **Backend (Go)**
-- **HTTP Server**: Gorilla Mux router with CORS support
-- **REST API**: Canvas operations (load, use, set, run, plot)
-- **WebSocket**: Real-time bidirectional communication
-- **Canvas Integration**: Direct access to proven Canvas API
+- **Web Server** (`web/server/`): Dashboard pages from Go templates, and the REST gateway under `/api/v1/`
+- **gRPC Server**: The workspace service on `:7070`, used by the CLI
+
+### **Simulation Worker**
+- The presenter runs in a Web Worker built from Go to WASM (`cmd/wasm/main.go`, `services/presenterhost`)
+- The page calls it over Connect and applies the events it streams on `WatchWorkspace`
 
 ### **Frontend (TypeScript + Tailwind)**
-- **Build System**: Vite for fast development and optimized builds
-- **Type Safety**: Full TypeScript coverage for API calls and data structures
-- **Styling**: Tailwind CSS for rapid, responsive UI development
-- **Charting**: Chart.js for real-time performance visualization
-- **WebSocket Client**: Native WebSocket API for live updates
-
-### **API Endpoints**
-```
-POST /api/load     - Load SDL file
-POST /api/use      - Activate system
-POST /api/set      - Modify parameters  
-POST /api/run      - Execute simulation
-POST /api/plot     - Generate visualizations
-WS   /api/live     - Real-time updates
-GET  /            - Dashboard interface
-```
+- **Build System**: Vite
+- **Type Safety**: TypeScript clients generated from the protos
+- **Styling**: Tailwind CSS
+- **Charting**: Chart.js; the Metrics panel polls `GetMetricPoints`
 
 ## 🎯 Success Metrics Achieved
 
@@ -153,20 +140,17 @@ GET  /            - Dashboard interface
 
 ## 🔧 Development Workflow
 
-### **Frontend Development**
+### **Builds**
+devloop rebuilds the dashboard, the wasm worker and the server as files change. By hand:
 ```bash
-cd web
-npm run dev  # Start Vite dev server on port 3000
+make wasmbin dash   # worker and bundle
+make run            # go run cmd/sdl/main.go serve
 ```
 
-### **Backend Development**  
+### **Checks**
 ```bash
-go run ./cmd/sdl serve --port 8080
-```
-
-### **Production Build**
-```bash
-./test_web_stack.sh  # Automated build and test
+make webtest     # vitest unit tests
+make dashcheck   # load the dashboard in Playwright, light and dark
 ```
 
 ## 🌟 Perfect for Conference Workshops
@@ -175,11 +159,9 @@ This simple 2-row web dashboard provides the ultimate "Incredible Machine" exper
 
 - **Enhanced Visual Impact**: Prominent 70% system architecture with detailed component visualization
 - **Organized Controls**: Separated traffic generation and parameter controls for clear workflow
-- **Unlimited Metrics**: Scrollable grid supporting infinite chart addition via `canvas.Measure()`
+- **Unlimited Metrics**: A chart for each `metric(...)` the system declares
 - **Proper Containment**: All panels properly clipped with no visual overflow
 - **Immediate Feedback**: Multiple charts update in real-time showing performance changes
 - **Interactive Learning**: Audience can see cause-and-effect relationships instantly across multiple metrics
 - **Professional Presentation**: Clean, modern interface with proper spacing suitable for large-screen conference demos
 - **Dynamic Scalability**: Layout adapts to complex systems and unlimited metrics
-
-**The SDL Canvas Web Dashboard has reached new heights and is production-ready for workshop demonstrations!** 🎉

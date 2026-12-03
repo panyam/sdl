@@ -25,10 +25,10 @@ SDL is designed as a system modeling and simulation platform with:
 - **Rationale**: Exit events contain duration info needed for latency metrics
 - **Implementation**: Enter() returns immediately with ID 0
 
-### 4. Canvas State Management
-- **Decision**: All state managed by Canvas, services are thin wrappers
+### 4. DevEnv State Management
+- **Decision**: `DevEnv` holds the simulation state, and services are thin wrappers
 - **Rationale**: Single source of truth, easier testing and debugging
-- **Implementation**: CanvasService delegates all logic to Canvas methods
+- **Implementation**: The workspace service and the presenter delegate to `DevEnv` (#34)
 
 ### 5. MetricStore Abstraction
 - **Decision**: Separate metric storage from collection with pluggable backends
@@ -70,28 +70,29 @@ SDL is designed as a system modeling and simulation platform with:
 - **Virtual Time**: Deterministic simulation support
 - **Flow Analysis**: Component dependency and rate calculation
 
-### Console Layer
-- **Canvas**: Core engine managing systems, generators, and metrics
-- **CanvasService**: gRPC service wrapping Canvas operations
+### Services Layer (`services/`, `lib/runtime/`)
+- **DevEnv**: Manages the loaded files, active system, generators and metrics
+- **WorkspaceService**: The gRPC service, backed by `devenvbe/` locally or `connectclient/` remotely
+- **WorkspacePresenter**: The same operations for the dashboard, run in the WASM worker
 - **MetricTracer**: Asynchronous metric collection implementation
-- **GeneratorInfo**: Traffic generation with batched execution
+- **Generator**: Traffic generation with batched execution
 - **MetricStore**: Abstraction for metric persistence
 
 ### Protocol Layer
 - **Proto Definitions**: Single source of truth for all APIs
-- **gRPC Server**: Primary service endpoint on port 9090
-- **HTTP Gateway**: REST compatibility on port 8080
-- **WebSocket**: Real-time metric streaming
+- **gRPC Server**: Primary service endpoint on port 7070
+- **HTTP Gateway**: REST under `/api/v1/` on port 6060
+- **WatchWorkspace**: The presenter's event stream to the dashboard
 
 ### CLI Layer
 - **Direct Commands**: Shell-native interface (load, use, gen, etc.)
 - **gRPC Client**: Consistent connection handling
-- **Environment Support**: Canvas selection and server configuration
+- **Environment Support**: Workspace selection and server addresses
 
 ## Data Flow
 
 1. **Command Reception**: CLI sends gRPC request to server
-2. **Canvas Processing**: Request routed to appropriate Canvas method
+2. **DevEnv Processing**: Request routed to the matching `DevEnv` method
 3. **System Execution**: SimpleEval runs with attached Tracer
 4. **Metric Collection**: Exit events processed by MetricTracer
 5. **Storage**: MetricPoints written to MetricStore in batches

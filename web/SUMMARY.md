@@ -259,29 +259,21 @@ The dashboard now features a unified layout that works seamlessly in both server
 ## 🔄 Data Flow
 
 ### Initialization Flow
-1. **Load Application**: TypeScript bundle loads in browser
-2. **Establish WebSocket**: Connect to backend for real-time updates and REPL synchronization
-3. **Load Canvas State**: Fetch current Canvas state via REST API (includes REPL session state)
-4. **Initialize System**: Display system architecture if Canvas has active system
-5. **Setup Generators**: Load any existing traffic generators and measurements
-6. **Sync REPL State**: Automatically sync with any active console session
-7. **Render UI**: Display 2-row layout with populated or empty panels
+1. **Load Application**: The server renders the workspace page and embeds each design in a hidden `<textarea class="sdl-design-source">`.
+2. **Start the Worker**: `SimulationWorker` starts the WASM presenter in a Web Worker (`cmd/wasm/main.go`, `services/presenterhost`).
+3. **Push Designs**: The page adds each design to the worker's `designs` mount, then calls `fileSelected`.
+4. **Watch**: The page opens the `WatchWorkspace` stream. `WorkspaceViewerPageBase.applyEvent` applies each event to the panels.
 
-### Parameter Modification Flow
-1. **User Interaction**: Slider movement, checkbox toggle, or REPL console command
-2. **State Update**: Update local dashboard state or receive from console
-3. **API Call**: Send parameter change to backend via HTTP (or receive from REPL)
-4. **Auto-Simulation**: Backend automatically runs new simulation
-5. **WebSocket Broadcast**: Real-time results broadcast to all clients (including REPL)
-6. **UI Refresh**: Update system architecture, metrics, and charts
-7. **Cross-Session Sync**: Changes visible in both dashboard and console immediately
+### Parameter and Generator Changes
+1. **User Interaction**: A slider, a generator control, or a recipe step in the editor.
+2. **Presenter Call**: The page calls the presenter in the worker over Connect.
+3. **Simulation**: The presenter updates `DevEnv`, and generators feed the metric tracer.
+4. **Events**: Diagram, generator, metric and flow-rate changes come back on `WatchWorkspace`.
 
 ### Chart Management Flow
-1. **Metric Registration**: Backend calls `canvas.Measure()` with new metrics
-2. **WebSocket Notification**: Frontend receives new chart specification
-3. **Dynamic Creation**: Create new Chart.js instance with appropriate colors
-4. **Grid Integration**: Add chart to scrollable metrics grid
-5. **Real-time Updates**: Continuous data updates via WebSocket
+1. **Metric Registration**: The system's `metric(...)` declarations, or `AddMetric`, register a metric.
+2. **Event**: The page gets the new metric on `WatchWorkspace` and adds a chart to the Metrics panel.
+3. **Points**: The Metrics panel polls `GetMetricPoints` for each chart.
 
 ## 🧪 Testing Strategy
 

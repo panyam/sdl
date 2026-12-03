@@ -11,7 +11,7 @@ SDL enables rapid analysis of system designs through:
 - **SLO evaluation** and performance exploration
 - **Interactive analysis** with parameter modification
 - **Real-time visualization** with web dashboard
-- **RESTful API** for traffic generation and measurement management
+- **gRPC API** (with a REST gateway) that the CLI and scripts use to drive a running simulation
 - **Diagram generation** from system definitions
 
 ## 🚀 Quick Start
@@ -206,18 +206,15 @@ Experience SDL through our powerful web interface with real-time visualization:
 
 ```bash
 # Start the interactive web dashboard
-./sdl serve --port 8080
+sdl serve
 ```
 
-Navigate to `http://localhost:8080` for the **"Incredible Machine"** experience:
+Navigate to `http://localhost:6060` for the **"Incredible Machine"** experience:
 
-- **2-Row Dynamic Layout:**
-  - **Row 1**: System Architecture (left) + Traffic Generation & System Parameters (right)
-  - **Row 2**: Live Metrics Grid with unlimited scrollable charts
+- **Dockable panels:** Editor, System Diagram, Console, Generators, Metrics and Flow Rates
 - **Real-time Parameter Controls:** Sliders for instant system modification
-- **Dynamic Metrics Visualization:** Charts auto-generated from `canvas.Measure()` calls
-- **Live Performance Feedback:** WebSocket-powered real-time updates
-- **Proper Panel Clipping:** All content contained within panel boundaries
+- **Dynamic Metrics Visualization:** Charts for the `metric(...)` declarations in the system
+- **Live Performance Feedback:** The simulation runs in a browser worker and streams updates to the page
 
 ### Driving a Simulation from the CLI
 
@@ -329,7 +326,8 @@ SDL is built as a modular Go system:
 - **`loader`**: Resolves imports and performs type checking
 - **`runtime`**: Executes simulations and manages component instances
 - **`components`**: Library of pre-built system components (disk, cache, etc.)
-- **`console`**: Interactive analysis engine (Canvas API)
+- **`services`**: Workspace service, presenter and simulation environment (`DevEnv`)
+- **`web/server`**: gRPC server, REST gateway and dashboard pages for `sdl serve`
 - **`viz`**: Plotting and diagram generation
 - **`cmd/sdl`**: Command-line interface
 
@@ -344,35 +342,15 @@ Explore the `examples/` directory for complete system models:
 
 ## 🌐 Web Dashboard
 
-### Simple 2-Row Layout
+The dashboard lays out its panels with dockview: Editor, System Diagram, Console, Generators, Metrics and Flow Rates. Panels can be moved and closed, and the layout is saved in the browser.
 
-The SDL web dashboard features a groundbreaking 2-row dynamic layout designed for system design interview coaching:
+The simulation runs in a Web Worker built from the same Go code as the server (WASM). The page talks to it over Connect and gets updates on the `WatchWorkspace` stream.
 
-**Row 1 (50% height): System Architecture + Controls**
-- **Enhanced System Architecture (70% width)**: Prominent visualization with detailed component metrics
-- **Traffic Generation (30% × 48%)**: Dynamic traffic source management  
-- **System Parameters (30% × 48%)**: Real-time parameter controls
-
-**Row 2 (50% height): Dynamic Metrics Grid**
-- **Unlimited Scrollable Charts**: Support for infinite metrics via `canvas.Measure()` calls
-- **Color-Coded Visualization**: Red (latency), Green (QPS), Orange (errors), Purple (cache), Blue (utilization), Pink (memory)
-- **Responsive Grid Layout**: Automatically adapts to screen size and content
-
-### Key Features
-- **Proper Panel Clipping**: All content contained within panel boundaries
-- **Real-time Updates**: WebSocket-powered live chart updates
-- **Enhanced System Visualization**: Supports complex enterprise-scale architectures
-- **Professional Interface**: Clean, modern design suitable for conference presentations
-
-### Getting Started
 ```bash
-# Build and start the web dashboard
-./sdl serve --port 8080
+sdl serve
 ```
 
-Visit `http://localhost:8080` to experience the interactive "Incredible Machine" interface.
-
-For detailed information, see [WEB_DASHBOARD_GUIDE.md](WEB_DASHBOARD_GUIDE.md).
+Visit `http://localhost:6060`. For details, see [docs/WEB_DASHBOARD_GUIDE.md](docs/WEB_DASHBOARD_GUIDE.md).
 
 ## 🛠️ Development
 
@@ -383,20 +361,20 @@ For detailed information, see [WEB_DASHBOARD_GUIDE.md](WEB_DASHBOARD_GUIDE.md).
 go mod download
 
 # Generate parser (requires goyacc)
-make parser
+make parserbin
 
-# Build CLI
-make build
+# Build and install the CLI
+make install
 
 # Run tests
 go test ./...
 
-# Run specific component tests
-go test ./components -v
-go test ./console -v
+# Run specific package tests
+go test ./lib/components -v
+go test ./services -v
 
-# Build and test web dashboard
-cd web && npm install && npm run build && cd ..
+# Build the wasm worker and the web dashboard
+make wasmbin dash
 ```
 
 ### Project Structure
@@ -404,10 +382,11 @@ cd web && npm install && npm run build && cd ..
 See `SUMMARY.md` files in each package for detailed technical documentation:
 
 - **[Project Overview](SUMMARY.md)** - High-level architecture and status
-- **[Core Package](core/SUMMARY.md)** - Probabilistic modeling primitives
-- **[Components](components/SUMMARY.md)** - System component library
-- **[Runtime](runtime/SUMMARY.md)** - Simulation execution engine
-- **[Console](console/SUMMARY.md)** - Interactive analysis framework
+- **[Core Package](lib/core/SUMMARY.md)** - Probabilistic modeling primitives
+- **[Components](lib/components/SUMMARY.md)** - System component library
+- **[Runtime](lib/runtime/SUMMARY.md)** - Simulation execution engine
+- **[Services](services/SUMMARY.md)** - Workspace service, presenter and DevEnv
+- **[CLI](cmd/sdl/SUMMARY.md)** - The `sdl` command
 
 ## 🎯 Use Cases
 
@@ -442,31 +421,26 @@ See `SUMMARY.md` files in each package for detailed technical documentation:
 
 ### Web Server Architecture
 
-Consolidated web server implementation in `console/canvas_web.go`:
+`web/server/` holds the server side of `sdl serve`:
 
-- **goutils WebSocket Integration**: Production-grade WebSocket handling with lifecycle hooks
-- **Thread-safe Connection Management**: Concurrent client handling with proper synchronization
-- **RESTful API Design**: Stateless operations with full Canvas state management
-- **Single Binary Deployment**: Complete frontend bundled with Go backend
+- **`grpcserver.go`**: The gRPC server for the workspace service
+- **`api.go`**: The grpc-gateway REST routes under `/api/v1/`
+- **`webapp.go`**: Dashboard pages, rendered from Go templates in `web/templates/`, and the built bundle in `dist/`
 
 ### Frontend Architecture
 
-TypeScript + Tailwind frontend with professional 2-row layout:
+TypeScript + Tailwind, built with Vite:
 
-- **Row 1**: System Architecture (70% width) + Traffic/Parameter Controls (30% width)
-- **Row 2**: Dynamic metrics grid with unlimited scrollable charts
-- **Real-time Updates**: WebSocket-powered live data visualization
-- **Type-safe Communication**: Shared TypeScript interfaces with Go backend
+- **Dock**: dockview panels for the editor, diagram, console, generators, metrics and flow rates
+- **Simulation worker**: The presenter runs in a WASM Web Worker and streams `WatchWorkspace` events to the page
+- **Type-safe Communication**: TypeScript clients generated from the same protos as the Go services
 
 ## Roadmap
 
-See [NEXTSTEPS.md](NEXTSTEPS.md) for detailed development plans:
+Planning lives in a few places:
 
-- **COMPLETED**: RESTful Canvas API with traffic generation and measurement management
-- **COMPLETED**: goutils WebSocket integration with production-grade connection handling
-- **COMPLETED**: Consolidated web server architecture and 2-row dashboard layout
-- **CURRENT**: Frontend integration with new RESTful Canvas API
-- **NEXT**: Enhanced testing and documentation for production deployment
+- [ROADMAP.md](ROADMAP.md) has the phases.
+- Work items live in GitHub issues. NEXTSTEPS.md points at the active ones.
 
 ## 📄 License
 
@@ -501,13 +475,15 @@ Note: The `.air.toml` configuration file is set up to work with the default inst
 make test
 
 # Run specific package tests
-go test -v ./runtime/...
+go test -v ./lib/runtime/...
 
 # Run benchmarks
 make bench
 
-# Run end-to-end tests
-./test_metrics_e2e.sh
+# Run end-to-end checks
+make exercise     # serve, load the Uber MVP, drive traffic, check metrics
+make recipes      # run every demo recipe against a fresh server
+make dashcheck    # load the dashboard in Playwright (needs make wasmbin dash)
 ```
 
 ### Building Documentation

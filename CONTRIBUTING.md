@@ -238,19 +238,16 @@ component DatabaseService {
    go test ./...
    ```
 
-2. **Integration Tests**: Test component interactions
+2. **End-to-End Tests**: Test complete workflows against a fresh `sdl serve`
    ```bash
-   go test ./tests/integration/...
+   make exercise   # load the Uber MVP, drive traffic, check metrics
+   make recipes    # run every demo recipe
    ```
 
-3. **End-to-End Tests**: Test complete workflows
+3. **Browser Tests**: Test web dashboard
    ```bash
-   ./test_metrics_e2e.sh
-   ```
-
-4. **Browser Tests**: Test web dashboard
-   ```bash
-   npm run test
+   make webtest     # vitest
+   make dashcheck   # Playwright, needs make wasmbin dash
    ```
 
 ### Writing Tests
