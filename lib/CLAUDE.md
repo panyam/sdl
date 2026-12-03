@@ -14,9 +14,12 @@ Loaded when a session works in `lib/`. The root CLAUDE.md covers builds and repo
 
 - `lib/stdlib` embeds the standard library. `loader.NewLoader` resolves `@stdlib/` from it before its resolver, so callers never mount it. `Loader.MountPrefix` overrides a prefix (#35).
 - `CompositeFS.findFS()` strips the mount prefix before calling the underlying FS (`@examples/x.sdl` → `x.sdl`). URL mounts (`://`, `.com/`) keep the full path.
+- Inference panics on its first error (`inf.MaxErrors = 1` in `loader.go`), so the error never reaches `FileStatus.Errors` and `sdl validate` crashes on it (#110).
+- A `generator(...)` or `metric(...)` target must resolve to a method, from the system parameter through each `uses` (`checkSystemTarget`, #118).
 
 ## Runtime (lib/runtime)
 
+- Goldens pin engine behavior (#113): `go test ./lib/runtime -run Golden -update` and `go test ./lib/loader -run CompileErrorPositions -update` rewrite them. A golden changes only with a reason in the PR body, in its own commit. `NewSimpleEvalWithSeed` gives reproducible runs.
 - Systems take parameters, so component paths are dotted (`arch.database`). Anything that splits a `"comp.method"` key must split on the last dot (#69).
 - `Generator.Enabled` means its loop is running. `Start()` is a no-op on an enabled generator, so declared generators are created stopped (#59, #68).
 - Flow solver: fixed-point iteration, 30 max iterations, 0.01 threshold, 0.3 damping (runtime) / 0.7 update rate (string-based). It doesn't apply native outcomes (e.g. cache hit rate) to if/else branch weights.
