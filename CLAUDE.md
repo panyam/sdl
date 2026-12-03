@@ -80,7 +80,7 @@ system Twitter(arch TwitterArch) {
 
 ## Build System Gotchas
 
-- **Build order matters**: `make all` runs parser -> wasmbin -> dash -> binary -> run. WASM must build before dash so `update-template-assets.js` can discover `.wasm` files in `dist/wasm/`.
+- **Build order matters**: `make all` runs parser -> wasmbin -> dash -> binary -> run. `make wasmbin` writes `dist/wasm/sdl.wasm` and `dist/wasm_exec.js`, and `make dash` copies tsappkit's `wasmhost/worker.js` beside the bundle; the page needs all three.
 - **Unified dist/**: All build outputs go to `<project>/dist/` (not `web/dist/`). Vite outputs to `../dist`, WASM builds to `dist/wasm/`, server serves from `./dist/`.
 - **Asset cache busting**: Vite generates `.vite/manifest.json` in dist/. The Go server reads it at startup and provides `viteJS`/`viteCSS` template functions. No post-build script needed — templates use `{{ viteJS "index.html" }}` and `{{ viteCSS "index.html" }}`.
 - **Tailwind content paths**: `web/tailwind.config.js` must scan `./templates/**/*.html` (not `../templates/`). Wrong paths cause Tailwind to purge all utility classes used in Go templates.
@@ -105,7 +105,7 @@ system Twitter(arch TwitterArch) {
 - Current work and TODOs: NEXTSTEPS.md
 - Architectural rules: CONSTRAINTS.md
 - Service backends: `services/devenvbe/` (local), `services/connectclient/` (remote), `services/inmem/` (in-memory)
-- WASM browser code: `cmd/wasm/browser.go`
+- WASM simulation worker: `cmd/wasm/main.go`, `services/presenterhost/`, `web/src/pages/WorkspaceViewerPage/SimulationWorker.ts` (#53, #89)
 - Page/presenter: `services/workspace_presenter.go`, `services/panels.go`
 - Workspace manifests: `examples/*/sdl.json`
 - Subsystem notes: `web/CLAUDE.md` (templates, dockview, Monaco, simulation worker), `lib/CLAUDE.md` (value types, loader, runtime)

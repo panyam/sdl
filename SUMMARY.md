@@ -53,12 +53,12 @@ The service layer follows lilbattle's GamesService pattern with proto-typed inte
 - `connectclient.WorkspaceClient` — remote mode, wraps gRPC with auth support
 - Backend selection follows lilbattle: profile/env determines local vs remote
 
-### WASM pipeline (Phase 2)
-The WASM pipeline uses DevEnv directly:
-- `DevEnvPresenter` (services/, WASM-tagged) implements `CanvasViewPresenterServer`, delegates to DevEnv
-- `BrowserDevEnvPage` (cmd/wasm/browser.go) implements `DevEnvPageHandler`, forwards to browser via `DevEnvPageClient`
-- `WorkspaceViewerPageBase` (web/src/) implements `DevEnvPageMethods` with CRUD-by-name for generators/metrics
-- Old `CanvasViewPresenter` and `SingletonCanvasService` removed (#83)
+### WASM pipeline
+The dashboard's simulation runs in a goapplib `wasmhost` Web Worker (#53):
+- `services/presenterhost` builds a DevEnv and `WorkspacePresenter` over wasmhost's mounts and serves the presenter's Connect handler; `cmd/wasm/main.go` only starts it
+- `services.WorkspaceEvents` is the browser's `WorkspacePage`: it queues updates for the `WatchWorkspace` server stream
+- The page (`WorkspaceViewerPageBase`) pushes design sources into the `designs` mount, calls the presenter through `workerFetch`, and applies streamed events
+- `SimulationWorker` replaces the worker when a new run starts, so a run's wasm memory goes back to the browser (#89)
 
 ### CLI migration (#40, in progress)
 - CLI will use `WorkspaceRuntime` interface — local (devenvbe) or remote (connectclient)

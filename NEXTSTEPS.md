@@ -5,12 +5,11 @@ Maintained by /checkpoint: one thread per branch, pruned when the branch merges.
 
 ## At a glance
 
-- Mission #87 (lean_web) is active: 6/8. Next: #53 (wasm fs fetch deadlock), which unblocks #89 (wasmhost worker).
-- Exercise for #87 last ran at d174a81 (#101 merge): `make wasmbin dash && make dashcheck` passes (15 tests), and so do `make exercise` and `make recipes`.
+- Mission #87 (lean_web) has all 8 tickets closed. Its exercise passed at e592e84 (#104 merge): `make wasmbin dash && make dashcheck` (18 tests), `make exercise`, `make recipes`. Next: decide whether to close #87 and which mission comes next; `queue.sh` has nothing ready.
 - sdl's first tag is v0.1.0 (2026-12-03); notes in `docs/releases/v0.1.0.md`. goapplib and tsappkit are at 0.7.53.
-- #88 (jitter on `delay()`) waits for a design session.
+- #88 (jitter on `delay()`) waits for a design session. #105 (Uber stages side by side, one worker each) waits on demo prep.
 - GitHub lists 4 Go Dependabot alerts (grpc, x/net) for versions go.mod is already past; not rescanned since 2026-09-02.
-- This run: closed #96 (PR #101, with goapplib PR 272 for the drawer). Dropped the `header-96` branch.
+- This run: closed #53 and #89 (PR #104; #106 merged into it). Dropped the `wasmhost-53` and `worker-run-89` branches.
 
 ## Across threads
 
