@@ -807,15 +807,7 @@ func (d *DevEnv) getCurrentFlowRates() map[string]float64 {
 func (d *DevEnv) rateMapToStringMap(rateMap runtime.RateMap) map[string]float64 {
 	result := make(map[string]float64)
 
-	instanceToName := make(map[*runtime.ComponentInstance]string)
-	if d.activeSystem != nil && d.activeSystem.System != nil {
-		for _, param := range d.activeSystem.System.Parameters {
-			instanceName := param.Name.Value
-			if comp := d.activeSystem.FindComponent(instanceName); comp != nil {
-				instanceToName[comp] = instanceName
-			}
-		}
-	}
+	instanceToName := d.activeSystem.ComponentPaths()
 
 	for component, methods := range rateMap {
 		if component != nil {

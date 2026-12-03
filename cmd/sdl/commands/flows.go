@@ -4,7 +4,9 @@ import (
 	"context"
 	"encoding/json"
 	"fmt"
+	"maps"
 	"os"
+	"slices"
 	"strings"
 	"text/tabwriter"
 
@@ -262,27 +264,19 @@ updating all component arrival rates based on the analysis.`,
 var showFlowCmd = &cobra.Command{
 	Use:   "show",
 	Short: "Show current flow state and rates",
-	Long:  `Displays the current flow state including active strategy, rates, and any manual overrides.`,
+	Long:  `Displays the active flow strategy and the arrival rate at each component method.`,
 	RunE: func(cmd *cobra.Command, args []string) error {
-		return showCurrentFlow()
+		return withWorkspaceClient(func(client v1s.WorkspaceServiceClient, ctx context.Context) error {
+			resp, err := client.GetFlowState(ctx, &protos.GetFlowStateRequest{WorkspaceId: workspaceID})
+			if err != nil {
+				return fmt.Errorf("failed to get current flow state: %w", err)
+			}
+			return printFlowState(resp.GetState())
+		})
 	},
 }
 
-func showCurrentFlow() error {
-	resp, err := makeAPICall[map[string]any]("GET", "/api/flows/current", nil)
-	if err != nil {
-		return fmt.Errorf("failed to get current flow state: %w", err)
-	}
-
-	// Convert response to FlowState
-	var state runtime.FlowState
-	if data, ok := resp["state"]; ok {
-		jsonData, _ := json.Marshal(data)
-		if err := json.Unmarshal(jsonData, &state); err != nil {
-			return fmt.Errorf("failed to parse state: %w", err)
-		}
-	}
-
+func printFlowState(state *protos.FlowState) error {
 	if outputFormat == "json" {
 		data, err := json.MarshalIndent(state, "", "  ")
 		if err != nil {
@@ -292,85 +286,22 @@ func showCurrentFlow() error {
 		return nil
 	}
 
-	// Human-readable format
 	fmt.Printf("Current Flow State\n")
 	fmt.Printf("==================\n")
-	fmt.Printf("Strategy: %s\n", state.Strategy)
+	fmt.Printf("Strategy: %s\n", state.GetStrategy())
 
-	if len(state.Rates) > 0 {
+	rates := state.GetRates()
+	if len(rates) > 0 {
 		fmt.Printf("\nComponent Rates:\n")
 		w := tabwriter.NewWriter(os.Stdout, 0, 0, 2, ' ', 0)
-		fmt.Fprintln(w, "COMPONENT.METHOD\tRATE (RPS)\tOVERRIDDEN")
-		fmt.Fprintln(w, "----------------\t----------\t----------")
-
-		// Sort keys
-		var keys []string
-		for k := range state.Rates {
-			keys = append(keys, k)
-		}
-		for i := range keys {
-			for j := i + 1; j < len(keys); j++ {
-				if keys[i] > keys[j] {
-					keys[i], keys[j] = keys[j], keys[i]
-				}
-			}
-		}
-
-		for _, key := range keys {
-			rate := state.Rates[key]
-			overridden := ""
-			if _, ok := state.ManualOverrides[key]; ok {
-				overridden = "✓"
-			}
-			fmt.Fprintf(w, "%s\t%.2f\t%s\n", key, rate, overridden)
+		fmt.Fprintln(w, "COMPONENT.METHOD\tRATE (RPS)")
+		fmt.Fprintln(w, "----------------\t----------")
+		for _, key := range slices.Sorted(maps.Keys(rates)) {
+			fmt.Fprintf(w, "%s\t%.2f\n", key, rates[key])
 		}
 		w.Flush()
 	}
-
 	return nil
-}
-
-// setRateCmd sets arrival rate for a specific component method
-var setRateCmd = &cobra.Command{
-	Use:   "set-rate <component.method> <rate>",
-	Short: "Set manual arrival rate override for a component method",
-	Long: `Sets a manual arrival rate override for a specific component method.
-This override will persist until cleared or the flow strategy is re-applied.`,
-	Args: cobra.ExactArgs(2),
-	RunE: func(cmd *cobra.Command, args []string) error {
-		// Parse component.method
-		parts := strings.Split(args[0], ".")
-		if len(parts) != 2 {
-			return fmt.Errorf("invalid format: expected component.method, got %s", args[0])
-		}
-
-		component := parts[0]
-		method := parts[1]
-
-		// Parse rate
-		var rate float64
-		if _, err := fmt.Sscanf(args[1], "%f", &rate); err != nil {
-			return fmt.Errorf("invalid rate: %s", args[1])
-		}
-
-		// Set the rate
-		body := map[string]interface{}{
-			"rate": rate,
-		}
-		_, err := makeAPICall[any]("PUT", fmt.Sprintf("/api/components/%s/methods/%s/arrival-rate", component, method), body)
-		if err != nil {
-			return fmt.Errorf("failed to set arrival rate: %w", err)
-		}
-
-		fmt.Printf("Set arrival rate for %s.%s to %.2f RPS\n", component, method, rate)
-
-		if verbose {
-			fmt.Println("\nCurrent flow state:")
-			return showCurrentFlow()
-		}
-
-		return nil
-	},
 }
 
 var (
@@ -387,7 +318,6 @@ func init() {
 	flowsCmd.AddCommand(evalFlowCmd)
 	flowsCmd.AddCommand(applyFlowCmd)
 	flowsCmd.AddCommand(showFlowCmd)
-	flowsCmd.AddCommand(setRateCmd)
 
 	// Add flags
 	flowsCmd.PersistentFlags().StringVarP(&outputFormat, "output", "o", "table", "Output format (table|json)")
