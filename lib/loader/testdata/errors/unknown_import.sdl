@@ -1,0 +1,4 @@
+import NoSuchThing from "@stdlib/common.sdl"
+
+component Arch {
+}

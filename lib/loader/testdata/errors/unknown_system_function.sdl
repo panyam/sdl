@@ -1,0 +1,6 @@
+component Arch {
+}
+
+system S(arch Arch) {
+    traffic("load", 10)
+}

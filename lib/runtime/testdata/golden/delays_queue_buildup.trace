@@ -1,0 +1,107 @@
+system QueueBuildupDemo seed=1 calls=20
+
+generator traffic arch.processor.Process
+call 0 ret=RV(bool: true) t=0.01
+  1<0 enter SlowProcessor.Process ts=0
+  2<1 enter .delay ts=0 args=RV(float: 0.01)
+  3<1 exit .delay ts=0.01 dur=0.01 ret=RV(float: 0.01)
+  4<0 exit SlowProcessor.Process ts=0.01 dur=0.01 ret=RV(bool: true)
+call 1 ret=RV(bool: true) t=0.01
+  5<0 enter SlowProcessor.Process ts=0
+  6<5 enter .delay ts=0 args=RV(float: 0.01)
+  7<5 exit .delay ts=0.01 dur=0.01 ret=RV(float: 0.01)
+  8<0 exit SlowProcessor.Process ts=0.01 dur=0.01 ret=RV(bool: true)
+call 2 ret=RV(bool: true) t=0.01
+  9<0 enter SlowProcessor.Process ts=0
+  10<9 enter .delay ts=0 args=RV(float: 0.01)
+  11<9 exit .delay ts=0.01 dur=0.01 ret=RV(float: 0.01)
+  12<0 exit SlowProcessor.Process ts=0.01 dur=0.01 ret=RV(bool: true)
+call 3 ret=RV(bool: true) t=0.01
+  13<0 enter SlowProcessor.Process ts=0
+  14<13 enter .delay ts=0 args=RV(float: 0.01)
+  15<13 exit .delay ts=0.01 dur=0.01 ret=RV(float: 0.01)
+  16<0 exit SlowProcessor.Process ts=0.01 dur=0.01 ret=RV(bool: true)
+call 4 ret=RV(bool: true) t=0.01
+  17<0 enter SlowProcessor.Process ts=0
+  18<17 enter .delay ts=0 args=RV(float: 0.01)
+  19<17 exit .delay ts=0.01 dur=0.01 ret=RV(float: 0.01)
+  20<0 exit SlowProcessor.Process ts=0.01 dur=0.01 ret=RV(bool: true)
+call 5 ret=RV(bool: true) t=0.01
+  21<0 enter SlowProcessor.Process ts=0
+  22<21 enter .delay ts=0 args=RV(float: 0.01)
+  23<21 exit .delay ts=0.01 dur=0.01 ret=RV(float: 0.01)
+  24<0 exit SlowProcessor.Process ts=0.01 dur=0.01 ret=RV(bool: true)
+call 6 ret=RV(bool: true) t=0.01
+  25<0 enter SlowProcessor.Process ts=0
+  26<25 enter .delay ts=0 args=RV(float: 0.01)
+  27<25 exit .delay ts=0.01 dur=0.01 ret=RV(float: 0.01)
+  28<0 exit SlowProcessor.Process ts=0.01 dur=0.01 ret=RV(bool: true)
+call 7 ret=RV(bool: true) t=0.01
+  29<0 enter SlowProcessor.Process ts=0
+  30<29 enter .delay ts=0 args=RV(float: 0.01)
+  31<29 exit .delay ts=0.01 dur=0.01 ret=RV(float: 0.01)
+  32<0 exit SlowProcessor.Process ts=0.01 dur=0.01 ret=RV(bool: true)
+call 8 ret=RV(bool: true) t=0.01
+  33<0 enter SlowProcessor.Process ts=0
+  34<33 enter .delay ts=0 args=RV(float: 0.01)
+  35<33 exit .delay ts=0.01 dur=0.01 ret=RV(float: 0.01)
+  36<0 exit SlowProcessor.Process ts=0.01 dur=0.01 ret=RV(bool: true)
+call 9 ret=RV(bool: true) t=0.01
+  37<0 enter SlowProcessor.Process ts=0
+  38<37 enter .delay ts=0 args=RV(float: 0.01)
+  39<37 exit .delay ts=0.01 dur=0.01 ret=RV(float: 0.01)
+  40<0 exit SlowProcessor.Process ts=0.01 dur=0.01 ret=RV(bool: true)
+call 10 ret=RV(bool: true) t=0.01
+  41<0 enter SlowProcessor.Process ts=0
+  42<41 enter .delay ts=0 args=RV(float: 0.01)
+  43<41 exit .delay ts=0.01 dur=0.01 ret=RV(float: 0.01)
+  44<0 exit SlowProcessor.Process ts=0.01 dur=0.01 ret=RV(bool: true)
+call 11 ret=RV(bool: true) t=0.01
+  45<0 enter SlowProcessor.Process ts=0
+  46<45 enter .delay ts=0 args=RV(float: 0.01)
+  47<45 exit .delay ts=0.01 dur=0.01 ret=RV(float: 0.01)
+  48<0 exit SlowProcessor.Process ts=0.01 dur=0.01 ret=RV(bool: true)
+call 12 ret=RV(bool: true) t=0.01
+  49<0 enter SlowProcessor.Process ts=0
+  50<49 enter .delay ts=0 args=RV(float: 0.01)
+  51<49 exit .delay ts=0.01 dur=0.01 ret=RV(float: 0.01)
+  52<0 exit SlowProcessor.Process ts=0.01 dur=0.01 ret=RV(bool: true)
+call 13 ret=RV(bool: true) t=0.01
+  53<0 enter SlowProcessor.Process ts=0
+  54<53 enter .delay ts=0 args=RV(float: 0.01)
+  55<53 exit .delay ts=0.01 dur=0.01 ret=RV(float: 0.01)
+  56<0 exit SlowProcessor.Process ts=0.01 dur=0.01 ret=RV(bool: true)
+call 14 ret=RV(bool: true) t=0.01
+  57<0 enter SlowProcessor.Process ts=0
+  58<57 enter .delay ts=0 args=RV(float: 0.01)
+  59<57 exit .delay ts=0.01 dur=0.01 ret=RV(float: 0.01)
+  60<0 exit SlowProcessor.Process ts=0.01 dur=0.01 ret=RV(bool: true)
+call 15 ret=RV(bool: true) t=0.01
+  61<0 enter SlowProcessor.Process ts=0
+  62<61 enter .delay ts=0 args=RV(float: 0.01)
+  63<61 exit .delay ts=0.01 dur=0.01 ret=RV(float: 0.01)
+  64<0 exit SlowProcessor.Process ts=0.01 dur=0.01 ret=RV(bool: true)
+call 16 ret=RV(bool: true) t=0.01
+  65<0 enter SlowProcessor.Process ts=0
+  66<65 enter .delay ts=0 args=RV(float: 0.01)
+  67<65 exit .delay ts=0.01 dur=0.01 ret=RV(float: 0.01)
+  68<0 exit SlowProcessor.Process ts=0.01 dur=0.01 ret=RV(bool: true)
+call 17 ret=RV(bool: true) t=0.01
+  69<0 enter SlowProcessor.Process ts=0
+  70<69 enter .delay ts=0 args=RV(float: 0.01)
+  71<69 exit .delay ts=0.01 dur=0.01 ret=RV(float: 0.01)
+  72<0 exit SlowProcessor.Process ts=0.01 dur=0.01 ret=RV(bool: true)
+call 18 ret=RV(bool: true) t=0.01
+  73<0 enter SlowProcessor.Process ts=0
+  74<73 enter .delay ts=0 args=RV(float: 0.01)
+  75<73 exit .delay ts=0.01 dur=0.01 ret=RV(float: 0.01)
+  76<0 exit SlowProcessor.Process ts=0.01 dur=0.01 ret=RV(bool: true)
+call 19 ret=RV(bool: true) t=0.01
+  77<0 enter SlowProcessor.Process ts=0
+  78<77 enter .delay ts=0 args=RV(float: 0.01)
+  79<77 exit .delay ts=0.01 dur=0.01 ret=RV(float: 0.01)
+  80<0 exit SlowProcessor.Process ts=0.01 dur=0.01 ret=RV(bool: true)
+
+flows
+status=converged iterations=10
+rate arch.processor.Process 50

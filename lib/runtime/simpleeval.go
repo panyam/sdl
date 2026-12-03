@@ -40,9 +40,16 @@ type SimpleEval struct {
 }
 
 func NewSimpleEval(fi *FileInstance, tracer Tracer) *SimpleEval {
+	return NewSimpleEvalWithSeed(fi, tracer, time.Now().UnixMicro())
+}
+
+// NewSimpleEvalWithSeed creates an evaluator whose sampled outcomes come from
+// a fixed seed, so the same calls on the same system give the same results.
+// The golden traces (#118) depend on it.
+func NewSimpleEvalWithSeed(fi *FileInstance, tracer Tracer, seed int64) *SimpleEval {
 	out := &SimpleEval{
 		RootFile: fi,
-		Rand:     rand.New(rand.NewSource(time.Now().UnixMicro())),
+		Rand:     rand.New(rand.NewSource(seed)),
 		Tracer:   tracer,
 	}
 	out.MaxErrors = 1

@@ -1,0 +1,1 @@
+generator_missing_rate.sdl: panic: Line 12, Col 5: invalid generator() call: third argument must be rate(count) or rate(count, interval), got *decl.LiteralExpr

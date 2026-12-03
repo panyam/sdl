@@ -1,0 +1,698 @@
+system UberMVP seed=1 calls=20
+
+generator baseline arch.webserver.RequestRide
+call 0 ret=RV(bool: true) t=0.23126109999999947
+  1<0 enter UberWebServer.RequestRide ts=0
+  2<1 enter PostgresDatabase.FindNearestDriver ts=0
+  3<2 enter ResourcePool.Acquire ts=0
+  4<2 exit ResourcePool.Acquire ts=0 dur=0 ret=RV(bool: true)
+  5<2 enter SortedFile.Scan ts=0
+  6<2 exit SortedFile.Scan ts=0.061261099999999485 dur=0.061261099999999485 ret=RV(bool: true)
+  7<1 exit PostgresDatabase.FindNearestDriver ts=0.061261099999999485 dur=0.061261099999999485 ret=RV(bool: true)
+  8<1 enter MapsAPI.CalculateRoute ts=0.061261099999999485
+  9<8 enter ResourcePool.Acquire ts=0.061261099999999485
+  10<8 exit ResourcePool.Acquire ts=0.061261099999999485 dur=0 ret=RV(bool: true)
+  11<8 enter .delay ts=0.061261099999999485 args=RV(float: 0.1)
+  12<8 exit .delay ts=0.1612610999999995 dur=0.1 ret=RV(float: 0.1)
+  13<1 exit MapsAPI.CalculateRoute ts=0.1612610999999995 dur=0.1 ret=RV(bool: true)
+  14<1 enter PostgresDatabase.CreateRide ts=0.1612610999999995
+  15<14 enter ResourcePool.Acquire ts=0.1612610999999995
+  16<14 exit ResourcePool.Acquire ts=0.1612610999999995 dur=0 ret=RV(bool: true)
+  17<14 enter .delay ts=0.1612610999999995 args=RV(float: 0.05)
+  18<14 exit .delay ts=0.21126109999999948 dur=0.04999999999999999 ret=RV(float: 0.05)
+  19<1 exit PostgresDatabase.CreateRide ts=0.21126109999999948 dur=0.04999999999999999 ret=RV(bool: true)
+  20<1 enter .delay ts=0.21126109999999948 args=RV(float: 0.02)
+  21<1 exit .delay ts=0.23126109999999947 dur=0.01999999999999999 ret=RV(float: 0.02)
+  22<0 exit UberWebServer.RequestRide ts=0.23126109999999947 dur=0.23126109999999947 ret=RV(bool: true)
+call 1 ret=RV(bool: true) t=0.23126109999999947
+  23<0 enter UberWebServer.RequestRide ts=0
+  24<23 enter PostgresDatabase.FindNearestDriver ts=0
+  25<24 enter ResourcePool.Acquire ts=0
+  26<24 exit ResourcePool.Acquire ts=0 dur=0 ret=RV(bool: true)
+  27<24 enter SortedFile.Scan ts=0
+  28<24 exit SortedFile.Scan ts=0.061261099999999485 dur=0.061261099999999485 ret=RV(bool: true)
+  29<23 exit PostgresDatabase.FindNearestDriver ts=0.061261099999999485 dur=0.061261099999999485 ret=RV(bool: true)
+  30<23 enter MapsAPI.CalculateRoute ts=0.061261099999999485
+  31<30 enter ResourcePool.Acquire ts=0.061261099999999485
+  32<30 exit ResourcePool.Acquire ts=0.061261099999999485 dur=0 ret=RV(bool: true)
+  33<30 enter .delay ts=0.061261099999999485 args=RV(float: 0.1)
+  34<30 exit .delay ts=0.1612610999999995 dur=0.1 ret=RV(float: 0.1)
+  35<23 exit MapsAPI.CalculateRoute ts=0.1612610999999995 dur=0.1 ret=RV(bool: true)
+  36<23 enter PostgresDatabase.CreateRide ts=0.1612610999999995
+  37<36 enter ResourcePool.Acquire ts=0.1612610999999995
+  38<36 exit ResourcePool.Acquire ts=0.1612610999999995 dur=0 ret=RV(bool: true)
+  39<36 enter .delay ts=0.1612610999999995 args=RV(float: 0.05)
+  40<36 exit .delay ts=0.21126109999999948 dur=0.04999999999999999 ret=RV(float: 0.05)
+  41<23 exit PostgresDatabase.CreateRide ts=0.21126109999999948 dur=0.04999999999999999 ret=RV(bool: true)
+  42<23 enter .delay ts=0.21126109999999948 args=RV(float: 0.02)
+  43<23 exit .delay ts=0.23126109999999947 dur=0.01999999999999999 ret=RV(float: 0.02)
+  44<0 exit UberWebServer.RequestRide ts=0.23126109999999947 dur=0.23126109999999947 ret=RV(bool: true)
+call 2 ret=RV(bool: true) t=0.23126109999999947
+  45<0 enter UberWebServer.RequestRide ts=0
+  46<45 enter PostgresDatabase.FindNearestDriver ts=0
+  47<46 enter ResourcePool.Acquire ts=0
+  48<46 exit ResourcePool.Acquire ts=0 dur=0 ret=RV(bool: true)
+  49<46 enter SortedFile.Scan ts=0
+  50<46 exit SortedFile.Scan ts=0.061261099999999485 dur=0.061261099999999485 ret=RV(bool: true)
+  51<45 exit PostgresDatabase.FindNearestDriver ts=0.061261099999999485 dur=0.061261099999999485 ret=RV(bool: true)
+  52<45 enter MapsAPI.CalculateRoute ts=0.061261099999999485
+  53<52 enter ResourcePool.Acquire ts=0.061261099999999485
+  54<52 exit ResourcePool.Acquire ts=0.061261099999999485 dur=0 ret=RV(bool: true)
+  55<52 enter .delay ts=0.061261099999999485 args=RV(float: 0.1)
+  56<52 exit .delay ts=0.1612610999999995 dur=0.1 ret=RV(float: 0.1)
+  57<45 exit MapsAPI.CalculateRoute ts=0.1612610999999995 dur=0.1 ret=RV(bool: true)
+  58<45 enter PostgresDatabase.CreateRide ts=0.1612610999999995
+  59<58 enter ResourcePool.Acquire ts=0.1612610999999995
+  60<58 exit ResourcePool.Acquire ts=0.1612610999999995 dur=0 ret=RV(bool: true)
+  61<58 enter .delay ts=0.1612610999999995 args=RV(float: 0.05)
+  62<58 exit .delay ts=0.21126109999999948 dur=0.04999999999999999 ret=RV(float: 0.05)
+  63<45 exit PostgresDatabase.CreateRide ts=0.21126109999999948 dur=0.04999999999999999 ret=RV(bool: true)
+  64<45 enter .delay ts=0.21126109999999948 args=RV(float: 0.02)
+  65<45 exit .delay ts=0.23126109999999947 dur=0.01999999999999999 ret=RV(float: 0.02)
+  66<0 exit UberWebServer.RequestRide ts=0.23126109999999947 dur=0.23126109999999947 ret=RV(bool: true)
+call 3 ret=RV(bool: true) t=0.23126109999999947
+  67<0 enter UberWebServer.RequestRide ts=0
+  68<67 enter PostgresDatabase.FindNearestDriver ts=0
+  69<68 enter ResourcePool.Acquire ts=0
+  70<68 exit ResourcePool.Acquire ts=0 dur=0 ret=RV(bool: true)
+  71<68 enter SortedFile.Scan ts=0
+  72<68 exit SortedFile.Scan ts=0.061261099999999485 dur=0.061261099999999485 ret=RV(bool: true)
+  73<67 exit PostgresDatabase.FindNearestDriver ts=0.061261099999999485 dur=0.061261099999999485 ret=RV(bool: true)
+  74<67 enter MapsAPI.CalculateRoute ts=0.061261099999999485
+  75<74 enter ResourcePool.Acquire ts=0.061261099999999485
+  76<74 exit ResourcePool.Acquire ts=0.061261099999999485 dur=0 ret=RV(bool: true)
+  77<74 enter .delay ts=0.061261099999999485 args=RV(float: 0.1)
+  78<74 exit .delay ts=0.1612610999999995 dur=0.1 ret=RV(float: 0.1)
+  79<67 exit MapsAPI.CalculateRoute ts=0.1612610999999995 dur=0.1 ret=RV(bool: true)
+  80<67 enter PostgresDatabase.CreateRide ts=0.1612610999999995
+  81<80 enter ResourcePool.Acquire ts=0.1612610999999995
+  82<80 exit ResourcePool.Acquire ts=0.1612610999999995 dur=0 ret=RV(bool: true)
+  83<80 enter .delay ts=0.1612610999999995 args=RV(float: 0.05)
+  84<80 exit .delay ts=0.21126109999999948 dur=0.04999999999999999 ret=RV(float: 0.05)
+  85<67 exit PostgresDatabase.CreateRide ts=0.21126109999999948 dur=0.04999999999999999 ret=RV(bool: true)
+  86<67 enter .delay ts=0.21126109999999948 args=RV(float: 0.02)
+  87<67 exit .delay ts=0.23126109999999947 dur=0.01999999999999999 ret=RV(float: 0.02)
+  88<0 exit UberWebServer.RequestRide ts=0.23126109999999947 dur=0.23126109999999947 ret=RV(bool: true)
+call 4 ret=RV(bool: true) t=0.23126109999999947
+  89<0 enter UberWebServer.RequestRide ts=0
+  90<89 enter PostgresDatabase.FindNearestDriver ts=0
+  91<90 enter ResourcePool.Acquire ts=0
+  92<90 exit ResourcePool.Acquire ts=0 dur=0 ret=RV(bool: true)
+  93<90 enter SortedFile.Scan ts=0
+  94<90 exit SortedFile.Scan ts=0.061261099999999485 dur=0.061261099999999485 ret=RV(bool: true)
+  95<89 exit PostgresDatabase.FindNearestDriver ts=0.061261099999999485 dur=0.061261099999999485 ret=RV(bool: true)
+  96<89 enter MapsAPI.CalculateRoute ts=0.061261099999999485
+  97<96 enter ResourcePool.Acquire ts=0.061261099999999485
+  98<96 exit ResourcePool.Acquire ts=0.061261099999999485 dur=0 ret=RV(bool: true)
+  99<96 enter .delay ts=0.061261099999999485 args=RV(float: 0.1)
+  100<96 exit .delay ts=0.1612610999999995 dur=0.1 ret=RV(float: 0.1)
+  101<89 exit MapsAPI.CalculateRoute ts=0.1612610999999995 dur=0.1 ret=RV(bool: true)
+  102<89 enter PostgresDatabase.CreateRide ts=0.1612610999999995
+  103<102 enter ResourcePool.Acquire ts=0.1612610999999995
+  104<102 exit ResourcePool.Acquire ts=0.1612610999999995 dur=0 ret=RV(bool: true)
+  105<102 enter .delay ts=0.1612610999999995 args=RV(float: 0.05)
+  106<102 exit .delay ts=0.21126109999999948 dur=0.04999999999999999 ret=RV(float: 0.05)
+  107<89 exit PostgresDatabase.CreateRide ts=0.21126109999999948 dur=0.04999999999999999 ret=RV(bool: true)
+  108<89 enter .delay ts=0.21126109999999948 args=RV(float: 0.02)
+  109<89 exit .delay ts=0.23126109999999947 dur=0.01999999999999999 ret=RV(float: 0.02)
+  110<0 exit UberWebServer.RequestRide ts=0.23126109999999947 dur=0.23126109999999947 ret=RV(bool: true)
+call 5 ret=RV(bool: true) t=0.23126109999999947
+  111<0 enter UberWebServer.RequestRide ts=0
+  112<111 enter PostgresDatabase.FindNearestDriver ts=0
+  113<112 enter ResourcePool.Acquire ts=0
+  114<112 exit ResourcePool.Acquire ts=0 dur=0 ret=RV(bool: true)
+  115<112 enter SortedFile.Scan ts=0
+  116<112 exit SortedFile.Scan ts=0.061261099999999485 dur=0.061261099999999485 ret=RV(bool: true)
+  117<111 exit PostgresDatabase.FindNearestDriver ts=0.061261099999999485 dur=0.061261099999999485 ret=RV(bool: true)
+  118<111 enter MapsAPI.CalculateRoute ts=0.061261099999999485
+  119<118 enter ResourcePool.Acquire ts=0.061261099999999485
+  120<118 exit ResourcePool.Acquire ts=0.061261099999999485 dur=0 ret=RV(bool: true)
+  121<118 enter .delay ts=0.061261099999999485 args=RV(float: 0.1)
+  122<118 exit .delay ts=0.1612610999999995 dur=0.1 ret=RV(float: 0.1)
+  123<111 exit MapsAPI.CalculateRoute ts=0.1612610999999995 dur=0.1 ret=RV(bool: true)
+  124<111 enter PostgresDatabase.CreateRide ts=0.1612610999999995
+  125<124 enter ResourcePool.Acquire ts=0.1612610999999995
+  126<124 exit ResourcePool.Acquire ts=0.1612610999999995 dur=0 ret=RV(bool: true)
+  127<124 enter .delay ts=0.1612610999999995 args=RV(float: 0.05)
+  128<124 exit .delay ts=0.21126109999999948 dur=0.04999999999999999 ret=RV(float: 0.05)
+  129<111 exit PostgresDatabase.CreateRide ts=0.21126109999999948 dur=0.04999999999999999 ret=RV(bool: true)
+  130<111 enter .delay ts=0.21126109999999948 args=RV(float: 0.02)
+  131<111 exit .delay ts=0.23126109999999947 dur=0.01999999999999999 ret=RV(float: 0.02)
+  132<0 exit UberWebServer.RequestRide ts=0.23126109999999947 dur=0.23126109999999947 ret=RV(bool: true)
+call 6 ret=RV(bool: true) t=0.23126109999999947
+  133<0 enter UberWebServer.RequestRide ts=0
+  134<133 enter PostgresDatabase.FindNearestDriver ts=0
+  135<134 enter ResourcePool.Acquire ts=0
+  136<134 exit ResourcePool.Acquire ts=0 dur=0 ret=RV(bool: true)
+  137<134 enter SortedFile.Scan ts=0
+  138<134 exit SortedFile.Scan ts=0.061261099999999485 dur=0.061261099999999485 ret=RV(bool: true)
+  139<133 exit PostgresDatabase.FindNearestDriver ts=0.061261099999999485 dur=0.061261099999999485 ret=RV(bool: true)
+  140<133 enter MapsAPI.CalculateRoute ts=0.061261099999999485
+  141<140 enter ResourcePool.Acquire ts=0.061261099999999485
+  142<140 exit ResourcePool.Acquire ts=0.061261099999999485 dur=0 ret=RV(bool: true)
+  143<140 enter .delay ts=0.061261099999999485 args=RV(float: 0.1)
+  144<140 exit .delay ts=0.1612610999999995 dur=0.1 ret=RV(float: 0.1)
+  145<133 exit MapsAPI.CalculateRoute ts=0.1612610999999995 dur=0.1 ret=RV(bool: true)
+  146<133 enter PostgresDatabase.CreateRide ts=0.1612610999999995
+  147<146 enter ResourcePool.Acquire ts=0.1612610999999995
+  148<146 exit ResourcePool.Acquire ts=0.1612610999999995 dur=0 ret=RV(bool: true)
+  149<146 enter .delay ts=0.1612610999999995 args=RV(float: 0.05)
+  150<146 exit .delay ts=0.21126109999999948 dur=0.04999999999999999 ret=RV(float: 0.05)
+  151<133 exit PostgresDatabase.CreateRide ts=0.21126109999999948 dur=0.04999999999999999 ret=RV(bool: true)
+  152<133 enter .delay ts=0.21126109999999948 args=RV(float: 0.02)
+  153<133 exit .delay ts=0.23126109999999947 dur=0.01999999999999999 ret=RV(float: 0.02)
+  154<0 exit UberWebServer.RequestRide ts=0.23126109999999947 dur=0.23126109999999947 ret=RV(bool: true)
+call 7 ret=RV(bool: true) t=0.23126109999999947
+  155<0 enter UberWebServer.RequestRide ts=0
+  156<155 enter PostgresDatabase.FindNearestDriver ts=0
+  157<156 enter ResourcePool.Acquire ts=0
+  158<156 exit ResourcePool.Acquire ts=0 dur=0 ret=RV(bool: true)
+  159<156 enter SortedFile.Scan ts=0
+  160<156 exit SortedFile.Scan ts=0.061261099999999485 dur=0.061261099999999485 ret=RV(bool: true)
+  161<155 exit PostgresDatabase.FindNearestDriver ts=0.061261099999999485 dur=0.061261099999999485 ret=RV(bool: true)
+  162<155 enter MapsAPI.CalculateRoute ts=0.061261099999999485
+  163<162 enter ResourcePool.Acquire ts=0.061261099999999485
+  164<162 exit ResourcePool.Acquire ts=0.061261099999999485 dur=0 ret=RV(bool: true)
+  165<162 enter .delay ts=0.061261099999999485 args=RV(float: 0.1)
+  166<162 exit .delay ts=0.1612610999999995 dur=0.1 ret=RV(float: 0.1)
+  167<155 exit MapsAPI.CalculateRoute ts=0.1612610999999995 dur=0.1 ret=RV(bool: true)
+  168<155 enter PostgresDatabase.CreateRide ts=0.1612610999999995
+  169<168 enter ResourcePool.Acquire ts=0.1612610999999995
+  170<168 exit ResourcePool.Acquire ts=0.1612610999999995 dur=0 ret=RV(bool: true)
+  171<168 enter .delay ts=0.1612610999999995 args=RV(float: 0.05)
+  172<168 exit .delay ts=0.21126109999999948 dur=0.04999999999999999 ret=RV(float: 0.05)
+  173<155 exit PostgresDatabase.CreateRide ts=0.21126109999999948 dur=0.04999999999999999 ret=RV(bool: true)
+  174<155 enter .delay ts=0.21126109999999948 args=RV(float: 0.02)
+  175<155 exit .delay ts=0.23126109999999947 dur=0.01999999999999999 ret=RV(float: 0.02)
+  176<0 exit UberWebServer.RequestRide ts=0.23126109999999947 dur=0.23126109999999947 ret=RV(bool: true)
+call 8 ret=RV(bool: true) t=0.23126109999999947
+  177<0 enter UberWebServer.RequestRide ts=0
+  178<177 enter PostgresDatabase.FindNearestDriver ts=0
+  179<178 enter ResourcePool.Acquire ts=0
+  180<178 exit ResourcePool.Acquire ts=0 dur=0 ret=RV(bool: true)
+  181<178 enter SortedFile.Scan ts=0
+  182<178 exit SortedFile.Scan ts=0.061261099999999485 dur=0.061261099999999485 ret=RV(bool: true)
+  183<177 exit PostgresDatabase.FindNearestDriver ts=0.061261099999999485 dur=0.061261099999999485 ret=RV(bool: true)
+  184<177 enter MapsAPI.CalculateRoute ts=0.061261099999999485
+  185<184 enter ResourcePool.Acquire ts=0.061261099999999485
+  186<184 exit ResourcePool.Acquire ts=0.061261099999999485 dur=0 ret=RV(bool: true)
+  187<184 enter .delay ts=0.061261099999999485 args=RV(float: 0.1)
+  188<184 exit .delay ts=0.1612610999999995 dur=0.1 ret=RV(float: 0.1)
+  189<177 exit MapsAPI.CalculateRoute ts=0.1612610999999995 dur=0.1 ret=RV(bool: true)
+  190<177 enter PostgresDatabase.CreateRide ts=0.1612610999999995
+  191<190 enter ResourcePool.Acquire ts=0.1612610999999995
+  192<190 exit ResourcePool.Acquire ts=0.1612610999999995 dur=0 ret=RV(bool: true)
+  193<190 enter .delay ts=0.1612610999999995 args=RV(float: 0.05)
+  194<190 exit .delay ts=0.21126109999999948 dur=0.04999999999999999 ret=RV(float: 0.05)
+  195<177 exit PostgresDatabase.CreateRide ts=0.21126109999999948 dur=0.04999999999999999 ret=RV(bool: true)
+  196<177 enter .delay ts=0.21126109999999948 args=RV(float: 0.02)
+  197<177 exit .delay ts=0.23126109999999947 dur=0.01999999999999999 ret=RV(float: 0.02)
+  198<0 exit UberWebServer.RequestRide ts=0.23126109999999947 dur=0.23126109999999947 ret=RV(bool: true)
+call 9 ret=RV(bool: true) t=0.23126109999999947
+  199<0 enter UberWebServer.RequestRide ts=0
+  200<199 enter PostgresDatabase.FindNearestDriver ts=0
+  201<200 enter ResourcePool.Acquire ts=0
+  202<200 exit ResourcePool.Acquire ts=0 dur=0 ret=RV(bool: true)
+  203<200 enter SortedFile.Scan ts=0
+  204<200 exit SortedFile.Scan ts=0.061261099999999485 dur=0.061261099999999485 ret=RV(bool: true)
+  205<199 exit PostgresDatabase.FindNearestDriver ts=0.061261099999999485 dur=0.061261099999999485 ret=RV(bool: true)
+  206<199 enter MapsAPI.CalculateRoute ts=0.061261099999999485
+  207<206 enter ResourcePool.Acquire ts=0.061261099999999485
+  208<206 exit ResourcePool.Acquire ts=0.061261099999999485 dur=0 ret=RV(bool: true)
+  209<206 enter .delay ts=0.061261099999999485 args=RV(float: 0.1)
+  210<206 exit .delay ts=0.1612610999999995 dur=0.1 ret=RV(float: 0.1)
+  211<199 exit MapsAPI.CalculateRoute ts=0.1612610999999995 dur=0.1 ret=RV(bool: true)
+  212<199 enter PostgresDatabase.CreateRide ts=0.1612610999999995
+  213<212 enter ResourcePool.Acquire ts=0.1612610999999995
+  214<212 exit ResourcePool.Acquire ts=0.1612610999999995 dur=0 ret=RV(bool: true)
+  215<212 enter .delay ts=0.1612610999999995 args=RV(float: 0.05)
+  216<212 exit .delay ts=0.21126109999999948 dur=0.04999999999999999 ret=RV(float: 0.05)
+  217<199 exit PostgresDatabase.CreateRide ts=0.21126109999999948 dur=0.04999999999999999 ret=RV(bool: true)
+  218<199 enter .delay ts=0.21126109999999948 args=RV(float: 0.02)
+  219<199 exit .delay ts=0.23126109999999947 dur=0.01999999999999999 ret=RV(float: 0.02)
+  220<0 exit UberWebServer.RequestRide ts=0.23126109999999947 dur=0.23126109999999947 ret=RV(bool: true)
+call 10 ret=RV(bool: true) t=0.23126109999999947
+  221<0 enter UberWebServer.RequestRide ts=0
+  222<221 enter PostgresDatabase.FindNearestDriver ts=0
+  223<222 enter ResourcePool.Acquire ts=0
+  224<222 exit ResourcePool.Acquire ts=0 dur=0 ret=RV(bool: true)
+  225<222 enter SortedFile.Scan ts=0
+  226<222 exit SortedFile.Scan ts=0.061261099999999485 dur=0.061261099999999485 ret=RV(bool: true)
+  227<221 exit PostgresDatabase.FindNearestDriver ts=0.061261099999999485 dur=0.061261099999999485 ret=RV(bool: true)
+  228<221 enter MapsAPI.CalculateRoute ts=0.061261099999999485
+  229<228 enter ResourcePool.Acquire ts=0.061261099999999485
+  230<228 exit ResourcePool.Acquire ts=0.061261099999999485 dur=0 ret=RV(bool: true)
+  231<228 enter .delay ts=0.061261099999999485 args=RV(float: 0.1)
+  232<228 exit .delay ts=0.1612610999999995 dur=0.1 ret=RV(float: 0.1)
+  233<221 exit MapsAPI.CalculateRoute ts=0.1612610999999995 dur=0.1 ret=RV(bool: true)
+  234<221 enter PostgresDatabase.CreateRide ts=0.1612610999999995
+  235<234 enter ResourcePool.Acquire ts=0.1612610999999995
+  236<234 exit ResourcePool.Acquire ts=0.1612610999999995 dur=0 ret=RV(bool: true)
+  237<234 enter .delay ts=0.1612610999999995 args=RV(float: 0.05)
+  238<234 exit .delay ts=0.21126109999999948 dur=0.04999999999999999 ret=RV(float: 0.05)
+  239<221 exit PostgresDatabase.CreateRide ts=0.21126109999999948 dur=0.04999999999999999 ret=RV(bool: true)
+  240<221 enter .delay ts=0.21126109999999948 args=RV(float: 0.02)
+  241<221 exit .delay ts=0.23126109999999947 dur=0.01999999999999999 ret=RV(float: 0.02)
+  242<0 exit UberWebServer.RequestRide ts=0.23126109999999947 dur=0.23126109999999947 ret=RV(bool: true)
+call 11 ret=RV(bool: true) t=0.23126109999999947
+  243<0 enter UberWebServer.RequestRide ts=0
+  244<243 enter PostgresDatabase.FindNearestDriver ts=0
+  245<244 enter ResourcePool.Acquire ts=0
+  246<244 exit ResourcePool.Acquire ts=0 dur=0 ret=RV(bool: true)
+  247<244 enter SortedFile.Scan ts=0
+  248<244 exit SortedFile.Scan ts=0.061261099999999485 dur=0.061261099999999485 ret=RV(bool: true)
+  249<243 exit PostgresDatabase.FindNearestDriver ts=0.061261099999999485 dur=0.061261099999999485 ret=RV(bool: true)
+  250<243 enter MapsAPI.CalculateRoute ts=0.061261099999999485
+  251<250 enter ResourcePool.Acquire ts=0.061261099999999485
+  252<250 exit ResourcePool.Acquire ts=0.061261099999999485 dur=0 ret=RV(bool: true)
+  253<250 enter .delay ts=0.061261099999999485 args=RV(float: 0.1)
+  254<250 exit .delay ts=0.1612610999999995 dur=0.1 ret=RV(float: 0.1)
+  255<243 exit MapsAPI.CalculateRoute ts=0.1612610999999995 dur=0.1 ret=RV(bool: true)
+  256<243 enter PostgresDatabase.CreateRide ts=0.1612610999999995
+  257<256 enter ResourcePool.Acquire ts=0.1612610999999995
+  258<256 exit ResourcePool.Acquire ts=0.1612610999999995 dur=0 ret=RV(bool: true)
+  259<256 enter .delay ts=0.1612610999999995 args=RV(float: 0.05)
+  260<256 exit .delay ts=0.21126109999999948 dur=0.04999999999999999 ret=RV(float: 0.05)
+  261<243 exit PostgresDatabase.CreateRide ts=0.21126109999999948 dur=0.04999999999999999 ret=RV(bool: true)
+  262<243 enter .delay ts=0.21126109999999948 args=RV(float: 0.02)
+  263<243 exit .delay ts=0.23126109999999947 dur=0.01999999999999999 ret=RV(float: 0.02)
+  264<0 exit UberWebServer.RequestRide ts=0.23126109999999947 dur=0.23126109999999947 ret=RV(bool: true)
+call 12 ret=RV(bool: true) t=0.23126109999999947
+  265<0 enter UberWebServer.RequestRide ts=0
+  266<265 enter PostgresDatabase.FindNearestDriver ts=0
+  267<266 enter ResourcePool.Acquire ts=0
+  268<266 exit ResourcePool.Acquire ts=0 dur=0 ret=RV(bool: true)
+  269<266 enter SortedFile.Scan ts=0
+  270<266 exit SortedFile.Scan ts=0.061261099999999485 dur=0.061261099999999485 ret=RV(bool: true)
+  271<265 exit PostgresDatabase.FindNearestDriver ts=0.061261099999999485 dur=0.061261099999999485 ret=RV(bool: true)
+  272<265 enter MapsAPI.CalculateRoute ts=0.061261099999999485
+  273<272 enter ResourcePool.Acquire ts=0.061261099999999485
+  274<272 exit ResourcePool.Acquire ts=0.061261099999999485 dur=0 ret=RV(bool: true)
+  275<272 enter .delay ts=0.061261099999999485 args=RV(float: 0.1)
+  276<272 exit .delay ts=0.1612610999999995 dur=0.1 ret=RV(float: 0.1)
+  277<265 exit MapsAPI.CalculateRoute ts=0.1612610999999995 dur=0.1 ret=RV(bool: true)
+  278<265 enter PostgresDatabase.CreateRide ts=0.1612610999999995
+  279<278 enter ResourcePool.Acquire ts=0.1612610999999995
+  280<278 exit ResourcePool.Acquire ts=0.1612610999999995 dur=0 ret=RV(bool: true)
+  281<278 enter .delay ts=0.1612610999999995 args=RV(float: 0.05)
+  282<278 exit .delay ts=0.21126109999999948 dur=0.04999999999999999 ret=RV(float: 0.05)
+  283<265 exit PostgresDatabase.CreateRide ts=0.21126109999999948 dur=0.04999999999999999 ret=RV(bool: true)
+  284<265 enter .delay ts=0.21126109999999948 args=RV(float: 0.02)
+  285<265 exit .delay ts=0.23126109999999947 dur=0.01999999999999999 ret=RV(float: 0.02)
+  286<0 exit UberWebServer.RequestRide ts=0.23126109999999947 dur=0.23126109999999947 ret=RV(bool: true)
+call 13 ret=RV(bool: true) t=0.23126109999999947
+  287<0 enter UberWebServer.RequestRide ts=0
+  288<287 enter PostgresDatabase.FindNearestDriver ts=0
+  289<288 enter ResourcePool.Acquire ts=0
+  290<288 exit ResourcePool.Acquire ts=0 dur=0 ret=RV(bool: true)
+  291<288 enter SortedFile.Scan ts=0
+  292<288 exit SortedFile.Scan ts=0.061261099999999485 dur=0.061261099999999485 ret=RV(bool: true)
+  293<287 exit PostgresDatabase.FindNearestDriver ts=0.061261099999999485 dur=0.061261099999999485 ret=RV(bool: true)
+  294<287 enter MapsAPI.CalculateRoute ts=0.061261099999999485
+  295<294 enter ResourcePool.Acquire ts=0.061261099999999485
+  296<294 exit ResourcePool.Acquire ts=0.061261099999999485 dur=0 ret=RV(bool: true)
+  297<294 enter .delay ts=0.061261099999999485 args=RV(float: 0.1)
+  298<294 exit .delay ts=0.1612610999999995 dur=0.1 ret=RV(float: 0.1)
+  299<287 exit MapsAPI.CalculateRoute ts=0.1612610999999995 dur=0.1 ret=RV(bool: true)
+  300<287 enter PostgresDatabase.CreateRide ts=0.1612610999999995
+  301<300 enter ResourcePool.Acquire ts=0.1612610999999995
+  302<300 exit ResourcePool.Acquire ts=0.1612610999999995 dur=0 ret=RV(bool: true)
+  303<300 enter .delay ts=0.1612610999999995 args=RV(float: 0.05)
+  304<300 exit .delay ts=0.21126109999999948 dur=0.04999999999999999 ret=RV(float: 0.05)
+  305<287 exit PostgresDatabase.CreateRide ts=0.21126109999999948 dur=0.04999999999999999 ret=RV(bool: true)
+  306<287 enter .delay ts=0.21126109999999948 args=RV(float: 0.02)
+  307<287 exit .delay ts=0.23126109999999947 dur=0.01999999999999999 ret=RV(float: 0.02)
+  308<0 exit UberWebServer.RequestRide ts=0.23126109999999947 dur=0.23126109999999947 ret=RV(bool: true)
+call 14 ret=RV(bool: true) t=0.23126109999999947
+  309<0 enter UberWebServer.RequestRide ts=0
+  310<309 enter PostgresDatabase.FindNearestDriver ts=0
+  311<310 enter ResourcePool.Acquire ts=0
+  312<310 exit ResourcePool.Acquire ts=0 dur=0 ret=RV(bool: true)
+  313<310 enter SortedFile.Scan ts=0
+  314<310 exit SortedFile.Scan ts=0.061261099999999485 dur=0.061261099999999485 ret=RV(bool: true)
+  315<309 exit PostgresDatabase.FindNearestDriver ts=0.061261099999999485 dur=0.061261099999999485 ret=RV(bool: true)
+  316<309 enter MapsAPI.CalculateRoute ts=0.061261099999999485
+  317<316 enter ResourcePool.Acquire ts=0.061261099999999485
+  318<316 exit ResourcePool.Acquire ts=0.061261099999999485 dur=0 ret=RV(bool: true)
+  319<316 enter .delay ts=0.061261099999999485 args=RV(float: 0.1)
+  320<316 exit .delay ts=0.1612610999999995 dur=0.1 ret=RV(float: 0.1)
+  321<309 exit MapsAPI.CalculateRoute ts=0.1612610999999995 dur=0.1 ret=RV(bool: true)
+  322<309 enter PostgresDatabase.CreateRide ts=0.1612610999999995
+  323<322 enter ResourcePool.Acquire ts=0.1612610999999995
+  324<322 exit ResourcePool.Acquire ts=0.1612610999999995 dur=0 ret=RV(bool: true)
+  325<322 enter .delay ts=0.1612610999999995 args=RV(float: 0.05)
+  326<322 exit .delay ts=0.21126109999999948 dur=0.04999999999999999 ret=RV(float: 0.05)
+  327<309 exit PostgresDatabase.CreateRide ts=0.21126109999999948 dur=0.04999999999999999 ret=RV(bool: true)
+  328<309 enter .delay ts=0.21126109999999948 args=RV(float: 0.02)
+  329<309 exit .delay ts=0.23126109999999947 dur=0.01999999999999999 ret=RV(float: 0.02)
+  330<0 exit UberWebServer.RequestRide ts=0.23126109999999947 dur=0.23126109999999947 ret=RV(bool: true)
+call 15 ret=RV(bool: true) t=0.23126109999999947
+  331<0 enter UberWebServer.RequestRide ts=0
+  332<331 enter PostgresDatabase.FindNearestDriver ts=0
+  333<332 enter ResourcePool.Acquire ts=0
+  334<332 exit ResourcePool.Acquire ts=0 dur=0 ret=RV(bool: true)
+  335<332 enter SortedFile.Scan ts=0
+  336<332 exit SortedFile.Scan ts=0.061261099999999485 dur=0.061261099999999485 ret=RV(bool: true)
+  337<331 exit PostgresDatabase.FindNearestDriver ts=0.061261099999999485 dur=0.061261099999999485 ret=RV(bool: true)
+  338<331 enter MapsAPI.CalculateRoute ts=0.061261099999999485
+  339<338 enter ResourcePool.Acquire ts=0.061261099999999485
+  340<338 exit ResourcePool.Acquire ts=0.061261099999999485 dur=0 ret=RV(bool: true)
+  341<338 enter .delay ts=0.061261099999999485 args=RV(float: 0.1)
+  342<338 exit .delay ts=0.1612610999999995 dur=0.1 ret=RV(float: 0.1)
+  343<331 exit MapsAPI.CalculateRoute ts=0.1612610999999995 dur=0.1 ret=RV(bool: true)
+  344<331 enter PostgresDatabase.CreateRide ts=0.1612610999999995
+  345<344 enter ResourcePool.Acquire ts=0.1612610999999995
+  346<344 exit ResourcePool.Acquire ts=0.1612610999999995 dur=0 ret=RV(bool: true)
+  347<344 enter .delay ts=0.1612610999999995 args=RV(float: 0.05)
+  348<344 exit .delay ts=0.21126109999999948 dur=0.04999999999999999 ret=RV(float: 0.05)
+  349<331 exit PostgresDatabase.CreateRide ts=0.21126109999999948 dur=0.04999999999999999 ret=RV(bool: true)
+  350<331 enter .delay ts=0.21126109999999948 args=RV(float: 0.02)
+  351<331 exit .delay ts=0.23126109999999947 dur=0.01999999999999999 ret=RV(float: 0.02)
+  352<0 exit UberWebServer.RequestRide ts=0.23126109999999947 dur=0.23126109999999947 ret=RV(bool: true)
+call 16 ret=RV(bool: true) t=0.23126109999999947
+  353<0 enter UberWebServer.RequestRide ts=0
+  354<353 enter PostgresDatabase.FindNearestDriver ts=0
+  355<354 enter ResourcePool.Acquire ts=0
+  356<354 exit ResourcePool.Acquire ts=0 dur=0 ret=RV(bool: true)
+  357<354 enter SortedFile.Scan ts=0
+  358<354 exit SortedFile.Scan ts=0.061261099999999485 dur=0.061261099999999485 ret=RV(bool: true)
+  359<353 exit PostgresDatabase.FindNearestDriver ts=0.061261099999999485 dur=0.061261099999999485 ret=RV(bool: true)
+  360<353 enter MapsAPI.CalculateRoute ts=0.061261099999999485
+  361<360 enter ResourcePool.Acquire ts=0.061261099999999485
+  362<360 exit ResourcePool.Acquire ts=0.061261099999999485 dur=0 ret=RV(bool: true)
+  363<360 enter .delay ts=0.061261099999999485 args=RV(float: 0.1)
+  364<360 exit .delay ts=0.1612610999999995 dur=0.1 ret=RV(float: 0.1)
+  365<353 exit MapsAPI.CalculateRoute ts=0.1612610999999995 dur=0.1 ret=RV(bool: true)
+  366<353 enter PostgresDatabase.CreateRide ts=0.1612610999999995
+  367<366 enter ResourcePool.Acquire ts=0.1612610999999995
+  368<366 exit ResourcePool.Acquire ts=0.1612610999999995 dur=0 ret=RV(bool: true)
+  369<366 enter .delay ts=0.1612610999999995 args=RV(float: 0.05)
+  370<366 exit .delay ts=0.21126109999999948 dur=0.04999999999999999 ret=RV(float: 0.05)
+  371<353 exit PostgresDatabase.CreateRide ts=0.21126109999999948 dur=0.04999999999999999 ret=RV(bool: true)
+  372<353 enter .delay ts=0.21126109999999948 args=RV(float: 0.02)
+  373<353 exit .delay ts=0.23126109999999947 dur=0.01999999999999999 ret=RV(float: 0.02)
+  374<0 exit UberWebServer.RequestRide ts=0.23126109999999947 dur=0.23126109999999947 ret=RV(bool: true)
+call 17 ret=RV(bool: true) t=0.23126109999999947
+  375<0 enter UberWebServer.RequestRide ts=0
+  376<375 enter PostgresDatabase.FindNearestDriver ts=0
+  377<376 enter ResourcePool.Acquire ts=0
+  378<376 exit ResourcePool.Acquire ts=0 dur=0 ret=RV(bool: true)
+  379<376 enter SortedFile.Scan ts=0
+  380<376 exit SortedFile.Scan ts=0.061261099999999485 dur=0.061261099999999485 ret=RV(bool: true)
+  381<375 exit PostgresDatabase.FindNearestDriver ts=0.061261099999999485 dur=0.061261099999999485 ret=RV(bool: true)
+  382<375 enter MapsAPI.CalculateRoute ts=0.061261099999999485
+  383<382 enter ResourcePool.Acquire ts=0.061261099999999485
+  384<382 exit ResourcePool.Acquire ts=0.061261099999999485 dur=0 ret=RV(bool: true)
+  385<382 enter .delay ts=0.061261099999999485 args=RV(float: 0.1)
+  386<382 exit .delay ts=0.1612610999999995 dur=0.1 ret=RV(float: 0.1)
+  387<375 exit MapsAPI.CalculateRoute ts=0.1612610999999995 dur=0.1 ret=RV(bool: true)
+  388<375 enter PostgresDatabase.CreateRide ts=0.1612610999999995
+  389<388 enter ResourcePool.Acquire ts=0.1612610999999995
+  390<388 exit ResourcePool.Acquire ts=0.1612610999999995 dur=0 ret=RV(bool: true)
+  391<388 enter .delay ts=0.1612610999999995 args=RV(float: 0.05)
+  392<388 exit .delay ts=0.21126109999999948 dur=0.04999999999999999 ret=RV(float: 0.05)
+  393<375 exit PostgresDatabase.CreateRide ts=0.21126109999999948 dur=0.04999999999999999 ret=RV(bool: true)
+  394<375 enter .delay ts=0.21126109999999948 args=RV(float: 0.02)
+  395<375 exit .delay ts=0.23126109999999947 dur=0.01999999999999999 ret=RV(float: 0.02)
+  396<0 exit UberWebServer.RequestRide ts=0.23126109999999947 dur=0.23126109999999947 ret=RV(bool: true)
+call 18 ret=RV(bool: true) t=0.23166109999999948
+  397<0 enter UberWebServer.RequestRide ts=0
+  398<397 enter PostgresDatabase.FindNearestDriver ts=0
+  399<398 enter ResourcePool.Acquire ts=0
+  400<398 exit ResourcePool.Acquire ts=0 dur=0 ret=RV(bool: true)
+  401<398 enter SortedFile.Scan ts=0
+  402<398 exit SortedFile.Scan ts=0.06166109999999949 dur=0.06166109999999949 ret=RV(bool: true)
+  403<397 exit PostgresDatabase.FindNearestDriver ts=0.06166109999999949 dur=0.06166109999999949 ret=RV(bool: true)
+  404<397 enter MapsAPI.CalculateRoute ts=0.06166109999999949
+  405<404 enter ResourcePool.Acquire ts=0.06166109999999949
+  406<404 exit ResourcePool.Acquire ts=0.06166109999999949 dur=0 ret=RV(bool: true)
+  407<404 enter .delay ts=0.06166109999999949 args=RV(float: 0.1)
+  408<404 exit .delay ts=0.1616610999999995 dur=0.1 ret=RV(float: 0.1)
+  409<397 exit MapsAPI.CalculateRoute ts=0.1616610999999995 dur=0.1 ret=RV(bool: true)
+  410<397 enter PostgresDatabase.CreateRide ts=0.1616610999999995
+  411<410 enter ResourcePool.Acquire ts=0.1616610999999995
+  412<410 exit ResourcePool.Acquire ts=0.1616610999999995 dur=0 ret=RV(bool: true)
+  413<410 enter .delay ts=0.1616610999999995 args=RV(float: 0.05)
+  414<410 exit .delay ts=0.2116610999999995 dur=0.04999999999999999 ret=RV(float: 0.05)
+  415<397 exit PostgresDatabase.CreateRide ts=0.2116610999999995 dur=0.04999999999999999 ret=RV(bool: true)
+  416<397 enter .delay ts=0.2116610999999995 args=RV(float: 0.02)
+  417<397 exit .delay ts=0.23166109999999948 dur=0.01999999999999999 ret=RV(float: 0.02)
+  418<0 exit UberWebServer.RequestRide ts=0.23166109999999948 dur=0.23166109999999948 ret=RV(bool: true)
+call 19 ret=RV(bool: true) t=0.23126109999999947
+  419<0 enter UberWebServer.RequestRide ts=0
+  420<419 enter PostgresDatabase.FindNearestDriver ts=0
+  421<420 enter ResourcePool.Acquire ts=0
+  422<420 exit ResourcePool.Acquire ts=0 dur=0 ret=RV(bool: true)
+  423<420 enter SortedFile.Scan ts=0
+  424<420 exit SortedFile.Scan ts=0.061261099999999485 dur=0.061261099999999485 ret=RV(bool: true)
+  425<419 exit PostgresDatabase.FindNearestDriver ts=0.061261099999999485 dur=0.061261099999999485 ret=RV(bool: true)
+  426<419 enter MapsAPI.CalculateRoute ts=0.061261099999999485
+  427<426 enter ResourcePool.Acquire ts=0.061261099999999485
+  428<426 exit ResourcePool.Acquire ts=0.061261099999999485 dur=0 ret=RV(bool: true)
+  429<426 enter .delay ts=0.061261099999999485 args=RV(float: 0.1)
+  430<426 exit .delay ts=0.1612610999999995 dur=0.1 ret=RV(float: 0.1)
+  431<419 exit MapsAPI.CalculateRoute ts=0.1612610999999995 dur=0.1 ret=RV(bool: true)
+  432<419 enter PostgresDatabase.CreateRide ts=0.1612610999999995
+  433<432 enter ResourcePool.Acquire ts=0.1612610999999995
+  434<432 exit ResourcePool.Acquire ts=0.1612610999999995 dur=0 ret=RV(bool: true)
+  435<432 enter .delay ts=0.1612610999999995 args=RV(float: 0.05)
+  436<432 exit .delay ts=0.21126109999999948 dur=0.04999999999999999 ret=RV(float: 0.05)
+  437<419 exit PostgresDatabase.CreateRide ts=0.21126109999999948 dur=0.04999999999999999 ret=RV(bool: true)
+  438<419 enter .delay ts=0.21126109999999948 args=RV(float: 0.02)
+  439<419 exit .delay ts=0.23126109999999947 dur=0.01999999999999999 ret=RV(float: 0.02)
+  440<0 exit UberWebServer.RequestRide ts=0.23126109999999947 dur=0.23126109999999947 ret=RV(bool: true)
+
+generator drivers arch.webserver.UpdateLocation
+call 0 ret=RV(bool: true) t=0.011504
+  1<0 enter UberWebServer.UpdateLocation ts=0
+  2<1 enter PostgresDatabase.UpdateDriverLocation ts=0
+  3<2 enter ResourcePool.Acquire ts=0
+  4<2 exit ResourcePool.Acquire ts=0 dur=0 ret=RV(bool: true)
+  5<2 enter SortedFile.Find ts=0
+  6<2 exit SortedFile.Find ts=0.0015040000000000006 dur=0.0015040000000000006 ret=RV(bool: true)
+  7<2 enter .delay ts=0.0015040000000000006 args=RV(float: 0.01)
+  8<2 exit .delay ts=0.011504 dur=0.01 ret=RV(float: 0.01)
+  9<1 exit PostgresDatabase.UpdateDriverLocation ts=0.011504 dur=0.011504 ret=RV(bool: true)
+  10<0 exit UberWebServer.UpdateLocation ts=0.011504 dur=0.011504 ret=RV(bool: true)
+call 1 ret=RV(bool: true) t=0.011104000000000001
+  11<0 enter UberWebServer.UpdateLocation ts=0
+  12<11 enter PostgresDatabase.UpdateDriverLocation ts=0
+  13<12 enter ResourcePool.Acquire ts=0
+  14<12 exit ResourcePool.Acquire ts=0 dur=0 ret=RV(bool: true)
+  15<12 enter SortedFile.Find ts=0
+  16<12 exit SortedFile.Find ts=0.0011040000000000004 dur=0.0011040000000000004 ret=RV(bool: true)
+  17<12 enter .delay ts=0.0011040000000000004 args=RV(float: 0.01)
+  18<12 exit .delay ts=0.011104000000000001 dur=0.01 ret=RV(float: 0.01)
+  19<11 exit PostgresDatabase.UpdateDriverLocation ts=0.011104000000000001 dur=0.011104000000000001 ret=RV(bool: true)
+  20<0 exit UberWebServer.UpdateLocation ts=0.011104000000000001 dur=0.011104000000000001 ret=RV(bool: true)
+call 2 ret=RV(bool: true) t=0.011104000000000001
+  21<0 enter UberWebServer.UpdateLocation ts=0
+  22<21 enter PostgresDatabase.UpdateDriverLocation ts=0
+  23<22 enter ResourcePool.Acquire ts=0
+  24<22 exit ResourcePool.Acquire ts=0 dur=0 ret=RV(bool: true)
+  25<22 enter SortedFile.Find ts=0
+  26<22 exit SortedFile.Find ts=0.0011040000000000004 dur=0.0011040000000000004 ret=RV(bool: true)
+  27<22 enter .delay ts=0.0011040000000000004 args=RV(float: 0.01)
+  28<22 exit .delay ts=0.011104000000000001 dur=0.01 ret=RV(float: 0.01)
+  29<21 exit PostgresDatabase.UpdateDriverLocation ts=0.011104000000000001 dur=0.011104000000000001 ret=RV(bool: true)
+  30<0 exit UberWebServer.UpdateLocation ts=0.011104000000000001 dur=0.011104000000000001 ret=RV(bool: true)
+call 3 ret=RV(bool: true) t=0.011104000000000001
+  31<0 enter UberWebServer.UpdateLocation ts=0
+  32<31 enter PostgresDatabase.UpdateDriverLocation ts=0
+  33<32 enter ResourcePool.Acquire ts=0
+  34<32 exit ResourcePool.Acquire ts=0 dur=0 ret=RV(bool: true)
+  35<32 enter SortedFile.Find ts=0
+  36<32 exit SortedFile.Find ts=0.0011040000000000004 dur=0.0011040000000000004 ret=RV(bool: true)
+  37<32 enter .delay ts=0.0011040000000000004 args=RV(float: 0.01)
+  38<32 exit .delay ts=0.011104000000000001 dur=0.01 ret=RV(float: 0.01)
+  39<31 exit PostgresDatabase.UpdateDriverLocation ts=0.011104000000000001 dur=0.011104000000000001 ret=RV(bool: true)
+  40<0 exit UberWebServer.UpdateLocation ts=0.011104000000000001 dur=0.011104000000000001 ret=RV(bool: true)
+call 4 ret=RV(bool: true) t=0.011104000000000001
+  41<0 enter UberWebServer.UpdateLocation ts=0
+  42<41 enter PostgresDatabase.UpdateDriverLocation ts=0
+  43<42 enter ResourcePool.Acquire ts=0
+  44<42 exit ResourcePool.Acquire ts=0 dur=0 ret=RV(bool: true)
+  45<42 enter SortedFile.Find ts=0
+  46<42 exit SortedFile.Find ts=0.0011040000000000004 dur=0.0011040000000000004 ret=RV(bool: true)
+  47<42 enter .delay ts=0.0011040000000000004 args=RV(float: 0.01)
+  48<42 exit .delay ts=0.011104000000000001 dur=0.01 ret=RV(float: 0.01)
+  49<41 exit PostgresDatabase.UpdateDriverLocation ts=0.011104000000000001 dur=0.011104000000000001 ret=RV(bool: true)
+  50<0 exit UberWebServer.UpdateLocation ts=0.011104000000000001 dur=0.011104000000000001 ret=RV(bool: true)
+call 5 ret=RV(bool: true) t=0.011104000000000001
+  51<0 enter UberWebServer.UpdateLocation ts=0
+  52<51 enter PostgresDatabase.UpdateDriverLocation ts=0
+  53<52 enter ResourcePool.Acquire ts=0
+  54<52 exit ResourcePool.Acquire ts=0 dur=0 ret=RV(bool: true)
+  55<52 enter SortedFile.Find ts=0
+  56<52 exit SortedFile.Find ts=0.0011040000000000004 dur=0.0011040000000000004 ret=RV(bool: true)
+  57<52 enter .delay ts=0.0011040000000000004 args=RV(float: 0.01)
+  58<52 exit .delay ts=0.011104000000000001 dur=0.01 ret=RV(float: 0.01)
+  59<51 exit PostgresDatabase.UpdateDriverLocation ts=0.011104000000000001 dur=0.011104000000000001 ret=RV(bool: true)
+  60<0 exit UberWebServer.UpdateLocation ts=0.011104000000000001 dur=0.011104000000000001 ret=RV(bool: true)
+call 6 ret=RV(bool: true) t=0.011104000000000001
+  61<0 enter UberWebServer.UpdateLocation ts=0
+  62<61 enter PostgresDatabase.UpdateDriverLocation ts=0
+  63<62 enter ResourcePool.Acquire ts=0
+  64<62 exit ResourcePool.Acquire ts=0 dur=0 ret=RV(bool: true)
+  65<62 enter SortedFile.Find ts=0
+  66<62 exit SortedFile.Find ts=0.0011040000000000004 dur=0.0011040000000000004 ret=RV(bool: true)
+  67<62 enter .delay ts=0.0011040000000000004 args=RV(float: 0.01)
+  68<62 exit .delay ts=0.011104000000000001 dur=0.01 ret=RV(float: 0.01)
+  69<61 exit PostgresDatabase.UpdateDriverLocation ts=0.011104000000000001 dur=0.011104000000000001 ret=RV(bool: true)
+  70<0 exit UberWebServer.UpdateLocation ts=0.011104000000000001 dur=0.011104000000000001 ret=RV(bool: true)
+call 7 ret=RV(bool: true) t=0.011104000000000001
+  71<0 enter UberWebServer.UpdateLocation ts=0
+  72<71 enter PostgresDatabase.UpdateDriverLocation ts=0
+  73<72 enter ResourcePool.Acquire ts=0
+  74<72 exit ResourcePool.Acquire ts=0 dur=0 ret=RV(bool: true)
+  75<72 enter SortedFile.Find ts=0
+  76<72 exit SortedFile.Find ts=0.0011040000000000004 dur=0.0011040000000000004 ret=RV(bool: true)
+  77<72 enter .delay ts=0.0011040000000000004 args=RV(float: 0.01)
+  78<72 exit .delay ts=0.011104000000000001 dur=0.01 ret=RV(float: 0.01)
+  79<71 exit PostgresDatabase.UpdateDriverLocation ts=0.011104000000000001 dur=0.011104000000000001 ret=RV(bool: true)
+  80<0 exit UberWebServer.UpdateLocation ts=0.011104000000000001 dur=0.011104000000000001 ret=RV(bool: true)
+call 8 ret=RV(bool: true) t=0.011104000000000001
+  81<0 enter UberWebServer.UpdateLocation ts=0
+  82<81 enter PostgresDatabase.UpdateDriverLocation ts=0
+  83<82 enter ResourcePool.Acquire ts=0
+  84<82 exit ResourcePool.Acquire ts=0 dur=0 ret=RV(bool: true)
+  85<82 enter SortedFile.Find ts=0
+  86<82 exit SortedFile.Find ts=0.0011040000000000004 dur=0.0011040000000000004 ret=RV(bool: true)
+  87<82 enter .delay ts=0.0011040000000000004 args=RV(float: 0.01)
+  88<82 exit .delay ts=0.011104000000000001 dur=0.01 ret=RV(float: 0.01)
+  89<81 exit PostgresDatabase.UpdateDriverLocation ts=0.011104000000000001 dur=0.011104000000000001 ret=RV(bool: true)
+  90<0 exit UberWebServer.UpdateLocation ts=0.011104000000000001 dur=0.011104000000000001 ret=RV(bool: true)
+call 9 ret=RV(bool: true) t=0.011104000000000001
+  91<0 enter UberWebServer.UpdateLocation ts=0
+  92<91 enter PostgresDatabase.UpdateDriverLocation ts=0
+  93<92 enter ResourcePool.Acquire ts=0
+  94<92 exit ResourcePool.Acquire ts=0 dur=0 ret=RV(bool: true)
+  95<92 enter SortedFile.Find ts=0
+  96<92 exit SortedFile.Find ts=0.0011040000000000004 dur=0.0011040000000000004 ret=RV(bool: true)
+  97<92 enter .delay ts=0.0011040000000000004 args=RV(float: 0.01)
+  98<92 exit .delay ts=0.011104000000000001 dur=0.01 ret=RV(float: 0.01)
+  99<91 exit PostgresDatabase.UpdateDriverLocation ts=0.011104000000000001 dur=0.011104000000000001 ret=RV(bool: true)
+  100<0 exit UberWebServer.UpdateLocation ts=0.011104000000000001 dur=0.011104000000000001 ret=RV(bool: true)
+call 10 ret=RV(bool: true) t=0.011104000000000001
+  101<0 enter UberWebServer.UpdateLocation ts=0
+  102<101 enter PostgresDatabase.UpdateDriverLocation ts=0
+  103<102 enter ResourcePool.Acquire ts=0
+  104<102 exit ResourcePool.Acquire ts=0 dur=0 ret=RV(bool: true)
+  105<102 enter SortedFile.Find ts=0
+  106<102 exit SortedFile.Find ts=0.0011040000000000004 dur=0.0011040000000000004 ret=RV(bool: true)
+  107<102 enter .delay ts=0.0011040000000000004 args=RV(float: 0.01)
+  108<102 exit .delay ts=0.011104000000000001 dur=0.01 ret=RV(float: 0.01)
+  109<101 exit PostgresDatabase.UpdateDriverLocation ts=0.011104000000000001 dur=0.011104000000000001 ret=RV(bool: true)
+  110<0 exit UberWebServer.UpdateLocation ts=0.011104000000000001 dur=0.011104000000000001 ret=RV(bool: true)
+call 11 ret=RV(bool: true) t=0.011104000000000001
+  111<0 enter UberWebServer.UpdateLocation ts=0
+  112<111 enter PostgresDatabase.UpdateDriverLocation ts=0
+  113<112 enter ResourcePool.Acquire ts=0
+  114<112 exit ResourcePool.Acquire ts=0 dur=0 ret=RV(bool: true)
+  115<112 enter SortedFile.Find ts=0
+  116<112 exit SortedFile.Find ts=0.0011040000000000004 dur=0.0011040000000000004 ret=RV(bool: true)
+  117<112 enter .delay ts=0.0011040000000000004 args=RV(float: 0.01)
+  118<112 exit .delay ts=0.011104000000000001 dur=0.01 ret=RV(float: 0.01)
+  119<111 exit PostgresDatabase.UpdateDriverLocation ts=0.011104000000000001 dur=0.011104000000000001 ret=RV(bool: true)
+  120<0 exit UberWebServer.UpdateLocation ts=0.011104000000000001 dur=0.011104000000000001 ret=RV(bool: true)
+call 12 ret=RV(bool: true) t=0.011104000000000001
+  121<0 enter UberWebServer.UpdateLocation ts=0
+  122<121 enter PostgresDatabase.UpdateDriverLocation ts=0
+  123<122 enter ResourcePool.Acquire ts=0
+  124<122 exit ResourcePool.Acquire ts=0 dur=0 ret=RV(bool: true)
+  125<122 enter SortedFile.Find ts=0
+  126<122 exit SortedFile.Find ts=0.0011040000000000004 dur=0.0011040000000000004 ret=RV(bool: true)
+  127<122 enter .delay ts=0.0011040000000000004 args=RV(float: 0.01)
+  128<122 exit .delay ts=0.011104000000000001 dur=0.01 ret=RV(float: 0.01)
+  129<121 exit PostgresDatabase.UpdateDriverLocation ts=0.011104000000000001 dur=0.011104000000000001 ret=RV(bool: true)
+  130<0 exit UberWebServer.UpdateLocation ts=0.011104000000000001 dur=0.011104000000000001 ret=RV(bool: true)
+call 13 ret=RV(bool: true) t=0.011104000000000001
+  131<0 enter UberWebServer.UpdateLocation ts=0
+  132<131 enter PostgresDatabase.UpdateDriverLocation ts=0
+  133<132 enter ResourcePool.Acquire ts=0
+  134<132 exit ResourcePool.Acquire ts=0 dur=0 ret=RV(bool: true)
+  135<132 enter SortedFile.Find ts=0
+  136<132 exit SortedFile.Find ts=0.0011040000000000004 dur=0.0011040000000000004 ret=RV(bool: true)
+  137<132 enter .delay ts=0.0011040000000000004 args=RV(float: 0.01)
+  138<132 exit .delay ts=0.011104000000000001 dur=0.01 ret=RV(float: 0.01)
+  139<131 exit PostgresDatabase.UpdateDriverLocation ts=0.011104000000000001 dur=0.011104000000000001 ret=RV(bool: true)
+  140<0 exit UberWebServer.UpdateLocation ts=0.011104000000000001 dur=0.011104000000000001 ret=RV(bool: true)
+call 14 ret=RV(bool: true) t=0.011104000000000001
+  141<0 enter UberWebServer.UpdateLocation ts=0
+  142<141 enter PostgresDatabase.UpdateDriverLocation ts=0
+  143<142 enter ResourcePool.Acquire ts=0
+  144<142 exit ResourcePool.Acquire ts=0 dur=0 ret=RV(bool: true)
+  145<142 enter SortedFile.Find ts=0
+  146<142 exit SortedFile.Find ts=0.0011040000000000004 dur=0.0011040000000000004 ret=RV(bool: true)
+  147<142 enter .delay ts=0.0011040000000000004 args=RV(float: 0.01)
+  148<142 exit .delay ts=0.011104000000000001 dur=0.01 ret=RV(float: 0.01)
+  149<141 exit PostgresDatabase.UpdateDriverLocation ts=0.011104000000000001 dur=0.011104000000000001 ret=RV(bool: true)
+  150<0 exit UberWebServer.UpdateLocation ts=0.011104000000000001 dur=0.011104000000000001 ret=RV(bool: true)
+call 15 ret=RV(bool: true) t=0.011104000000000001
+  151<0 enter UberWebServer.UpdateLocation ts=0
+  152<151 enter PostgresDatabase.UpdateDriverLocation ts=0
+  153<152 enter ResourcePool.Acquire ts=0
+  154<152 exit ResourcePool.Acquire ts=0 dur=0 ret=RV(bool: true)
+  155<152 enter SortedFile.Find ts=0
+  156<152 exit SortedFile.Find ts=0.0011040000000000004 dur=0.0011040000000000004 ret=RV(bool: true)
+  157<152 enter .delay ts=0.0011040000000000004 args=RV(float: 0.01)
+  158<152 exit .delay ts=0.011104000000000001 dur=0.01 ret=RV(float: 0.01)
+  159<151 exit PostgresDatabase.UpdateDriverLocation ts=0.011104000000000001 dur=0.011104000000000001 ret=RV(bool: true)
+  160<0 exit UberWebServer.UpdateLocation ts=0.011104000000000001 dur=0.011104000000000001 ret=RV(bool: true)
+call 16 ret=RV(bool: true) t=0.011104000000000001
+  161<0 enter UberWebServer.UpdateLocation ts=0
+  162<161 enter PostgresDatabase.UpdateDriverLocation ts=0
+  163<162 enter ResourcePool.Acquire ts=0
+  164<162 exit ResourcePool.Acquire ts=0 dur=0 ret=RV(bool: true)
+  165<162 enter SortedFile.Find ts=0
+  166<162 exit SortedFile.Find ts=0.0011040000000000004 dur=0.0011040000000000004 ret=RV(bool: true)
+  167<162 enter .delay ts=0.0011040000000000004 args=RV(float: 0.01)
+  168<162 exit .delay ts=0.011104000000000001 dur=0.01 ret=RV(float: 0.01)
+  169<161 exit PostgresDatabase.UpdateDriverLocation ts=0.011104000000000001 dur=0.011104000000000001 ret=RV(bool: true)
+  170<0 exit UberWebServer.UpdateLocation ts=0.011104000000000001 dur=0.011104000000000001 ret=RV(bool: true)
+call 17 ret=RV(bool: true) t=0.011104000000000001
+  171<0 enter UberWebServer.UpdateLocation ts=0
+  172<171 enter PostgresDatabase.UpdateDriverLocation ts=0
+  173<172 enter ResourcePool.Acquire ts=0
+  174<172 exit ResourcePool.Acquire ts=0 dur=0 ret=RV(bool: true)
+  175<172 enter SortedFile.Find ts=0
+  176<172 exit SortedFile.Find ts=0.0011040000000000004 dur=0.0011040000000000004 ret=RV(bool: true)
+  177<172 enter .delay ts=0.0011040000000000004 args=RV(float: 0.01)
+  178<172 exit .delay ts=0.011104000000000001 dur=0.01 ret=RV(float: 0.01)
+  179<171 exit PostgresDatabase.UpdateDriverLocation ts=0.011104000000000001 dur=0.011104000000000001 ret=RV(bool: true)
+  180<0 exit UberWebServer.UpdateLocation ts=0.011104000000000001 dur=0.011104000000000001 ret=RV(bool: true)
+call 18 ret=RV(bool: true) t=0.011104000000000001
+  181<0 enter UberWebServer.UpdateLocation ts=0
+  182<181 enter PostgresDatabase.UpdateDriverLocation ts=0
+  183<182 enter ResourcePool.Acquire ts=0
+  184<182 exit ResourcePool.Acquire ts=0 dur=0 ret=RV(bool: true)
+  185<182 enter SortedFile.Find ts=0
+  186<182 exit SortedFile.Find ts=0.0011040000000000004 dur=0.0011040000000000004 ret=RV(bool: true)
+  187<182 enter .delay ts=0.0011040000000000004 args=RV(float: 0.01)
+  188<182 exit .delay ts=0.011104000000000001 dur=0.01 ret=RV(float: 0.01)
+  189<181 exit PostgresDatabase.UpdateDriverLocation ts=0.011104000000000001 dur=0.011104000000000001 ret=RV(bool: true)
+  190<0 exit UberWebServer.UpdateLocation ts=0.011104000000000001 dur=0.011104000000000001 ret=RV(bool: true)
+call 19 ret=RV(bool: true) t=0.011104000000000001
+  191<0 enter UberWebServer.UpdateLocation ts=0
+  192<191 enter PostgresDatabase.UpdateDriverLocation ts=0
+  193<192 enter ResourcePool.Acquire ts=0
+  194<192 exit ResourcePool.Acquire ts=0 dur=0 ret=RV(bool: true)
+  195<192 enter SortedFile.Find ts=0
+  196<192 exit SortedFile.Find ts=0.0011040000000000004 dur=0.0011040000000000004 ret=RV(bool: true)
+  197<192 enter .delay ts=0.0011040000000000004 args=RV(float: 0.01)
+  198<192 exit .delay ts=0.011104000000000001 dur=0.01 ret=RV(float: 0.01)
+  199<191 exit PostgresDatabase.UpdateDriverLocation ts=0.011104000000000001 dur=0.011104000000000001 ret=RV(bool: true)
+  200<0 exit UberWebServer.UpdateLocation ts=0.011104000000000001 dur=0.011104000000000001 ret=RV(bool: true)
+
+flows
+status=converged iterations=10
+rate arch.database.CreateRide 5
+rate arch.database.FindNearestDriver 5
+rate arch.database.UpdateDriverLocation 10
+rate arch.mapsService.CalculateRoute 5
+rate arch.webserver.RequestRide 5
+rate arch.webserver.UpdateLocation 10
+edge arch.webserver.RequestRide -> arch.database.CreateRide 5
+edge arch.webserver.RequestRide -> arch.database.FindNearestDriver 5
+edge arch.webserver.RequestRide -> arch.mapsService.CalculateRoute 5
+edge arch.webserver.UpdateLocation -> arch.database.UpdateDriverLocation 10

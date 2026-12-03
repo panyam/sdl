@@ -1,0 +1,6 @@
+component Arch {
+    uses db Nope()
+}
+
+system S(arch Arch) {
+}

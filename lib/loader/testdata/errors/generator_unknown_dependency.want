@@ -1,0 +1,1 @@
+generator_unknown_dependency.sdl: panic: Line 12, Col 5: invalid generator() call: target arch.web.Get: component 'Arch' has no dependency 'web'

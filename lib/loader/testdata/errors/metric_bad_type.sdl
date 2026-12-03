@@ -1,0 +1,13 @@
+component App {
+    method Get() Bool {
+        return true
+    }
+}
+
+component Arch {
+    uses app App()
+}
+
+system S(arch Arch) {
+    metric("m", arch.app.Get, "throughput", "p99", 5s)
+}

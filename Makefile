@@ -20,6 +20,11 @@ run:
 exercise:
 	./scripts/exercise.sh
 
+# Engine boundary mission exercise (#113): goldens, import checks, wasm size, exercise
+.PHONY: enginecheck
+enginecheck:
+	./scripts/enginecheck.sh
+
 # Load the dashboard pages in Playwright and fail on console errors (#82).
 # Needs `make wasmbin dash` first.
 .PHONY: dashcheck

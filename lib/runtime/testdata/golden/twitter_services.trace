@@ -1,0 +1,492 @@
+system Twitter seed=1 calls=20
+
+generator timelines arch.tls.GetTimeline
+call 0 ret=RV(bool: false) t=0.0105
+  1<0 enter TimelineService.GetTimeline ts=0
+  2<1 enter FollowsService.GetFollowerCount ts=0
+  3<2 enter .delay ts=0 args=RV(float: 0.01)
+  4<2 exit .delay ts=0.01 dur=0.01 ret=RV(float: 0.01)
+  5<1 exit FollowsService.GetFollowerCount ts=0.01 dur=0.01 ret=RV(Tuple([enum HttpStatusCode { Ok, Conflict, NotFound, Unauthorized, BadRequest, TooManyRequests, InternalError, InternalServerError, ServiceUnavailable }; int]): [RV(enum HttpStatusCode { Ok, Conflict, NotFound, Unauthorized, BadRequest, TooManyRequests, InternalError, InternalServerError, ServiceUnavailable };: 0), RV(int: 1000)])
+  6<1 go . ts=0.01 args=1000
+  7<6 enter TweetService.ListTweets ts=0
+  8<7 enter Database.ListItems ts=0
+  9<8 enter BTreeIndex.Range ts=0
+  10<8 exit BTreeIndex.Range ts=0.0005 dur=0.0005 ret=RV(bool: true)
+  11<7 exit Database.ListItems ts=0.0005 dur=0.0005 ret=RV(bool: true)
+  12<6 exit TweetService.ListTweets ts=0.0005 dur=0.0005 ret=RV(enum HttpStatusCode { Ok, Conflict, NotFound, Unauthorized, BadRequest, TooManyRequests, InternalError, InternalServerError, ServiceUnavailable };: 0)
+  13<1 exit . ts=0.01 dur=0.0005 ret=RV(enum HttpStatusCode { Ok, Conflict, NotFound, Unauthorized, BadRequest, TooManyRequests, InternalError, InternalServerError, ServiceUnavailable };: 0)
+  14<0 exit TimelineService.GetTimeline ts=0.0105 dur=0.0105 ret=RV(bool: false)
+call 1 ret=RV(bool: false) t=0.0105
+  15<0 enter TimelineService.GetTimeline ts=0
+  16<15 enter FollowsService.GetFollowerCount ts=0
+  17<16 enter .delay ts=0 args=RV(float: 0.01)
+  18<16 exit .delay ts=0.01 dur=0.01 ret=RV(float: 0.01)
+  19<15 exit FollowsService.GetFollowerCount ts=0.01 dur=0.01 ret=RV(Tuple([enum HttpStatusCode { Ok, Conflict, NotFound, Unauthorized, BadRequest, TooManyRequests, InternalError, InternalServerError, ServiceUnavailable }; int]): [RV(enum HttpStatusCode { Ok, Conflict, NotFound, Unauthorized, BadRequest, TooManyRequests, InternalError, InternalServerError, ServiceUnavailable };: 0), RV(int: 1000)])
+  20<15 go . ts=0.01 args=1000
+  21<20 enter TweetService.ListTweets ts=0
+  22<21 enter Database.ListItems ts=0
+  23<22 enter BTreeIndex.Range ts=0
+  24<22 exit BTreeIndex.Range ts=0.0005 dur=0.0005 ret=RV(bool: true)
+  25<21 exit Database.ListItems ts=0.0005 dur=0.0005 ret=RV(bool: true)
+  26<20 exit TweetService.ListTweets ts=0.0005 dur=0.0005 ret=RV(enum HttpStatusCode { Ok, Conflict, NotFound, Unauthorized, BadRequest, TooManyRequests, InternalError, InternalServerError, ServiceUnavailable };: 0)
+  27<15 exit . ts=0.01 dur=0.0005 ret=RV(enum HttpStatusCode { Ok, Conflict, NotFound, Unauthorized, BadRequest, TooManyRequests, InternalError, InternalServerError, ServiceUnavailable };: 0)
+  28<0 exit TimelineService.GetTimeline ts=0.0105 dur=0.0105 ret=RV(bool: false)
+call 2 ret=RV(bool: false) t=0.0105
+  29<0 enter TimelineService.GetTimeline ts=0
+  30<29 enter FollowsService.GetFollowerCount ts=0
+  31<30 enter .delay ts=0 args=RV(float: 0.01)
+  32<30 exit .delay ts=0.01 dur=0.01 ret=RV(float: 0.01)
+  33<29 exit FollowsService.GetFollowerCount ts=0.01 dur=0.01 ret=RV(Tuple([enum HttpStatusCode { Ok, Conflict, NotFound, Unauthorized, BadRequest, TooManyRequests, InternalError, InternalServerError, ServiceUnavailable }; int]): [RV(enum HttpStatusCode { Ok, Conflict, NotFound, Unauthorized, BadRequest, TooManyRequests, InternalError, InternalServerError, ServiceUnavailable };: 0), RV(int: 1000)])
+  34<29 go . ts=0.01 args=1000
+  35<34 enter TweetService.ListTweets ts=0
+  36<35 enter Database.ListItems ts=0
+  37<36 enter BTreeIndex.Range ts=0
+  38<36 exit BTreeIndex.Range ts=0.0005 dur=0.0005 ret=RV(bool: true)
+  39<35 exit Database.ListItems ts=0.0005 dur=0.0005 ret=RV(bool: true)
+  40<34 exit TweetService.ListTweets ts=0.0005 dur=0.0005 ret=RV(enum HttpStatusCode { Ok, Conflict, NotFound, Unauthorized, BadRequest, TooManyRequests, InternalError, InternalServerError, ServiceUnavailable };: 0)
+  41<29 exit . ts=0.01 dur=0.0005 ret=RV(enum HttpStatusCode { Ok, Conflict, NotFound, Unauthorized, BadRequest, TooManyRequests, InternalError, InternalServerError, ServiceUnavailable };: 0)
+  42<0 exit TimelineService.GetTimeline ts=0.0105 dur=0.0105 ret=RV(bool: false)
+call 3 ret=RV(bool: false) t=0.0114
+  43<0 enter TimelineService.GetTimeline ts=0
+  44<43 enter FollowsService.GetFollowerCount ts=0
+  45<44 enter .delay ts=0 args=RV(float: 0.01)
+  46<44 exit .delay ts=0.01 dur=0.01 ret=RV(float: 0.01)
+  47<43 exit FollowsService.GetFollowerCount ts=0.01 dur=0.01 ret=RV(Tuple([enum HttpStatusCode { Ok, Conflict, NotFound, Unauthorized, BadRequest, TooManyRequests, InternalError, InternalServerError, ServiceUnavailable }; int]): [RV(enum HttpStatusCode { Ok, Conflict, NotFound, Unauthorized, BadRequest, TooManyRequests, InternalError, InternalServerError, ServiceUnavailable };: 0), RV(int: 1000)])
+  48<43 go . ts=0.01 args=1000
+  49<48 enter TweetService.ListTweets ts=0
+  50<49 enter Database.ListItems ts=0
+  51<50 enter BTreeIndex.Range ts=0
+  52<50 exit BTreeIndex.Range ts=0.0014 dur=0.0014 ret=RV(bool: false)
+  53<49 exit Database.ListItems ts=0.0014 dur=0.0014 ret=RV(bool: false)
+  54<48 exit TweetService.ListTweets ts=0.0014 dur=0.0014 ret=RV(enum HttpStatusCode { Ok, Conflict, NotFound, Unauthorized, BadRequest, TooManyRequests, InternalError, InternalServerError, ServiceUnavailable };: 6)
+  55<43 exit . ts=0.01 dur=0.0014 ret=RV(enum HttpStatusCode { Ok, Conflict, NotFound, Unauthorized, BadRequest, TooManyRequests, InternalError, InternalServerError, ServiceUnavailable };: 6)
+  56<0 exit TimelineService.GetTimeline ts=0.0114 dur=0.0114 ret=RV(bool: false)
+call 4 ret=RV(bool: false) t=0.0105
+  57<0 enter TimelineService.GetTimeline ts=0
+  58<57 enter FollowsService.GetFollowerCount ts=0
+  59<58 enter .delay ts=0 args=RV(float: 0.01)
+  60<58 exit .delay ts=0.01 dur=0.01 ret=RV(float: 0.01)
+  61<57 exit FollowsService.GetFollowerCount ts=0.01 dur=0.01 ret=RV(Tuple([enum HttpStatusCode { Ok, Conflict, NotFound, Unauthorized, BadRequest, TooManyRequests, InternalError, InternalServerError, ServiceUnavailable }; int]): [RV(enum HttpStatusCode { Ok, Conflict, NotFound, Unauthorized, BadRequest, TooManyRequests, InternalError, InternalServerError, ServiceUnavailable };: 0), RV(int: 1000)])
+  62<57 go . ts=0.01 args=1000
+  63<62 enter TweetService.ListTweets ts=0
+  64<63 enter Database.ListItems ts=0
+  65<64 enter BTreeIndex.Range ts=0
+  66<64 exit BTreeIndex.Range ts=0.0005 dur=0.0005 ret=RV(bool: true)
+  67<63 exit Database.ListItems ts=0.0005 dur=0.0005 ret=RV(bool: true)
+  68<62 exit TweetService.ListTweets ts=0.0005 dur=0.0005 ret=RV(enum HttpStatusCode { Ok, Conflict, NotFound, Unauthorized, BadRequest, TooManyRequests, InternalError, InternalServerError, ServiceUnavailable };: 0)
+  69<57 exit . ts=0.01 dur=0.0005 ret=RV(enum HttpStatusCode { Ok, Conflict, NotFound, Unauthorized, BadRequest, TooManyRequests, InternalError, InternalServerError, ServiceUnavailable };: 0)
+  70<0 exit TimelineService.GetTimeline ts=0.0105 dur=0.0105 ret=RV(bool: false)
+call 5 ret=RV(bool: false) t=0.0105
+  71<0 enter TimelineService.GetTimeline ts=0
+  72<71 enter FollowsService.GetFollowerCount ts=0
+  73<72 enter .delay ts=0 args=RV(float: 0.01)
+  74<72 exit .delay ts=0.01 dur=0.01 ret=RV(float: 0.01)
+  75<71 exit FollowsService.GetFollowerCount ts=0.01 dur=0.01 ret=RV(Tuple([enum HttpStatusCode { Ok, Conflict, NotFound, Unauthorized, BadRequest, TooManyRequests, InternalError, InternalServerError, ServiceUnavailable }; int]): [RV(enum HttpStatusCode { Ok, Conflict, NotFound, Unauthorized, BadRequest, TooManyRequests, InternalError, InternalServerError, ServiceUnavailable };: 0), RV(int: 1000)])
+  76<71 go . ts=0.01 args=1000
+  77<76 enter TweetService.ListTweets ts=0
+  78<77 enter Database.ListItems ts=0
+  79<78 enter BTreeIndex.Range ts=0
+  80<78 exit BTreeIndex.Range ts=0.0005 dur=0.0005 ret=RV(bool: true)
+  81<77 exit Database.ListItems ts=0.0005 dur=0.0005 ret=RV(bool: true)
+  82<76 exit TweetService.ListTweets ts=0.0005 dur=0.0005 ret=RV(enum HttpStatusCode { Ok, Conflict, NotFound, Unauthorized, BadRequest, TooManyRequests, InternalError, InternalServerError, ServiceUnavailable };: 0)
+  83<71 exit . ts=0.01 dur=0.0005 ret=RV(enum HttpStatusCode { Ok, Conflict, NotFound, Unauthorized, BadRequest, TooManyRequests, InternalError, InternalServerError, ServiceUnavailable };: 0)
+  84<0 exit TimelineService.GetTimeline ts=0.0105 dur=0.0105 ret=RV(bool: false)
+call 6 ret=RV(bool: false) t=0.0105
+  85<0 enter TimelineService.GetTimeline ts=0
+  86<85 enter FollowsService.GetFollowerCount ts=0
+  87<86 enter .delay ts=0 args=RV(float: 0.01)
+  88<86 exit .delay ts=0.01 dur=0.01 ret=RV(float: 0.01)
+  89<85 exit FollowsService.GetFollowerCount ts=0.01 dur=0.01 ret=RV(Tuple([enum HttpStatusCode { Ok, Conflict, NotFound, Unauthorized, BadRequest, TooManyRequests, InternalError, InternalServerError, ServiceUnavailable }; int]): [RV(enum HttpStatusCode { Ok, Conflict, NotFound, Unauthorized, BadRequest, TooManyRequests, InternalError, InternalServerError, ServiceUnavailable };: 0), RV(int: 1000)])
+  90<85 go . ts=0.01 args=1000
+  91<90 enter TweetService.ListTweets ts=0
+  92<91 enter Database.ListItems ts=0
+  93<92 enter BTreeIndex.Range ts=0
+  94<92 exit BTreeIndex.Range ts=0.0005 dur=0.0005 ret=RV(bool: true)
+  95<91 exit Database.ListItems ts=0.0005 dur=0.0005 ret=RV(bool: true)
+  96<90 exit TweetService.ListTweets ts=0.0005 dur=0.0005 ret=RV(enum HttpStatusCode { Ok, Conflict, NotFound, Unauthorized, BadRequest, TooManyRequests, InternalError, InternalServerError, ServiceUnavailable };: 0)
+  97<85 exit . ts=0.01 dur=0.0005 ret=RV(enum HttpStatusCode { Ok, Conflict, NotFound, Unauthorized, BadRequest, TooManyRequests, InternalError, InternalServerError, ServiceUnavailable };: 0)
+  98<0 exit TimelineService.GetTimeline ts=0.0105 dur=0.0105 ret=RV(bool: false)
+call 7 ret=RV(bool: false) t=0.0109
+  99<0 enter TimelineService.GetTimeline ts=0
+  100<99 enter FollowsService.GetFollowerCount ts=0
+  101<100 enter .delay ts=0 args=RV(float: 0.01)
+  102<100 exit .delay ts=0.01 dur=0.01 ret=RV(float: 0.01)
+  103<99 exit FollowsService.GetFollowerCount ts=0.01 dur=0.01 ret=RV(Tuple([enum HttpStatusCode { Ok, Conflict, NotFound, Unauthorized, BadRequest, TooManyRequests, InternalError, InternalServerError, ServiceUnavailable }; int]): [RV(enum HttpStatusCode { Ok, Conflict, NotFound, Unauthorized, BadRequest, TooManyRequests, InternalError, InternalServerError, ServiceUnavailable };: 0), RV(int: 1000)])
+  104<99 go . ts=0.01 args=1000
+  105<104 enter TweetService.ListTweets ts=0
+  106<105 enter Database.ListItems ts=0
+  107<106 enter BTreeIndex.Range ts=0
+  108<106 exit BTreeIndex.Range ts=0.0009000000000000001 dur=0.0009000000000000001 ret=RV(bool: true)
+  109<105 exit Database.ListItems ts=0.0009000000000000001 dur=0.0009000000000000001 ret=RV(bool: true)
+  110<104 exit TweetService.ListTweets ts=0.0009000000000000001 dur=0.0009000000000000001 ret=RV(enum HttpStatusCode { Ok, Conflict, NotFound, Unauthorized, BadRequest, TooManyRequests, InternalError, InternalServerError, ServiceUnavailable };: 0)
+  111<99 exit . ts=0.01 dur=0.0009000000000000001 ret=RV(enum HttpStatusCode { Ok, Conflict, NotFound, Unauthorized, BadRequest, TooManyRequests, InternalError, InternalServerError, ServiceUnavailable };: 0)
+  112<0 exit TimelineService.GetTimeline ts=0.0109 dur=0.0109 ret=RV(bool: false)
+call 8 ret=RV(bool: false) t=0.0105
+  113<0 enter TimelineService.GetTimeline ts=0
+  114<113 enter FollowsService.GetFollowerCount ts=0
+  115<114 enter .delay ts=0 args=RV(float: 0.01)
+  116<114 exit .delay ts=0.01 dur=0.01 ret=RV(float: 0.01)
+  117<113 exit FollowsService.GetFollowerCount ts=0.01 dur=0.01 ret=RV(Tuple([enum HttpStatusCode { Ok, Conflict, NotFound, Unauthorized, BadRequest, TooManyRequests, InternalError, InternalServerError, ServiceUnavailable }; int]): [RV(enum HttpStatusCode { Ok, Conflict, NotFound, Unauthorized, BadRequest, TooManyRequests, InternalError, InternalServerError, ServiceUnavailable };: 0), RV(int: 1000)])
+  118<113 go . ts=0.01 args=1000
+  119<118 enter TweetService.ListTweets ts=0
+  120<119 enter Database.ListItems ts=0
+  121<120 enter BTreeIndex.Range ts=0
+  122<120 exit BTreeIndex.Range ts=0.0005 dur=0.0005 ret=RV(bool: true)
+  123<119 exit Database.ListItems ts=0.0005 dur=0.0005 ret=RV(bool: true)
+  124<118 exit TweetService.ListTweets ts=0.0005 dur=0.0005 ret=RV(enum HttpStatusCode { Ok, Conflict, NotFound, Unauthorized, BadRequest, TooManyRequests, InternalError, InternalServerError, ServiceUnavailable };: 0)
+  125<113 exit . ts=0.01 dur=0.0005 ret=RV(enum HttpStatusCode { Ok, Conflict, NotFound, Unauthorized, BadRequest, TooManyRequests, InternalError, InternalServerError, ServiceUnavailable };: 0)
+  126<0 exit TimelineService.GetTimeline ts=0.0105 dur=0.0105 ret=RV(bool: false)
+call 9 ret=RV(bool: false) t=0.0105
+  127<0 enter TimelineService.GetTimeline ts=0
+  128<127 enter FollowsService.GetFollowerCount ts=0
+  129<128 enter .delay ts=0 args=RV(float: 0.01)
+  130<128 exit .delay ts=0.01 dur=0.01 ret=RV(float: 0.01)
+  131<127 exit FollowsService.GetFollowerCount ts=0.01 dur=0.01 ret=RV(Tuple([enum HttpStatusCode { Ok, Conflict, NotFound, Unauthorized, BadRequest, TooManyRequests, InternalError, InternalServerError, ServiceUnavailable }; int]): [RV(enum HttpStatusCode { Ok, Conflict, NotFound, Unauthorized, BadRequest, TooManyRequests, InternalError, InternalServerError, ServiceUnavailable };: 0), RV(int: 1000)])
+  132<127 go . ts=0.01 args=1000
+  133<132 enter TweetService.ListTweets ts=0
+  134<133 enter Database.ListItems ts=0
+  135<134 enter BTreeIndex.Range ts=0
+  136<134 exit BTreeIndex.Range ts=0.0005 dur=0.0005 ret=RV(bool: true)
+  137<133 exit Database.ListItems ts=0.0005 dur=0.0005 ret=RV(bool: true)
+  138<132 exit TweetService.ListTweets ts=0.0005 dur=0.0005 ret=RV(enum HttpStatusCode { Ok, Conflict, NotFound, Unauthorized, BadRequest, TooManyRequests, InternalError, InternalServerError, ServiceUnavailable };: 0)
+  139<127 exit . ts=0.01 dur=0.0005 ret=RV(enum HttpStatusCode { Ok, Conflict, NotFound, Unauthorized, BadRequest, TooManyRequests, InternalError, InternalServerError, ServiceUnavailable };: 0)
+  140<0 exit TimelineService.GetTimeline ts=0.0105 dur=0.0105 ret=RV(bool: false)
+call 10 ret=RV(bool: false) t=0.0105
+  141<0 enter TimelineService.GetTimeline ts=0
+  142<141 enter FollowsService.GetFollowerCount ts=0
+  143<142 enter .delay ts=0 args=RV(float: 0.01)
+  144<142 exit .delay ts=0.01 dur=0.01 ret=RV(float: 0.01)
+  145<141 exit FollowsService.GetFollowerCount ts=0.01 dur=0.01 ret=RV(Tuple([enum HttpStatusCode { Ok, Conflict, NotFound, Unauthorized, BadRequest, TooManyRequests, InternalError, InternalServerError, ServiceUnavailable }; int]): [RV(enum HttpStatusCode { Ok, Conflict, NotFound, Unauthorized, BadRequest, TooManyRequests, InternalError, InternalServerError, ServiceUnavailable };: 0), RV(int: 1000)])
+  146<141 go . ts=0.01 args=1000
+  147<146 enter TweetService.ListTweets ts=0
+  148<147 enter Database.ListItems ts=0
+  149<148 enter BTreeIndex.Range ts=0
+  150<148 exit BTreeIndex.Range ts=0.0005 dur=0.0005 ret=RV(bool: true)
+  151<147 exit Database.ListItems ts=0.0005 dur=0.0005 ret=RV(bool: true)
+  152<146 exit TweetService.ListTweets ts=0.0005 dur=0.0005 ret=RV(enum HttpStatusCode { Ok, Conflict, NotFound, Unauthorized, BadRequest, TooManyRequests, InternalError, InternalServerError, ServiceUnavailable };: 0)
+  153<141 exit . ts=0.01 dur=0.0005 ret=RV(enum HttpStatusCode { Ok, Conflict, NotFound, Unauthorized, BadRequest, TooManyRequests, InternalError, InternalServerError, ServiceUnavailable };: 0)
+  154<0 exit TimelineService.GetTimeline ts=0.0105 dur=0.0105 ret=RV(bool: false)
+call 11 ret=RV(bool: false) t=0.0105
+  155<0 enter TimelineService.GetTimeline ts=0
+  156<155 enter FollowsService.GetFollowerCount ts=0
+  157<156 enter .delay ts=0 args=RV(float: 0.01)
+  158<156 exit .delay ts=0.01 dur=0.01 ret=RV(float: 0.01)
+  159<155 exit FollowsService.GetFollowerCount ts=0.01 dur=0.01 ret=RV(Tuple([enum HttpStatusCode { Ok, Conflict, NotFound, Unauthorized, BadRequest, TooManyRequests, InternalError, InternalServerError, ServiceUnavailable }; int]): [RV(enum HttpStatusCode { Ok, Conflict, NotFound, Unauthorized, BadRequest, TooManyRequests, InternalError, InternalServerError, ServiceUnavailable };: 0), RV(int: 10000)])
+  160<155 go . ts=0.01 args=10000
+  161<160 enter TweetService.ListTweets ts=0
+  162<161 enter Database.ListItems ts=0
+  163<162 enter BTreeIndex.Range ts=0
+  164<162 exit BTreeIndex.Range ts=0.0005 dur=0.0005 ret=RV(bool: true)
+  165<161 exit Database.ListItems ts=0.0005 dur=0.0005 ret=RV(bool: true)
+  166<160 exit TweetService.ListTweets ts=0.0005 dur=0.0005 ret=RV(enum HttpStatusCode { Ok, Conflict, NotFound, Unauthorized, BadRequest, TooManyRequests, InternalError, InternalServerError, ServiceUnavailable };: 0)
+  167<155 exit . ts=0.01 dur=0.0005 ret=RV(enum HttpStatusCode { Ok, Conflict, NotFound, Unauthorized, BadRequest, TooManyRequests, InternalError, InternalServerError, ServiceUnavailable };: 0)
+  168<0 exit TimelineService.GetTimeline ts=0.0105 dur=0.0105 ret=RV(bool: false)
+call 12 ret=RV(bool: false) t=0.0105
+  169<0 enter TimelineService.GetTimeline ts=0
+  170<169 enter FollowsService.GetFollowerCount ts=0
+  171<170 enter .delay ts=0 args=RV(float: 0.01)
+  172<170 exit .delay ts=0.01 dur=0.01 ret=RV(float: 0.01)
+  173<169 exit FollowsService.GetFollowerCount ts=0.01 dur=0.01 ret=RV(Tuple([enum HttpStatusCode { Ok, Conflict, NotFound, Unauthorized, BadRequest, TooManyRequests, InternalError, InternalServerError, ServiceUnavailable }; int]): [RV(enum HttpStatusCode { Ok, Conflict, NotFound, Unauthorized, BadRequest, TooManyRequests, InternalError, InternalServerError, ServiceUnavailable };: 0), RV(int: 1000)])
+  174<169 go . ts=0.01 args=1000
+  175<174 enter TweetService.ListTweets ts=0
+  176<175 enter Database.ListItems ts=0
+  177<176 enter BTreeIndex.Range ts=0
+  178<176 exit BTreeIndex.Range ts=0.0005 dur=0.0005 ret=RV(bool: true)
+  179<175 exit Database.ListItems ts=0.0005 dur=0.0005 ret=RV(bool: true)
+  180<174 exit TweetService.ListTweets ts=0.0005 dur=0.0005 ret=RV(enum HttpStatusCode { Ok, Conflict, NotFound, Unauthorized, BadRequest, TooManyRequests, InternalError, InternalServerError, ServiceUnavailable };: 0)
+  181<169 exit . ts=0.01 dur=0.0005 ret=RV(enum HttpStatusCode { Ok, Conflict, NotFound, Unauthorized, BadRequest, TooManyRequests, InternalError, InternalServerError, ServiceUnavailable };: 0)
+  182<0 exit TimelineService.GetTimeline ts=0.0105 dur=0.0105 ret=RV(bool: false)
+call 13 ret=RV(bool: false) t=0.0105
+  183<0 enter TimelineService.GetTimeline ts=0
+  184<183 enter FollowsService.GetFollowerCount ts=0
+  185<184 enter .delay ts=0 args=RV(float: 0.01)
+  186<184 exit .delay ts=0.01 dur=0.01 ret=RV(float: 0.01)
+  187<183 exit FollowsService.GetFollowerCount ts=0.01 dur=0.01 ret=RV(Tuple([enum HttpStatusCode { Ok, Conflict, NotFound, Unauthorized, BadRequest, TooManyRequests, InternalError, InternalServerError, ServiceUnavailable }; int]): [RV(enum HttpStatusCode { Ok, Conflict, NotFound, Unauthorized, BadRequest, TooManyRequests, InternalError, InternalServerError, ServiceUnavailable };: 0), RV(int: 1000)])
+  188<183 go . ts=0.01 args=1000
+  189<188 enter TweetService.ListTweets ts=0
+  190<189 enter Database.ListItems ts=0
+  191<190 enter BTreeIndex.Range ts=0
+  192<190 exit BTreeIndex.Range ts=0.0005 dur=0.0005 ret=RV(bool: true)
+  193<189 exit Database.ListItems ts=0.0005 dur=0.0005 ret=RV(bool: true)
+  194<188 exit TweetService.ListTweets ts=0.0005 dur=0.0005 ret=RV(enum HttpStatusCode { Ok, Conflict, NotFound, Unauthorized, BadRequest, TooManyRequests, InternalError, InternalServerError, ServiceUnavailable };: 0)
+  195<183 exit . ts=0.01 dur=0.0005 ret=RV(enum HttpStatusCode { Ok, Conflict, NotFound, Unauthorized, BadRequest, TooManyRequests, InternalError, InternalServerError, ServiceUnavailable };: 0)
+  196<0 exit TimelineService.GetTimeline ts=0.0105 dur=0.0105 ret=RV(bool: false)
+call 14 ret=RV(bool: false) t=0.0105
+  197<0 enter TimelineService.GetTimeline ts=0
+  198<197 enter FollowsService.GetFollowerCount ts=0
+  199<198 enter .delay ts=0 args=RV(float: 0.01)
+  200<198 exit .delay ts=0.01 dur=0.01 ret=RV(float: 0.01)
+  201<197 exit FollowsService.GetFollowerCount ts=0.01 dur=0.01 ret=RV(Tuple([enum HttpStatusCode { Ok, Conflict, NotFound, Unauthorized, BadRequest, TooManyRequests, InternalError, InternalServerError, ServiceUnavailable }; int]): [RV(enum HttpStatusCode { Ok, Conflict, NotFound, Unauthorized, BadRequest, TooManyRequests, InternalError, InternalServerError, ServiceUnavailable };: 0), RV(int: 1000)])
+  202<197 go . ts=0.01 args=1000
+  203<202 enter TweetService.ListTweets ts=0
+  204<203 enter Database.ListItems ts=0
+  205<204 enter BTreeIndex.Range ts=0
+  206<204 exit BTreeIndex.Range ts=0.0005 dur=0.0005 ret=RV(bool: true)
+  207<203 exit Database.ListItems ts=0.0005 dur=0.0005 ret=RV(bool: true)
+  208<202 exit TweetService.ListTweets ts=0.0005 dur=0.0005 ret=RV(enum HttpStatusCode { Ok, Conflict, NotFound, Unauthorized, BadRequest, TooManyRequests, InternalError, InternalServerError, ServiceUnavailable };: 0)
+  209<197 exit . ts=0.01 dur=0.0005 ret=RV(enum HttpStatusCode { Ok, Conflict, NotFound, Unauthorized, BadRequest, TooManyRequests, InternalError, InternalServerError, ServiceUnavailable };: 0)
+  210<0 exit TimelineService.GetTimeline ts=0.0105 dur=0.0105 ret=RV(bool: false)
+call 15 ret=RV(bool: false) t=0.0105
+  211<0 enter TimelineService.GetTimeline ts=0
+  212<211 enter FollowsService.GetFollowerCount ts=0
+  213<212 enter .delay ts=0 args=RV(float: 0.01)
+  214<212 exit .delay ts=0.01 dur=0.01 ret=RV(float: 0.01)
+  215<211 exit FollowsService.GetFollowerCount ts=0.01 dur=0.01 ret=RV(Tuple([enum HttpStatusCode { Ok, Conflict, NotFound, Unauthorized, BadRequest, TooManyRequests, InternalError, InternalServerError, ServiceUnavailable }; int]): [RV(enum HttpStatusCode { Ok, Conflict, NotFound, Unauthorized, BadRequest, TooManyRequests, InternalError, InternalServerError, ServiceUnavailable };: 0), RV(int: 1000)])
+  216<211 go . ts=0.01 args=1000
+  217<216 enter TweetService.ListTweets ts=0
+  218<217 enter Database.ListItems ts=0
+  219<218 enter BTreeIndex.Range ts=0
+  220<218 exit BTreeIndex.Range ts=0.0005 dur=0.0005 ret=RV(bool: true)
+  221<217 exit Database.ListItems ts=0.0005 dur=0.0005 ret=RV(bool: true)
+  222<216 exit TweetService.ListTweets ts=0.0005 dur=0.0005 ret=RV(enum HttpStatusCode { Ok, Conflict, NotFound, Unauthorized, BadRequest, TooManyRequests, InternalError, InternalServerError, ServiceUnavailable };: 0)
+  223<211 exit . ts=0.01 dur=0.0005 ret=RV(enum HttpStatusCode { Ok, Conflict, NotFound, Unauthorized, BadRequest, TooManyRequests, InternalError, InternalServerError, ServiceUnavailable };: 0)
+  224<0 exit TimelineService.GetTimeline ts=0.0105 dur=0.0105 ret=RV(bool: false)
+call 16 ret=RV(bool: false) t=0.0109
+  225<0 enter TimelineService.GetTimeline ts=0
+  226<225 enter FollowsService.GetFollowerCount ts=0
+  227<226 enter .delay ts=0 args=RV(float: 0.01)
+  228<226 exit .delay ts=0.01 dur=0.01 ret=RV(float: 0.01)
+  229<225 exit FollowsService.GetFollowerCount ts=0.01 dur=0.01 ret=RV(Tuple([enum HttpStatusCode { Ok, Conflict, NotFound, Unauthorized, BadRequest, TooManyRequests, InternalError, InternalServerError, ServiceUnavailable }; int]): [RV(enum HttpStatusCode { Ok, Conflict, NotFound, Unauthorized, BadRequest, TooManyRequests, InternalError, InternalServerError, ServiceUnavailable };: 0), RV(int: 1000)])
+  230<225 go . ts=0.01 args=1000
+  231<230 enter TweetService.ListTweets ts=0
+  232<231 enter Database.ListItems ts=0
+  233<232 enter BTreeIndex.Range ts=0
+  234<232 exit BTreeIndex.Range ts=0.0009000000000000001 dur=0.0009000000000000001 ret=RV(bool: true)
+  235<231 exit Database.ListItems ts=0.0009000000000000001 dur=0.0009000000000000001 ret=RV(bool: true)
+  236<230 exit TweetService.ListTweets ts=0.0009000000000000001 dur=0.0009000000000000001 ret=RV(enum HttpStatusCode { Ok, Conflict, NotFound, Unauthorized, BadRequest, TooManyRequests, InternalError, InternalServerError, ServiceUnavailable };: 0)
+  237<225 exit . ts=0.01 dur=0.0009000000000000001 ret=RV(enum HttpStatusCode { Ok, Conflict, NotFound, Unauthorized, BadRequest, TooManyRequests, InternalError, InternalServerError, ServiceUnavailable };: 0)
+  238<0 exit TimelineService.GetTimeline ts=0.0109 dur=0.0109 ret=RV(bool: false)
+call 17 ret=RV(bool: false) t=0.0105
+  239<0 enter TimelineService.GetTimeline ts=0
+  240<239 enter FollowsService.GetFollowerCount ts=0
+  241<240 enter .delay ts=0 args=RV(float: 0.01)
+  242<240 exit .delay ts=0.01 dur=0.01 ret=RV(float: 0.01)
+  243<239 exit FollowsService.GetFollowerCount ts=0.01 dur=0.01 ret=RV(Tuple([enum HttpStatusCode { Ok, Conflict, NotFound, Unauthorized, BadRequest, TooManyRequests, InternalError, InternalServerError, ServiceUnavailable }; int]): [RV(enum HttpStatusCode { Ok, Conflict, NotFound, Unauthorized, BadRequest, TooManyRequests, InternalError, InternalServerError, ServiceUnavailable };: 0), RV(int: 1000)])
+  244<239 go . ts=0.01 args=1000
+  245<244 enter TweetService.ListTweets ts=0
+  246<245 enter Database.ListItems ts=0
+  247<246 enter BTreeIndex.Range ts=0
+  248<246 exit BTreeIndex.Range ts=0.0005 dur=0.0005 ret=RV(bool: true)
+  249<245 exit Database.ListItems ts=0.0005 dur=0.0005 ret=RV(bool: true)
+  250<244 exit TweetService.ListTweets ts=0.0005 dur=0.0005 ret=RV(enum HttpStatusCode { Ok, Conflict, NotFound, Unauthorized, BadRequest, TooManyRequests, InternalError, InternalServerError, ServiceUnavailable };: 0)
+  251<239 exit . ts=0.01 dur=0.0005 ret=RV(enum HttpStatusCode { Ok, Conflict, NotFound, Unauthorized, BadRequest, TooManyRequests, InternalError, InternalServerError, ServiceUnavailable };: 0)
+  252<0 exit TimelineService.GetTimeline ts=0.0105 dur=0.0105 ret=RV(bool: false)
+call 18 ret=RV(bool: false) t=0.1005
+  253<0 enter TimelineService.GetTimeline ts=0
+  254<253 enter FollowsService.GetFollowerCount ts=0
+  255<254 enter .delay ts=0 args=RV(float: 0.1)
+  256<254 exit .delay ts=0.1 dur=0.1 ret=RV(float: 0.1)
+  257<253 exit FollowsService.GetFollowerCount ts=0.1 dur=0.1 ret=RV(Tuple([enum HttpStatusCode { Ok, Conflict, NotFound, Unauthorized, BadRequest, TooManyRequests, InternalError, InternalServerError, ServiceUnavailable }; int]): [RV(enum HttpStatusCode { Ok, Conflict, NotFound, Unauthorized, BadRequest, TooManyRequests, InternalError, InternalServerError, ServiceUnavailable };: 0), RV(int: 1000)])
+  258<253 go . ts=0.1 args=1000
+  259<258 enter TweetService.ListTweets ts=0
+  260<259 enter Database.ListItems ts=0
+  261<260 enter BTreeIndex.Range ts=0
+  262<260 exit BTreeIndex.Range ts=0.0005 dur=0.0005 ret=RV(bool: true)
+  263<259 exit Database.ListItems ts=0.0005 dur=0.0005 ret=RV(bool: true)
+  264<258 exit TweetService.ListTweets ts=0.0005 dur=0.0005 ret=RV(enum HttpStatusCode { Ok, Conflict, NotFound, Unauthorized, BadRequest, TooManyRequests, InternalError, InternalServerError, ServiceUnavailable };: 0)
+  265<253 exit . ts=0.1 dur=0.0005 ret=RV(enum HttpStatusCode { Ok, Conflict, NotFound, Unauthorized, BadRequest, TooManyRequests, InternalError, InternalServerError, ServiceUnavailable };: 0)
+  266<0 exit TimelineService.GetTimeline ts=0.1005 dur=0.1005 ret=RV(bool: false)
+call 19 ret=RV(bool: false) t=0.0105
+  267<0 enter TimelineService.GetTimeline ts=0
+  268<267 enter FollowsService.GetFollowerCount ts=0
+  269<268 enter .delay ts=0 args=RV(float: 0.01)
+  270<268 exit .delay ts=0.01 dur=0.01 ret=RV(float: 0.01)
+  271<267 exit FollowsService.GetFollowerCount ts=0.01 dur=0.01 ret=RV(Tuple([enum HttpStatusCode { Ok, Conflict, NotFound, Unauthorized, BadRequest, TooManyRequests, InternalError, InternalServerError, ServiceUnavailable }; int]): [RV(enum HttpStatusCode { Ok, Conflict, NotFound, Unauthorized, BadRequest, TooManyRequests, InternalError, InternalServerError, ServiceUnavailable };: 0), RV(int: 1000)])
+  272<267 go . ts=0.01 args=1000
+  273<272 enter TweetService.ListTweets ts=0
+  274<273 enter Database.ListItems ts=0
+  275<274 enter BTreeIndex.Range ts=0
+  276<274 exit BTreeIndex.Range ts=0.0005 dur=0.0005 ret=RV(bool: true)
+  277<273 exit Database.ListItems ts=0.0005 dur=0.0005 ret=RV(bool: true)
+  278<272 exit TweetService.ListTweets ts=0.0005 dur=0.0005 ret=RV(enum HttpStatusCode { Ok, Conflict, NotFound, Unauthorized, BadRequest, TooManyRequests, InternalError, InternalServerError, ServiceUnavailable };: 0)
+  279<267 exit . ts=0.01 dur=0.0005 ret=RV(enum HttpStatusCode { Ok, Conflict, NotFound, Unauthorized, BadRequest, TooManyRequests, InternalError, InternalServerError, ServiceUnavailable };: 0)
+  280<0 exit TimelineService.GetTimeline ts=0.0105 dur=0.0105 ret=RV(bool: false)
+
+generator tweets arch.ts.CreateTweet
+call 0 ret=RV(enum HttpStatusCode { Ok, Conflict, NotFound, Unauthorized, BadRequest, TooManyRequests, InternalError, InternalServerError, ServiceUnavailable };: 0) t=0.0007272431568569324
+  1<0 enter TweetService.CreateTweet ts=0
+  2<1 enter Database.Create ts=0
+  3<2 enter HashIndex.Insert ts=0
+  4<2 exit HashIndex.Insert ts=0.00025015 dur=0.00025015 ret=RV(bool: true)
+  5<2 enter BTreeIndex.Insert ts=0.00025015
+  6<2 exit BTreeIndex.Insert ts=0.0007272431568569324 dur=0.00047709315685693244 ret=RV(bool: true)
+  7<1 exit Database.Create ts=0.0007272431568569324 dur=0.0007272431568569324 ret=RV(bool: true)
+  8<0 exit TweetService.CreateTweet ts=0.0007272431568569324 dur=0.0007272431568569324 ret=RV(enum HttpStatusCode { Ok, Conflict, NotFound, Unauthorized, BadRequest, TooManyRequests, InternalError, InternalServerError, ServiceUnavailable };: 0)
+call 1 ret=RV(enum HttpStatusCode { Ok, Conflict, NotFound, Unauthorized, BadRequest, TooManyRequests, InternalError, InternalServerError, ServiceUnavailable };: 0) t=0.0007272431568569324
+  9<0 enter TweetService.CreateTweet ts=0
+  10<9 enter Database.Create ts=0
+  11<10 enter HashIndex.Insert ts=0
+  12<10 exit HashIndex.Insert ts=0.00025015 dur=0.00025015 ret=RV(bool: true)
+  13<10 enter BTreeIndex.Insert ts=0.00025015
+  14<10 exit BTreeIndex.Insert ts=0.0007272431568569324 dur=0.00047709315685693244 ret=RV(bool: true)
+  15<9 exit Database.Create ts=0.0007272431568569324 dur=0.0007272431568569324 ret=RV(bool: true)
+  16<0 exit TweetService.CreateTweet ts=0.0007272431568569324 dur=0.0007272431568569324 ret=RV(enum HttpStatusCode { Ok, Conflict, NotFound, Unauthorized, BadRequest, TooManyRequests, InternalError, InternalServerError, ServiceUnavailable };: 0)
+call 2 ret=RV(enum HttpStatusCode { Ok, Conflict, NotFound, Unauthorized, BadRequest, TooManyRequests, InternalError, InternalServerError, ServiceUnavailable };: 0) t=0.0007272431568569324
+  17<0 enter TweetService.CreateTweet ts=0
+  18<17 enter Database.Create ts=0
+  19<18 enter HashIndex.Insert ts=0
+  20<18 exit HashIndex.Insert ts=0.00025015 dur=0.00025015 ret=RV(bool: true)
+  21<18 enter BTreeIndex.Insert ts=0.00025015
+  22<18 exit BTreeIndex.Insert ts=0.0007272431568569324 dur=0.00047709315685693244 ret=RV(bool: true)
+  23<17 exit Database.Create ts=0.0007272431568569324 dur=0.0007272431568569324 ret=RV(bool: true)
+  24<0 exit TweetService.CreateTweet ts=0.0007272431568569324 dur=0.0007272431568569324 ret=RV(enum HttpStatusCode { Ok, Conflict, NotFound, Unauthorized, BadRequest, TooManyRequests, InternalError, InternalServerError, ServiceUnavailable };: 0)
+call 3 ret=RV(enum HttpStatusCode { Ok, Conflict, NotFound, Unauthorized, BadRequest, TooManyRequests, InternalError, InternalServerError, ServiceUnavailable };: 0) t=0.0007272431568569324
+  25<0 enter TweetService.CreateTweet ts=0
+  26<25 enter Database.Create ts=0
+  27<26 enter HashIndex.Insert ts=0
+  28<26 exit HashIndex.Insert ts=0.00025015 dur=0.00025015 ret=RV(bool: true)
+  29<26 enter BTreeIndex.Insert ts=0.00025015
+  30<26 exit BTreeIndex.Insert ts=0.0007272431568569324 dur=0.00047709315685693244 ret=RV(bool: true)
+  31<25 exit Database.Create ts=0.0007272431568569324 dur=0.0007272431568569324 ret=RV(bool: true)
+  32<0 exit TweetService.CreateTweet ts=0.0007272431568569324 dur=0.0007272431568569324 ret=RV(enum HttpStatusCode { Ok, Conflict, NotFound, Unauthorized, BadRequest, TooManyRequests, InternalError, InternalServerError, ServiceUnavailable };: 0)
+call 4 ret=RV(enum HttpStatusCode { Ok, Conflict, NotFound, Unauthorized, BadRequest, TooManyRequests, InternalError, InternalServerError, ServiceUnavailable };: 0) t=0.0007272431568569324
+  33<0 enter TweetService.CreateTweet ts=0
+  34<33 enter Database.Create ts=0
+  35<34 enter HashIndex.Insert ts=0
+  36<34 exit HashIndex.Insert ts=0.00025015 dur=0.00025015 ret=RV(bool: true)
+  37<34 enter BTreeIndex.Insert ts=0.00025015
+  38<34 exit BTreeIndex.Insert ts=0.0007272431568569324 dur=0.00047709315685693244 ret=RV(bool: true)
+  39<33 exit Database.Create ts=0.0007272431568569324 dur=0.0007272431568569324 ret=RV(bool: true)
+  40<0 exit TweetService.CreateTweet ts=0.0007272431568569324 dur=0.0007272431568569324 ret=RV(enum HttpStatusCode { Ok, Conflict, NotFound, Unauthorized, BadRequest, TooManyRequests, InternalError, InternalServerError, ServiceUnavailable };: 0)
+call 5 ret=RV(enum HttpStatusCode { Ok, Conflict, NotFound, Unauthorized, BadRequest, TooManyRequests, InternalError, InternalServerError, ServiceUnavailable };: 0) t=0.0007272431568569324
+  41<0 enter TweetService.CreateTweet ts=0
+  42<41 enter Database.Create ts=0
+  43<42 enter HashIndex.Insert ts=0
+  44<42 exit HashIndex.Insert ts=0.00025015 dur=0.00025015 ret=RV(bool: true)
+  45<42 enter BTreeIndex.Insert ts=0.00025015
+  46<42 exit BTreeIndex.Insert ts=0.0007272431568569324 dur=0.00047709315685693244 ret=RV(bool: true)
+  47<41 exit Database.Create ts=0.0007272431568569324 dur=0.0007272431568569324 ret=RV(bool: true)
+  48<0 exit TweetService.CreateTweet ts=0.0007272431568569324 dur=0.0007272431568569324 ret=RV(enum HttpStatusCode { Ok, Conflict, NotFound, Unauthorized, BadRequest, TooManyRequests, InternalError, InternalServerError, ServiceUnavailable };: 0)
+call 6 ret=RV(enum HttpStatusCode { Ok, Conflict, NotFound, Unauthorized, BadRequest, TooManyRequests, InternalError, InternalServerError, ServiceUnavailable };: 0) t=0.0007272431568569324
+  49<0 enter TweetService.CreateTweet ts=0
+  50<49 enter Database.Create ts=0
+  51<50 enter HashIndex.Insert ts=0
+  52<50 exit HashIndex.Insert ts=0.00025015 dur=0.00025015 ret=RV(bool: true)
+  53<50 enter BTreeIndex.Insert ts=0.00025015
+  54<50 exit BTreeIndex.Insert ts=0.0007272431568569324 dur=0.00047709315685693244 ret=RV(bool: true)
+  55<49 exit Database.Create ts=0.0007272431568569324 dur=0.0007272431568569324 ret=RV(bool: true)
+  56<0 exit TweetService.CreateTweet ts=0.0007272431568569324 dur=0.0007272431568569324 ret=RV(enum HttpStatusCode { Ok, Conflict, NotFound, Unauthorized, BadRequest, TooManyRequests, InternalError, InternalServerError, ServiceUnavailable };: 0)
+call 7 ret=RV(enum HttpStatusCode { Ok, Conflict, NotFound, Unauthorized, BadRequest, TooManyRequests, InternalError, InternalServerError, ServiceUnavailable };: 0) t=0.0007272431568569324
+  57<0 enter TweetService.CreateTweet ts=0
+  58<57 enter Database.Create ts=0
+  59<58 enter HashIndex.Insert ts=0
+  60<58 exit HashIndex.Insert ts=0.00025015 dur=0.00025015 ret=RV(bool: true)
+  61<58 enter BTreeIndex.Insert ts=0.00025015
+  62<58 exit BTreeIndex.Insert ts=0.0007272431568569324 dur=0.00047709315685693244 ret=RV(bool: true)
+  63<57 exit Database.Create ts=0.0007272431568569324 dur=0.0007272431568569324 ret=RV(bool: true)
+  64<0 exit TweetService.CreateTweet ts=0.0007272431568569324 dur=0.0007272431568569324 ret=RV(enum HttpStatusCode { Ok, Conflict, NotFound, Unauthorized, BadRequest, TooManyRequests, InternalError, InternalServerError, ServiceUnavailable };: 0)
+call 8 ret=RV(enum HttpStatusCode { Ok, Conflict, NotFound, Unauthorized, BadRequest, TooManyRequests, InternalError, InternalServerError, ServiceUnavailable };: 0) t=0.0007272431568569324
+  65<0 enter TweetService.CreateTweet ts=0
+  66<65 enter Database.Create ts=0
+  67<66 enter HashIndex.Insert ts=0
+  68<66 exit HashIndex.Insert ts=0.00025015 dur=0.00025015 ret=RV(bool: true)
+  69<66 enter BTreeIndex.Insert ts=0.00025015
+  70<66 exit BTreeIndex.Insert ts=0.0007272431568569324 dur=0.00047709315685693244 ret=RV(bool: true)
+  71<65 exit Database.Create ts=0.0007272431568569324 dur=0.0007272431568569324 ret=RV(bool: true)
+  72<0 exit TweetService.CreateTweet ts=0.0007272431568569324 dur=0.0007272431568569324 ret=RV(enum HttpStatusCode { Ok, Conflict, NotFound, Unauthorized, BadRequest, TooManyRequests, InternalError, InternalServerError, ServiceUnavailable };: 0)
+call 9 ret=RV(enum HttpStatusCode { Ok, Conflict, NotFound, Unauthorized, BadRequest, TooManyRequests, InternalError, InternalServerError, ServiceUnavailable };: 0) t=0.0007272431568569324
+  73<0 enter TweetService.CreateTweet ts=0
+  74<73 enter Database.Create ts=0
+  75<74 enter HashIndex.Insert ts=0
+  76<74 exit HashIndex.Insert ts=0.00025015 dur=0.00025015 ret=RV(bool: true)
+  77<74 enter BTreeIndex.Insert ts=0.00025015
+  78<74 exit BTreeIndex.Insert ts=0.0007272431568569324 dur=0.00047709315685693244 ret=RV(bool: true)
+  79<73 exit Database.Create ts=0.0007272431568569324 dur=0.0007272431568569324 ret=RV(bool: true)
+  80<0 exit TweetService.CreateTweet ts=0.0007272431568569324 dur=0.0007272431568569324 ret=RV(enum HttpStatusCode { Ok, Conflict, NotFound, Unauthorized, BadRequest, TooManyRequests, InternalError, InternalServerError, ServiceUnavailable };: 0)
+call 10 ret=RV(enum HttpStatusCode { Ok, Conflict, NotFound, Unauthorized, BadRequest, TooManyRequests, InternalError, InternalServerError, ServiceUnavailable };: 0) t=0.0007272431568569324
+  81<0 enter TweetService.CreateTweet ts=0
+  82<81 enter Database.Create ts=0
+  83<82 enter HashIndex.Insert ts=0
+  84<82 exit HashIndex.Insert ts=0.00025015 dur=0.00025015 ret=RV(bool: true)
+  85<82 enter BTreeIndex.Insert ts=0.00025015
+  86<82 exit BTreeIndex.Insert ts=0.0007272431568569324 dur=0.00047709315685693244 ret=RV(bool: true)
+  87<81 exit Database.Create ts=0.0007272431568569324 dur=0.0007272431568569324 ret=RV(bool: true)
+  88<0 exit TweetService.CreateTweet ts=0.0007272431568569324 dur=0.0007272431568569324 ret=RV(enum HttpStatusCode { Ok, Conflict, NotFound, Unauthorized, BadRequest, TooManyRequests, InternalError, InternalServerError, ServiceUnavailable };: 0)
+call 11 ret=RV(enum HttpStatusCode { Ok, Conflict, NotFound, Unauthorized, BadRequest, TooManyRequests, InternalError, InternalServerError, ServiceUnavailable };: 0) t=0.0007272431568569324
+  89<0 enter TweetService.CreateTweet ts=0
+  90<89 enter Database.Create ts=0
+  91<90 enter HashIndex.Insert ts=0
+  92<90 exit HashIndex.Insert ts=0.00025015 dur=0.00025015 ret=RV(bool: true)
+  93<90 enter BTreeIndex.Insert ts=0.00025015
+  94<90 exit BTreeIndex.Insert ts=0.0007272431568569324 dur=0.00047709315685693244 ret=RV(bool: true)
+  95<89 exit Database.Create ts=0.0007272431568569324 dur=0.0007272431568569324 ret=RV(bool: true)
+  96<0 exit TweetService.CreateTweet ts=0.0007272431568569324 dur=0.0007272431568569324 ret=RV(enum HttpStatusCode { Ok, Conflict, NotFound, Unauthorized, BadRequest, TooManyRequests, InternalError, InternalServerError, ServiceUnavailable };: 0)
+call 12 ret=RV(enum HttpStatusCode { Ok, Conflict, NotFound, Unauthorized, BadRequest, TooManyRequests, InternalError, InternalServerError, ServiceUnavailable };: 0) t=0.0007272431568569324
+  97<0 enter TweetService.CreateTweet ts=0
+  98<97 enter Database.Create ts=0
+  99<98 enter HashIndex.Insert ts=0
+  100<98 exit HashIndex.Insert ts=0.00025015 dur=0.00025015 ret=RV(bool: true)
+  101<98 enter BTreeIndex.Insert ts=0.00025015
+  102<98 exit BTreeIndex.Insert ts=0.0007272431568569324 dur=0.00047709315685693244 ret=RV(bool: true)
+  103<97 exit Database.Create ts=0.0007272431568569324 dur=0.0007272431568569324 ret=RV(bool: true)
+  104<0 exit TweetService.CreateTweet ts=0.0007272431568569324 dur=0.0007272431568569324 ret=RV(enum HttpStatusCode { Ok, Conflict, NotFound, Unauthorized, BadRequest, TooManyRequests, InternalError, InternalServerError, ServiceUnavailable };: 0)
+call 13 ret=RV(enum HttpStatusCode { Ok, Conflict, NotFound, Unauthorized, BadRequest, TooManyRequests, InternalError, InternalServerError, ServiceUnavailable };: 0) t=0.0007272431568569324
+  105<0 enter TweetService.CreateTweet ts=0
+  106<105 enter Database.Create ts=0
+  107<106 enter HashIndex.Insert ts=0
+  108<106 exit HashIndex.Insert ts=0.00025015 dur=0.00025015 ret=RV(bool: true)
+  109<106 enter BTreeIndex.Insert ts=0.00025015
+  110<106 exit BTreeIndex.Insert ts=0.0007272431568569324 dur=0.00047709315685693244 ret=RV(bool: true)
+  111<105 exit Database.Create ts=0.0007272431568569324 dur=0.0007272431568569324 ret=RV(bool: true)
+  112<0 exit TweetService.CreateTweet ts=0.0007272431568569324 dur=0.0007272431568569324 ret=RV(enum HttpStatusCode { Ok, Conflict, NotFound, Unauthorized, BadRequest, TooManyRequests, InternalError, InternalServerError, ServiceUnavailable };: 0)
+call 14 ret=RV(enum HttpStatusCode { Ok, Conflict, NotFound, Unauthorized, BadRequest, TooManyRequests, InternalError, InternalServerError, ServiceUnavailable };: 0) t=0.0007272431568569324
+  113<0 enter TweetService.CreateTweet ts=0
+  114<113 enter Database.Create ts=0
+  115<114 enter HashIndex.Insert ts=0
+  116<114 exit HashIndex.Insert ts=0.00025015 dur=0.00025015 ret=RV(bool: true)
+  117<114 enter BTreeIndex.Insert ts=0.00025015
+  118<114 exit BTreeIndex.Insert ts=0.0007272431568569324 dur=0.00047709315685693244 ret=RV(bool: true)
+  119<113 exit Database.Create ts=0.0007272431568569324 dur=0.0007272431568569324 ret=RV(bool: true)
+  120<0 exit TweetService.CreateTweet ts=0.0007272431568569324 dur=0.0007272431568569324 ret=RV(enum HttpStatusCode { Ok, Conflict, NotFound, Unauthorized, BadRequest, TooManyRequests, InternalError, InternalServerError, ServiceUnavailable };: 0)
+call 15 ret=RV(enum HttpStatusCode { Ok, Conflict, NotFound, Unauthorized, BadRequest, TooManyRequests, InternalError, InternalServerError, ServiceUnavailable };: 0) t=0.0007272431568569324
+  121<0 enter TweetService.CreateTweet ts=0
+  122<121 enter Database.Create ts=0
+  123<122 enter HashIndex.Insert ts=0
+  124<122 exit HashIndex.Insert ts=0.00025015 dur=0.00025015 ret=RV(bool: true)
+  125<122 enter BTreeIndex.Insert ts=0.00025015
+  126<122 exit BTreeIndex.Insert ts=0.0007272431568569324 dur=0.00047709315685693244 ret=RV(bool: true)
+  127<121 exit Database.Create ts=0.0007272431568569324 dur=0.0007272431568569324 ret=RV(bool: true)
+  128<0 exit TweetService.CreateTweet ts=0.0007272431568569324 dur=0.0007272431568569324 ret=RV(enum HttpStatusCode { Ok, Conflict, NotFound, Unauthorized, BadRequest, TooManyRequests, InternalError, InternalServerError, ServiceUnavailable };: 0)
+call 16 ret=RV(enum HttpStatusCode { Ok, Conflict, NotFound, Unauthorized, BadRequest, TooManyRequests, InternalError, InternalServerError, ServiceUnavailable };: 0) t=0.0007272431568569324
+  129<0 enter TweetService.CreateTweet ts=0
+  130<129 enter Database.Create ts=0
+  131<130 enter HashIndex.Insert ts=0
+  132<130 exit HashIndex.Insert ts=0.00025015 dur=0.00025015 ret=RV(bool: true)
+  133<130 enter BTreeIndex.Insert ts=0.00025015
+  134<130 exit BTreeIndex.Insert ts=0.0007272431568569324 dur=0.00047709315685693244 ret=RV(bool: true)
+  135<129 exit Database.Create ts=0.0007272431568569324 dur=0.0007272431568569324 ret=RV(bool: true)
+  136<0 exit TweetService.CreateTweet ts=0.0007272431568569324 dur=0.0007272431568569324 ret=RV(enum HttpStatusCode { Ok, Conflict, NotFound, Unauthorized, BadRequest, TooManyRequests, InternalError, InternalServerError, ServiceUnavailable };: 0)
+call 17 ret=RV(enum HttpStatusCode { Ok, Conflict, NotFound, Unauthorized, BadRequest, TooManyRequests, InternalError, InternalServerError, ServiceUnavailable };: 0) t=0.3671668217263253
+  137<0 enter TweetService.CreateTweet ts=0
+  138<137 enter Database.Create ts=0
+  139<138 enter HashIndex.Insert ts=0
+  140<138 exit HashIndex.Insert ts=0.36668972856946835 dur=0.36668972856946835 ret=RV(bool: true)
+  141<138 enter BTreeIndex.Insert ts=0.36668972856946835
+  142<138 exit BTreeIndex.Insert ts=0.3671668217263253 dur=0.00047709315685695586 ret=RV(bool: true)
+  143<137 exit Database.Create ts=0.3671668217263253 dur=0.3671668217263253 ret=RV(bool: true)
+  144<0 exit TweetService.CreateTweet ts=0.3671668217263253 dur=0.3671668217263253 ret=RV(enum HttpStatusCode { Ok, Conflict, NotFound, Unauthorized, BadRequest, TooManyRequests, InternalError, InternalServerError, ServiceUnavailable };: 0)
+call 18 ret=RV(enum HttpStatusCode { Ok, Conflict, NotFound, Unauthorized, BadRequest, TooManyRequests, InternalError, InternalServerError, ServiceUnavailable };: 0) t=0.0007272431568569324
+  145<0 enter TweetService.CreateTweet ts=0
+  146<145 enter Database.Create ts=0
+  147<146 enter HashIndex.Insert ts=0
+  148<146 exit HashIndex.Insert ts=0.00025015 dur=0.00025015 ret=RV(bool: true)
+  149<146 enter BTreeIndex.Insert ts=0.00025015
+  150<146 exit BTreeIndex.Insert ts=0.0007272431568569324 dur=0.00047709315685693244 ret=RV(bool: true)
+  151<145 exit Database.Create ts=0.0007272431568569324 dur=0.0007272431568569324 ret=RV(bool: true)
+  152<0 exit TweetService.CreateTweet ts=0.0007272431568569324 dur=0.0007272431568569324 ret=RV(enum HttpStatusCode { Ok, Conflict, NotFound, Unauthorized, BadRequest, TooManyRequests, InternalError, InternalServerError, ServiceUnavailable };: 0)
+call 19 ret=RV(enum HttpStatusCode { Ok, Conflict, NotFound, Unauthorized, BadRequest, TooManyRequests, InternalError, InternalServerError, ServiceUnavailable };: 0) t=0.0007272431568569324
+  153<0 enter TweetService.CreateTweet ts=0
+  154<153 enter Database.Create ts=0
+  155<154 enter HashIndex.Insert ts=0
+  156<154 exit HashIndex.Insert ts=0.00025015 dur=0.00025015 ret=RV(bool: true)
+  157<154 enter BTreeIndex.Insert ts=0.00025015
+  158<154 exit BTreeIndex.Insert ts=0.0007272431568569324 dur=0.00047709315685693244 ret=RV(bool: true)
+  159<153 exit Database.Create ts=0.0007272431568569324 dur=0.0007272431568569324 ret=RV(bool: true)
+  160<0 exit TweetService.CreateTweet ts=0.0007272431568569324 dur=0.0007272431568569324 ret=RV(enum HttpStatusCode { Ok, Conflict, NotFound, Unauthorized, BadRequest, TooManyRequests, InternalError, InternalServerError, ServiceUnavailable };: 0)
+
+flows
+status=converged iterations=10
+rate arch.fs.GetFollowerCount 50
+rate arch.tls.GetTimeline 50
+rate arch.ts.CreateTweet 10
+edge arch.tls.GetTimeline -> arch.fs.GetFollowerCount 50

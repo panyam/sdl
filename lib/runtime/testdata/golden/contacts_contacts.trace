@@ -1,0 +1,442 @@
+system ContactsSystem seed=1 calls=20
+
+generator lookups arch.server.Lookup
+call 0 ret=RV(bool: true) t=0.01510037
+  1<0 enter ContactAppServer.Lookup ts=0
+  2<1 enter ResourcePool.Acquire ts=0
+  3<1 exit ResourcePool.Acquire ts=0 dur=0 ret=RV(bool: true)
+  4<1 enter .delay ts=0 args=RV(float: 0.005)
+  5<1 exit .delay ts=0.005 dur=0.005 ret=RV(float: 0.005)
+  6<1 enter Cache.Read ts=0.005
+  7<1 exit Cache.Read ts=0.0050002 dur=1.999999999996796e-07 ret=RV(bool: false)
+  8<1 enter ContactDatabase.LookupByPhone ts=0.0050002
+  9<8 enter ResourcePool.Acquire ts=0.0050002
+  10<8 exit ResourcePool.Acquire ts=0.0050002 dur=0 ret=RV(bool: true)
+  11<8 enter .delay ts=0.0050002 args=RV(float: 0.01)
+  12<8 exit .delay ts=0.0150002 dur=0.01 ret=RV(float: 0.01)
+  13<8 enter HashIndex.Find ts=0.0150002
+  14<8 exit HashIndex.Find ts=0.01510025 dur=0.00010005000000000083 ret=RV(bool: true)
+  15<1 exit ContactDatabase.LookupByPhone ts=0.01510025 dur=0.010100050000000001 ret=RV(bool: true)
+  16<1 enter Cache.Write ts=0.01510025
+  17<1 exit Cache.Write ts=0.01510037 dur=1.1999999999928734e-07 ret=RV(bool: true)
+  18<0 exit ContactAppServer.Lookup ts=0.01510037 dur=0.01510037 ret=RV(bool: true)
+call 1 ret=RV(bool: true) t=0.0050001
+  19<0 enter ContactAppServer.Lookup ts=0
+  20<19 enter ResourcePool.Acquire ts=0
+  21<19 exit ResourcePool.Acquire ts=0 dur=0 ret=RV(bool: true)
+  22<19 enter .delay ts=0 args=RV(float: 0.005)
+  23<19 exit .delay ts=0.005 dur=0.005 ret=RV(float: 0.005)
+  24<19 enter Cache.Read ts=0.005
+  25<19 exit Cache.Read ts=0.0050001 dur=1.0000000000027348e-07 ret=RV(bool: true)
+  26<0 exit ContactAppServer.Lookup ts=0.0050001 dur=0.0050001 ret=RV(bool: true)
+call 2 ret=RV(bool: true) t=0.0050001
+  27<0 enter ContactAppServer.Lookup ts=0
+  28<27 enter ResourcePool.Acquire ts=0
+  29<27 exit ResourcePool.Acquire ts=0 dur=0 ret=RV(bool: true)
+  30<27 enter .delay ts=0 args=RV(float: 0.005)
+  31<27 exit .delay ts=0.005 dur=0.005 ret=RV(float: 0.005)
+  32<27 enter Cache.Read ts=0.005
+  33<27 exit Cache.Read ts=0.0050001 dur=1.0000000000027348e-07 ret=RV(bool: true)
+  34<0 exit ContactAppServer.Lookup ts=0.0050001 dur=0.0050001 ret=RV(bool: true)
+call 3 ret=RV(bool: true) t=0.0050001
+  35<0 enter ContactAppServer.Lookup ts=0
+  36<35 enter ResourcePool.Acquire ts=0
+  37<35 exit ResourcePool.Acquire ts=0 dur=0 ret=RV(bool: true)
+  38<35 enter .delay ts=0 args=RV(float: 0.005)
+  39<35 exit .delay ts=0.005 dur=0.005 ret=RV(float: 0.005)
+  40<35 enter Cache.Read ts=0.005
+  41<35 exit Cache.Read ts=0.0050001 dur=1.0000000000027348e-07 ret=RV(bool: true)
+  42<0 exit ContactAppServer.Lookup ts=0.0050001 dur=0.0050001 ret=RV(bool: true)
+call 4 ret=RV(bool: true) t=0.0050001
+  43<0 enter ContactAppServer.Lookup ts=0
+  44<43 enter ResourcePool.Acquire ts=0
+  45<43 exit ResourcePool.Acquire ts=0 dur=0 ret=RV(bool: true)
+  46<43 enter .delay ts=0 args=RV(float: 0.005)
+  47<43 exit .delay ts=0.005 dur=0.005 ret=RV(float: 0.005)
+  48<43 enter Cache.Read ts=0.005
+  49<43 exit Cache.Read ts=0.0050001 dur=1.0000000000027348e-07 ret=RV(bool: true)
+  50<0 exit ContactAppServer.Lookup ts=0.0050001 dur=0.0050001 ret=RV(bool: true)
+call 5 ret=RV(bool: true) t=0.0050001
+  51<0 enter ContactAppServer.Lookup ts=0
+  52<51 enter ResourcePool.Acquire ts=0
+  53<51 exit ResourcePool.Acquire ts=0 dur=0 ret=RV(bool: true)
+  54<51 enter .delay ts=0 args=RV(float: 0.005)
+  55<51 exit .delay ts=0.005 dur=0.005 ret=RV(float: 0.005)
+  56<51 enter Cache.Read ts=0.005
+  57<51 exit Cache.Read ts=0.0050001 dur=1.0000000000027348e-07 ret=RV(bool: true)
+  58<0 exit ContactAppServer.Lookup ts=0.0050001 dur=0.0050001 ret=RV(bool: true)
+call 6 ret=RV(bool: true) t=0.0050001
+  59<0 enter ContactAppServer.Lookup ts=0
+  60<59 enter ResourcePool.Acquire ts=0
+  61<59 exit ResourcePool.Acquire ts=0 dur=0 ret=RV(bool: true)
+  62<59 enter .delay ts=0 args=RV(float: 0.005)
+  63<59 exit .delay ts=0.005 dur=0.005 ret=RV(float: 0.005)
+  64<59 enter Cache.Read ts=0.005
+  65<59 exit Cache.Read ts=0.0050001 dur=1.0000000000027348e-07 ret=RV(bool: true)
+  66<0 exit ContactAppServer.Lookup ts=0.0050001 dur=0.0050001 ret=RV(bool: true)
+call 7 ret=RV(bool: true) t=0.0050001
+  67<0 enter ContactAppServer.Lookup ts=0
+  68<67 enter ResourcePool.Acquire ts=0
+  69<67 exit ResourcePool.Acquire ts=0 dur=0 ret=RV(bool: true)
+  70<67 enter .delay ts=0 args=RV(float: 0.005)
+  71<67 exit .delay ts=0.005 dur=0.005 ret=RV(float: 0.005)
+  72<67 enter Cache.Read ts=0.005
+  73<67 exit Cache.Read ts=0.0050001 dur=1.0000000000027348e-07 ret=RV(bool: true)
+  74<0 exit ContactAppServer.Lookup ts=0.0050001 dur=0.0050001 ret=RV(bool: true)
+call 8 ret=RV(bool: true) t=0.0050001
+  75<0 enter ContactAppServer.Lookup ts=0
+  76<75 enter ResourcePool.Acquire ts=0
+  77<75 exit ResourcePool.Acquire ts=0 dur=0 ret=RV(bool: true)
+  78<75 enter .delay ts=0 args=RV(float: 0.005)
+  79<75 exit .delay ts=0.005 dur=0.005 ret=RV(float: 0.005)
+  80<75 enter Cache.Read ts=0.005
+  81<75 exit Cache.Read ts=0.0050001 dur=1.0000000000027348e-07 ret=RV(bool: true)
+  82<0 exit ContactAppServer.Lookup ts=0.0050001 dur=0.0050001 ret=RV(bool: true)
+call 9 ret=RV(bool: true) t=0.0050001
+  83<0 enter ContactAppServer.Lookup ts=0
+  84<83 enter ResourcePool.Acquire ts=0
+  85<83 exit ResourcePool.Acquire ts=0 dur=0 ret=RV(bool: true)
+  86<83 enter .delay ts=0 args=RV(float: 0.005)
+  87<83 exit .delay ts=0.005 dur=0.005 ret=RV(float: 0.005)
+  88<83 enter Cache.Read ts=0.005
+  89<83 exit Cache.Read ts=0.0050001 dur=1.0000000000027348e-07 ret=RV(bool: true)
+  90<0 exit ContactAppServer.Lookup ts=0.0050001 dur=0.0050001 ret=RV(bool: true)
+call 10 ret=RV(bool: true) t=0.0050001
+  91<0 enter ContactAppServer.Lookup ts=0
+  92<91 enter ResourcePool.Acquire ts=0
+  93<91 exit ResourcePool.Acquire ts=0 dur=0 ret=RV(bool: true)
+  94<91 enter .delay ts=0 args=RV(float: 0.005)
+  95<91 exit .delay ts=0.005 dur=0.005 ret=RV(float: 0.005)
+  96<91 enter Cache.Read ts=0.005
+  97<91 exit Cache.Read ts=0.0050001 dur=1.0000000000027348e-07 ret=RV(bool: true)
+  98<0 exit ContactAppServer.Lookup ts=0.0050001 dur=0.0050001 ret=RV(bool: true)
+call 11 ret=RV(bool: true) t=0.0050005
+  99<0 enter ContactAppServer.Lookup ts=0
+  100<99 enter ResourcePool.Acquire ts=0
+  101<99 exit ResourcePool.Acquire ts=0 dur=0 ret=RV(bool: true)
+  102<99 enter .delay ts=0 args=RV(float: 0.005)
+  103<99 exit .delay ts=0.005 dur=0.005 ret=RV(float: 0.005)
+  104<99 enter Cache.Read ts=0.005
+  105<99 exit Cache.Read ts=0.0050005 dur=4.999999999996327e-07 ret=RV(bool: true)
+  106<0 exit ContactAppServer.Lookup ts=0.0050005 dur=0.0050005 ret=RV(bool: true)
+call 12 ret=RV(bool: true) t=0.01510037
+  107<0 enter ContactAppServer.Lookup ts=0
+  108<107 enter ResourcePool.Acquire ts=0
+  109<107 exit ResourcePool.Acquire ts=0 dur=0 ret=RV(bool: true)
+  110<107 enter .delay ts=0 args=RV(float: 0.005)
+  111<107 exit .delay ts=0.005 dur=0.005 ret=RV(float: 0.005)
+  112<107 enter Cache.Read ts=0.005
+  113<107 exit Cache.Read ts=0.0050002 dur=1.999999999996796e-07 ret=RV(bool: false)
+  114<107 enter ContactDatabase.LookupByPhone ts=0.0050002
+  115<114 enter ResourcePool.Acquire ts=0.0050002
+  116<114 exit ResourcePool.Acquire ts=0.0050002 dur=0 ret=RV(bool: true)
+  117<114 enter .delay ts=0.0050002 args=RV(float: 0.01)
+  118<114 exit .delay ts=0.0150002 dur=0.01 ret=RV(float: 0.01)
+  119<114 enter HashIndex.Find ts=0.0150002
+  120<114 exit HashIndex.Find ts=0.01510025 dur=0.00010005000000000083 ret=RV(bool: true)
+  121<107 exit ContactDatabase.LookupByPhone ts=0.01510025 dur=0.010100050000000001 ret=RV(bool: true)
+  122<107 enter Cache.Write ts=0.01510025
+  123<107 exit Cache.Write ts=0.01510037 dur=1.1999999999928734e-07 ret=RV(bool: true)
+  124<0 exit ContactAppServer.Lookup ts=0.01510037 dur=0.01510037 ret=RV(bool: true)
+call 13 ret=RV(bool: true) t=0.0050001
+  125<0 enter ContactAppServer.Lookup ts=0
+  126<125 enter ResourcePool.Acquire ts=0
+  127<125 exit ResourcePool.Acquire ts=0 dur=0 ret=RV(bool: true)
+  128<125 enter .delay ts=0 args=RV(float: 0.005)
+  129<125 exit .delay ts=0.005 dur=0.005 ret=RV(float: 0.005)
+  130<125 enter Cache.Read ts=0.005
+  131<125 exit Cache.Read ts=0.0050001 dur=1.0000000000027348e-07 ret=RV(bool: true)
+  132<0 exit ContactAppServer.Lookup ts=0.0050001 dur=0.0050001 ret=RV(bool: true)
+call 14 ret=RV(bool: true) t=0.0050001
+  133<0 enter ContactAppServer.Lookup ts=0
+  134<133 enter ResourcePool.Acquire ts=0
+  135<133 exit ResourcePool.Acquire ts=0 dur=0 ret=RV(bool: true)
+  136<133 enter .delay ts=0 args=RV(float: 0.005)
+  137<133 exit .delay ts=0.005 dur=0.005 ret=RV(float: 0.005)
+  138<133 enter Cache.Read ts=0.005
+  139<133 exit Cache.Read ts=0.0050001 dur=1.0000000000027348e-07 ret=RV(bool: true)
+  140<0 exit ContactAppServer.Lookup ts=0.0050001 dur=0.0050001 ret=RV(bool: true)
+call 15 ret=RV(bool: true) t=0.0050001
+  141<0 enter ContactAppServer.Lookup ts=0
+  142<141 enter ResourcePool.Acquire ts=0
+  143<141 exit ResourcePool.Acquire ts=0 dur=0 ret=RV(bool: true)
+  144<141 enter .delay ts=0 args=RV(float: 0.005)
+  145<141 exit .delay ts=0.005 dur=0.005 ret=RV(float: 0.005)
+  146<141 enter Cache.Read ts=0.005
+  147<141 exit Cache.Read ts=0.0050001 dur=1.0000000000027348e-07 ret=RV(bool: true)
+  148<0 exit ContactAppServer.Lookup ts=0.0050001 dur=0.0050001 ret=RV(bool: true)
+call 16 ret=RV(bool: true) t=0.0050001
+  149<0 enter ContactAppServer.Lookup ts=0
+  150<149 enter ResourcePool.Acquire ts=0
+  151<149 exit ResourcePool.Acquire ts=0 dur=0 ret=RV(bool: true)
+  152<149 enter .delay ts=0 args=RV(float: 0.005)
+  153<149 exit .delay ts=0.005 dur=0.005 ret=RV(float: 0.005)
+  154<149 enter Cache.Read ts=0.005
+  155<149 exit Cache.Read ts=0.0050001 dur=1.0000000000027348e-07 ret=RV(bool: true)
+  156<0 exit ContactAppServer.Lookup ts=0.0050001 dur=0.0050001 ret=RV(bool: true)
+call 17 ret=RV(bool: true) t=0.0050001
+  157<0 enter ContactAppServer.Lookup ts=0
+  158<157 enter ResourcePool.Acquire ts=0
+  159<157 exit ResourcePool.Acquire ts=0 dur=0 ret=RV(bool: true)
+  160<157 enter .delay ts=0 args=RV(float: 0.005)
+  161<157 exit .delay ts=0.005 dur=0.005 ret=RV(float: 0.005)
+  162<157 enter Cache.Read ts=0.005
+  163<157 exit Cache.Read ts=0.0050001 dur=1.0000000000027348e-07 ret=RV(bool: true)
+  164<0 exit ContactAppServer.Lookup ts=0.0050001 dur=0.0050001 ret=RV(bool: true)
+call 18 ret=RV(bool: true) t=0.0050001
+  165<0 enter ContactAppServer.Lookup ts=0
+  166<165 enter ResourcePool.Acquire ts=0
+  167<165 exit ResourcePool.Acquire ts=0 dur=0 ret=RV(bool: true)
+  168<165 enter .delay ts=0 args=RV(float: 0.005)
+  169<165 exit .delay ts=0.005 dur=0.005 ret=RV(float: 0.005)
+  170<165 enter Cache.Read ts=0.005
+  171<165 exit Cache.Read ts=0.0050001 dur=1.0000000000027348e-07 ret=RV(bool: true)
+  172<0 exit ContactAppServer.Lookup ts=0.0050001 dur=0.0050001 ret=RV(bool: true)
+call 19 ret=RV(bool: true) t=0.0050001
+  173<0 enter ContactAppServer.Lookup ts=0
+  174<173 enter ResourcePool.Acquire ts=0
+  175<173 exit ResourcePool.Acquire ts=0 dur=0 ret=RV(bool: true)
+  176<173 enter .delay ts=0 args=RV(float: 0.005)
+  177<173 exit .delay ts=0.005 dur=0.005 ret=RV(float: 0.005)
+  178<173 enter Cache.Read ts=0.005
+  179<173 exit Cache.Read ts=0.0050001 dur=1.0000000000027348e-07 ret=RV(bool: true)
+  180<0 exit ContactAppServer.Lookup ts=0.0050001 dur=0.0050001 ret=RV(bool: true)
+
+generator inserts arch.server.Insert
+call 0 ret=RV(bool: true) t=0.37168972856946836
+  1<0 enter ContactAppServer.Insert ts=0
+  2<1 enter ContactDatabase.Insert ts=0
+  3<2 enter ResourcePool.Acquire ts=0
+  4<2 exit ResourcePool.Acquire ts=0 dur=0 ret=RV(bool: true)
+  5<2 enter .delay ts=0 args=RV(float: 0.005)
+  6<2 exit .delay ts=0.005 dur=0.005 ret=RV(float: 0.005)
+  7<2 enter HashIndex.Insert ts=0.005
+  8<2 exit HashIndex.Insert ts=0.37168972856946836 dur=0.36668972856946835 ret=RV(bool: true)
+  9<1 exit ContactDatabase.Insert ts=0.37168972856946836 dur=0.37168972856946836 ret=RV(bool: true)
+  10<0 exit ContactAppServer.Insert ts=0.37168972856946836 dur=0.37168972856946836 ret=RV(bool: true)
+call 1 ret=RV(bool: true) t=0.00525015
+  11<0 enter ContactAppServer.Insert ts=0
+  12<11 enter ContactDatabase.Insert ts=0
+  13<12 enter ResourcePool.Acquire ts=0
+  14<12 exit ResourcePool.Acquire ts=0 dur=0 ret=RV(bool: true)
+  15<12 enter .delay ts=0 args=RV(float: 0.005)
+  16<12 exit .delay ts=0.005 dur=0.005 ret=RV(float: 0.005)
+  17<12 enter HashIndex.Insert ts=0.005
+  18<12 exit HashIndex.Insert ts=0.00525015 dur=0.0002501500000000002 ret=RV(bool: true)
+  19<11 exit ContactDatabase.Insert ts=0.00525015 dur=0.00525015 ret=RV(bool: true)
+  20<0 exit ContactAppServer.Insert ts=0.00525015 dur=0.00525015 ret=RV(bool: true)
+call 2 ret=RV(bool: true) t=0.00525015
+  21<0 enter ContactAppServer.Insert ts=0
+  22<21 enter ContactDatabase.Insert ts=0
+  23<22 enter ResourcePool.Acquire ts=0
+  24<22 exit ResourcePool.Acquire ts=0 dur=0 ret=RV(bool: true)
+  25<22 enter .delay ts=0 args=RV(float: 0.005)
+  26<22 exit .delay ts=0.005 dur=0.005 ret=RV(float: 0.005)
+  27<22 enter HashIndex.Insert ts=0.005
+  28<22 exit HashIndex.Insert ts=0.00525015 dur=0.0002501500000000002 ret=RV(bool: true)
+  29<21 exit ContactDatabase.Insert ts=0.00525015 dur=0.00525015 ret=RV(bool: true)
+  30<0 exit ContactAppServer.Insert ts=0.00525015 dur=0.00525015 ret=RV(bool: true)
+call 3 ret=RV(bool: true) t=0.00525015
+  31<0 enter ContactAppServer.Insert ts=0
+  32<31 enter ContactDatabase.Insert ts=0
+  33<32 enter ResourcePool.Acquire ts=0
+  34<32 exit ResourcePool.Acquire ts=0 dur=0 ret=RV(bool: true)
+  35<32 enter .delay ts=0 args=RV(float: 0.005)
+  36<32 exit .delay ts=0.005 dur=0.005 ret=RV(float: 0.005)
+  37<32 enter HashIndex.Insert ts=0.005
+  38<32 exit HashIndex.Insert ts=0.00525015 dur=0.0002501500000000002 ret=RV(bool: true)
+  39<31 exit ContactDatabase.Insert ts=0.00525015 dur=0.00525015 ret=RV(bool: true)
+  40<0 exit ContactAppServer.Insert ts=0.00525015 dur=0.00525015 ret=RV(bool: true)
+call 4 ret=RV(bool: true) t=0.00525015
+  41<0 enter ContactAppServer.Insert ts=0
+  42<41 enter ContactDatabase.Insert ts=0
+  43<42 enter ResourcePool.Acquire ts=0
+  44<42 exit ResourcePool.Acquire ts=0 dur=0 ret=RV(bool: true)
+  45<42 enter .delay ts=0 args=RV(float: 0.005)
+  46<42 exit .delay ts=0.005 dur=0.005 ret=RV(float: 0.005)
+  47<42 enter HashIndex.Insert ts=0.005
+  48<42 exit HashIndex.Insert ts=0.00525015 dur=0.0002501500000000002 ret=RV(bool: true)
+  49<41 exit ContactDatabase.Insert ts=0.00525015 dur=0.00525015 ret=RV(bool: true)
+  50<0 exit ContactAppServer.Insert ts=0.00525015 dur=0.00525015 ret=RV(bool: true)
+call 5 ret=RV(bool: true) t=0.00525015
+  51<0 enter ContactAppServer.Insert ts=0
+  52<51 enter ContactDatabase.Insert ts=0
+  53<52 enter ResourcePool.Acquire ts=0
+  54<52 exit ResourcePool.Acquire ts=0 dur=0 ret=RV(bool: true)
+  55<52 enter .delay ts=0 args=RV(float: 0.005)
+  56<52 exit .delay ts=0.005 dur=0.005 ret=RV(float: 0.005)
+  57<52 enter HashIndex.Insert ts=0.005
+  58<52 exit HashIndex.Insert ts=0.00525015 dur=0.0002501500000000002 ret=RV(bool: true)
+  59<51 exit ContactDatabase.Insert ts=0.00525015 dur=0.00525015 ret=RV(bool: true)
+  60<0 exit ContactAppServer.Insert ts=0.00525015 dur=0.00525015 ret=RV(bool: true)
+call 6 ret=RV(bool: true) t=0.00525015
+  61<0 enter ContactAppServer.Insert ts=0
+  62<61 enter ContactDatabase.Insert ts=0
+  63<62 enter ResourcePool.Acquire ts=0
+  64<62 exit ResourcePool.Acquire ts=0 dur=0 ret=RV(bool: true)
+  65<62 enter .delay ts=0 args=RV(float: 0.005)
+  66<62 exit .delay ts=0.005 dur=0.005 ret=RV(float: 0.005)
+  67<62 enter HashIndex.Insert ts=0.005
+  68<62 exit HashIndex.Insert ts=0.00525015 dur=0.0002501500000000002 ret=RV(bool: true)
+  69<61 exit ContactDatabase.Insert ts=0.00525015 dur=0.00525015 ret=RV(bool: true)
+  70<0 exit ContactAppServer.Insert ts=0.00525015 dur=0.00525015 ret=RV(bool: true)
+call 7 ret=RV(bool: true) t=0.00525015
+  71<0 enter ContactAppServer.Insert ts=0
+  72<71 enter ContactDatabase.Insert ts=0
+  73<72 enter ResourcePool.Acquire ts=0
+  74<72 exit ResourcePool.Acquire ts=0 dur=0 ret=RV(bool: true)
+  75<72 enter .delay ts=0 args=RV(float: 0.005)
+  76<72 exit .delay ts=0.005 dur=0.005 ret=RV(float: 0.005)
+  77<72 enter HashIndex.Insert ts=0.005
+  78<72 exit HashIndex.Insert ts=0.00525015 dur=0.0002501500000000002 ret=RV(bool: true)
+  79<71 exit ContactDatabase.Insert ts=0.00525015 dur=0.00525015 ret=RV(bool: true)
+  80<0 exit ContactAppServer.Insert ts=0.00525015 dur=0.00525015 ret=RV(bool: true)
+call 8 ret=RV(bool: true) t=0.00525015
+  81<0 enter ContactAppServer.Insert ts=0
+  82<81 enter ContactDatabase.Insert ts=0
+  83<82 enter ResourcePool.Acquire ts=0
+  84<82 exit ResourcePool.Acquire ts=0 dur=0 ret=RV(bool: true)
+  85<82 enter .delay ts=0 args=RV(float: 0.005)
+  86<82 exit .delay ts=0.005 dur=0.005 ret=RV(float: 0.005)
+  87<82 enter HashIndex.Insert ts=0.005
+  88<82 exit HashIndex.Insert ts=0.00525015 dur=0.0002501500000000002 ret=RV(bool: true)
+  89<81 exit ContactDatabase.Insert ts=0.00525015 dur=0.00525015 ret=RV(bool: true)
+  90<0 exit ContactAppServer.Insert ts=0.00525015 dur=0.00525015 ret=RV(bool: true)
+call 9 ret=RV(bool: true) t=0.00525015
+  91<0 enter ContactAppServer.Insert ts=0
+  92<91 enter ContactDatabase.Insert ts=0
+  93<92 enter ResourcePool.Acquire ts=0
+  94<92 exit ResourcePool.Acquire ts=0 dur=0 ret=RV(bool: true)
+  95<92 enter .delay ts=0 args=RV(float: 0.005)
+  96<92 exit .delay ts=0.005 dur=0.005 ret=RV(float: 0.005)
+  97<92 enter HashIndex.Insert ts=0.005
+  98<92 exit HashIndex.Insert ts=0.00525015 dur=0.0002501500000000002 ret=RV(bool: true)
+  99<91 exit ContactDatabase.Insert ts=0.00525015 dur=0.00525015 ret=RV(bool: true)
+  100<0 exit ContactAppServer.Insert ts=0.00525015 dur=0.00525015 ret=RV(bool: true)
+call 10 ret=RV(bool: true) t=0.00525015
+  101<0 enter ContactAppServer.Insert ts=0
+  102<101 enter ContactDatabase.Insert ts=0
+  103<102 enter ResourcePool.Acquire ts=0
+  104<102 exit ResourcePool.Acquire ts=0 dur=0 ret=RV(bool: true)
+  105<102 enter .delay ts=0 args=RV(float: 0.005)
+  106<102 exit .delay ts=0.005 dur=0.005 ret=RV(float: 0.005)
+  107<102 enter HashIndex.Insert ts=0.005
+  108<102 exit HashIndex.Insert ts=0.00525015 dur=0.0002501500000000002 ret=RV(bool: true)
+  109<101 exit ContactDatabase.Insert ts=0.00525015 dur=0.00525015 ret=RV(bool: true)
+  110<0 exit ContactAppServer.Insert ts=0.00525015 dur=0.00525015 ret=RV(bool: true)
+call 11 ret=RV(bool: true) t=0.00525015
+  111<0 enter ContactAppServer.Insert ts=0
+  112<111 enter ContactDatabase.Insert ts=0
+  113<112 enter ResourcePool.Acquire ts=0
+  114<112 exit ResourcePool.Acquire ts=0 dur=0 ret=RV(bool: true)
+  115<112 enter .delay ts=0 args=RV(float: 0.005)
+  116<112 exit .delay ts=0.005 dur=0.005 ret=RV(float: 0.005)
+  117<112 enter HashIndex.Insert ts=0.005
+  118<112 exit HashIndex.Insert ts=0.00525015 dur=0.0002501500000000002 ret=RV(bool: true)
+  119<111 exit ContactDatabase.Insert ts=0.00525015 dur=0.00525015 ret=RV(bool: true)
+  120<0 exit ContactAppServer.Insert ts=0.00525015 dur=0.00525015 ret=RV(bool: true)
+call 12 ret=RV(bool: true) t=0.00525015
+  121<0 enter ContactAppServer.Insert ts=0
+  122<121 enter ContactDatabase.Insert ts=0
+  123<122 enter ResourcePool.Acquire ts=0
+  124<122 exit ResourcePool.Acquire ts=0 dur=0 ret=RV(bool: true)
+  125<122 enter .delay ts=0 args=RV(float: 0.005)
+  126<122 exit .delay ts=0.005 dur=0.005 ret=RV(float: 0.005)
+  127<122 enter HashIndex.Insert ts=0.005
+  128<122 exit HashIndex.Insert ts=0.00525015 dur=0.0002501500000000002 ret=RV(bool: true)
+  129<121 exit ContactDatabase.Insert ts=0.00525015 dur=0.00525015 ret=RV(bool: true)
+  130<0 exit ContactAppServer.Insert ts=0.00525015 dur=0.00525015 ret=RV(bool: true)
+call 13 ret=RV(bool: true) t=0.00525015
+  131<0 enter ContactAppServer.Insert ts=0
+  132<131 enter ContactDatabase.Insert ts=0
+  133<132 enter ResourcePool.Acquire ts=0
+  134<132 exit ResourcePool.Acquire ts=0 dur=0 ret=RV(bool: true)
+  135<132 enter .delay ts=0 args=RV(float: 0.005)
+  136<132 exit .delay ts=0.005 dur=0.005 ret=RV(float: 0.005)
+  137<132 enter HashIndex.Insert ts=0.005
+  138<132 exit HashIndex.Insert ts=0.00525015 dur=0.0002501500000000002 ret=RV(bool: true)
+  139<131 exit ContactDatabase.Insert ts=0.00525015 dur=0.00525015 ret=RV(bool: true)
+  140<0 exit ContactAppServer.Insert ts=0.00525015 dur=0.00525015 ret=RV(bool: true)
+call 14 ret=RV(bool: true) t=0.00525015
+  141<0 enter ContactAppServer.Insert ts=0
+  142<141 enter ContactDatabase.Insert ts=0
+  143<142 enter ResourcePool.Acquire ts=0
+  144<142 exit ResourcePool.Acquire ts=0 dur=0 ret=RV(bool: true)
+  145<142 enter .delay ts=0 args=RV(float: 0.005)
+  146<142 exit .delay ts=0.005 dur=0.005 ret=RV(float: 0.005)
+  147<142 enter HashIndex.Insert ts=0.005
+  148<142 exit HashIndex.Insert ts=0.00525015 dur=0.0002501500000000002 ret=RV(bool: true)
+  149<141 exit ContactDatabase.Insert ts=0.00525015 dur=0.00525015 ret=RV(bool: true)
+  150<0 exit ContactAppServer.Insert ts=0.00525015 dur=0.00525015 ret=RV(bool: true)
+call 15 ret=RV(bool: true) t=0.00525015
+  151<0 enter ContactAppServer.Insert ts=0
+  152<151 enter ContactDatabase.Insert ts=0
+  153<152 enter ResourcePool.Acquire ts=0
+  154<152 exit ResourcePool.Acquire ts=0 dur=0 ret=RV(bool: true)
+  155<152 enter .delay ts=0 args=RV(float: 0.005)
+  156<152 exit .delay ts=0.005 dur=0.005 ret=RV(float: 0.005)
+  157<152 enter HashIndex.Insert ts=0.005
+  158<152 exit HashIndex.Insert ts=0.00525015 dur=0.0002501500000000002 ret=RV(bool: true)
+  159<151 exit ContactDatabase.Insert ts=0.00525015 dur=0.00525015 ret=RV(bool: true)
+  160<0 exit ContactAppServer.Insert ts=0.00525015 dur=0.00525015 ret=RV(bool: true)
+call 16 ret=RV(bool: true) t=0.00525015
+  161<0 enter ContactAppServer.Insert ts=0
+  162<161 enter ContactDatabase.Insert ts=0
+  163<162 enter ResourcePool.Acquire ts=0
+  164<162 exit ResourcePool.Acquire ts=0 dur=0 ret=RV(bool: true)
+  165<162 enter .delay ts=0 args=RV(float: 0.005)
+  166<162 exit .delay ts=0.005 dur=0.005 ret=RV(float: 0.005)
+  167<162 enter HashIndex.Insert ts=0.005
+  168<162 exit HashIndex.Insert ts=0.00525015 dur=0.0002501500000000002 ret=RV(bool: true)
+  169<161 exit ContactDatabase.Insert ts=0.00525015 dur=0.00525015 ret=RV(bool: true)
+  170<0 exit ContactAppServer.Insert ts=0.00525015 dur=0.00525015 ret=RV(bool: true)
+call 17 ret=RV(bool: true) t=0.00525015
+  171<0 enter ContactAppServer.Insert ts=0
+  172<171 enter ContactDatabase.Insert ts=0
+  173<172 enter ResourcePool.Acquire ts=0
+  174<172 exit ResourcePool.Acquire ts=0 dur=0 ret=RV(bool: true)
+  175<172 enter .delay ts=0 args=RV(float: 0.005)
+  176<172 exit .delay ts=0.005 dur=0.005 ret=RV(float: 0.005)
+  177<172 enter HashIndex.Insert ts=0.005
+  178<172 exit HashIndex.Insert ts=0.00525015 dur=0.0002501500000000002 ret=RV(bool: true)
+  179<171 exit ContactDatabase.Insert ts=0.00525015 dur=0.00525015 ret=RV(bool: true)
+  180<0 exit ContactAppServer.Insert ts=0.00525015 dur=0.00525015 ret=RV(bool: true)
+call 18 ret=RV(bool: true) t=0.00525015
+  181<0 enter ContactAppServer.Insert ts=0
+  182<181 enter ContactDatabase.Insert ts=0
+  183<182 enter ResourcePool.Acquire ts=0
+  184<182 exit ResourcePool.Acquire ts=0 dur=0 ret=RV(bool: true)
+  185<182 enter .delay ts=0 args=RV(float: 0.005)
+  186<182 exit .delay ts=0.005 dur=0.005 ret=RV(float: 0.005)
+  187<182 enter HashIndex.Insert ts=0.005
+  188<182 exit HashIndex.Insert ts=0.00525015 dur=0.0002501500000000002 ret=RV(bool: true)
+  189<181 exit ContactDatabase.Insert ts=0.00525015 dur=0.00525015 ret=RV(bool: true)
+  190<0 exit ContactAppServer.Insert ts=0.00525015 dur=0.00525015 ret=RV(bool: true)
+call 19 ret=RV(bool: true) t=0.00525015
+  191<0 enter ContactAppServer.Insert ts=0
+  192<191 enter ContactDatabase.Insert ts=0
+  193<192 enter ResourcePool.Acquire ts=0
+  194<192 exit ResourcePool.Acquire ts=0 dur=0 ret=RV(bool: true)
+  195<192 enter .delay ts=0 args=RV(float: 0.005)
+  196<192 exit .delay ts=0.005 dur=0.005 ret=RV(float: 0.005)
+  197<192 enter HashIndex.Insert ts=0.005
+  198<192 exit HashIndex.Insert ts=0.00525015 dur=0.0002501500000000002 ret=RV(bool: true)
+  199<191 exit ContactDatabase.Insert ts=0.00525015 dur=0.00525015 ret=RV(bool: true)
+  200<0 exit ContactAppServer.Insert ts=0.00525015 dur=0.00525015 ret=RV(bool: true)
+
+flows
+status=converged iterations=10
+rate arch.contactCache.Read 10
+rate arch.contactCache.Write 0.01
+rate arch.database.Insert 1
+rate arch.database.LookupByPhone 0.01
+rate arch.idx.Find 0.00999202
+rate arch.idx.Insert 0.999202
+rate arch.server.Insert 1
+rate arch.server.Lookup 10
+edge arch.database.Insert -> arch.idx.Insert 0.999202
+edge arch.database.LookupByPhone -> arch.idx.Find 0.00999202
+edge arch.server.Insert -> arch.database.Insert 1
+edge arch.server.Lookup -> arch.contactCache.Read 10
+edge arch.server.Lookup -> arch.contactCache.Write 0.01
+edge arch.server.Lookup -> arch.database.LookupByPhone 0.01

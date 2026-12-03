@@ -1,0 +1,1891 @@
+system UberModern seed=1 calls=20
+
+generator baseline arch.gateway.RequestRide
+call 0 ret=RV(enum HttpStatusCode { Ok, Conflict, NotFound, Unauthorized, BadRequest, TooManyRequests, InternalError, InternalServerError, ServiceUnavailable };: 0) t=0.0230003
+  1<0 enter APIGatewayV3.RequestRide ts=0
+  2<1 enter ResourcePool.Acquire ts=0
+  3<1 exit ResourcePool.Acquire ts=0 dur=0 ret=RV(bool: true)
+  4<1 enter UserServiceV3.GetUser ts=0
+  5<4 enter ResourcePool.Acquire ts=0
+  6<4 exit ResourcePool.Acquire ts=0 dur=0 ret=RV(bool: true)
+  7<4 enter CircuitBreaker.IsOpen ts=0
+  8<7 enter ResourcePool.Acquire ts=0
+  9<7 exit ResourcePool.Acquire ts=0 dur=0 ret=RV(bool: true)
+  10<4 exit CircuitBreaker.IsOpen ts=0 dur=0 ret=RV(bool: false)
+  11<4 enter Cache.Read ts=0
+  12<4 exit Cache.Read ts=1e-07 dur=1e-07 ret=RV(bool: true)
+  13<1 exit UserServiceV3.GetUser ts=1e-07 dur=1e-07 ret=RV(bool: true)
+  14<1 enter RateLimiter.Allow ts=1e-07
+  15<14 enter ResourcePool.Acquire ts=1e-07
+  16<14 exit ResourcePool.Acquire ts=1e-07 dur=0 ret=RV(bool: true)
+  17<1 exit RateLimiter.Allow ts=1e-07 dur=0 ret=RV(bool: true)
+  18<1 enter MatchingServiceV3.FindOptimalMatch ts=1e-07
+  19<18 enter ResourcePool.Acquire ts=1e-07
+  20<18 exit ResourcePool.Acquire ts=1e-07 dur=0 ret=RV(bool: true)
+  21<18 enter LocationServiceV3.FindNearbyDrivers ts=1e-07
+  22<21 enter ResourcePool.Acquire ts=1e-07
+  23<21 exit ResourcePool.Acquire ts=1e-07 dur=0 ret=RV(bool: true)
+  24<21 enter GeoCache.RadiusSearch ts=1e-07
+  25<24 enter ResourcePool.Acquire ts=1e-07
+  26<24 exit ResourcePool.Acquire ts=1e-07 dur=0 ret=RV(bool: true)
+  27<24 enter .delay ts=1e-07 args=RV(float: 0.001)
+  28<24 exit .delay ts=0.0010001 dur=0.001 ret=RV(float: 0.001)
+  29<21 exit GeoCache.RadiusSearch ts=0.0010001 dur=0.001 ret=RV(bool: true)
+  30<18 exit LocationServiceV3.FindNearbyDrivers ts=0.0010001 dur=0.001 ret=RV(bool: true)
+  31<18 enter Cache.Read ts=0.0010001
+  32<18 exit Cache.Read ts=0.0010002000000000001 dur=1.0000000000005664e-07 ret=RV(bool: true)
+  33<18 enter .delay ts=0.0010002000000000001 args=RV(float: 0.01)
+  34<18 exit .delay ts=0.0110002 dur=0.01 ret=RV(float: 0.01)
+  35<18 enter PricingServiceV3.CalculateFare ts=0.0110002
+  36<35 enter ResourcePool.Acquire ts=0.0110002
+  37<35 exit ResourcePool.Acquire ts=0.0110002 dur=0 ret=RV(bool: true)
+  38<35 enter Cache.Read ts=0.0110002
+  39<35 exit Cache.Read ts=0.0110003 dur=9.999999999940612e-08 ret=RV(bool: true)
+  40<35 enter .delay ts=0.0110003 args=RV(float: 0.005)
+  41<35 exit .delay ts=0.0160003 dur=0.004999999999999999 ret=RV(float: 0.005)
+  42<18 exit PricingServiceV3.CalculateFare ts=0.0160003 dur=0.005000099999999999 ret=RV(bool: true)
+  43<18 enter EventBus.Publish ts=0.0160003
+  44<43 enter ResourcePool.Acquire ts=0.0160003
+  45<43 exit ResourcePool.Acquire ts=0.0160003 dur=0 ret=RV(bool: true)
+  46<43 enter .delay ts=0.0160003 args=RV(float: 0.005)
+  47<43 exit .delay ts=0.0210003 dur=0.005000000000000001 ret=RV(float: 0.005)
+  48<18 exit EventBus.Publish ts=0.0210003 dur=0.005000000000000001 ret=RV(bool: true)
+  49<1 exit MatchingServiceV3.FindOptimalMatch ts=0.0210003 dur=0.0210002 ret=RV(bool: true)
+  50<1 enter NotificationServiceV3.SendNotification ts=0.0210003
+  51<50 enter ResourcePool.Acquire ts=0.0210003
+  52<50 exit ResourcePool.Acquire ts=0.0210003 dur=0 ret=RV(bool: true)
+  53<50 enter PriorityQueue.Enqueue ts=0.0210003
+  54<53 enter ResourcePool.Acquire ts=0.0210003
+  55<53 exit ResourcePool.Acquire ts=0.0210003 dur=0 ret=RV(bool: true)
+  56<53 enter .delay ts=0.0210003 args=RV(float: 0.001)
+  57<53 exit .delay ts=0.0220003 dur=0.0010000000000000009 ret=RV(float: 0.001)
+  58<50 exit PriorityQueue.Enqueue ts=0.0220003 dur=0.0010000000000000009 ret=RV(bool: true)
+  59<1 exit NotificationServiceV3.SendNotification ts=0.0220003 dur=0.0010000000000000009 ret=RV(bool: true)
+  60<1 enter NotificationServiceV3.SendNotification ts=0.0220003
+  61<60 enter ResourcePool.Acquire ts=0.0220003
+  62<60 exit ResourcePool.Acquire ts=0.0220003 dur=0 ret=RV(bool: true)
+  63<60 enter PriorityQueue.Enqueue ts=0.0220003
+  64<63 enter ResourcePool.Acquire ts=0.0220003
+  65<63 exit ResourcePool.Acquire ts=0.0220003 dur=0 ret=RV(bool: true)
+  66<63 enter .delay ts=0.0220003 args=RV(float: 0.001)
+  67<63 exit .delay ts=0.0230003 dur=0.0010000000000000009 ret=RV(float: 0.001)
+  68<60 exit PriorityQueue.Enqueue ts=0.0230003 dur=0.0010000000000000009 ret=RV(bool: true)
+  69<1 exit NotificationServiceV3.SendNotification ts=0.0230003 dur=0.0010000000000000009 ret=RV(bool: true)
+  70<0 exit APIGatewayV3.RequestRide ts=0.0230003 dur=0.0230003 ret=RV(enum HttpStatusCode { Ok, Conflict, NotFound, Unauthorized, BadRequest, TooManyRequests, InternalError, InternalServerError, ServiceUnavailable };: 0)
+call 1 ret=RV(enum HttpStatusCode { Ok, Conflict, NotFound, Unauthorized, BadRequest, TooManyRequests, InternalError, InternalServerError, ServiceUnavailable };: 0) t=0.04300052
+  71<0 enter APIGatewayV3.RequestRide ts=0
+  72<71 enter ResourcePool.Acquire ts=0
+  73<71 exit ResourcePool.Acquire ts=0 dur=0 ret=RV(bool: true)
+  74<71 enter UserServiceV3.GetUser ts=0
+  75<74 enter ResourcePool.Acquire ts=0
+  76<74 exit ResourcePool.Acquire ts=0 dur=0 ret=RV(bool: true)
+  77<74 enter CircuitBreaker.IsOpen ts=0
+  78<77 enter ResourcePool.Acquire ts=0
+  79<77 exit ResourcePool.Acquire ts=0 dur=0 ret=RV(bool: true)
+  80<74 exit CircuitBreaker.IsOpen ts=0 dur=0 ret=RV(bool: false)
+  81<74 enter Cache.Read ts=0
+  82<74 exit Cache.Read ts=1e-07 dur=1e-07 ret=RV(bool: true)
+  83<71 exit UserServiceV3.GetUser ts=1e-07 dur=1e-07 ret=RV(bool: true)
+  84<71 enter RateLimiter.Allow ts=1e-07
+  85<84 enter ResourcePool.Acquire ts=1e-07
+  86<84 exit ResourcePool.Acquire ts=1e-07 dur=0 ret=RV(bool: true)
+  87<71 exit RateLimiter.Allow ts=1e-07 dur=0 ret=RV(bool: true)
+  88<71 enter MatchingServiceV3.FindOptimalMatch ts=1e-07
+  89<88 enter ResourcePool.Acquire ts=1e-07
+  90<88 exit ResourcePool.Acquire ts=1e-07 dur=0 ret=RV(bool: true)
+  91<88 enter LocationServiceV3.FindNearbyDrivers ts=1e-07
+  92<91 enter ResourcePool.Acquire ts=1e-07
+  93<91 exit ResourcePool.Acquire ts=1e-07 dur=0 ret=RV(bool: true)
+  94<91 enter GeoCache.RadiusSearch ts=1e-07
+  95<94 enter ResourcePool.Acquire ts=1e-07
+  96<94 exit ResourcePool.Acquire ts=1e-07 dur=0 ret=RV(bool: true)
+  97<94 enter .delay ts=1e-07 args=RV(float: 0.001)
+  98<94 exit .delay ts=0.0010001 dur=0.001 ret=RV(float: 0.001)
+  99<91 exit GeoCache.RadiusSearch ts=0.0010001 dur=0.001 ret=RV(bool: true)
+  100<88 exit LocationServiceV3.FindNearbyDrivers ts=0.0010001 dur=0.001 ret=RV(bool: true)
+  101<88 enter Cache.Read ts=0.0010001
+  102<88 exit Cache.Read ts=0.0010003 dur=1.9999999999989644e-07 ret=RV(bool: false)
+  103<88 enter Database.Read ts=0.0010003
+  104<103 enter ResourcePool.Acquire ts=0.0010003
+  105<103 exit ResourcePool.Acquire ts=0.0010003 dur=0 ret=RV(bool: true)
+  106<103 enter .delay ts=0.0010003 args=RV(float: 0.02)
+  107<103 exit .delay ts=0.0210003 dur=0.02 ret=RV(float: 0.02)
+  108<88 exit Database.Read ts=0.0210003 dur=0.02 ret=RV(bool: true)
+  109<88 enter Cache.Write ts=0.0210003
+  110<88 exit Cache.Write ts=0.02100042 dur=1.1999999999928734e-07 ret=RV(bool: true)
+  111<88 enter .delay ts=0.02100042 args=RV(float: 0.01)
+  112<88 exit .delay ts=0.03100042 dur=0.010000000000000002 ret=RV(float: 0.01)
+  113<88 enter PricingServiceV3.CalculateFare ts=0.03100042
+  114<113 enter ResourcePool.Acquire ts=0.03100042
+  115<113 exit ResourcePool.Acquire ts=0.03100042 dur=0 ret=RV(bool: true)
+  116<113 enter Cache.Read ts=0.03100042
+  117<113 exit Cache.Read ts=0.03100052 dur=9.999999999940612e-08 ret=RV(bool: true)
+  118<113 enter .delay ts=0.03100052 args=RV(float: 0.005)
+  119<113 exit .delay ts=0.03600052 dur=0.005000000000000001 ret=RV(float: 0.005)
+  120<88 exit PricingServiceV3.CalculateFare ts=0.03600052 dur=0.0050001 ret=RV(bool: true)
+  121<88 enter EventBus.Publish ts=0.03600052
+  122<121 enter ResourcePool.Acquire ts=0.03600052
+  123<121 exit ResourcePool.Acquire ts=0.03600052 dur=0 ret=RV(bool: true)
+  124<121 enter .delay ts=0.03600052 args=RV(float: 0.005)
+  125<121 exit .delay ts=0.04100052 dur=0.0049999999999999975 ret=RV(float: 0.005)
+  126<88 exit EventBus.Publish ts=0.04100052 dur=0.0049999999999999975 ret=RV(bool: true)
+  127<71 exit MatchingServiceV3.FindOptimalMatch ts=0.04100052 dur=0.041000419999999996 ret=RV(bool: true)
+  128<71 enter NotificationServiceV3.SendNotification ts=0.04100052
+  129<128 enter ResourcePool.Acquire ts=0.04100052
+  130<128 exit ResourcePool.Acquire ts=0.04100052 dur=0 ret=RV(bool: true)
+  131<128 enter PriorityQueue.Enqueue ts=0.04100052
+  132<131 enter ResourcePool.Acquire ts=0.04100052
+  133<131 exit ResourcePool.Acquire ts=0.04100052 dur=0 ret=RV(bool: true)
+  134<131 enter .delay ts=0.04100052 args=RV(float: 0.001)
+  135<131 exit .delay ts=0.04200052 dur=0.0010000000000000009 ret=RV(float: 0.001)
+  136<128 exit PriorityQueue.Enqueue ts=0.04200052 dur=0.0010000000000000009 ret=RV(bool: true)
+  137<71 exit NotificationServiceV3.SendNotification ts=0.04200052 dur=0.0010000000000000009 ret=RV(bool: true)
+  138<71 enter NotificationServiceV3.SendNotification ts=0.04200052
+  139<138 enter ResourcePool.Acquire ts=0.04200052
+  140<138 exit ResourcePool.Acquire ts=0.04200052 dur=0 ret=RV(bool: true)
+  141<138 enter PriorityQueue.Enqueue ts=0.04200052
+  142<141 enter ResourcePool.Acquire ts=0.04200052
+  143<141 exit ResourcePool.Acquire ts=0.04200052 dur=0 ret=RV(bool: true)
+  144<141 enter .delay ts=0.04200052 args=RV(float: 0.001)
+  145<141 exit .delay ts=0.04300052 dur=0.0010000000000000009 ret=RV(float: 0.001)
+  146<138 exit PriorityQueue.Enqueue ts=0.04300052 dur=0.0010000000000000009 ret=RV(bool: true)
+  147<71 exit NotificationServiceV3.SendNotification ts=0.04300052 dur=0.0010000000000000009 ret=RV(bool: true)
+  148<0 exit APIGatewayV3.RequestRide ts=0.04300052 dur=0.04300052 ret=RV(enum HttpStatusCode { Ok, Conflict, NotFound, Unauthorized, BadRequest, TooManyRequests, InternalError, InternalServerError, ServiceUnavailable };: 0)
+call 2 ret=RV(enum HttpStatusCode { Ok, Conflict, NotFound, Unauthorized, BadRequest, TooManyRequests, InternalError, InternalServerError, ServiceUnavailable };: 0) t=0.048000919999999996
+  149<0 enter APIGatewayV3.RequestRide ts=0
+  150<149 enter ResourcePool.Acquire ts=0
+  151<149 exit ResourcePool.Acquire ts=0 dur=0 ret=RV(bool: true)
+  152<149 enter UserServiceV3.GetUser ts=0
+  153<152 enter ResourcePool.Acquire ts=0
+  154<152 exit ResourcePool.Acquire ts=0 dur=0 ret=RV(bool: true)
+  155<152 enter CircuitBreaker.IsOpen ts=0
+  156<155 enter ResourcePool.Acquire ts=0
+  157<155 exit ResourcePool.Acquire ts=0 dur=0 ret=RV(bool: true)
+  158<152 exit CircuitBreaker.IsOpen ts=0 dur=0 ret=RV(bool: false)
+  159<152 enter Cache.Read ts=0
+  160<152 exit Cache.Read ts=1e-07 dur=1e-07 ret=RV(bool: true)
+  161<149 exit UserServiceV3.GetUser ts=1e-07 dur=1e-07 ret=RV(bool: true)
+  162<149 enter RateLimiter.Allow ts=1e-07
+  163<162 enter ResourcePool.Acquire ts=1e-07
+  164<162 exit ResourcePool.Acquire ts=1e-07 dur=0 ret=RV(bool: true)
+  165<149 exit RateLimiter.Allow ts=1e-07 dur=0 ret=RV(bool: true)
+  166<149 enter MatchingServiceV3.FindOptimalMatch ts=1e-07
+  167<166 enter ResourcePool.Acquire ts=1e-07
+  168<166 exit ResourcePool.Acquire ts=1e-07 dur=0 ret=RV(bool: true)
+  169<166 enter LocationServiceV3.FindNearbyDrivers ts=1e-07
+  170<169 enter ResourcePool.Acquire ts=1e-07
+  171<169 exit ResourcePool.Acquire ts=1e-07 dur=0 ret=RV(bool: true)
+  172<169 enter GeoCache.RadiusSearch ts=1e-07
+  173<172 enter ResourcePool.Acquire ts=1e-07
+  174<172 exit ResourcePool.Acquire ts=1e-07 dur=0 ret=RV(bool: true)
+  175<172 enter .delay ts=1e-07 args=RV(float: 0.001)
+  176<172 exit .delay ts=0.0010001 dur=0.001 ret=RV(float: 0.001)
+  177<169 exit GeoCache.RadiusSearch ts=0.0010001 dur=0.001 ret=RV(bool: true)
+  178<166 exit LocationServiceV3.FindNearbyDrivers ts=0.0010001 dur=0.001 ret=RV(bool: true)
+  179<166 enter Cache.Read ts=0.0010001
+  180<166 exit Cache.Read ts=0.0010006000000000001 dur=5.000000000000664e-07 ret=RV(bool: true)
+  181<166 enter .delay ts=0.0010006000000000001 args=RV(float: 0.01)
+  182<166 exit .delay ts=0.011000600000000001 dur=0.01 ret=RV(float: 0.01)
+  183<166 enter PricingServiceV3.CalculateFare ts=0.011000600000000001
+  184<183 enter ResourcePool.Acquire ts=0.011000600000000001
+  185<183 exit ResourcePool.Acquire ts=0.011000600000000001 dur=0 ret=RV(bool: true)
+  186<183 enter Cache.Read ts=0.011000600000000001
+  187<183 exit Cache.Read ts=0.011000800000000002 dur=2.0000000000054696e-07 ret=RV(bool: false)
+  188<183 enter Database.Read ts=0.011000800000000002
+  189<188 enter ResourcePool.Acquire ts=0.011000800000000002
+  190<188 exit ResourcePool.Acquire ts=0.011000800000000002 dur=0 ret=RV(bool: true)
+  191<188 enter .delay ts=0.011000800000000002 args=RV(float: 0.025)
+  192<188 exit .delay ts=0.0360008 dur=0.024999999999999998 ret=RV(float: 0.025)
+  193<183 exit Database.Read ts=0.0360008 dur=0.024999999999999998 ret=RV(bool: true)
+  194<183 enter Cache.Write ts=0.0360008
+  195<183 exit Cache.Write ts=0.03600092 dur=1.1999999999928734e-07 ret=RV(bool: true)
+  196<183 enter .delay ts=0.03600092 args=RV(float: 0.005)
+  197<183 exit .delay ts=0.041000919999999996 dur=0.0049999999999999975 ret=RV(float: 0.005)
+  198<166 exit PricingServiceV3.CalculateFare ts=0.041000919999999996 dur=0.030000319999999997 ret=RV(bool: true)
+  199<166 enter EventBus.Publish ts=0.041000919999999996
+  200<199 enter ResourcePool.Acquire ts=0.041000919999999996
+  201<199 exit ResourcePool.Acquire ts=0.041000919999999996 dur=0 ret=RV(bool: true)
+  202<199 enter .delay ts=0.041000919999999996 args=RV(float: 0.005)
+  203<199 exit .delay ts=0.046000919999999994 dur=0.0049999999999999975 ret=RV(float: 0.005)
+  204<166 exit EventBus.Publish ts=0.046000919999999994 dur=0.0049999999999999975 ret=RV(bool: true)
+  205<149 exit MatchingServiceV3.FindOptimalMatch ts=0.046000919999999994 dur=0.04600081999999999 ret=RV(bool: true)
+  206<149 enter NotificationServiceV3.SendNotification ts=0.046000919999999994
+  207<206 enter ResourcePool.Acquire ts=0.046000919999999994
+  208<206 exit ResourcePool.Acquire ts=0.046000919999999994 dur=0 ret=RV(bool: true)
+  209<206 enter PriorityQueue.Enqueue ts=0.046000919999999994
+  210<209 enter ResourcePool.Acquire ts=0.046000919999999994
+  211<209 exit ResourcePool.Acquire ts=0.046000919999999994 dur=0 ret=RV(bool: true)
+  212<209 enter .delay ts=0.046000919999999994 args=RV(float: 0.001)
+  213<209 exit .delay ts=0.047000919999999995 dur=0.0010000000000000009 ret=RV(float: 0.001)
+  214<206 exit PriorityQueue.Enqueue ts=0.047000919999999995 dur=0.0010000000000000009 ret=RV(bool: true)
+  215<149 exit NotificationServiceV3.SendNotification ts=0.047000919999999995 dur=0.0010000000000000009 ret=RV(bool: true)
+  216<149 enter NotificationServiceV3.SendNotification ts=0.047000919999999995
+  217<216 enter ResourcePool.Acquire ts=0.047000919999999995
+  218<216 exit ResourcePool.Acquire ts=0.047000919999999995 dur=0 ret=RV(bool: true)
+  219<216 enter PriorityQueue.Enqueue ts=0.047000919999999995
+  220<219 enter ResourcePool.Acquire ts=0.047000919999999995
+  221<219 exit ResourcePool.Acquire ts=0.047000919999999995 dur=0 ret=RV(bool: true)
+  222<219 enter .delay ts=0.047000919999999995 args=RV(float: 0.001)
+  223<219 exit .delay ts=0.048000919999999996 dur=0.0010000000000000009 ret=RV(float: 0.001)
+  224<216 exit PriorityQueue.Enqueue ts=0.048000919999999996 dur=0.0010000000000000009 ret=RV(bool: true)
+  225<149 exit NotificationServiceV3.SendNotification ts=0.048000919999999996 dur=0.0010000000000000009 ret=RV(bool: true)
+  226<0 exit APIGatewayV3.RequestRide ts=0.048000919999999996 dur=0.048000919999999996 ret=RV(enum HttpStatusCode { Ok, Conflict, NotFound, Unauthorized, BadRequest, TooManyRequests, InternalError, InternalServerError, ServiceUnavailable };: 0)
+call 3 ret=RV(enum HttpStatusCode { Ok, Conflict, NotFound, Unauthorized, BadRequest, TooManyRequests, InternalError, InternalServerError, ServiceUnavailable };: 0) t=0.06800114
+  227<0 enter APIGatewayV3.RequestRide ts=0
+  228<227 enter ResourcePool.Acquire ts=0
+  229<227 exit ResourcePool.Acquire ts=0 dur=0 ret=RV(bool: true)
+  230<227 enter UserServiceV3.GetUser ts=0
+  231<230 enter ResourcePool.Acquire ts=0
+  232<230 exit ResourcePool.Acquire ts=0 dur=0 ret=RV(bool: true)
+  233<230 enter CircuitBreaker.IsOpen ts=0
+  234<233 enter ResourcePool.Acquire ts=0
+  235<233 exit ResourcePool.Acquire ts=0 dur=0 ret=RV(bool: true)
+  236<230 exit CircuitBreaker.IsOpen ts=0 dur=0 ret=RV(bool: false)
+  237<230 enter Cache.Read ts=0
+  238<230 exit Cache.Read ts=5e-07 dur=5e-07 ret=RV(bool: true)
+  239<227 exit UserServiceV3.GetUser ts=5e-07 dur=5e-07 ret=RV(bool: true)
+  240<227 enter RateLimiter.Allow ts=5e-07
+  241<240 enter ResourcePool.Acquire ts=5e-07
+  242<240 exit ResourcePool.Acquire ts=5e-07 dur=0 ret=RV(bool: true)
+  243<227 exit RateLimiter.Allow ts=5e-07 dur=0 ret=RV(bool: true)
+  244<227 enter MatchingServiceV3.FindOptimalMatch ts=5e-07
+  245<244 enter ResourcePool.Acquire ts=5e-07
+  246<244 exit ResourcePool.Acquire ts=5e-07 dur=0 ret=RV(bool: true)
+  247<244 enter LocationServiceV3.FindNearbyDrivers ts=5e-07
+  248<247 enter ResourcePool.Acquire ts=5e-07
+  249<247 exit ResourcePool.Acquire ts=5e-07 dur=0 ret=RV(bool: true)
+  250<247 enter GeoCache.RadiusSearch ts=5e-07
+  251<250 enter ResourcePool.Acquire ts=5e-07
+  252<250 exit ResourcePool.Acquire ts=5e-07 dur=0 ret=RV(bool: true)
+  253<250 enter .delay ts=5e-07 args=RV(float: 0.001)
+  254<250 exit .delay ts=0.0010005 dur=0.001 ret=RV(float: 0.001)
+  255<247 exit GeoCache.RadiusSearch ts=0.0010005 dur=0.001 ret=RV(bool: true)
+  256<244 exit LocationServiceV3.FindNearbyDrivers ts=0.0010005 dur=0.001 ret=RV(bool: true)
+  257<244 enter Cache.Read ts=0.0010005
+  258<244 exit Cache.Read ts=0.0010007 dur=1.9999999999989644e-07 ret=RV(bool: false)
+  259<244 enter Database.Read ts=0.0010007
+  260<259 enter ResourcePool.Acquire ts=0.0010007
+  261<259 exit ResourcePool.Acquire ts=0.0010007 dur=0 ret=RV(bool: true)
+  262<259 enter .delay ts=0.0010007 args=RV(float: 0.02)
+  263<259 exit .delay ts=0.0210007 dur=0.02 ret=RV(float: 0.02)
+  264<244 exit Database.Read ts=0.0210007 dur=0.02 ret=RV(bool: true)
+  265<244 enter Cache.Write ts=0.0210007
+  266<244 exit Cache.Write ts=0.02100082 dur=1.1999999999928734e-07 ret=RV(bool: true)
+  267<244 enter .delay ts=0.02100082 args=RV(float: 0.01)
+  268<244 exit .delay ts=0.03100082 dur=0.009999999999999998 ret=RV(float: 0.01)
+  269<244 enter PricingServiceV3.CalculateFare ts=0.03100082
+  270<269 enter ResourcePool.Acquire ts=0.03100082
+  271<269 exit ResourcePool.Acquire ts=0.03100082 dur=0 ret=RV(bool: true)
+  272<269 enter Cache.Read ts=0.03100082
+  273<269 exit Cache.Read ts=0.031001019999999997 dur=1.9999999999881224e-07 ret=RV(bool: false)
+  274<269 enter Database.Read ts=0.031001019999999997
+  275<274 enter ResourcePool.Acquire ts=0.031001019999999997
+  276<274 exit ResourcePool.Acquire ts=0.031001019999999997 dur=0 ret=RV(bool: true)
+  277<274 enter .delay ts=0.031001019999999997 args=RV(float: 0.025)
+  278<274 exit .delay ts=0.05600102 dur=0.025 ret=RV(float: 0.025)
+  279<269 exit Database.Read ts=0.05600102 dur=0.025 ret=RV(bool: true)
+  280<269 enter Cache.Write ts=0.05600102
+  281<269 exit Cache.Write ts=0.05600114 dur=1.1999999999928734e-07 ret=RV(bool: true)
+  282<269 enter .delay ts=0.05600114 args=RV(float: 0.005)
+  283<269 exit .delay ts=0.061001139999999995 dur=0.0049999999999999975 ret=RV(float: 0.005)
+  284<244 exit PricingServiceV3.CalculateFare ts=0.061001139999999995 dur=0.030000319999999997 ret=RV(bool: true)
+  285<244 enter EventBus.Publish ts=0.061001139999999995
+  286<285 enter ResourcePool.Acquire ts=0.061001139999999995
+  287<285 exit ResourcePool.Acquire ts=0.061001139999999995 dur=0 ret=RV(bool: true)
+  288<285 enter .delay ts=0.061001139999999995 args=RV(float: 0.005)
+  289<285 exit .delay ts=0.06600114 dur=0.0050000000000000044 ret=RV(float: 0.005)
+  290<244 exit EventBus.Publish ts=0.06600114 dur=0.0050000000000000044 ret=RV(bool: true)
+  291<227 exit MatchingServiceV3.FindOptimalMatch ts=0.06600114 dur=0.06600064 ret=RV(bool: true)
+  292<227 enter NotificationServiceV3.SendNotification ts=0.06600114
+  293<292 enter ResourcePool.Acquire ts=0.06600114
+  294<292 exit ResourcePool.Acquire ts=0.06600114 dur=0 ret=RV(bool: true)
+  295<292 enter PriorityQueue.Enqueue ts=0.06600114
+  296<295 enter ResourcePool.Acquire ts=0.06600114
+  297<295 exit ResourcePool.Acquire ts=0.06600114 dur=0 ret=RV(bool: true)
+  298<295 enter .delay ts=0.06600114 args=RV(float: 0.001)
+  299<295 exit .delay ts=0.06700114 dur=0.0010000000000000009 ret=RV(float: 0.001)
+  300<292 exit PriorityQueue.Enqueue ts=0.06700114 dur=0.0010000000000000009 ret=RV(bool: true)
+  301<227 exit NotificationServiceV3.SendNotification ts=0.06700114 dur=0.0010000000000000009 ret=RV(bool: true)
+  302<227 enter NotificationServiceV3.SendNotification ts=0.06700114
+  303<302 enter ResourcePool.Acquire ts=0.06700114
+  304<302 exit ResourcePool.Acquire ts=0.06700114 dur=0 ret=RV(bool: true)
+  305<302 enter PriorityQueue.Enqueue ts=0.06700114
+  306<305 enter ResourcePool.Acquire ts=0.06700114
+  307<305 exit ResourcePool.Acquire ts=0.06700114 dur=0 ret=RV(bool: true)
+  308<305 enter .delay ts=0.06700114 args=RV(float: 0.001)
+  309<305 exit .delay ts=0.06800114 dur=0.0010000000000000009 ret=RV(float: 0.001)
+  310<302 exit PriorityQueue.Enqueue ts=0.06800114 dur=0.0010000000000000009 ret=RV(bool: true)
+  311<227 exit NotificationServiceV3.SendNotification ts=0.06800114 dur=0.0010000000000000009 ret=RV(bool: true)
+  312<0 exit APIGatewayV3.RequestRide ts=0.06800114 dur=0.06800114 ret=RV(enum HttpStatusCode { Ok, Conflict, NotFound, Unauthorized, BadRequest, TooManyRequests, InternalError, InternalServerError, ServiceUnavailable };: 0)
+call 4 ret=RV(enum HttpStatusCode { Ok, Conflict, NotFound, Unauthorized, BadRequest, TooManyRequests, InternalError, InternalServerError, ServiceUnavailable };: 0) t=0.03300052
+  313<0 enter APIGatewayV3.RequestRide ts=0
+  314<313 enter ResourcePool.Acquire ts=0
+  315<313 exit ResourcePool.Acquire ts=0 dur=0 ret=RV(bool: true)
+  316<313 enter UserServiceV3.GetUser ts=0
+  317<316 enter ResourcePool.Acquire ts=0
+  318<316 exit ResourcePool.Acquire ts=0 dur=0 ret=RV(bool: true)
+  319<316 enter CircuitBreaker.IsOpen ts=0
+  320<319 enter ResourcePool.Acquire ts=0
+  321<319 exit ResourcePool.Acquire ts=0 dur=0 ret=RV(bool: true)
+  322<316 exit CircuitBreaker.IsOpen ts=0 dur=0 ret=RV(bool: false)
+  323<316 enter Cache.Read ts=0
+  324<316 exit Cache.Read ts=2e-07 dur=2e-07 ret=RV(bool: false)
+  325<316 enter CircuitBreaker.Call ts=2e-07
+  326<325 enter CircuitBreaker.IsOpen ts=2e-07
+  327<326 enter ResourcePool.Acquire ts=2e-07
+  328<326 exit ResourcePool.Acquire ts=2e-07 dur=0 ret=RV(bool: true)
+  329<325 exit CircuitBreaker.IsOpen ts=2e-07 dur=0 ret=RV(bool: false)
+  330<316 exit CircuitBreaker.Call ts=2e-07 dur=0 ret=RV(bool: true)
+  331<316 enter Database.Read ts=2e-07
+  332<331 enter ResourcePool.Acquire ts=2e-07
+  333<331 exit ResourcePool.Acquire ts=2e-07 dur=0 ret=RV(bool: true)
+  334<331 enter .delay ts=2e-07 args=RV(float: 0.01)
+  335<331 exit .delay ts=0.0100002 dur=0.01 ret=RV(float: 0.01)
+  336<316 exit Database.Read ts=0.0100002 dur=0.01 ret=RV(bool: true)
+  337<316 enter Cache.Write ts=0.0100002
+  338<316 exit Cache.Write ts=0.01000032 dur=1.1999999999928734e-07 ret=RV(bool: true)
+  339<313 exit UserServiceV3.GetUser ts=0.01000032 dur=0.01000032 ret=RV(bool: true)
+  340<313 enter RateLimiter.Allow ts=0.01000032
+  341<340 enter ResourcePool.Acquire ts=0.01000032
+  342<340 exit ResourcePool.Acquire ts=0.01000032 dur=0 ret=RV(bool: true)
+  343<313 exit RateLimiter.Allow ts=0.01000032 dur=0 ret=RV(bool: true)
+  344<313 enter MatchingServiceV3.FindOptimalMatch ts=0.01000032
+  345<344 enter ResourcePool.Acquire ts=0.01000032
+  346<344 exit ResourcePool.Acquire ts=0.01000032 dur=0 ret=RV(bool: true)
+  347<344 enter LocationServiceV3.FindNearbyDrivers ts=0.01000032
+  348<347 enter ResourcePool.Acquire ts=0.01000032
+  349<347 exit ResourcePool.Acquire ts=0.01000032 dur=0 ret=RV(bool: true)
+  350<347 enter GeoCache.RadiusSearch ts=0.01000032
+  351<350 enter ResourcePool.Acquire ts=0.01000032
+  352<350 exit ResourcePool.Acquire ts=0.01000032 dur=0 ret=RV(bool: true)
+  353<350 enter .delay ts=0.01000032 args=RV(float: 0.001)
+  354<350 exit .delay ts=0.011000320000000001 dur=0.0010000000000000009 ret=RV(float: 0.001)
+  355<347 exit GeoCache.RadiusSearch ts=0.011000320000000001 dur=0.0010000000000000009 ret=RV(bool: true)
+  356<344 exit LocationServiceV3.FindNearbyDrivers ts=0.011000320000000001 dur=0.0010000000000000009 ret=RV(bool: true)
+  357<344 enter Cache.Read ts=0.011000320000000001
+  358<344 exit Cache.Read ts=0.01100042 dur=9.999999999940612e-08 ret=RV(bool: true)
+  359<344 enter .delay ts=0.01100042 args=RV(float: 0.01)
+  360<344 exit .delay ts=0.02100042 dur=0.009999999999999998 ret=RV(float: 0.01)
+  361<344 enter PricingServiceV3.CalculateFare ts=0.02100042
+  362<361 enter ResourcePool.Acquire ts=0.02100042
+  363<361 exit ResourcePool.Acquire ts=0.02100042 dur=0 ret=RV(bool: true)
+  364<361 enter Cache.Read ts=0.02100042
+  365<361 exit Cache.Read ts=0.021000519999999998 dur=9.999999999940612e-08 ret=RV(bool: true)
+  366<361 enter .delay ts=0.021000519999999998 args=RV(float: 0.005)
+  367<361 exit .delay ts=0.02600052 dur=0.005000000000000001 ret=RV(float: 0.005)
+  368<344 exit PricingServiceV3.CalculateFare ts=0.02600052 dur=0.0050001 ret=RV(bool: true)
+  369<344 enter EventBus.Publish ts=0.02600052
+  370<369 enter ResourcePool.Acquire ts=0.02600052
+  371<369 exit ResourcePool.Acquire ts=0.02600052 dur=0 ret=RV(bool: true)
+  372<369 enter .delay ts=0.02600052 args=RV(float: 0.005)
+  373<369 exit .delay ts=0.03100052 dur=0.005000000000000001 ret=RV(float: 0.005)
+  374<344 exit EventBus.Publish ts=0.03100052 dur=0.005000000000000001 ret=RV(bool: true)
+  375<313 exit MatchingServiceV3.FindOptimalMatch ts=0.03100052 dur=0.0210002 ret=RV(bool: true)
+  376<313 enter NotificationServiceV3.SendNotification ts=0.03100052
+  377<376 enter ResourcePool.Acquire ts=0.03100052
+  378<376 exit ResourcePool.Acquire ts=0.03100052 dur=0 ret=RV(bool: true)
+  379<376 enter PriorityQueue.Enqueue ts=0.03100052
+  380<379 enter ResourcePool.Acquire ts=0.03100052
+  381<379 exit ResourcePool.Acquire ts=0.03100052 dur=0 ret=RV(bool: true)
+  382<379 enter .delay ts=0.03100052 args=RV(float: 0.001)
+  383<379 exit .delay ts=0.03200052 dur=0.0009999999999999974 ret=RV(float: 0.001)
+  384<376 exit PriorityQueue.Enqueue ts=0.03200052 dur=0.0009999999999999974 ret=RV(bool: true)
+  385<313 exit NotificationServiceV3.SendNotification ts=0.03200052 dur=0.0009999999999999974 ret=RV(bool: true)
+  386<313 enter NotificationServiceV3.SendNotification ts=0.03200052
+  387<386 enter ResourcePool.Acquire ts=0.03200052
+  388<386 exit ResourcePool.Acquire ts=0.03200052 dur=0 ret=RV(bool: true)
+  389<386 enter PriorityQueue.Enqueue ts=0.03200052
+  390<389 enter ResourcePool.Acquire ts=0.03200052
+  391<389 exit ResourcePool.Acquire ts=0.03200052 dur=0 ret=RV(bool: true)
+  392<389 enter .delay ts=0.03200052 args=RV(float: 0.001)
+  393<389 exit .delay ts=0.03300052 dur=0.0010000000000000009 ret=RV(float: 0.001)
+  394<386 exit PriorityQueue.Enqueue ts=0.03300052 dur=0.0010000000000000009 ret=RV(bool: true)
+  395<313 exit NotificationServiceV3.SendNotification ts=0.03300052 dur=0.0010000000000000009 ret=RV(bool: true)
+  396<0 exit APIGatewayV3.RequestRide ts=0.03300052 dur=0.03300052 ret=RV(enum HttpStatusCode { Ok, Conflict, NotFound, Unauthorized, BadRequest, TooManyRequests, InternalError, InternalServerError, ServiceUnavailable };: 0)
+call 5 ret=RV(enum HttpStatusCode { Ok, Conflict, NotFound, Unauthorized, BadRequest, TooManyRequests, InternalError, InternalServerError, ServiceUnavailable };: 0) t=0.023000700000000002
+  397<0 enter APIGatewayV3.RequestRide ts=0
+  398<397 enter ResourcePool.Acquire ts=0
+  399<397 exit ResourcePool.Acquire ts=0 dur=0 ret=RV(bool: true)
+  400<397 enter UserServiceV3.GetUser ts=0
+  401<400 enter ResourcePool.Acquire ts=0
+  402<400 exit ResourcePool.Acquire ts=0 dur=0 ret=RV(bool: true)
+  403<400 enter CircuitBreaker.IsOpen ts=0
+  404<403 enter ResourcePool.Acquire ts=0
+  405<403 exit ResourcePool.Acquire ts=0 dur=0 ret=RV(bool: true)
+  406<400 exit CircuitBreaker.IsOpen ts=0 dur=0 ret=RV(bool: false)
+  407<400 enter Cache.Read ts=0
+  408<400 exit Cache.Read ts=5e-07 dur=5e-07 ret=RV(bool: true)
+  409<397 exit UserServiceV3.GetUser ts=5e-07 dur=5e-07 ret=RV(bool: true)
+  410<397 enter RateLimiter.Allow ts=5e-07
+  411<410 enter ResourcePool.Acquire ts=5e-07
+  412<410 exit ResourcePool.Acquire ts=5e-07 dur=0 ret=RV(bool: true)
+  413<397 exit RateLimiter.Allow ts=5e-07 dur=0 ret=RV(bool: true)
+  414<397 enter MatchingServiceV3.FindOptimalMatch ts=5e-07
+  415<414 enter ResourcePool.Acquire ts=5e-07
+  416<414 exit ResourcePool.Acquire ts=5e-07 dur=0 ret=RV(bool: true)
+  417<414 enter LocationServiceV3.FindNearbyDrivers ts=5e-07
+  418<417 enter ResourcePool.Acquire ts=5e-07
+  419<417 exit ResourcePool.Acquire ts=5e-07 dur=0 ret=RV(bool: true)
+  420<417 enter GeoCache.RadiusSearch ts=5e-07
+  421<420 enter ResourcePool.Acquire ts=5e-07
+  422<420 exit ResourcePool.Acquire ts=5e-07 dur=0 ret=RV(bool: true)
+  423<420 enter .delay ts=5e-07 args=RV(float: 0.001)
+  424<420 exit .delay ts=0.0010005 dur=0.001 ret=RV(float: 0.001)
+  425<417 exit GeoCache.RadiusSearch ts=0.0010005 dur=0.001 ret=RV(bool: true)
+  426<414 exit LocationServiceV3.FindNearbyDrivers ts=0.0010005 dur=0.001 ret=RV(bool: true)
+  427<414 enter Cache.Read ts=0.0010005
+  428<414 exit Cache.Read ts=0.0010006000000000001 dur=1.0000000000005664e-07 ret=RV(bool: true)
+  429<414 enter .delay ts=0.0010006000000000001 args=RV(float: 0.01)
+  430<414 exit .delay ts=0.011000600000000001 dur=0.01 ret=RV(float: 0.01)
+  431<414 enter PricingServiceV3.CalculateFare ts=0.011000600000000001
+  432<431 enter ResourcePool.Acquire ts=0.011000600000000001
+  433<431 exit ResourcePool.Acquire ts=0.011000600000000001 dur=0 ret=RV(bool: true)
+  434<431 enter Cache.Read ts=0.011000600000000001
+  435<431 exit Cache.Read ts=0.0110007 dur=9.999999999940612e-08 ret=RV(bool: true)
+  436<431 enter .delay ts=0.0110007 args=RV(float: 0.005)
+  437<431 exit .delay ts=0.0160007 dur=0.004999999999999999 ret=RV(float: 0.005)
+  438<414 exit PricingServiceV3.CalculateFare ts=0.0160007 dur=0.005000099999999999 ret=RV(bool: true)
+  439<414 enter EventBus.Publish ts=0.0160007
+  440<439 enter ResourcePool.Acquire ts=0.0160007
+  441<439 exit ResourcePool.Acquire ts=0.0160007 dur=0 ret=RV(bool: true)
+  442<439 enter .delay ts=0.0160007 args=RV(float: 0.005)
+  443<439 exit .delay ts=0.0210007 dur=0.005000000000000001 ret=RV(float: 0.005)
+  444<414 exit EventBus.Publish ts=0.0210007 dur=0.005000000000000001 ret=RV(bool: true)
+  445<397 exit MatchingServiceV3.FindOptimalMatch ts=0.0210007 dur=0.0210002 ret=RV(bool: true)
+  446<397 enter NotificationServiceV3.SendNotification ts=0.0210007
+  447<446 enter ResourcePool.Acquire ts=0.0210007
+  448<446 exit ResourcePool.Acquire ts=0.0210007 dur=0 ret=RV(bool: true)
+  449<446 enter PriorityQueue.Enqueue ts=0.0210007
+  450<449 enter ResourcePool.Acquire ts=0.0210007
+  451<449 exit ResourcePool.Acquire ts=0.0210007 dur=0 ret=RV(bool: true)
+  452<449 enter .delay ts=0.0210007 args=RV(float: 0.001)
+  453<449 exit .delay ts=0.0220007 dur=0.0010000000000000009 ret=RV(float: 0.001)
+  454<446 exit PriorityQueue.Enqueue ts=0.0220007 dur=0.0010000000000000009 ret=RV(bool: true)
+  455<397 exit NotificationServiceV3.SendNotification ts=0.0220007 dur=0.0010000000000000009 ret=RV(bool: true)
+  456<397 enter NotificationServiceV3.SendNotification ts=0.0220007
+  457<456 enter ResourcePool.Acquire ts=0.0220007
+  458<456 exit ResourcePool.Acquire ts=0.0220007 dur=0 ret=RV(bool: true)
+  459<456 enter PriorityQueue.Enqueue ts=0.0220007
+  460<459 enter ResourcePool.Acquire ts=0.0220007
+  461<459 exit ResourcePool.Acquire ts=0.0220007 dur=0 ret=RV(bool: true)
+  462<459 enter .delay ts=0.0220007 args=RV(float: 0.001)
+  463<459 exit .delay ts=0.023000700000000002 dur=0.0010000000000000009 ret=RV(float: 0.001)
+  464<456 exit PriorityQueue.Enqueue ts=0.023000700000000002 dur=0.0010000000000000009 ret=RV(bool: true)
+  465<397 exit NotificationServiceV3.SendNotification ts=0.023000700000000002 dur=0.0010000000000000009 ret=RV(bool: true)
+  466<0 exit APIGatewayV3.RequestRide ts=0.023000700000000002 dur=0.023000700000000002 ret=RV(enum HttpStatusCode { Ok, Conflict, NotFound, Unauthorized, BadRequest, TooManyRequests, InternalError, InternalServerError, ServiceUnavailable };: 0)
+call 6 ret=RV(enum HttpStatusCode { Ok, Conflict, NotFound, Unauthorized, BadRequest, TooManyRequests, InternalError, InternalServerError, ServiceUnavailable };: 0) t=0.06800074
+  467<0 enter APIGatewayV3.RequestRide ts=0
+  468<467 enter ResourcePool.Acquire ts=0
+  469<467 exit ResourcePool.Acquire ts=0 dur=0 ret=RV(bool: true)
+  470<467 enter UserServiceV3.GetUser ts=0
+  471<470 enter ResourcePool.Acquire ts=0
+  472<470 exit ResourcePool.Acquire ts=0 dur=0 ret=RV(bool: true)
+  473<470 enter CircuitBreaker.IsOpen ts=0
+  474<473 enter ResourcePool.Acquire ts=0
+  475<473 exit ResourcePool.Acquire ts=0 dur=0 ret=RV(bool: true)
+  476<470 exit CircuitBreaker.IsOpen ts=0 dur=0 ret=RV(bool: false)
+  477<470 enter Cache.Read ts=0
+  478<470 exit Cache.Read ts=1e-07 dur=1e-07 ret=RV(bool: true)
+  479<467 exit UserServiceV3.GetUser ts=1e-07 dur=1e-07 ret=RV(bool: true)
+  480<467 enter RateLimiter.Allow ts=1e-07
+  481<480 enter ResourcePool.Acquire ts=1e-07
+  482<480 exit ResourcePool.Acquire ts=1e-07 dur=0 ret=RV(bool: true)
+  483<467 exit RateLimiter.Allow ts=1e-07 dur=0 ret=RV(bool: true)
+  484<467 enter MatchingServiceV3.FindOptimalMatch ts=1e-07
+  485<484 enter ResourcePool.Acquire ts=1e-07
+  486<484 exit ResourcePool.Acquire ts=1e-07 dur=0 ret=RV(bool: true)
+  487<484 enter LocationServiceV3.FindNearbyDrivers ts=1e-07
+  488<487 enter ResourcePool.Acquire ts=1e-07
+  489<487 exit ResourcePool.Acquire ts=1e-07 dur=0 ret=RV(bool: true)
+  490<487 enter GeoCache.RadiusSearch ts=1e-07
+  491<490 enter ResourcePool.Acquire ts=1e-07
+  492<490 exit ResourcePool.Acquire ts=1e-07 dur=0 ret=RV(bool: true)
+  493<490 enter .delay ts=1e-07 args=RV(float: 0.001)
+  494<490 exit .delay ts=0.0010001 dur=0.001 ret=RV(float: 0.001)
+  495<487 exit GeoCache.RadiusSearch ts=0.0010001 dur=0.001 ret=RV(bool: true)
+  496<484 exit LocationServiceV3.FindNearbyDrivers ts=0.0010001 dur=0.001 ret=RV(bool: true)
+  497<484 enter Cache.Read ts=0.0010001
+  498<484 exit Cache.Read ts=0.0010003 dur=1.9999999999989644e-07 ret=RV(bool: false)
+  499<484 enter Database.Read ts=0.0010003
+  500<499 enter ResourcePool.Acquire ts=0.0010003
+  501<499 exit ResourcePool.Acquire ts=0.0010003 dur=0 ret=RV(bool: true)
+  502<499 enter .delay ts=0.0010003 args=RV(float: 0.02)
+  503<499 exit .delay ts=0.0210003 dur=0.02 ret=RV(float: 0.02)
+  504<484 exit Database.Read ts=0.0210003 dur=0.02 ret=RV(bool: true)
+  505<484 enter Cache.Write ts=0.0210003
+  506<484 exit Cache.Write ts=0.02100042 dur=1.1999999999928734e-07 ret=RV(bool: true)
+  507<484 enter .delay ts=0.02100042 args=RV(float: 0.01)
+  508<484 exit .delay ts=0.03100042 dur=0.010000000000000002 ret=RV(float: 0.01)
+  509<484 enter PricingServiceV3.CalculateFare ts=0.03100042
+  510<509 enter ResourcePool.Acquire ts=0.03100042
+  511<509 exit ResourcePool.Acquire ts=0.03100042 dur=0 ret=RV(bool: true)
+  512<509 enter Cache.Read ts=0.03100042
+  513<509 exit Cache.Read ts=0.03100062 dur=1.9999999999881224e-07 ret=RV(bool: false)
+  514<509 enter Database.Read ts=0.03100062
+  515<514 enter ResourcePool.Acquire ts=0.03100062
+  516<514 exit ResourcePool.Acquire ts=0.03100062 dur=0 ret=RV(bool: true)
+  517<514 enter .delay ts=0.03100062 args=RV(float: 0.025)
+  518<514 exit .delay ts=0.05600062 dur=0.025 ret=RV(float: 0.025)
+  519<509 exit Database.Read ts=0.05600062 dur=0.025 ret=RV(bool: true)
+  520<509 enter Cache.Write ts=0.05600062
+  521<509 exit Cache.Write ts=0.05600074 dur=1.1999999999928734e-07 ret=RV(bool: true)
+  522<509 enter .delay ts=0.05600074 args=RV(float: 0.005)
+  523<509 exit .delay ts=0.06100074 dur=0.0049999999999999975 ret=RV(float: 0.005)
+  524<484 exit PricingServiceV3.CalculateFare ts=0.06100074 dur=0.030000319999999997 ret=RV(bool: true)
+  525<484 enter EventBus.Publish ts=0.06100074
+  526<525 enter ResourcePool.Acquire ts=0.06100074
+  527<525 exit ResourcePool.Acquire ts=0.06100074 dur=0 ret=RV(bool: true)
+  528<525 enter .delay ts=0.06100074 args=RV(float: 0.005)
+  529<525 exit .delay ts=0.06600074 dur=0.0050000000000000044 ret=RV(float: 0.005)
+  530<484 exit EventBus.Publish ts=0.06600074 dur=0.0050000000000000044 ret=RV(bool: true)
+  531<467 exit MatchingServiceV3.FindOptimalMatch ts=0.06600074 dur=0.06600064 ret=RV(bool: true)
+  532<467 enter NotificationServiceV3.SendNotification ts=0.06600074
+  533<532 enter ResourcePool.Acquire ts=0.06600074
+  534<532 exit ResourcePool.Acquire ts=0.06600074 dur=0 ret=RV(bool: true)
+  535<532 enter PriorityQueue.Enqueue ts=0.06600074
+  536<535 enter ResourcePool.Acquire ts=0.06600074
+  537<535 exit ResourcePool.Acquire ts=0.06600074 dur=0 ret=RV(bool: true)
+  538<535 enter .delay ts=0.06600074 args=RV(float: 0.001)
+  539<535 exit .delay ts=0.06700074 dur=0.0010000000000000009 ret=RV(float: 0.001)
+  540<532 exit PriorityQueue.Enqueue ts=0.06700074 dur=0.0010000000000000009 ret=RV(bool: true)
+  541<467 exit NotificationServiceV3.SendNotification ts=0.06700074 dur=0.0010000000000000009 ret=RV(bool: true)
+  542<467 enter NotificationServiceV3.SendNotification ts=0.06700074
+  543<542 enter ResourcePool.Acquire ts=0.06700074
+  544<542 exit ResourcePool.Acquire ts=0.06700074 dur=0 ret=RV(bool: true)
+  545<542 enter PriorityQueue.Enqueue ts=0.06700074
+  546<545 enter ResourcePool.Acquire ts=0.06700074
+  547<545 exit ResourcePool.Acquire ts=0.06700074 dur=0 ret=RV(bool: true)
+  548<545 enter .delay ts=0.06700074 args=RV(float: 0.001)
+  549<545 exit .delay ts=0.06800074 dur=0.0010000000000000009 ret=RV(float: 0.001)
+  550<542 exit PriorityQueue.Enqueue ts=0.06800074 dur=0.0010000000000000009 ret=RV(bool: true)
+  551<467 exit NotificationServiceV3.SendNotification ts=0.06800074 dur=0.0010000000000000009 ret=RV(bool: true)
+  552<0 exit APIGatewayV3.RequestRide ts=0.06800074 dur=0.06800074 ret=RV(enum HttpStatusCode { Ok, Conflict, NotFound, Unauthorized, BadRequest, TooManyRequests, InternalError, InternalServerError, ServiceUnavailable };: 0)
+call 7 ret=RV(enum HttpStatusCode { Ok, Conflict, NotFound, Unauthorized, BadRequest, TooManyRequests, InternalError, InternalServerError, ServiceUnavailable };: 0) t=0.04800052
+  553<0 enter APIGatewayV3.RequestRide ts=0
+  554<553 enter ResourcePool.Acquire ts=0
+  555<553 exit ResourcePool.Acquire ts=0 dur=0 ret=RV(bool: true)
+  556<553 enter UserServiceV3.GetUser ts=0
+  557<556 enter ResourcePool.Acquire ts=0
+  558<556 exit ResourcePool.Acquire ts=0 dur=0 ret=RV(bool: true)
+  559<556 enter CircuitBreaker.IsOpen ts=0
+  560<559 enter ResourcePool.Acquire ts=0
+  561<559 exit ResourcePool.Acquire ts=0 dur=0 ret=RV(bool: true)
+  562<556 exit CircuitBreaker.IsOpen ts=0 dur=0 ret=RV(bool: false)
+  563<556 enter Cache.Read ts=0
+  564<556 exit Cache.Read ts=1e-07 dur=1e-07 ret=RV(bool: true)
+  565<553 exit UserServiceV3.GetUser ts=1e-07 dur=1e-07 ret=RV(bool: true)
+  566<553 enter RateLimiter.Allow ts=1e-07
+  567<566 enter ResourcePool.Acquire ts=1e-07
+  568<566 exit ResourcePool.Acquire ts=1e-07 dur=0 ret=RV(bool: true)
+  569<553 exit RateLimiter.Allow ts=1e-07 dur=0 ret=RV(bool: true)
+  570<553 enter MatchingServiceV3.FindOptimalMatch ts=1e-07
+  571<570 enter ResourcePool.Acquire ts=1e-07
+  572<570 exit ResourcePool.Acquire ts=1e-07 dur=0 ret=RV(bool: true)
+  573<570 enter LocationServiceV3.FindNearbyDrivers ts=1e-07
+  574<573 enter ResourcePool.Acquire ts=1e-07
+  575<573 exit ResourcePool.Acquire ts=1e-07 dur=0 ret=RV(bool: true)
+  576<573 enter GeoCache.RadiusSearch ts=1e-07
+  577<576 enter ResourcePool.Acquire ts=1e-07
+  578<576 exit ResourcePool.Acquire ts=1e-07 dur=0 ret=RV(bool: true)
+  579<576 enter .delay ts=1e-07 args=RV(float: 0.001)
+  580<576 exit .delay ts=0.0010001 dur=0.001 ret=RV(float: 0.001)
+  581<573 exit GeoCache.RadiusSearch ts=0.0010001 dur=0.001 ret=RV(bool: true)
+  582<570 exit LocationServiceV3.FindNearbyDrivers ts=0.0010001 dur=0.001 ret=RV(bool: true)
+  583<570 enter Cache.Read ts=0.0010001
+  584<570 exit Cache.Read ts=0.0010002000000000001 dur=1.0000000000005664e-07 ret=RV(bool: true)
+  585<570 enter .delay ts=0.0010002000000000001 args=RV(float: 0.01)
+  586<570 exit .delay ts=0.0110002 dur=0.01 ret=RV(float: 0.01)
+  587<570 enter PricingServiceV3.CalculateFare ts=0.0110002
+  588<587 enter ResourcePool.Acquire ts=0.0110002
+  589<587 exit ResourcePool.Acquire ts=0.0110002 dur=0 ret=RV(bool: true)
+  590<587 enter Cache.Read ts=0.0110002
+  591<587 exit Cache.Read ts=0.0110004 dur=2.0000000000054696e-07 ret=RV(bool: false)
+  592<587 enter Database.Read ts=0.0110004
+  593<592 enter ResourcePool.Acquire ts=0.0110004
+  594<592 exit ResourcePool.Acquire ts=0.0110004 dur=0 ret=RV(bool: true)
+  595<592 enter .delay ts=0.0110004 args=RV(float: 0.025)
+  596<592 exit .delay ts=0.0360004 dur=0.025 ret=RV(float: 0.025)
+  597<587 exit Database.Read ts=0.0360004 dur=0.025 ret=RV(bool: true)
+  598<587 enter Cache.Write ts=0.0360004
+  599<587 exit Cache.Write ts=0.03600052 dur=1.1999999999928734e-07 ret=RV(bool: true)
+  600<587 enter .delay ts=0.03600052 args=RV(float: 0.005)
+  601<587 exit .delay ts=0.04100052 dur=0.0049999999999999975 ret=RV(float: 0.005)
+  602<570 exit PricingServiceV3.CalculateFare ts=0.04100052 dur=0.030000319999999997 ret=RV(bool: true)
+  603<570 enter EventBus.Publish ts=0.04100052
+  604<603 enter ResourcePool.Acquire ts=0.04100052
+  605<603 exit ResourcePool.Acquire ts=0.04100052 dur=0 ret=RV(bool: true)
+  606<603 enter .delay ts=0.04100052 args=RV(float: 0.005)
+  607<603 exit .delay ts=0.046000519999999996 dur=0.0049999999999999975 ret=RV(float: 0.005)
+  608<570 exit EventBus.Publish ts=0.046000519999999996 dur=0.0049999999999999975 ret=RV(bool: true)
+  609<553 exit MatchingServiceV3.FindOptimalMatch ts=0.046000519999999996 dur=0.04600041999999999 ret=RV(bool: true)
+  610<553 enter NotificationServiceV3.SendNotification ts=0.046000519999999996
+  611<610 enter ResourcePool.Acquire ts=0.046000519999999996
+  612<610 exit ResourcePool.Acquire ts=0.046000519999999996 dur=0 ret=RV(bool: true)
+  613<610 enter PriorityQueue.Enqueue ts=0.046000519999999996
+  614<613 enter ResourcePool.Acquire ts=0.046000519999999996
+  615<613 exit ResourcePool.Acquire ts=0.046000519999999996 dur=0 ret=RV(bool: true)
+  616<613 enter .delay ts=0.046000519999999996 args=RV(float: 0.001)
+  617<613 exit .delay ts=0.04700052 dur=0.0010000000000000009 ret=RV(float: 0.001)
+  618<610 exit PriorityQueue.Enqueue ts=0.04700052 dur=0.0010000000000000009 ret=RV(bool: true)
+  619<553 exit NotificationServiceV3.SendNotification ts=0.04700052 dur=0.0010000000000000009 ret=RV(bool: true)
+  620<553 enter NotificationServiceV3.SendNotification ts=0.04700052
+  621<620 enter ResourcePool.Acquire ts=0.04700052
+  622<620 exit ResourcePool.Acquire ts=0.04700052 dur=0 ret=RV(bool: true)
+  623<620 enter PriorityQueue.Enqueue ts=0.04700052
+  624<623 enter ResourcePool.Acquire ts=0.04700052
+  625<623 exit ResourcePool.Acquire ts=0.04700052 dur=0 ret=RV(bool: true)
+  626<623 enter .delay ts=0.04700052 args=RV(float: 0.001)
+  627<623 exit .delay ts=0.04800052 dur=0.0010000000000000009 ret=RV(float: 0.001)
+  628<620 exit PriorityQueue.Enqueue ts=0.04800052 dur=0.0010000000000000009 ret=RV(bool: true)
+  629<553 exit NotificationServiceV3.SendNotification ts=0.04800052 dur=0.0010000000000000009 ret=RV(bool: true)
+  630<0 exit APIGatewayV3.RequestRide ts=0.04800052 dur=0.04800052 ret=RV(enum HttpStatusCode { Ok, Conflict, NotFound, Unauthorized, BadRequest, TooManyRequests, InternalError, InternalServerError, ServiceUnavailable };: 0)
+call 8 ret=RV(enum HttpStatusCode { Ok, Conflict, NotFound, Unauthorized, BadRequest, TooManyRequests, InternalError, InternalServerError, ServiceUnavailable };: 0) t=0.0230003
+  631<0 enter APIGatewayV3.RequestRide ts=0
+  632<631 enter ResourcePool.Acquire ts=0
+  633<631 exit ResourcePool.Acquire ts=0 dur=0 ret=RV(bool: true)
+  634<631 enter UserServiceV3.GetUser ts=0
+  635<634 enter ResourcePool.Acquire ts=0
+  636<634 exit ResourcePool.Acquire ts=0 dur=0 ret=RV(bool: true)
+  637<634 enter CircuitBreaker.IsOpen ts=0
+  638<637 enter ResourcePool.Acquire ts=0
+  639<637 exit ResourcePool.Acquire ts=0 dur=0 ret=RV(bool: true)
+  640<634 exit CircuitBreaker.IsOpen ts=0 dur=0 ret=RV(bool: false)
+  641<634 enter Cache.Read ts=0
+  642<634 exit Cache.Read ts=1e-07 dur=1e-07 ret=RV(bool: true)
+  643<631 exit UserServiceV3.GetUser ts=1e-07 dur=1e-07 ret=RV(bool: true)
+  644<631 enter RateLimiter.Allow ts=1e-07
+  645<644 enter ResourcePool.Acquire ts=1e-07
+  646<644 exit ResourcePool.Acquire ts=1e-07 dur=0 ret=RV(bool: true)
+  647<631 exit RateLimiter.Allow ts=1e-07 dur=0 ret=RV(bool: true)
+  648<631 enter MatchingServiceV3.FindOptimalMatch ts=1e-07
+  649<648 enter ResourcePool.Acquire ts=1e-07
+  650<648 exit ResourcePool.Acquire ts=1e-07 dur=0 ret=RV(bool: true)
+  651<648 enter LocationServiceV3.FindNearbyDrivers ts=1e-07
+  652<651 enter ResourcePool.Acquire ts=1e-07
+  653<651 exit ResourcePool.Acquire ts=1e-07 dur=0 ret=RV(bool: true)
+  654<651 enter GeoCache.RadiusSearch ts=1e-07
+  655<654 enter ResourcePool.Acquire ts=1e-07
+  656<654 exit ResourcePool.Acquire ts=1e-07 dur=0 ret=RV(bool: true)
+  657<654 enter .delay ts=1e-07 args=RV(float: 0.001)
+  658<654 exit .delay ts=0.0010001 dur=0.001 ret=RV(float: 0.001)
+  659<651 exit GeoCache.RadiusSearch ts=0.0010001 dur=0.001 ret=RV(bool: true)
+  660<648 exit LocationServiceV3.FindNearbyDrivers ts=0.0010001 dur=0.001 ret=RV(bool: true)
+  661<648 enter Cache.Read ts=0.0010001
+  662<648 exit Cache.Read ts=0.0010002000000000001 dur=1.0000000000005664e-07 ret=RV(bool: true)
+  663<648 enter .delay ts=0.0010002000000000001 args=RV(float: 0.01)
+  664<648 exit .delay ts=0.0110002 dur=0.01 ret=RV(float: 0.01)
+  665<648 enter PricingServiceV3.CalculateFare ts=0.0110002
+  666<665 enter ResourcePool.Acquire ts=0.0110002
+  667<665 exit ResourcePool.Acquire ts=0.0110002 dur=0 ret=RV(bool: true)
+  668<665 enter Cache.Read ts=0.0110002
+  669<665 exit Cache.Read ts=0.0110003 dur=9.999999999940612e-08 ret=RV(bool: true)
+  670<665 enter .delay ts=0.0110003 args=RV(float: 0.005)
+  671<665 exit .delay ts=0.0160003 dur=0.004999999999999999 ret=RV(float: 0.005)
+  672<648 exit PricingServiceV3.CalculateFare ts=0.0160003 dur=0.005000099999999999 ret=RV(bool: true)
+  673<648 enter EventBus.Publish ts=0.0160003
+  674<673 enter ResourcePool.Acquire ts=0.0160003
+  675<673 exit ResourcePool.Acquire ts=0.0160003 dur=0 ret=RV(bool: true)
+  676<673 enter .delay ts=0.0160003 args=RV(float: 0.005)
+  677<673 exit .delay ts=0.0210003 dur=0.005000000000000001 ret=RV(float: 0.005)
+  678<648 exit EventBus.Publish ts=0.0210003 dur=0.005000000000000001 ret=RV(bool: true)
+  679<631 exit MatchingServiceV3.FindOptimalMatch ts=0.0210003 dur=0.0210002 ret=RV(bool: true)
+  680<631 enter NotificationServiceV3.SendNotification ts=0.0210003
+  681<680 enter ResourcePool.Acquire ts=0.0210003
+  682<680 exit ResourcePool.Acquire ts=0.0210003 dur=0 ret=RV(bool: true)
+  683<680 enter PriorityQueue.Enqueue ts=0.0210003
+  684<683 enter ResourcePool.Acquire ts=0.0210003
+  685<683 exit ResourcePool.Acquire ts=0.0210003 dur=0 ret=RV(bool: true)
+  686<683 enter .delay ts=0.0210003 args=RV(float: 0.001)
+  687<683 exit .delay ts=0.0220003 dur=0.0010000000000000009 ret=RV(float: 0.001)
+  688<680 exit PriorityQueue.Enqueue ts=0.0220003 dur=0.0010000000000000009 ret=RV(bool: true)
+  689<631 exit NotificationServiceV3.SendNotification ts=0.0220003 dur=0.0010000000000000009 ret=RV(bool: true)
+  690<631 enter NotificationServiceV3.SendNotification ts=0.0220003
+  691<690 enter ResourcePool.Acquire ts=0.0220003
+  692<690 exit ResourcePool.Acquire ts=0.0220003 dur=0 ret=RV(bool: true)
+  693<690 enter PriorityQueue.Enqueue ts=0.0220003
+  694<693 enter ResourcePool.Acquire ts=0.0220003
+  695<693 exit ResourcePool.Acquire ts=0.0220003 dur=0 ret=RV(bool: true)
+  696<693 enter .delay ts=0.0220003 args=RV(float: 0.001)
+  697<693 exit .delay ts=0.0230003 dur=0.0010000000000000009 ret=RV(float: 0.001)
+  698<690 exit PriorityQueue.Enqueue ts=0.0230003 dur=0.0010000000000000009 ret=RV(bool: true)
+  699<631 exit NotificationServiceV3.SendNotification ts=0.0230003 dur=0.0010000000000000009 ret=RV(bool: true)
+  700<0 exit APIGatewayV3.RequestRide ts=0.0230003 dur=0.0230003 ret=RV(enum HttpStatusCode { Ok, Conflict, NotFound, Unauthorized, BadRequest, TooManyRequests, InternalError, InternalServerError, ServiceUnavailable };: 0)
+call 9 ret=RV(enum HttpStatusCode { Ok, Conflict, NotFound, Unauthorized, BadRequest, TooManyRequests, InternalError, InternalServerError, ServiceUnavailable };: 0) t=0.0230003
+  701<0 enter APIGatewayV3.RequestRide ts=0
+  702<701 enter ResourcePool.Acquire ts=0
+  703<701 exit ResourcePool.Acquire ts=0 dur=0 ret=RV(bool: true)
+  704<701 enter UserServiceV3.GetUser ts=0
+  705<704 enter ResourcePool.Acquire ts=0
+  706<704 exit ResourcePool.Acquire ts=0 dur=0 ret=RV(bool: true)
+  707<704 enter CircuitBreaker.IsOpen ts=0
+  708<707 enter ResourcePool.Acquire ts=0
+  709<707 exit ResourcePool.Acquire ts=0 dur=0 ret=RV(bool: true)
+  710<704 exit CircuitBreaker.IsOpen ts=0 dur=0 ret=RV(bool: false)
+  711<704 enter Cache.Read ts=0
+  712<704 exit Cache.Read ts=1e-07 dur=1e-07 ret=RV(bool: true)
+  713<701 exit UserServiceV3.GetUser ts=1e-07 dur=1e-07 ret=RV(bool: true)
+  714<701 enter RateLimiter.Allow ts=1e-07
+  715<714 enter ResourcePool.Acquire ts=1e-07
+  716<714 exit ResourcePool.Acquire ts=1e-07 dur=0 ret=RV(bool: true)
+  717<701 exit RateLimiter.Allow ts=1e-07 dur=0 ret=RV(bool: true)
+  718<701 enter MatchingServiceV3.FindOptimalMatch ts=1e-07
+  719<718 enter ResourcePool.Acquire ts=1e-07
+  720<718 exit ResourcePool.Acquire ts=1e-07 dur=0 ret=RV(bool: true)
+  721<718 enter LocationServiceV3.FindNearbyDrivers ts=1e-07
+  722<721 enter ResourcePool.Acquire ts=1e-07
+  723<721 exit ResourcePool.Acquire ts=1e-07 dur=0 ret=RV(bool: true)
+  724<721 enter GeoCache.RadiusSearch ts=1e-07
+  725<724 enter ResourcePool.Acquire ts=1e-07
+  726<724 exit ResourcePool.Acquire ts=1e-07 dur=0 ret=RV(bool: true)
+  727<724 enter .delay ts=1e-07 args=RV(float: 0.001)
+  728<724 exit .delay ts=0.0010001 dur=0.001 ret=RV(float: 0.001)
+  729<721 exit GeoCache.RadiusSearch ts=0.0010001 dur=0.001 ret=RV(bool: true)
+  730<718 exit LocationServiceV3.FindNearbyDrivers ts=0.0010001 dur=0.001 ret=RV(bool: true)
+  731<718 enter Cache.Read ts=0.0010001
+  732<718 exit Cache.Read ts=0.0010002000000000001 dur=1.0000000000005664e-07 ret=RV(bool: true)
+  733<718 enter .delay ts=0.0010002000000000001 args=RV(float: 0.01)
+  734<718 exit .delay ts=0.0110002 dur=0.01 ret=RV(float: 0.01)
+  735<718 enter PricingServiceV3.CalculateFare ts=0.0110002
+  736<735 enter ResourcePool.Acquire ts=0.0110002
+  737<735 exit ResourcePool.Acquire ts=0.0110002 dur=0 ret=RV(bool: true)
+  738<735 enter Cache.Read ts=0.0110002
+  739<735 exit Cache.Read ts=0.0110003 dur=9.999999999940612e-08 ret=RV(bool: true)
+  740<735 enter .delay ts=0.0110003 args=RV(float: 0.005)
+  741<735 exit .delay ts=0.0160003 dur=0.004999999999999999 ret=RV(float: 0.005)
+  742<718 exit PricingServiceV3.CalculateFare ts=0.0160003 dur=0.005000099999999999 ret=RV(bool: true)
+  743<718 enter EventBus.Publish ts=0.0160003
+  744<743 enter ResourcePool.Acquire ts=0.0160003
+  745<743 exit ResourcePool.Acquire ts=0.0160003 dur=0 ret=RV(bool: true)
+  746<743 enter .delay ts=0.0160003 args=RV(float: 0.005)
+  747<743 exit .delay ts=0.0210003 dur=0.005000000000000001 ret=RV(float: 0.005)
+  748<718 exit EventBus.Publish ts=0.0210003 dur=0.005000000000000001 ret=RV(bool: true)
+  749<701 exit MatchingServiceV3.FindOptimalMatch ts=0.0210003 dur=0.0210002 ret=RV(bool: true)
+  750<701 enter NotificationServiceV3.SendNotification ts=0.0210003
+  751<750 enter ResourcePool.Acquire ts=0.0210003
+  752<750 exit ResourcePool.Acquire ts=0.0210003 dur=0 ret=RV(bool: true)
+  753<750 enter PriorityQueue.Enqueue ts=0.0210003
+  754<753 enter ResourcePool.Acquire ts=0.0210003
+  755<753 exit ResourcePool.Acquire ts=0.0210003 dur=0 ret=RV(bool: true)
+  756<753 enter .delay ts=0.0210003 args=RV(float: 0.001)
+  757<753 exit .delay ts=0.0220003 dur=0.0010000000000000009 ret=RV(float: 0.001)
+  758<750 exit PriorityQueue.Enqueue ts=0.0220003 dur=0.0010000000000000009 ret=RV(bool: true)
+  759<701 exit NotificationServiceV3.SendNotification ts=0.0220003 dur=0.0010000000000000009 ret=RV(bool: true)
+  760<701 enter NotificationServiceV3.SendNotification ts=0.0220003
+  761<760 enter ResourcePool.Acquire ts=0.0220003
+  762<760 exit ResourcePool.Acquire ts=0.0220003 dur=0 ret=RV(bool: true)
+  763<760 enter PriorityQueue.Enqueue ts=0.0220003
+  764<763 enter ResourcePool.Acquire ts=0.0220003
+  765<763 exit ResourcePool.Acquire ts=0.0220003 dur=0 ret=RV(bool: true)
+  766<763 enter .delay ts=0.0220003 args=RV(float: 0.001)
+  767<763 exit .delay ts=0.0230003 dur=0.0010000000000000009 ret=RV(float: 0.001)
+  768<760 exit PriorityQueue.Enqueue ts=0.0230003 dur=0.0010000000000000009 ret=RV(bool: true)
+  769<701 exit NotificationServiceV3.SendNotification ts=0.0230003 dur=0.0010000000000000009 ret=RV(bool: true)
+  770<0 exit APIGatewayV3.RequestRide ts=0.0230003 dur=0.0230003 ret=RV(enum HttpStatusCode { Ok, Conflict, NotFound, Unauthorized, BadRequest, TooManyRequests, InternalError, InternalServerError, ServiceUnavailable };: 0)
+call 10 ret=RV(enum HttpStatusCode { Ok, Conflict, NotFound, Unauthorized, BadRequest, TooManyRequests, InternalError, InternalServerError, ServiceUnavailable };: 2) t=0.0050005
+  771<0 enter APIGatewayV3.RequestRide ts=0
+  772<771 enter ResourcePool.Acquire ts=0
+  773<771 exit ResourcePool.Acquire ts=0 dur=0 ret=RV(bool: true)
+  774<771 enter UserServiceV3.GetUser ts=0
+  775<774 enter ResourcePool.Acquire ts=0
+  776<774 exit ResourcePool.Acquire ts=0 dur=0 ret=RV(bool: true)
+  777<774 enter CircuitBreaker.IsOpen ts=0
+  778<777 enter ResourcePool.Acquire ts=0
+  779<777 exit ResourcePool.Acquire ts=0 dur=0 ret=RV(bool: true)
+  780<774 exit CircuitBreaker.IsOpen ts=0 dur=0 ret=RV(bool: false)
+  781<774 enter Cache.Read ts=0
+  782<774 exit Cache.Read ts=5e-07 dur=5e-07 ret=RV(bool: true)
+  783<771 exit UserServiceV3.GetUser ts=5e-07 dur=5e-07 ret=RV(bool: true)
+  784<771 enter RateLimiter.Allow ts=5e-07
+  785<784 enter ResourcePool.Acquire ts=5e-07
+  786<784 exit ResourcePool.Acquire ts=5e-07 dur=0 ret=RV(bool: true)
+  787<771 exit RateLimiter.Allow ts=5e-07 dur=0 ret=RV(bool: true)
+  788<771 enter MatchingServiceV3.FindOptimalMatch ts=5e-07
+  789<788 enter ResourcePool.Acquire ts=5e-07
+  790<788 exit ResourcePool.Acquire ts=5e-07 dur=0 ret=RV(bool: true)
+  791<788 enter LocationServiceV3.FindNearbyDrivers ts=5e-07
+  792<791 enter ResourcePool.Acquire ts=5e-07
+  793<791 exit ResourcePool.Acquire ts=5e-07 dur=0 ret=RV(bool: true)
+  794<791 enter GeoCache.RadiusSearch ts=5e-07
+  795<794 enter ResourcePool.Acquire ts=5e-07
+  796<794 exit ResourcePool.Acquire ts=5e-07 dur=0 ret=RV(bool: true)
+  797<791 exit GeoCache.RadiusSearch ts=5e-07 dur=0 ret=RV(bool: false)
+  798<788 exit LocationServiceV3.FindNearbyDrivers ts=5e-07 dur=0 ret=RV(bool: false)
+  799<771 exit MatchingServiceV3.FindOptimalMatch ts=5e-07 dur=0 ret=RV(bool: false)
+  800<771 enter EventBus.Publish ts=5e-07
+  801<800 enter ResourcePool.Acquire ts=5e-07
+  802<800 exit ResourcePool.Acquire ts=5e-07 dur=0 ret=RV(bool: true)
+  803<800 enter .delay ts=5e-07 args=RV(float: 0.005)
+  804<800 exit .delay ts=0.0050005 dur=0.005 ret=RV(float: 0.005)
+  805<771 exit EventBus.Publish ts=0.0050005 dur=0.005 ret=RV(bool: true)
+  806<0 exit APIGatewayV3.RequestRide ts=0.0050005 dur=0.0050005 ret=RV(enum HttpStatusCode { Ok, Conflict, NotFound, Unauthorized, BadRequest, TooManyRequests, InternalError, InternalServerError, ServiceUnavailable };: 2)
+call 11 ret=RV(enum HttpStatusCode { Ok, Conflict, NotFound, Unauthorized, BadRequest, TooManyRequests, InternalError, InternalServerError, ServiceUnavailable };: 0) t=0.04300052
+  807<0 enter APIGatewayV3.RequestRide ts=0
+  808<807 enter ResourcePool.Acquire ts=0
+  809<807 exit ResourcePool.Acquire ts=0 dur=0 ret=RV(bool: true)
+  810<807 enter UserServiceV3.GetUser ts=0
+  811<810 enter ResourcePool.Acquire ts=0
+  812<810 exit ResourcePool.Acquire ts=0 dur=0 ret=RV(bool: true)
+  813<810 enter CircuitBreaker.IsOpen ts=0
+  814<813 enter ResourcePool.Acquire ts=0
+  815<813 exit ResourcePool.Acquire ts=0 dur=0 ret=RV(bool: true)
+  816<810 exit CircuitBreaker.IsOpen ts=0 dur=0 ret=RV(bool: false)
+  817<810 enter Cache.Read ts=0
+  818<810 exit Cache.Read ts=1e-07 dur=1e-07 ret=RV(bool: true)
+  819<807 exit UserServiceV3.GetUser ts=1e-07 dur=1e-07 ret=RV(bool: true)
+  820<807 enter RateLimiter.Allow ts=1e-07
+  821<820 enter ResourcePool.Acquire ts=1e-07
+  822<820 exit ResourcePool.Acquire ts=1e-07 dur=0 ret=RV(bool: true)
+  823<807 exit RateLimiter.Allow ts=1e-07 dur=0 ret=RV(bool: true)
+  824<807 enter MatchingServiceV3.FindOptimalMatch ts=1e-07
+  825<824 enter ResourcePool.Acquire ts=1e-07
+  826<824 exit ResourcePool.Acquire ts=1e-07 dur=0 ret=RV(bool: true)
+  827<824 enter LocationServiceV3.FindNearbyDrivers ts=1e-07
+  828<827 enter ResourcePool.Acquire ts=1e-07
+  829<827 exit ResourcePool.Acquire ts=1e-07 dur=0 ret=RV(bool: true)
+  830<827 enter GeoCache.RadiusSearch ts=1e-07
+  831<830 enter ResourcePool.Acquire ts=1e-07
+  832<830 exit ResourcePool.Acquire ts=1e-07 dur=0 ret=RV(bool: true)
+  833<830 enter .delay ts=1e-07 args=RV(float: 0.001)
+  834<830 exit .delay ts=0.0010001 dur=0.001 ret=RV(float: 0.001)
+  835<827 exit GeoCache.RadiusSearch ts=0.0010001 dur=0.001 ret=RV(bool: true)
+  836<824 exit LocationServiceV3.FindNearbyDrivers ts=0.0010001 dur=0.001 ret=RV(bool: true)
+  837<824 enter Cache.Read ts=0.0010001
+  838<824 exit Cache.Read ts=0.0010003 dur=1.9999999999989644e-07 ret=RV(bool: false)
+  839<824 enter Database.Read ts=0.0010003
+  840<839 enter ResourcePool.Acquire ts=0.0010003
+  841<839 exit ResourcePool.Acquire ts=0.0010003 dur=0 ret=RV(bool: true)
+  842<839 enter .delay ts=0.0010003 args=RV(float: 0.02)
+  843<839 exit .delay ts=0.0210003 dur=0.02 ret=RV(float: 0.02)
+  844<824 exit Database.Read ts=0.0210003 dur=0.02 ret=RV(bool: true)
+  845<824 enter Cache.Write ts=0.0210003
+  846<824 exit Cache.Write ts=0.02100042 dur=1.1999999999928734e-07 ret=RV(bool: true)
+  847<824 enter .delay ts=0.02100042 args=RV(float: 0.01)
+  848<824 exit .delay ts=0.03100042 dur=0.010000000000000002 ret=RV(float: 0.01)
+  849<824 enter PricingServiceV3.CalculateFare ts=0.03100042
+  850<849 enter ResourcePool.Acquire ts=0.03100042
+  851<849 exit ResourcePool.Acquire ts=0.03100042 dur=0 ret=RV(bool: true)
+  852<849 enter Cache.Read ts=0.03100042
+  853<849 exit Cache.Read ts=0.03100052 dur=9.999999999940612e-08 ret=RV(bool: true)
+  854<849 enter .delay ts=0.03100052 args=RV(float: 0.005)
+  855<849 exit .delay ts=0.03600052 dur=0.005000000000000001 ret=RV(float: 0.005)
+  856<824 exit PricingServiceV3.CalculateFare ts=0.03600052 dur=0.0050001 ret=RV(bool: true)
+  857<824 enter EventBus.Publish ts=0.03600052
+  858<857 enter ResourcePool.Acquire ts=0.03600052
+  859<857 exit ResourcePool.Acquire ts=0.03600052 dur=0 ret=RV(bool: true)
+  860<857 enter .delay ts=0.03600052 args=RV(float: 0.005)
+  861<857 exit .delay ts=0.04100052 dur=0.0049999999999999975 ret=RV(float: 0.005)
+  862<824 exit EventBus.Publish ts=0.04100052 dur=0.0049999999999999975 ret=RV(bool: true)
+  863<807 exit MatchingServiceV3.FindOptimalMatch ts=0.04100052 dur=0.041000419999999996 ret=RV(bool: true)
+  864<807 enter NotificationServiceV3.SendNotification ts=0.04100052
+  865<864 enter ResourcePool.Acquire ts=0.04100052
+  866<864 exit ResourcePool.Acquire ts=0.04100052 dur=0 ret=RV(bool: true)
+  867<864 enter PriorityQueue.Enqueue ts=0.04100052
+  868<867 enter ResourcePool.Acquire ts=0.04100052
+  869<867 exit ResourcePool.Acquire ts=0.04100052 dur=0 ret=RV(bool: true)
+  870<867 enter .delay ts=0.04100052 args=RV(float: 0.001)
+  871<867 exit .delay ts=0.04200052 dur=0.0010000000000000009 ret=RV(float: 0.001)
+  872<864 exit PriorityQueue.Enqueue ts=0.04200052 dur=0.0010000000000000009 ret=RV(bool: true)
+  873<807 exit NotificationServiceV3.SendNotification ts=0.04200052 dur=0.0010000000000000009 ret=RV(bool: true)
+  874<807 enter NotificationServiceV3.SendNotification ts=0.04200052
+  875<874 enter ResourcePool.Acquire ts=0.04200052
+  876<874 exit ResourcePool.Acquire ts=0.04200052 dur=0 ret=RV(bool: true)
+  877<874 enter PriorityQueue.Enqueue ts=0.04200052
+  878<877 enter ResourcePool.Acquire ts=0.04200052
+  879<877 exit ResourcePool.Acquire ts=0.04200052 dur=0 ret=RV(bool: true)
+  880<877 enter .delay ts=0.04200052 args=RV(float: 0.001)
+  881<877 exit .delay ts=0.04300052 dur=0.0010000000000000009 ret=RV(float: 0.001)
+  882<874 exit PriorityQueue.Enqueue ts=0.04300052 dur=0.0010000000000000009 ret=RV(bool: true)
+  883<807 exit NotificationServiceV3.SendNotification ts=0.04300052 dur=0.0010000000000000009 ret=RV(bool: true)
+  884<0 exit APIGatewayV3.RequestRide ts=0.04300052 dur=0.04300052 ret=RV(enum HttpStatusCode { Ok, Conflict, NotFound, Unauthorized, BadRequest, TooManyRequests, InternalError, InternalServerError, ServiceUnavailable };: 0)
+call 12 ret=RV(enum HttpStatusCode { Ok, Conflict, NotFound, Unauthorized, BadRequest, TooManyRequests, InternalError, InternalServerError, ServiceUnavailable };: 2) t=0.0050005
+  885<0 enter APIGatewayV3.RequestRide ts=0
+  886<885 enter ResourcePool.Acquire ts=0
+  887<885 exit ResourcePool.Acquire ts=0 dur=0 ret=RV(bool: true)
+  888<885 enter UserServiceV3.GetUser ts=0
+  889<888 enter ResourcePool.Acquire ts=0
+  890<888 exit ResourcePool.Acquire ts=0 dur=0 ret=RV(bool: true)
+  891<888 enter CircuitBreaker.IsOpen ts=0
+  892<891 enter ResourcePool.Acquire ts=0
+  893<891 exit ResourcePool.Acquire ts=0 dur=0 ret=RV(bool: true)
+  894<888 exit CircuitBreaker.IsOpen ts=0 dur=0 ret=RV(bool: false)
+  895<888 enter Cache.Read ts=0
+  896<888 exit Cache.Read ts=5e-07 dur=5e-07 ret=RV(bool: true)
+  897<885 exit UserServiceV3.GetUser ts=5e-07 dur=5e-07 ret=RV(bool: true)
+  898<885 enter RateLimiter.Allow ts=5e-07
+  899<898 enter ResourcePool.Acquire ts=5e-07
+  900<898 exit ResourcePool.Acquire ts=5e-07 dur=0 ret=RV(bool: true)
+  901<885 exit RateLimiter.Allow ts=5e-07 dur=0 ret=RV(bool: true)
+  902<885 enter MatchingServiceV3.FindOptimalMatch ts=5e-07
+  903<902 enter ResourcePool.Acquire ts=5e-07
+  904<902 exit ResourcePool.Acquire ts=5e-07 dur=0 ret=RV(bool: true)
+  905<902 enter LocationServiceV3.FindNearbyDrivers ts=5e-07
+  906<905 enter ResourcePool.Acquire ts=5e-07
+  907<905 exit ResourcePool.Acquire ts=5e-07 dur=0 ret=RV(bool: true)
+  908<905 enter GeoCache.RadiusSearch ts=5e-07
+  909<908 enter ResourcePool.Acquire ts=5e-07
+  910<908 exit ResourcePool.Acquire ts=5e-07 dur=0 ret=RV(bool: true)
+  911<905 exit GeoCache.RadiusSearch ts=5e-07 dur=0 ret=RV(bool: false)
+  912<902 exit LocationServiceV3.FindNearbyDrivers ts=5e-07 dur=0 ret=RV(bool: false)
+  913<885 exit MatchingServiceV3.FindOptimalMatch ts=5e-07 dur=0 ret=RV(bool: false)
+  914<885 enter EventBus.Publish ts=5e-07
+  915<914 enter ResourcePool.Acquire ts=5e-07
+  916<914 exit ResourcePool.Acquire ts=5e-07 dur=0 ret=RV(bool: true)
+  917<914 enter .delay ts=5e-07 args=RV(float: 0.005)
+  918<914 exit .delay ts=0.0050005 dur=0.005 ret=RV(float: 0.005)
+  919<885 exit EventBus.Publish ts=0.0050005 dur=0.005 ret=RV(bool: true)
+  920<0 exit APIGatewayV3.RequestRide ts=0.0050005 dur=0.0050005 ret=RV(enum HttpStatusCode { Ok, Conflict, NotFound, Unauthorized, BadRequest, TooManyRequests, InternalError, InternalServerError, ServiceUnavailable };: 2)
+call 13 ret=RV(enum HttpStatusCode { Ok, Conflict, NotFound, Unauthorized, BadRequest, TooManyRequests, InternalError, InternalServerError, ServiceUnavailable };: 0) t=0.048001
+  921<0 enter APIGatewayV3.RequestRide ts=0
+  922<921 enter ResourcePool.Acquire ts=0
+  923<921 exit ResourcePool.Acquire ts=0 dur=0 ret=RV(bool: true)
+  924<921 enter UserServiceV3.GetUser ts=0
+  925<924 enter ResourcePool.Acquire ts=0
+  926<924 exit ResourcePool.Acquire ts=0 dur=0 ret=RV(bool: true)
+  927<924 enter CircuitBreaker.IsOpen ts=0
+  928<927 enter ResourcePool.Acquire ts=0
+  929<927 exit ResourcePool.Acquire ts=0 dur=0 ret=RV(bool: true)
+  930<924 exit CircuitBreaker.IsOpen ts=0 dur=0 ret=RV(bool: false)
+  931<924 enter Cache.Read ts=0
+  932<924 exit Cache.Read ts=1e-07 dur=1e-07 ret=RV(bool: true)
+  933<921 exit UserServiceV3.GetUser ts=1e-07 dur=1e-07 ret=RV(bool: true)
+  934<921 enter RateLimiter.Allow ts=1e-07
+  935<934 enter ResourcePool.Acquire ts=1e-07
+  936<934 exit ResourcePool.Acquire ts=1e-07 dur=0 ret=RV(bool: true)
+  937<921 exit RateLimiter.Allow ts=1e-07 dur=0 ret=RV(bool: true)
+  938<921 enter MatchingServiceV3.FindOptimalMatch ts=1e-07
+  939<938 enter ResourcePool.Acquire ts=1e-07
+  940<938 exit ResourcePool.Acquire ts=1e-07 dur=0 ret=RV(bool: true)
+  941<938 enter LocationServiceV3.FindNearbyDrivers ts=1e-07
+  942<941 enter ResourcePool.Acquire ts=1e-07
+  943<941 exit ResourcePool.Acquire ts=1e-07 dur=0 ret=RV(bool: true)
+  944<941 enter GeoCache.RadiusSearch ts=1e-07
+  945<944 enter ResourcePool.Acquire ts=1e-07
+  946<944 exit ResourcePool.Acquire ts=1e-07 dur=0 ret=RV(bool: true)
+  947<944 enter .delay ts=1e-07 args=RV(float: 0.001)
+  948<944 exit .delay ts=0.0010001 dur=0.001 ret=RV(float: 0.001)
+  949<941 exit GeoCache.RadiusSearch ts=0.0010001 dur=0.001 ret=RV(bool: true)
+  950<938 exit LocationServiceV3.FindNearbyDrivers ts=0.0010001 dur=0.001 ret=RV(bool: true)
+  951<938 enter Cache.Read ts=0.0010001
+  952<938 exit Cache.Read ts=0.0010002000000000001 dur=1.0000000000005664e-07 ret=RV(bool: true)
+  953<938 enter .delay ts=0.0010002000000000001 args=RV(float: 0.01)
+  954<938 exit .delay ts=0.0110002 dur=0.01 ret=RV(float: 0.01)
+  955<938 enter PricingServiceV3.CalculateFare ts=0.0110002
+  956<955 enter ResourcePool.Acquire ts=0.0110002
+  957<955 exit ResourcePool.Acquire ts=0.0110002 dur=0 ret=RV(bool: true)
+  958<955 enter Cache.Read ts=0.0110002
+  959<955 exit Cache.Read ts=0.0110004 dur=2.0000000000054696e-07 ret=RV(bool: false)
+  960<955 enter Database.Read ts=0.0110004
+  961<960 enter ResourcePool.Acquire ts=0.0110004
+  962<960 exit ResourcePool.Acquire ts=0.0110004 dur=0 ret=RV(bool: true)
+  963<960 enter .delay ts=0.0110004 args=RV(float: 0.025)
+  964<960 exit .delay ts=0.0360004 dur=0.025 ret=RV(float: 0.025)
+  965<955 exit Database.Read ts=0.0360004 dur=0.025 ret=RV(bool: true)
+  966<955 enter Cache.Write ts=0.0360004
+  967<955 exit Cache.Write ts=0.036001000000000005 dur=6.000000000033756e-07 ret=RV(bool: true)
+  968<955 enter .delay ts=0.036001000000000005 args=RV(float: 0.005)
+  969<955 exit .delay ts=0.041001 dur=0.0049999999999999975 ret=RV(float: 0.005)
+  970<938 exit PricingServiceV3.CalculateFare ts=0.041001 dur=0.0300008 ret=RV(bool: true)
+  971<938 enter EventBus.Publish ts=0.041001
+  972<971 enter ResourcePool.Acquire ts=0.041001
+  973<971 exit ResourcePool.Acquire ts=0.041001 dur=0 ret=RV(bool: true)
+  974<971 enter .delay ts=0.041001 args=RV(float: 0.005)
+  975<971 exit .delay ts=0.046001 dur=0.0049999999999999975 ret=RV(float: 0.005)
+  976<938 exit EventBus.Publish ts=0.046001 dur=0.0049999999999999975 ret=RV(bool: true)
+  977<921 exit MatchingServiceV3.FindOptimalMatch ts=0.046001 dur=0.0460009 ret=RV(bool: true)
+  978<921 enter NotificationServiceV3.SendNotification ts=0.046001
+  979<978 enter ResourcePool.Acquire ts=0.046001
+  980<978 exit ResourcePool.Acquire ts=0.046001 dur=0 ret=RV(bool: true)
+  981<978 enter PriorityQueue.Enqueue ts=0.046001
+  982<981 enter ResourcePool.Acquire ts=0.046001
+  983<981 exit ResourcePool.Acquire ts=0.046001 dur=0 ret=RV(bool: true)
+  984<981 enter .delay ts=0.046001 args=RV(float: 0.001)
+  985<981 exit .delay ts=0.047001 dur=0.0010000000000000009 ret=RV(float: 0.001)
+  986<978 exit PriorityQueue.Enqueue ts=0.047001 dur=0.0010000000000000009 ret=RV(bool: true)
+  987<921 exit NotificationServiceV3.SendNotification ts=0.047001 dur=0.0010000000000000009 ret=RV(bool: true)
+  988<921 enter NotificationServiceV3.SendNotification ts=0.047001
+  989<988 enter ResourcePool.Acquire ts=0.047001
+  990<988 exit ResourcePool.Acquire ts=0.047001 dur=0 ret=RV(bool: true)
+  991<988 enter PriorityQueue.Enqueue ts=0.047001
+  992<991 enter ResourcePool.Acquire ts=0.047001
+  993<991 exit ResourcePool.Acquire ts=0.047001 dur=0 ret=RV(bool: true)
+  994<991 enter .delay ts=0.047001 args=RV(float: 0.001)
+  995<991 exit .delay ts=0.048001 dur=0.0010000000000000009 ret=RV(float: 0.001)
+  996<988 exit PriorityQueue.Enqueue ts=0.048001 dur=0.0010000000000000009 ret=RV(bool: true)
+  997<921 exit NotificationServiceV3.SendNotification ts=0.048001 dur=0.0010000000000000009 ret=RV(bool: true)
+  998<0 exit APIGatewayV3.RequestRide ts=0.048001 dur=0.048001 ret=RV(enum HttpStatusCode { Ok, Conflict, NotFound, Unauthorized, BadRequest, TooManyRequests, InternalError, InternalServerError, ServiceUnavailable };: 0)
+call 14 ret=RV(enum HttpStatusCode { Ok, Conflict, NotFound, Unauthorized, BadRequest, TooManyRequests, InternalError, InternalServerError, ServiceUnavailable };: 2) t=0.0050001
+  999<0 enter APIGatewayV3.RequestRide ts=0
+  1000<999 enter ResourcePool.Acquire ts=0
+  1001<999 exit ResourcePool.Acquire ts=0 dur=0 ret=RV(bool: true)
+  1002<999 enter UserServiceV3.GetUser ts=0
+  1003<1002 enter ResourcePool.Acquire ts=0
+  1004<1002 exit ResourcePool.Acquire ts=0 dur=0 ret=RV(bool: true)
+  1005<1002 enter CircuitBreaker.IsOpen ts=0
+  1006<1005 enter ResourcePool.Acquire ts=0
+  1007<1005 exit ResourcePool.Acquire ts=0 dur=0 ret=RV(bool: true)
+  1008<1002 exit CircuitBreaker.IsOpen ts=0 dur=0 ret=RV(bool: false)
+  1009<1002 enter Cache.Read ts=0
+  1010<1002 exit Cache.Read ts=1e-07 dur=1e-07 ret=RV(bool: true)
+  1011<999 exit UserServiceV3.GetUser ts=1e-07 dur=1e-07 ret=RV(bool: true)
+  1012<999 enter RateLimiter.Allow ts=1e-07
+  1013<1012 enter ResourcePool.Acquire ts=1e-07
+  1014<1012 exit ResourcePool.Acquire ts=1e-07 dur=0 ret=RV(bool: true)
+  1015<999 exit RateLimiter.Allow ts=1e-07 dur=0 ret=RV(bool: true)
+  1016<999 enter MatchingServiceV3.FindOptimalMatch ts=1e-07
+  1017<1016 enter ResourcePool.Acquire ts=1e-07
+  1018<1016 exit ResourcePool.Acquire ts=1e-07 dur=0 ret=RV(bool: true)
+  1019<1016 enter LocationServiceV3.FindNearbyDrivers ts=1e-07
+  1020<1019 enter ResourcePool.Acquire ts=1e-07
+  1021<1019 exit ResourcePool.Acquire ts=1e-07 dur=0 ret=RV(bool: true)
+  1022<1019 enter GeoCache.RadiusSearch ts=1e-07
+  1023<1022 enter ResourcePool.Acquire ts=1e-07
+  1024<1022 exit ResourcePool.Acquire ts=1e-07 dur=0 ret=RV(bool: true)
+  1025<1019 exit GeoCache.RadiusSearch ts=1e-07 dur=0 ret=RV(bool: false)
+  1026<1016 exit LocationServiceV3.FindNearbyDrivers ts=1e-07 dur=0 ret=RV(bool: false)
+  1027<999 exit MatchingServiceV3.FindOptimalMatch ts=1e-07 dur=0 ret=RV(bool: false)
+  1028<999 enter EventBus.Publish ts=1e-07
+  1029<1028 enter ResourcePool.Acquire ts=1e-07
+  1030<1028 exit ResourcePool.Acquire ts=1e-07 dur=0 ret=RV(bool: true)
+  1031<1028 enter .delay ts=1e-07 args=RV(float: 0.005)
+  1032<1028 exit .delay ts=0.0050001 dur=0.005 ret=RV(float: 0.005)
+  1033<999 exit EventBus.Publish ts=0.0050001 dur=0.005 ret=RV(bool: true)
+  1034<0 exit APIGatewayV3.RequestRide ts=0.0050001 dur=0.0050001 ret=RV(enum HttpStatusCode { Ok, Conflict, NotFound, Unauthorized, BadRequest, TooManyRequests, InternalError, InternalServerError, ServiceUnavailable };: 2)
+call 15 ret=RV(enum HttpStatusCode { Ok, Conflict, NotFound, Unauthorized, BadRequest, TooManyRequests, InternalError, InternalServerError, ServiceUnavailable };: 0) t=0.06800074
+  1035<0 enter APIGatewayV3.RequestRide ts=0
+  1036<1035 enter ResourcePool.Acquire ts=0
+  1037<1035 exit ResourcePool.Acquire ts=0 dur=0 ret=RV(bool: true)
+  1038<1035 enter UserServiceV3.GetUser ts=0
+  1039<1038 enter ResourcePool.Acquire ts=0
+  1040<1038 exit ResourcePool.Acquire ts=0 dur=0 ret=RV(bool: true)
+  1041<1038 enter CircuitBreaker.IsOpen ts=0
+  1042<1041 enter ResourcePool.Acquire ts=0
+  1043<1041 exit ResourcePool.Acquire ts=0 dur=0 ret=RV(bool: true)
+  1044<1038 exit CircuitBreaker.IsOpen ts=0 dur=0 ret=RV(bool: false)
+  1045<1038 enter Cache.Read ts=0
+  1046<1038 exit Cache.Read ts=1e-07 dur=1e-07 ret=RV(bool: true)
+  1047<1035 exit UserServiceV3.GetUser ts=1e-07 dur=1e-07 ret=RV(bool: true)
+  1048<1035 enter RateLimiter.Allow ts=1e-07
+  1049<1048 enter ResourcePool.Acquire ts=1e-07
+  1050<1048 exit ResourcePool.Acquire ts=1e-07 dur=0 ret=RV(bool: true)
+  1051<1035 exit RateLimiter.Allow ts=1e-07 dur=0 ret=RV(bool: true)
+  1052<1035 enter MatchingServiceV3.FindOptimalMatch ts=1e-07
+  1053<1052 enter ResourcePool.Acquire ts=1e-07
+  1054<1052 exit ResourcePool.Acquire ts=1e-07 dur=0 ret=RV(bool: true)
+  1055<1052 enter LocationServiceV3.FindNearbyDrivers ts=1e-07
+  1056<1055 enter ResourcePool.Acquire ts=1e-07
+  1057<1055 exit ResourcePool.Acquire ts=1e-07 dur=0 ret=RV(bool: true)
+  1058<1055 enter GeoCache.RadiusSearch ts=1e-07
+  1059<1058 enter ResourcePool.Acquire ts=1e-07
+  1060<1058 exit ResourcePool.Acquire ts=1e-07 dur=0 ret=RV(bool: true)
+  1061<1058 enter .delay ts=1e-07 args=RV(float: 0.001)
+  1062<1058 exit .delay ts=0.0010001 dur=0.001 ret=RV(float: 0.001)
+  1063<1055 exit GeoCache.RadiusSearch ts=0.0010001 dur=0.001 ret=RV(bool: true)
+  1064<1052 exit LocationServiceV3.FindNearbyDrivers ts=0.0010001 dur=0.001 ret=RV(bool: true)
+  1065<1052 enter Cache.Read ts=0.0010001
+  1066<1052 exit Cache.Read ts=0.0010003 dur=1.9999999999989644e-07 ret=RV(bool: false)
+  1067<1052 enter Database.Read ts=0.0010003
+  1068<1067 enter ResourcePool.Acquire ts=0.0010003
+  1069<1067 exit ResourcePool.Acquire ts=0.0010003 dur=0 ret=RV(bool: true)
+  1070<1067 enter .delay ts=0.0010003 args=RV(float: 0.02)
+  1071<1067 exit .delay ts=0.0210003 dur=0.02 ret=RV(float: 0.02)
+  1072<1052 exit Database.Read ts=0.0210003 dur=0.02 ret=RV(bool: true)
+  1073<1052 enter Cache.Write ts=0.0210003
+  1074<1052 exit Cache.Write ts=0.02100042 dur=1.1999999999928734e-07 ret=RV(bool: true)
+  1075<1052 enter .delay ts=0.02100042 args=RV(float: 0.01)
+  1076<1052 exit .delay ts=0.03100042 dur=0.010000000000000002 ret=RV(float: 0.01)
+  1077<1052 enter PricingServiceV3.CalculateFare ts=0.03100042
+  1078<1077 enter ResourcePool.Acquire ts=0.03100042
+  1079<1077 exit ResourcePool.Acquire ts=0.03100042 dur=0 ret=RV(bool: true)
+  1080<1077 enter Cache.Read ts=0.03100042
+  1081<1077 exit Cache.Read ts=0.03100062 dur=1.9999999999881224e-07 ret=RV(bool: false)
+  1082<1077 enter Database.Read ts=0.03100062
+  1083<1082 enter ResourcePool.Acquire ts=0.03100062
+  1084<1082 exit ResourcePool.Acquire ts=0.03100062 dur=0 ret=RV(bool: true)
+  1085<1082 enter .delay ts=0.03100062 args=RV(float: 0.025)
+  1086<1082 exit .delay ts=0.05600062 dur=0.025 ret=RV(float: 0.025)
+  1087<1077 exit Database.Read ts=0.05600062 dur=0.025 ret=RV(bool: true)
+  1088<1077 enter Cache.Write ts=0.05600062
+  1089<1077 exit Cache.Write ts=0.05600074 dur=1.1999999999928734e-07 ret=RV(bool: true)
+  1090<1077 enter .delay ts=0.05600074 args=RV(float: 0.005)
+  1091<1077 exit .delay ts=0.06100074 dur=0.0049999999999999975 ret=RV(float: 0.005)
+  1092<1052 exit PricingServiceV3.CalculateFare ts=0.06100074 dur=0.030000319999999997 ret=RV(bool: true)
+  1093<1052 enter EventBus.Publish ts=0.06100074
+  1094<1093 enter ResourcePool.Acquire ts=0.06100074
+  1095<1093 exit ResourcePool.Acquire ts=0.06100074 dur=0 ret=RV(bool: true)
+  1096<1093 enter .delay ts=0.06100074 args=RV(float: 0.005)
+  1097<1093 exit .delay ts=0.06600074 dur=0.0050000000000000044 ret=RV(float: 0.005)
+  1098<1052 exit EventBus.Publish ts=0.06600074 dur=0.0050000000000000044 ret=RV(bool: true)
+  1099<1035 exit MatchingServiceV3.FindOptimalMatch ts=0.06600074 dur=0.06600064 ret=RV(bool: true)
+  1100<1035 enter NotificationServiceV3.SendNotification ts=0.06600074
+  1101<1100 enter ResourcePool.Acquire ts=0.06600074
+  1102<1100 exit ResourcePool.Acquire ts=0.06600074 dur=0 ret=RV(bool: true)
+  1103<1100 enter PriorityQueue.Enqueue ts=0.06600074
+  1104<1103 enter ResourcePool.Acquire ts=0.06600074
+  1105<1103 exit ResourcePool.Acquire ts=0.06600074 dur=0 ret=RV(bool: true)
+  1106<1103 enter .delay ts=0.06600074 args=RV(float: 0.001)
+  1107<1103 exit .delay ts=0.06700074 dur=0.0010000000000000009 ret=RV(float: 0.001)
+  1108<1100 exit PriorityQueue.Enqueue ts=0.06700074 dur=0.0010000000000000009 ret=RV(bool: true)
+  1109<1035 exit NotificationServiceV3.SendNotification ts=0.06700074 dur=0.0010000000000000009 ret=RV(bool: true)
+  1110<1035 enter NotificationServiceV3.SendNotification ts=0.06700074
+  1111<1110 enter ResourcePool.Acquire ts=0.06700074
+  1112<1110 exit ResourcePool.Acquire ts=0.06700074 dur=0 ret=RV(bool: true)
+  1113<1110 enter PriorityQueue.Enqueue ts=0.06700074
+  1114<1113 enter ResourcePool.Acquire ts=0.06700074
+  1115<1113 exit ResourcePool.Acquire ts=0.06700074 dur=0 ret=RV(bool: true)
+  1116<1113 enter .delay ts=0.06700074 args=RV(float: 0.001)
+  1117<1113 exit .delay ts=0.06800074 dur=0.0010000000000000009 ret=RV(float: 0.001)
+  1118<1110 exit PriorityQueue.Enqueue ts=0.06800074 dur=0.0010000000000000009 ret=RV(bool: true)
+  1119<1035 exit NotificationServiceV3.SendNotification ts=0.06800074 dur=0.0010000000000000009 ret=RV(bool: true)
+  1120<0 exit APIGatewayV3.RequestRide ts=0.06800074 dur=0.06800074 ret=RV(enum HttpStatusCode { Ok, Conflict, NotFound, Unauthorized, BadRequest, TooManyRequests, InternalError, InternalServerError, ServiceUnavailable };: 0)
+call 16 ret=RV(enum HttpStatusCode { Ok, Conflict, NotFound, Unauthorized, BadRequest, TooManyRequests, InternalError, InternalServerError, ServiceUnavailable };: 0) t=0.04300052
+  1121<0 enter APIGatewayV3.RequestRide ts=0
+  1122<1121 enter ResourcePool.Acquire ts=0
+  1123<1121 exit ResourcePool.Acquire ts=0 dur=0 ret=RV(bool: true)
+  1124<1121 enter UserServiceV3.GetUser ts=0
+  1125<1124 enter ResourcePool.Acquire ts=0
+  1126<1124 exit ResourcePool.Acquire ts=0 dur=0 ret=RV(bool: true)
+  1127<1124 enter CircuitBreaker.IsOpen ts=0
+  1128<1127 enter ResourcePool.Acquire ts=0
+  1129<1127 exit ResourcePool.Acquire ts=0 dur=0 ret=RV(bool: true)
+  1130<1124 exit CircuitBreaker.IsOpen ts=0 dur=0 ret=RV(bool: false)
+  1131<1124 enter Cache.Read ts=0
+  1132<1124 exit Cache.Read ts=1e-07 dur=1e-07 ret=RV(bool: true)
+  1133<1121 exit UserServiceV3.GetUser ts=1e-07 dur=1e-07 ret=RV(bool: true)
+  1134<1121 enter RateLimiter.Allow ts=1e-07
+  1135<1134 enter ResourcePool.Acquire ts=1e-07
+  1136<1134 exit ResourcePool.Acquire ts=1e-07 dur=0 ret=RV(bool: true)
+  1137<1121 exit RateLimiter.Allow ts=1e-07 dur=0 ret=RV(bool: true)
+  1138<1121 enter MatchingServiceV3.FindOptimalMatch ts=1e-07
+  1139<1138 enter ResourcePool.Acquire ts=1e-07
+  1140<1138 exit ResourcePool.Acquire ts=1e-07 dur=0 ret=RV(bool: true)
+  1141<1138 enter LocationServiceV3.FindNearbyDrivers ts=1e-07
+  1142<1141 enter ResourcePool.Acquire ts=1e-07
+  1143<1141 exit ResourcePool.Acquire ts=1e-07 dur=0 ret=RV(bool: true)
+  1144<1141 enter GeoCache.RadiusSearch ts=1e-07
+  1145<1144 enter ResourcePool.Acquire ts=1e-07
+  1146<1144 exit ResourcePool.Acquire ts=1e-07 dur=0 ret=RV(bool: true)
+  1147<1144 enter .delay ts=1e-07 args=RV(float: 0.001)
+  1148<1144 exit .delay ts=0.0010001 dur=0.001 ret=RV(float: 0.001)
+  1149<1141 exit GeoCache.RadiusSearch ts=0.0010001 dur=0.001 ret=RV(bool: true)
+  1150<1138 exit LocationServiceV3.FindNearbyDrivers ts=0.0010001 dur=0.001 ret=RV(bool: true)
+  1151<1138 enter Cache.Read ts=0.0010001
+  1152<1138 exit Cache.Read ts=0.0010003 dur=1.9999999999989644e-07 ret=RV(bool: false)
+  1153<1138 enter Database.Read ts=0.0010003
+  1154<1153 enter ResourcePool.Acquire ts=0.0010003
+  1155<1153 exit ResourcePool.Acquire ts=0.0010003 dur=0 ret=RV(bool: true)
+  1156<1153 enter .delay ts=0.0010003 args=RV(float: 0.02)
+  1157<1153 exit .delay ts=0.0210003 dur=0.02 ret=RV(float: 0.02)
+  1158<1138 exit Database.Read ts=0.0210003 dur=0.02 ret=RV(bool: true)
+  1159<1138 enter Cache.Write ts=0.0210003
+  1160<1138 exit Cache.Write ts=0.02100042 dur=1.1999999999928734e-07 ret=RV(bool: true)
+  1161<1138 enter .delay ts=0.02100042 args=RV(float: 0.01)
+  1162<1138 exit .delay ts=0.03100042 dur=0.010000000000000002 ret=RV(float: 0.01)
+  1163<1138 enter PricingServiceV3.CalculateFare ts=0.03100042
+  1164<1163 enter ResourcePool.Acquire ts=0.03100042
+  1165<1163 exit ResourcePool.Acquire ts=0.03100042 dur=0 ret=RV(bool: true)
+  1166<1163 enter Cache.Read ts=0.03100042
+  1167<1163 exit Cache.Read ts=0.03100052 dur=9.999999999940612e-08 ret=RV(bool: true)
+  1168<1163 enter .delay ts=0.03100052 args=RV(float: 0.005)
+  1169<1163 exit .delay ts=0.03600052 dur=0.005000000000000001 ret=RV(float: 0.005)
+  1170<1138 exit PricingServiceV3.CalculateFare ts=0.03600052 dur=0.0050001 ret=RV(bool: true)
+  1171<1138 enter EventBus.Publish ts=0.03600052
+  1172<1171 enter ResourcePool.Acquire ts=0.03600052
+  1173<1171 exit ResourcePool.Acquire ts=0.03600052 dur=0 ret=RV(bool: true)
+  1174<1171 enter .delay ts=0.03600052 args=RV(float: 0.005)
+  1175<1171 exit .delay ts=0.04100052 dur=0.0049999999999999975 ret=RV(float: 0.005)
+  1176<1138 exit EventBus.Publish ts=0.04100052 dur=0.0049999999999999975 ret=RV(bool: true)
+  1177<1121 exit MatchingServiceV3.FindOptimalMatch ts=0.04100052 dur=0.041000419999999996 ret=RV(bool: true)
+  1178<1121 enter NotificationServiceV3.SendNotification ts=0.04100052
+  1179<1178 enter ResourcePool.Acquire ts=0.04100052
+  1180<1178 exit ResourcePool.Acquire ts=0.04100052 dur=0 ret=RV(bool: true)
+  1181<1178 enter PriorityQueue.Enqueue ts=0.04100052
+  1182<1181 enter ResourcePool.Acquire ts=0.04100052
+  1183<1181 exit ResourcePool.Acquire ts=0.04100052 dur=0 ret=RV(bool: true)
+  1184<1181 enter .delay ts=0.04100052 args=RV(float: 0.001)
+  1185<1181 exit .delay ts=0.04200052 dur=0.0010000000000000009 ret=RV(float: 0.001)
+  1186<1178 exit PriorityQueue.Enqueue ts=0.04200052 dur=0.0010000000000000009 ret=RV(bool: true)
+  1187<1121 exit NotificationServiceV3.SendNotification ts=0.04200052 dur=0.0010000000000000009 ret=RV(bool: true)
+  1188<1121 enter NotificationServiceV3.SendNotification ts=0.04200052
+  1189<1188 enter ResourcePool.Acquire ts=0.04200052
+  1190<1188 exit ResourcePool.Acquire ts=0.04200052 dur=0 ret=RV(bool: true)
+  1191<1188 enter PriorityQueue.Enqueue ts=0.04200052
+  1192<1191 enter ResourcePool.Acquire ts=0.04200052
+  1193<1191 exit ResourcePool.Acquire ts=0.04200052 dur=0 ret=RV(bool: true)
+  1194<1191 enter .delay ts=0.04200052 args=RV(float: 0.001)
+  1195<1191 exit .delay ts=0.04300052 dur=0.0010000000000000009 ret=RV(float: 0.001)
+  1196<1188 exit PriorityQueue.Enqueue ts=0.04300052 dur=0.0010000000000000009 ret=RV(bool: true)
+  1197<1121 exit NotificationServiceV3.SendNotification ts=0.04300052 dur=0.0010000000000000009 ret=RV(bool: true)
+  1198<0 exit APIGatewayV3.RequestRide ts=0.04300052 dur=0.04300052 ret=RV(enum HttpStatusCode { Ok, Conflict, NotFound, Unauthorized, BadRequest, TooManyRequests, InternalError, InternalServerError, ServiceUnavailable };: 0)
+call 17 ret=RV(enum HttpStatusCode { Ok, Conflict, NotFound, Unauthorized, BadRequest, TooManyRequests, InternalError, InternalServerError, ServiceUnavailable };: 0) t=0.04300052
+  1199<0 enter APIGatewayV3.RequestRide ts=0
+  1200<1199 enter ResourcePool.Acquire ts=0
+  1201<1199 exit ResourcePool.Acquire ts=0 dur=0 ret=RV(bool: true)
+  1202<1199 enter UserServiceV3.GetUser ts=0
+  1203<1202 enter ResourcePool.Acquire ts=0
+  1204<1202 exit ResourcePool.Acquire ts=0 dur=0 ret=RV(bool: true)
+  1205<1202 enter CircuitBreaker.IsOpen ts=0
+  1206<1205 enter ResourcePool.Acquire ts=0
+  1207<1205 exit ResourcePool.Acquire ts=0 dur=0 ret=RV(bool: true)
+  1208<1202 exit CircuitBreaker.IsOpen ts=0 dur=0 ret=RV(bool: false)
+  1209<1202 enter Cache.Read ts=0
+  1210<1202 exit Cache.Read ts=1e-07 dur=1e-07 ret=RV(bool: true)
+  1211<1199 exit UserServiceV3.GetUser ts=1e-07 dur=1e-07 ret=RV(bool: true)
+  1212<1199 enter RateLimiter.Allow ts=1e-07
+  1213<1212 enter ResourcePool.Acquire ts=1e-07
+  1214<1212 exit ResourcePool.Acquire ts=1e-07 dur=0 ret=RV(bool: true)
+  1215<1199 exit RateLimiter.Allow ts=1e-07 dur=0 ret=RV(bool: true)
+  1216<1199 enter MatchingServiceV3.FindOptimalMatch ts=1e-07
+  1217<1216 enter ResourcePool.Acquire ts=1e-07
+  1218<1216 exit ResourcePool.Acquire ts=1e-07 dur=0 ret=RV(bool: true)
+  1219<1216 enter LocationServiceV3.FindNearbyDrivers ts=1e-07
+  1220<1219 enter ResourcePool.Acquire ts=1e-07
+  1221<1219 exit ResourcePool.Acquire ts=1e-07 dur=0 ret=RV(bool: true)
+  1222<1219 enter GeoCache.RadiusSearch ts=1e-07
+  1223<1222 enter ResourcePool.Acquire ts=1e-07
+  1224<1222 exit ResourcePool.Acquire ts=1e-07 dur=0 ret=RV(bool: true)
+  1225<1222 enter .delay ts=1e-07 args=RV(float: 0.001)
+  1226<1222 exit .delay ts=0.0010001 dur=0.001 ret=RV(float: 0.001)
+  1227<1219 exit GeoCache.RadiusSearch ts=0.0010001 dur=0.001 ret=RV(bool: true)
+  1228<1216 exit LocationServiceV3.FindNearbyDrivers ts=0.0010001 dur=0.001 ret=RV(bool: true)
+  1229<1216 enter Cache.Read ts=0.0010001
+  1230<1216 exit Cache.Read ts=0.0010003 dur=1.9999999999989644e-07 ret=RV(bool: false)
+  1231<1216 enter Database.Read ts=0.0010003
+  1232<1231 enter ResourcePool.Acquire ts=0.0010003
+  1233<1231 exit ResourcePool.Acquire ts=0.0010003 dur=0 ret=RV(bool: true)
+  1234<1231 enter .delay ts=0.0010003 args=RV(float: 0.02)
+  1235<1231 exit .delay ts=0.0210003 dur=0.02 ret=RV(float: 0.02)
+  1236<1216 exit Database.Read ts=0.0210003 dur=0.02 ret=RV(bool: true)
+  1237<1216 enter Cache.Write ts=0.0210003
+  1238<1216 exit Cache.Write ts=0.02100042 dur=1.1999999999928734e-07 ret=RV(bool: true)
+  1239<1216 enter .delay ts=0.02100042 args=RV(float: 0.01)
+  1240<1216 exit .delay ts=0.03100042 dur=0.010000000000000002 ret=RV(float: 0.01)
+  1241<1216 enter PricingServiceV3.CalculateFare ts=0.03100042
+  1242<1241 enter ResourcePool.Acquire ts=0.03100042
+  1243<1241 exit ResourcePool.Acquire ts=0.03100042 dur=0 ret=RV(bool: true)
+  1244<1241 enter Cache.Read ts=0.03100042
+  1245<1241 exit Cache.Read ts=0.03100052 dur=9.999999999940612e-08 ret=RV(bool: true)
+  1246<1241 enter .delay ts=0.03100052 args=RV(float: 0.005)
+  1247<1241 exit .delay ts=0.03600052 dur=0.005000000000000001 ret=RV(float: 0.005)
+  1248<1216 exit PricingServiceV3.CalculateFare ts=0.03600052 dur=0.0050001 ret=RV(bool: true)
+  1249<1216 enter EventBus.Publish ts=0.03600052
+  1250<1249 enter ResourcePool.Acquire ts=0.03600052
+  1251<1249 exit ResourcePool.Acquire ts=0.03600052 dur=0 ret=RV(bool: true)
+  1252<1249 enter .delay ts=0.03600052 args=RV(float: 0.005)
+  1253<1249 exit .delay ts=0.04100052 dur=0.0049999999999999975 ret=RV(float: 0.005)
+  1254<1216 exit EventBus.Publish ts=0.04100052 dur=0.0049999999999999975 ret=RV(bool: true)
+  1255<1199 exit MatchingServiceV3.FindOptimalMatch ts=0.04100052 dur=0.041000419999999996 ret=RV(bool: true)
+  1256<1199 enter NotificationServiceV3.SendNotification ts=0.04100052
+  1257<1256 enter ResourcePool.Acquire ts=0.04100052
+  1258<1256 exit ResourcePool.Acquire ts=0.04100052 dur=0 ret=RV(bool: true)
+  1259<1256 enter PriorityQueue.Enqueue ts=0.04100052
+  1260<1259 enter ResourcePool.Acquire ts=0.04100052
+  1261<1259 exit ResourcePool.Acquire ts=0.04100052 dur=0 ret=RV(bool: true)
+  1262<1259 enter .delay ts=0.04100052 args=RV(float: 0.001)
+  1263<1259 exit .delay ts=0.04200052 dur=0.0010000000000000009 ret=RV(float: 0.001)
+  1264<1256 exit PriorityQueue.Enqueue ts=0.04200052 dur=0.0010000000000000009 ret=RV(bool: true)
+  1265<1199 exit NotificationServiceV3.SendNotification ts=0.04200052 dur=0.0010000000000000009 ret=RV(bool: true)
+  1266<1199 enter NotificationServiceV3.SendNotification ts=0.04200052
+  1267<1266 enter ResourcePool.Acquire ts=0.04200052
+  1268<1266 exit ResourcePool.Acquire ts=0.04200052 dur=0 ret=RV(bool: true)
+  1269<1266 enter PriorityQueue.Enqueue ts=0.04200052
+  1270<1269 enter ResourcePool.Acquire ts=0.04200052
+  1271<1269 exit ResourcePool.Acquire ts=0.04200052 dur=0 ret=RV(bool: true)
+  1272<1269 enter .delay ts=0.04200052 args=RV(float: 0.001)
+  1273<1269 exit .delay ts=0.04300052 dur=0.0010000000000000009 ret=RV(float: 0.001)
+  1274<1266 exit PriorityQueue.Enqueue ts=0.04300052 dur=0.0010000000000000009 ret=RV(bool: true)
+  1275<1199 exit NotificationServiceV3.SendNotification ts=0.04300052 dur=0.0010000000000000009 ret=RV(bool: true)
+  1276<0 exit APIGatewayV3.RequestRide ts=0.04300052 dur=0.04300052 ret=RV(enum HttpStatusCode { Ok, Conflict, NotFound, Unauthorized, BadRequest, TooManyRequests, InternalError, InternalServerError, ServiceUnavailable };: 0)
+call 18 ret=RV(enum HttpStatusCode { Ok, Conflict, NotFound, Unauthorized, BadRequest, TooManyRequests, InternalError, InternalServerError, ServiceUnavailable };: 0) t=0.0230003
+  1277<0 enter APIGatewayV3.RequestRide ts=0
+  1278<1277 enter ResourcePool.Acquire ts=0
+  1279<1277 exit ResourcePool.Acquire ts=0 dur=0 ret=RV(bool: true)
+  1280<1277 enter UserServiceV3.GetUser ts=0
+  1281<1280 enter ResourcePool.Acquire ts=0
+  1282<1280 exit ResourcePool.Acquire ts=0 dur=0 ret=RV(bool: true)
+  1283<1280 enter CircuitBreaker.IsOpen ts=0
+  1284<1283 enter ResourcePool.Acquire ts=0
+  1285<1283 exit ResourcePool.Acquire ts=0 dur=0 ret=RV(bool: true)
+  1286<1280 exit CircuitBreaker.IsOpen ts=0 dur=0 ret=RV(bool: false)
+  1287<1280 enter Cache.Read ts=0
+  1288<1280 exit Cache.Read ts=1e-07 dur=1e-07 ret=RV(bool: true)
+  1289<1277 exit UserServiceV3.GetUser ts=1e-07 dur=1e-07 ret=RV(bool: true)
+  1290<1277 enter RateLimiter.Allow ts=1e-07
+  1291<1290 enter ResourcePool.Acquire ts=1e-07
+  1292<1290 exit ResourcePool.Acquire ts=1e-07 dur=0 ret=RV(bool: true)
+  1293<1277 exit RateLimiter.Allow ts=1e-07 dur=0 ret=RV(bool: true)
+  1294<1277 enter MatchingServiceV3.FindOptimalMatch ts=1e-07
+  1295<1294 enter ResourcePool.Acquire ts=1e-07
+  1296<1294 exit ResourcePool.Acquire ts=1e-07 dur=0 ret=RV(bool: true)
+  1297<1294 enter LocationServiceV3.FindNearbyDrivers ts=1e-07
+  1298<1297 enter ResourcePool.Acquire ts=1e-07
+  1299<1297 exit ResourcePool.Acquire ts=1e-07 dur=0 ret=RV(bool: true)
+  1300<1297 enter GeoCache.RadiusSearch ts=1e-07
+  1301<1300 enter ResourcePool.Acquire ts=1e-07
+  1302<1300 exit ResourcePool.Acquire ts=1e-07 dur=0 ret=RV(bool: true)
+  1303<1300 enter .delay ts=1e-07 args=RV(float: 0.001)
+  1304<1300 exit .delay ts=0.0010001 dur=0.001 ret=RV(float: 0.001)
+  1305<1297 exit GeoCache.RadiusSearch ts=0.0010001 dur=0.001 ret=RV(bool: true)
+  1306<1294 exit LocationServiceV3.FindNearbyDrivers ts=0.0010001 dur=0.001 ret=RV(bool: true)
+  1307<1294 enter Cache.Read ts=0.0010001
+  1308<1294 exit Cache.Read ts=0.0010002000000000001 dur=1.0000000000005664e-07 ret=RV(bool: true)
+  1309<1294 enter .delay ts=0.0010002000000000001 args=RV(float: 0.01)
+  1310<1294 exit .delay ts=0.0110002 dur=0.01 ret=RV(float: 0.01)
+  1311<1294 enter PricingServiceV3.CalculateFare ts=0.0110002
+  1312<1311 enter ResourcePool.Acquire ts=0.0110002
+  1313<1311 exit ResourcePool.Acquire ts=0.0110002 dur=0 ret=RV(bool: true)
+  1314<1311 enter Cache.Read ts=0.0110002
+  1315<1311 exit Cache.Read ts=0.0110003 dur=9.999999999940612e-08 ret=RV(bool: true)
+  1316<1311 enter .delay ts=0.0110003 args=RV(float: 0.005)
+  1317<1311 exit .delay ts=0.0160003 dur=0.004999999999999999 ret=RV(float: 0.005)
+  1318<1294 exit PricingServiceV3.CalculateFare ts=0.0160003 dur=0.005000099999999999 ret=RV(bool: true)
+  1319<1294 enter EventBus.Publish ts=0.0160003
+  1320<1319 enter ResourcePool.Acquire ts=0.0160003
+  1321<1319 exit ResourcePool.Acquire ts=0.0160003 dur=0 ret=RV(bool: true)
+  1322<1319 enter .delay ts=0.0160003 args=RV(float: 0.005)
+  1323<1319 exit .delay ts=0.0210003 dur=0.005000000000000001 ret=RV(float: 0.005)
+  1324<1294 exit EventBus.Publish ts=0.0210003 dur=0.005000000000000001 ret=RV(bool: true)
+  1325<1277 exit MatchingServiceV3.FindOptimalMatch ts=0.0210003 dur=0.0210002 ret=RV(bool: true)
+  1326<1277 enter NotificationServiceV3.SendNotification ts=0.0210003
+  1327<1326 enter ResourcePool.Acquire ts=0.0210003
+  1328<1326 exit ResourcePool.Acquire ts=0.0210003 dur=0 ret=RV(bool: true)
+  1329<1326 enter PriorityQueue.Enqueue ts=0.0210003
+  1330<1329 enter ResourcePool.Acquire ts=0.0210003
+  1331<1329 exit ResourcePool.Acquire ts=0.0210003 dur=0 ret=RV(bool: true)
+  1332<1329 enter .delay ts=0.0210003 args=RV(float: 0.001)
+  1333<1329 exit .delay ts=0.0220003 dur=0.0010000000000000009 ret=RV(float: 0.001)
+  1334<1326 exit PriorityQueue.Enqueue ts=0.0220003 dur=0.0010000000000000009 ret=RV(bool: true)
+  1335<1277 exit NotificationServiceV3.SendNotification ts=0.0220003 dur=0.0010000000000000009 ret=RV(bool: true)
+  1336<1277 enter NotificationServiceV3.SendNotification ts=0.0220003
+  1337<1336 enter ResourcePool.Acquire ts=0.0220003
+  1338<1336 exit ResourcePool.Acquire ts=0.0220003 dur=0 ret=RV(bool: true)
+  1339<1336 enter PriorityQueue.Enqueue ts=0.0220003
+  1340<1339 enter ResourcePool.Acquire ts=0.0220003
+  1341<1339 exit ResourcePool.Acquire ts=0.0220003 dur=0 ret=RV(bool: true)
+  1342<1339 enter .delay ts=0.0220003 args=RV(float: 0.001)
+  1343<1339 exit .delay ts=0.0230003 dur=0.0010000000000000009 ret=RV(float: 0.001)
+  1344<1336 exit PriorityQueue.Enqueue ts=0.0230003 dur=0.0010000000000000009 ret=RV(bool: true)
+  1345<1277 exit NotificationServiceV3.SendNotification ts=0.0230003 dur=0.0010000000000000009 ret=RV(bool: true)
+  1346<0 exit APIGatewayV3.RequestRide ts=0.0230003 dur=0.0230003 ret=RV(enum HttpStatusCode { Ok, Conflict, NotFound, Unauthorized, BadRequest, TooManyRequests, InternalError, InternalServerError, ServiceUnavailable };: 0)
+call 19 ret=RV(enum HttpStatusCode { Ok, Conflict, NotFound, Unauthorized, BadRequest, TooManyRequests, InternalError, InternalServerError, ServiceUnavailable };: 0) t=0.043001
+  1347<0 enter APIGatewayV3.RequestRide ts=0
+  1348<1347 enter ResourcePool.Acquire ts=0
+  1349<1347 exit ResourcePool.Acquire ts=0 dur=0 ret=RV(bool: true)
+  1350<1347 enter UserServiceV3.GetUser ts=0
+  1351<1350 enter ResourcePool.Acquire ts=0
+  1352<1350 exit ResourcePool.Acquire ts=0 dur=0 ret=RV(bool: true)
+  1353<1350 enter CircuitBreaker.IsOpen ts=0
+  1354<1353 enter ResourcePool.Acquire ts=0
+  1355<1353 exit ResourcePool.Acquire ts=0 dur=0 ret=RV(bool: true)
+  1356<1350 exit CircuitBreaker.IsOpen ts=0 dur=0 ret=RV(bool: false)
+  1357<1350 enter Cache.Read ts=0
+  1358<1350 exit Cache.Read ts=1e-07 dur=1e-07 ret=RV(bool: true)
+  1359<1347 exit UserServiceV3.GetUser ts=1e-07 dur=1e-07 ret=RV(bool: true)
+  1360<1347 enter RateLimiter.Allow ts=1e-07
+  1361<1360 enter ResourcePool.Acquire ts=1e-07
+  1362<1360 exit ResourcePool.Acquire ts=1e-07 dur=0 ret=RV(bool: true)
+  1363<1347 exit RateLimiter.Allow ts=1e-07 dur=0 ret=RV(bool: true)
+  1364<1347 enter MatchingServiceV3.FindOptimalMatch ts=1e-07
+  1365<1364 enter ResourcePool.Acquire ts=1e-07
+  1366<1364 exit ResourcePool.Acquire ts=1e-07 dur=0 ret=RV(bool: true)
+  1367<1364 enter LocationServiceV3.FindNearbyDrivers ts=1e-07
+  1368<1367 enter ResourcePool.Acquire ts=1e-07
+  1369<1367 exit ResourcePool.Acquire ts=1e-07 dur=0 ret=RV(bool: true)
+  1370<1367 enter GeoCache.RadiusSearch ts=1e-07
+  1371<1370 enter ResourcePool.Acquire ts=1e-07
+  1372<1370 exit ResourcePool.Acquire ts=1e-07 dur=0 ret=RV(bool: true)
+  1373<1370 enter .delay ts=1e-07 args=RV(float: 0.001)
+  1374<1370 exit .delay ts=0.0010001 dur=0.001 ret=RV(float: 0.001)
+  1375<1367 exit GeoCache.RadiusSearch ts=0.0010001 dur=0.001 ret=RV(bool: true)
+  1376<1364 exit LocationServiceV3.FindNearbyDrivers ts=0.0010001 dur=0.001 ret=RV(bool: true)
+  1377<1364 enter Cache.Read ts=0.0010001
+  1378<1364 exit Cache.Read ts=0.0010003 dur=1.9999999999989644e-07 ret=RV(bool: false)
+  1379<1364 enter Database.Read ts=0.0010003
+  1380<1379 enter ResourcePool.Acquire ts=0.0010003
+  1381<1379 exit ResourcePool.Acquire ts=0.0010003 dur=0 ret=RV(bool: true)
+  1382<1379 enter .delay ts=0.0010003 args=RV(float: 0.02)
+  1383<1379 exit .delay ts=0.0210003 dur=0.02 ret=RV(float: 0.02)
+  1384<1364 exit Database.Read ts=0.0210003 dur=0.02 ret=RV(bool: true)
+  1385<1364 enter Cache.Write ts=0.0210003
+  1386<1364 exit Cache.Write ts=0.0210009 dur=5.999999999999062e-07 ret=RV(bool: true)
+  1387<1364 enter .delay ts=0.0210009 args=RV(float: 0.01)
+  1388<1364 exit .delay ts=0.031000899999999998 dur=0.009999999999999998 ret=RV(float: 0.01)
+  1389<1364 enter PricingServiceV3.CalculateFare ts=0.031000899999999998
+  1390<1389 enter ResourcePool.Acquire ts=0.031000899999999998
+  1391<1389 exit ResourcePool.Acquire ts=0.031000899999999998 dur=0 ret=RV(bool: true)
+  1392<1389 enter Cache.Read ts=0.031000899999999998
+  1393<1389 exit Cache.Read ts=0.031000999999999997 dur=9.999999999940612e-08 ret=RV(bool: true)
+  1394<1389 enter .delay ts=0.031000999999999997 args=RV(float: 0.005)
+  1395<1389 exit .delay ts=0.036001 dur=0.005000000000000001 ret=RV(float: 0.005)
+  1396<1364 exit PricingServiceV3.CalculateFare ts=0.036001 dur=0.0050001 ret=RV(bool: true)
+  1397<1364 enter EventBus.Publish ts=0.036001
+  1398<1397 enter ResourcePool.Acquire ts=0.036001
+  1399<1397 exit ResourcePool.Acquire ts=0.036001 dur=0 ret=RV(bool: true)
+  1400<1397 enter .delay ts=0.036001 args=RV(float: 0.005)
+  1401<1397 exit .delay ts=0.041000999999999996 dur=0.0049999999999999975 ret=RV(float: 0.005)
+  1402<1364 exit EventBus.Publish ts=0.041000999999999996 dur=0.0049999999999999975 ret=RV(bool: true)
+  1403<1347 exit MatchingServiceV3.FindOptimalMatch ts=0.041000999999999996 dur=0.04100089999999999 ret=RV(bool: true)
+  1404<1347 enter NotificationServiceV3.SendNotification ts=0.041000999999999996
+  1405<1404 enter ResourcePool.Acquire ts=0.041000999999999996
+  1406<1404 exit ResourcePool.Acquire ts=0.041000999999999996 dur=0 ret=RV(bool: true)
+  1407<1404 enter PriorityQueue.Enqueue ts=0.041000999999999996
+  1408<1407 enter ResourcePool.Acquire ts=0.041000999999999996
+  1409<1407 exit ResourcePool.Acquire ts=0.041000999999999996 dur=0 ret=RV(bool: true)
+  1410<1407 enter .delay ts=0.041000999999999996 args=RV(float: 0.001)
+  1411<1407 exit .delay ts=0.042001 dur=0.0010000000000000009 ret=RV(float: 0.001)
+  1412<1404 exit PriorityQueue.Enqueue ts=0.042001 dur=0.0010000000000000009 ret=RV(bool: true)
+  1413<1347 exit NotificationServiceV3.SendNotification ts=0.042001 dur=0.0010000000000000009 ret=RV(bool: true)
+  1414<1347 enter NotificationServiceV3.SendNotification ts=0.042001
+  1415<1414 enter ResourcePool.Acquire ts=0.042001
+  1416<1414 exit ResourcePool.Acquire ts=0.042001 dur=0 ret=RV(bool: true)
+  1417<1414 enter PriorityQueue.Enqueue ts=0.042001
+  1418<1417 enter ResourcePool.Acquire ts=0.042001
+  1419<1417 exit ResourcePool.Acquire ts=0.042001 dur=0 ret=RV(bool: true)
+  1420<1417 enter .delay ts=0.042001 args=RV(float: 0.001)
+  1421<1417 exit .delay ts=0.043001 dur=0.0010000000000000009 ret=RV(float: 0.001)
+  1422<1414 exit PriorityQueue.Enqueue ts=0.043001 dur=0.0010000000000000009 ret=RV(bool: true)
+  1423<1347 exit NotificationServiceV3.SendNotification ts=0.043001 dur=0.0010000000000000009 ret=RV(bool: true)
+  1424<0 exit APIGatewayV3.RequestRide ts=0.043001 dur=0.043001 ret=RV(enum HttpStatusCode { Ok, Conflict, NotFound, Unauthorized, BadRequest, TooManyRequests, InternalError, InternalServerError, ServiceUnavailable };: 0)
+
+generator drivers arch.gateway.UpdateDriverLocation
+call 0 ret=RV(enum HttpStatusCode { Ok, Conflict, NotFound, Unauthorized, BadRequest, TooManyRequests, InternalError, InternalServerError, ServiceUnavailable };: 0) t=0.007
+  1<0 enter APIGatewayV3.UpdateDriverLocation ts=0
+  2<1 enter ResourcePool.Acquire ts=0
+  3<1 exit ResourcePool.Acquire ts=0 dur=0 ret=RV(bool: true)
+  4<1 enter LocationServiceV3.UpdateLocation ts=0
+  5<4 enter ResourcePool.Acquire ts=0
+  6<4 exit ResourcePool.Acquire ts=0 dur=0 ret=RV(bool: true)
+  7<4 enter GeoCache.SetLocation ts=0
+  8<7 enter ResourcePool.Acquire ts=0
+  9<7 exit ResourcePool.Acquire ts=0 dur=0 ret=RV(bool: true)
+  10<7 enter .delay ts=0 args=RV(float: 0.002)
+  11<7 exit .delay ts=0.002 dur=0.002 ret=RV(float: 0.002)
+  12<4 exit GeoCache.SetLocation ts=0.002 dur=0.002 ret=RV(bool: true)
+  13<4 enter EventBus.Publish ts=0.002
+  14<13 enter ResourcePool.Acquire ts=0.002
+  15<13 exit ResourcePool.Acquire ts=0.002 dur=0 ret=RV(bool: true)
+  16<13 enter .delay ts=0.002 args=RV(float: 0.005)
+  17<13 exit .delay ts=0.007 dur=0.005 ret=RV(float: 0.005)
+  18<4 exit EventBus.Publish ts=0.007 dur=0.005 ret=RV(bool: true)
+  19<1 exit LocationServiceV3.UpdateLocation ts=0.007 dur=0.007 ret=RV(bool: true)
+  20<0 exit APIGatewayV3.UpdateDriverLocation ts=0.007 dur=0.007 ret=RV(enum HttpStatusCode { Ok, Conflict, NotFound, Unauthorized, BadRequest, TooManyRequests, InternalError, InternalServerError, ServiceUnavailable };: 0)
+call 1 ret=RV(enum HttpStatusCode { Ok, Conflict, NotFound, Unauthorized, BadRequest, TooManyRequests, InternalError, InternalServerError, ServiceUnavailable };: 0) t=0.007
+  21<0 enter APIGatewayV3.UpdateDriverLocation ts=0
+  22<21 enter ResourcePool.Acquire ts=0
+  23<21 exit ResourcePool.Acquire ts=0 dur=0 ret=RV(bool: true)
+  24<21 enter LocationServiceV3.UpdateLocation ts=0
+  25<24 enter ResourcePool.Acquire ts=0
+  26<24 exit ResourcePool.Acquire ts=0 dur=0 ret=RV(bool: true)
+  27<24 enter GeoCache.SetLocation ts=0
+  28<27 enter ResourcePool.Acquire ts=0
+  29<27 exit ResourcePool.Acquire ts=0 dur=0 ret=RV(bool: true)
+  30<27 enter .delay ts=0 args=RV(float: 0.002)
+  31<27 exit .delay ts=0.002 dur=0.002 ret=RV(float: 0.002)
+  32<24 exit GeoCache.SetLocation ts=0.002 dur=0.002 ret=RV(bool: true)
+  33<24 enter EventBus.Publish ts=0.002
+  34<33 enter ResourcePool.Acquire ts=0.002
+  35<33 exit ResourcePool.Acquire ts=0.002 dur=0 ret=RV(bool: true)
+  36<33 enter .delay ts=0.002 args=RV(float: 0.005)
+  37<33 exit .delay ts=0.007 dur=0.005 ret=RV(float: 0.005)
+  38<24 exit EventBus.Publish ts=0.007 dur=0.005 ret=RV(bool: true)
+  39<21 exit LocationServiceV3.UpdateLocation ts=0.007 dur=0.007 ret=RV(bool: true)
+  40<0 exit APIGatewayV3.UpdateDriverLocation ts=0.007 dur=0.007 ret=RV(enum HttpStatusCode { Ok, Conflict, NotFound, Unauthorized, BadRequest, TooManyRequests, InternalError, InternalServerError, ServiceUnavailable };: 0)
+call 2 ret=RV(enum HttpStatusCode { Ok, Conflict, NotFound, Unauthorized, BadRequest, TooManyRequests, InternalError, InternalServerError, ServiceUnavailable };: 0) t=0.007
+  41<0 enter APIGatewayV3.UpdateDriverLocation ts=0
+  42<41 enter ResourcePool.Acquire ts=0
+  43<41 exit ResourcePool.Acquire ts=0 dur=0 ret=RV(bool: true)
+  44<41 enter LocationServiceV3.UpdateLocation ts=0
+  45<44 enter ResourcePool.Acquire ts=0
+  46<44 exit ResourcePool.Acquire ts=0 dur=0 ret=RV(bool: true)
+  47<44 enter GeoCache.SetLocation ts=0
+  48<47 enter ResourcePool.Acquire ts=0
+  49<47 exit ResourcePool.Acquire ts=0 dur=0 ret=RV(bool: true)
+  50<47 enter .delay ts=0 args=RV(float: 0.002)
+  51<47 exit .delay ts=0.002 dur=0.002 ret=RV(float: 0.002)
+  52<44 exit GeoCache.SetLocation ts=0.002 dur=0.002 ret=RV(bool: true)
+  53<44 enter EventBus.Publish ts=0.002
+  54<53 enter ResourcePool.Acquire ts=0.002
+  55<53 exit ResourcePool.Acquire ts=0.002 dur=0 ret=RV(bool: true)
+  56<53 enter .delay ts=0.002 args=RV(float: 0.005)
+  57<53 exit .delay ts=0.007 dur=0.005 ret=RV(float: 0.005)
+  58<44 exit EventBus.Publish ts=0.007 dur=0.005 ret=RV(bool: true)
+  59<41 exit LocationServiceV3.UpdateLocation ts=0.007 dur=0.007 ret=RV(bool: true)
+  60<0 exit APIGatewayV3.UpdateDriverLocation ts=0.007 dur=0.007 ret=RV(enum HttpStatusCode { Ok, Conflict, NotFound, Unauthorized, BadRequest, TooManyRequests, InternalError, InternalServerError, ServiceUnavailable };: 0)
+call 3 ret=RV(enum HttpStatusCode { Ok, Conflict, NotFound, Unauthorized, BadRequest, TooManyRequests, InternalError, InternalServerError, ServiceUnavailable };: 0) t=0.007
+  61<0 enter APIGatewayV3.UpdateDriverLocation ts=0
+  62<61 enter ResourcePool.Acquire ts=0
+  63<61 exit ResourcePool.Acquire ts=0 dur=0 ret=RV(bool: true)
+  64<61 enter LocationServiceV3.UpdateLocation ts=0
+  65<64 enter ResourcePool.Acquire ts=0
+  66<64 exit ResourcePool.Acquire ts=0 dur=0 ret=RV(bool: true)
+  67<64 enter GeoCache.SetLocation ts=0
+  68<67 enter ResourcePool.Acquire ts=0
+  69<67 exit ResourcePool.Acquire ts=0 dur=0 ret=RV(bool: true)
+  70<67 enter .delay ts=0 args=RV(float: 0.002)
+  71<67 exit .delay ts=0.002 dur=0.002 ret=RV(float: 0.002)
+  72<64 exit GeoCache.SetLocation ts=0.002 dur=0.002 ret=RV(bool: true)
+  73<64 enter EventBus.Publish ts=0.002
+  74<73 enter ResourcePool.Acquire ts=0.002
+  75<73 exit ResourcePool.Acquire ts=0.002 dur=0 ret=RV(bool: true)
+  76<73 enter .delay ts=0.002 args=RV(float: 0.005)
+  77<73 exit .delay ts=0.007 dur=0.005 ret=RV(float: 0.005)
+  78<64 exit EventBus.Publish ts=0.007 dur=0.005 ret=RV(bool: true)
+  79<61 exit LocationServiceV3.UpdateLocation ts=0.007 dur=0.007 ret=RV(bool: true)
+  80<0 exit APIGatewayV3.UpdateDriverLocation ts=0.007 dur=0.007 ret=RV(enum HttpStatusCode { Ok, Conflict, NotFound, Unauthorized, BadRequest, TooManyRequests, InternalError, InternalServerError, ServiceUnavailable };: 0)
+call 4 ret=RV(enum HttpStatusCode { Ok, Conflict, NotFound, Unauthorized, BadRequest, TooManyRequests, InternalError, InternalServerError, ServiceUnavailable };: 0) t=0.007
+  81<0 enter APIGatewayV3.UpdateDriverLocation ts=0
+  82<81 enter ResourcePool.Acquire ts=0
+  83<81 exit ResourcePool.Acquire ts=0 dur=0 ret=RV(bool: true)
+  84<81 enter LocationServiceV3.UpdateLocation ts=0
+  85<84 enter ResourcePool.Acquire ts=0
+  86<84 exit ResourcePool.Acquire ts=0 dur=0 ret=RV(bool: true)
+  87<84 enter GeoCache.SetLocation ts=0
+  88<87 enter ResourcePool.Acquire ts=0
+  89<87 exit ResourcePool.Acquire ts=0 dur=0 ret=RV(bool: true)
+  90<87 enter .delay ts=0 args=RV(float: 0.002)
+  91<87 exit .delay ts=0.002 dur=0.002 ret=RV(float: 0.002)
+  92<84 exit GeoCache.SetLocation ts=0.002 dur=0.002 ret=RV(bool: true)
+  93<84 enter EventBus.Publish ts=0.002
+  94<93 enter ResourcePool.Acquire ts=0.002
+  95<93 exit ResourcePool.Acquire ts=0.002 dur=0 ret=RV(bool: true)
+  96<93 enter .delay ts=0.002 args=RV(float: 0.005)
+  97<93 exit .delay ts=0.007 dur=0.005 ret=RV(float: 0.005)
+  98<84 exit EventBus.Publish ts=0.007 dur=0.005 ret=RV(bool: true)
+  99<81 exit LocationServiceV3.UpdateLocation ts=0.007 dur=0.007 ret=RV(bool: true)
+  100<0 exit APIGatewayV3.UpdateDriverLocation ts=0.007 dur=0.007 ret=RV(enum HttpStatusCode { Ok, Conflict, NotFound, Unauthorized, BadRequest, TooManyRequests, InternalError, InternalServerError, ServiceUnavailable };: 0)
+call 5 ret=RV(enum HttpStatusCode { Ok, Conflict, NotFound, Unauthorized, BadRequest, TooManyRequests, InternalError, InternalServerError, ServiceUnavailable };: 0) t=0.007
+  101<0 enter APIGatewayV3.UpdateDriverLocation ts=0
+  102<101 enter ResourcePool.Acquire ts=0
+  103<101 exit ResourcePool.Acquire ts=0 dur=0 ret=RV(bool: true)
+  104<101 enter LocationServiceV3.UpdateLocation ts=0
+  105<104 enter ResourcePool.Acquire ts=0
+  106<104 exit ResourcePool.Acquire ts=0 dur=0 ret=RV(bool: true)
+  107<104 enter GeoCache.SetLocation ts=0
+  108<107 enter ResourcePool.Acquire ts=0
+  109<107 exit ResourcePool.Acquire ts=0 dur=0 ret=RV(bool: true)
+  110<107 enter .delay ts=0 args=RV(float: 0.002)
+  111<107 exit .delay ts=0.002 dur=0.002 ret=RV(float: 0.002)
+  112<104 exit GeoCache.SetLocation ts=0.002 dur=0.002 ret=RV(bool: true)
+  113<104 enter EventBus.Publish ts=0.002
+  114<113 enter ResourcePool.Acquire ts=0.002
+  115<113 exit ResourcePool.Acquire ts=0.002 dur=0 ret=RV(bool: true)
+  116<113 enter .delay ts=0.002 args=RV(float: 0.005)
+  117<113 exit .delay ts=0.007 dur=0.005 ret=RV(float: 0.005)
+  118<104 exit EventBus.Publish ts=0.007 dur=0.005 ret=RV(bool: true)
+  119<101 exit LocationServiceV3.UpdateLocation ts=0.007 dur=0.007 ret=RV(bool: true)
+  120<0 exit APIGatewayV3.UpdateDriverLocation ts=0.007 dur=0.007 ret=RV(enum HttpStatusCode { Ok, Conflict, NotFound, Unauthorized, BadRequest, TooManyRequests, InternalError, InternalServerError, ServiceUnavailable };: 0)
+call 6 ret=RV(enum HttpStatusCode { Ok, Conflict, NotFound, Unauthorized, BadRequest, TooManyRequests, InternalError, InternalServerError, ServiceUnavailable };: 0) t=0.007
+  121<0 enter APIGatewayV3.UpdateDriverLocation ts=0
+  122<121 enter ResourcePool.Acquire ts=0
+  123<121 exit ResourcePool.Acquire ts=0 dur=0 ret=RV(bool: true)
+  124<121 enter LocationServiceV3.UpdateLocation ts=0
+  125<124 enter ResourcePool.Acquire ts=0
+  126<124 exit ResourcePool.Acquire ts=0 dur=0 ret=RV(bool: true)
+  127<124 enter GeoCache.SetLocation ts=0
+  128<127 enter ResourcePool.Acquire ts=0
+  129<127 exit ResourcePool.Acquire ts=0 dur=0 ret=RV(bool: true)
+  130<127 enter .delay ts=0 args=RV(float: 0.002)
+  131<127 exit .delay ts=0.002 dur=0.002 ret=RV(float: 0.002)
+  132<124 exit GeoCache.SetLocation ts=0.002 dur=0.002 ret=RV(bool: true)
+  133<124 enter EventBus.Publish ts=0.002
+  134<133 enter ResourcePool.Acquire ts=0.002
+  135<133 exit ResourcePool.Acquire ts=0.002 dur=0 ret=RV(bool: true)
+  136<133 enter .delay ts=0.002 args=RV(float: 0.005)
+  137<133 exit .delay ts=0.007 dur=0.005 ret=RV(float: 0.005)
+  138<124 exit EventBus.Publish ts=0.007 dur=0.005 ret=RV(bool: true)
+  139<121 exit LocationServiceV3.UpdateLocation ts=0.007 dur=0.007 ret=RV(bool: true)
+  140<0 exit APIGatewayV3.UpdateDriverLocation ts=0.007 dur=0.007 ret=RV(enum HttpStatusCode { Ok, Conflict, NotFound, Unauthorized, BadRequest, TooManyRequests, InternalError, InternalServerError, ServiceUnavailable };: 0)
+call 7 ret=RV(enum HttpStatusCode { Ok, Conflict, NotFound, Unauthorized, BadRequest, TooManyRequests, InternalError, InternalServerError, ServiceUnavailable };: 0) t=0.007
+  141<0 enter APIGatewayV3.UpdateDriverLocation ts=0
+  142<141 enter ResourcePool.Acquire ts=0
+  143<141 exit ResourcePool.Acquire ts=0 dur=0 ret=RV(bool: true)
+  144<141 enter LocationServiceV3.UpdateLocation ts=0
+  145<144 enter ResourcePool.Acquire ts=0
+  146<144 exit ResourcePool.Acquire ts=0 dur=0 ret=RV(bool: true)
+  147<144 enter GeoCache.SetLocation ts=0
+  148<147 enter ResourcePool.Acquire ts=0
+  149<147 exit ResourcePool.Acquire ts=0 dur=0 ret=RV(bool: true)
+  150<147 enter .delay ts=0 args=RV(float: 0.002)
+  151<147 exit .delay ts=0.002 dur=0.002 ret=RV(float: 0.002)
+  152<144 exit GeoCache.SetLocation ts=0.002 dur=0.002 ret=RV(bool: true)
+  153<144 enter EventBus.Publish ts=0.002
+  154<153 enter ResourcePool.Acquire ts=0.002
+  155<153 exit ResourcePool.Acquire ts=0.002 dur=0 ret=RV(bool: true)
+  156<153 enter .delay ts=0.002 args=RV(float: 0.005)
+  157<153 exit .delay ts=0.007 dur=0.005 ret=RV(float: 0.005)
+  158<144 exit EventBus.Publish ts=0.007 dur=0.005 ret=RV(bool: true)
+  159<141 exit LocationServiceV3.UpdateLocation ts=0.007 dur=0.007 ret=RV(bool: true)
+  160<0 exit APIGatewayV3.UpdateDriverLocation ts=0.007 dur=0.007 ret=RV(enum HttpStatusCode { Ok, Conflict, NotFound, Unauthorized, BadRequest, TooManyRequests, InternalError, InternalServerError, ServiceUnavailable };: 0)
+call 8 ret=RV(enum HttpStatusCode { Ok, Conflict, NotFound, Unauthorized, BadRequest, TooManyRequests, InternalError, InternalServerError, ServiceUnavailable };: 0) t=0.007
+  161<0 enter APIGatewayV3.UpdateDriverLocation ts=0
+  162<161 enter ResourcePool.Acquire ts=0
+  163<161 exit ResourcePool.Acquire ts=0 dur=0 ret=RV(bool: true)
+  164<161 enter LocationServiceV3.UpdateLocation ts=0
+  165<164 enter ResourcePool.Acquire ts=0
+  166<164 exit ResourcePool.Acquire ts=0 dur=0 ret=RV(bool: true)
+  167<164 enter GeoCache.SetLocation ts=0
+  168<167 enter ResourcePool.Acquire ts=0
+  169<167 exit ResourcePool.Acquire ts=0 dur=0 ret=RV(bool: true)
+  170<167 enter .delay ts=0 args=RV(float: 0.002)
+  171<167 exit .delay ts=0.002 dur=0.002 ret=RV(float: 0.002)
+  172<164 exit GeoCache.SetLocation ts=0.002 dur=0.002 ret=RV(bool: true)
+  173<164 enter EventBus.Publish ts=0.002
+  174<173 enter ResourcePool.Acquire ts=0.002
+  175<173 exit ResourcePool.Acquire ts=0.002 dur=0 ret=RV(bool: true)
+  176<173 enter .delay ts=0.002 args=RV(float: 0.005)
+  177<173 exit .delay ts=0.007 dur=0.005 ret=RV(float: 0.005)
+  178<164 exit EventBus.Publish ts=0.007 dur=0.005 ret=RV(bool: true)
+  179<161 exit LocationServiceV3.UpdateLocation ts=0.007 dur=0.007 ret=RV(bool: true)
+  180<0 exit APIGatewayV3.UpdateDriverLocation ts=0.007 dur=0.007 ret=RV(enum HttpStatusCode { Ok, Conflict, NotFound, Unauthorized, BadRequest, TooManyRequests, InternalError, InternalServerError, ServiceUnavailable };: 0)
+call 9 ret=RV(enum HttpStatusCode { Ok, Conflict, NotFound, Unauthorized, BadRequest, TooManyRequests, InternalError, InternalServerError, ServiceUnavailable };: 0) t=0.007
+  181<0 enter APIGatewayV3.UpdateDriverLocation ts=0
+  182<181 enter ResourcePool.Acquire ts=0
+  183<181 exit ResourcePool.Acquire ts=0 dur=0 ret=RV(bool: true)
+  184<181 enter LocationServiceV3.UpdateLocation ts=0
+  185<184 enter ResourcePool.Acquire ts=0
+  186<184 exit ResourcePool.Acquire ts=0 dur=0 ret=RV(bool: true)
+  187<184 enter GeoCache.SetLocation ts=0
+  188<187 enter ResourcePool.Acquire ts=0
+  189<187 exit ResourcePool.Acquire ts=0 dur=0 ret=RV(bool: true)
+  190<187 enter .delay ts=0 args=RV(float: 0.002)
+  191<187 exit .delay ts=0.002 dur=0.002 ret=RV(float: 0.002)
+  192<184 exit GeoCache.SetLocation ts=0.002 dur=0.002 ret=RV(bool: true)
+  193<184 enter EventBus.Publish ts=0.002
+  194<193 enter ResourcePool.Acquire ts=0.002
+  195<193 exit ResourcePool.Acquire ts=0.002 dur=0 ret=RV(bool: true)
+  196<193 enter .delay ts=0.002 args=RV(float: 0.005)
+  197<193 exit .delay ts=0.007 dur=0.005 ret=RV(float: 0.005)
+  198<184 exit EventBus.Publish ts=0.007 dur=0.005 ret=RV(bool: true)
+  199<181 exit LocationServiceV3.UpdateLocation ts=0.007 dur=0.007 ret=RV(bool: true)
+  200<0 exit APIGatewayV3.UpdateDriverLocation ts=0.007 dur=0.007 ret=RV(enum HttpStatusCode { Ok, Conflict, NotFound, Unauthorized, BadRequest, TooManyRequests, InternalError, InternalServerError, ServiceUnavailable };: 0)
+call 10 ret=RV(enum HttpStatusCode { Ok, Conflict, NotFound, Unauthorized, BadRequest, TooManyRequests, InternalError, InternalServerError, ServiceUnavailable };: 0) t=0.007
+  201<0 enter APIGatewayV3.UpdateDriverLocation ts=0
+  202<201 enter ResourcePool.Acquire ts=0
+  203<201 exit ResourcePool.Acquire ts=0 dur=0 ret=RV(bool: true)
+  204<201 enter LocationServiceV3.UpdateLocation ts=0
+  205<204 enter ResourcePool.Acquire ts=0
+  206<204 exit ResourcePool.Acquire ts=0 dur=0 ret=RV(bool: true)
+  207<204 enter GeoCache.SetLocation ts=0
+  208<207 enter ResourcePool.Acquire ts=0
+  209<207 exit ResourcePool.Acquire ts=0 dur=0 ret=RV(bool: true)
+  210<207 enter .delay ts=0 args=RV(float: 0.002)
+  211<207 exit .delay ts=0.002 dur=0.002 ret=RV(float: 0.002)
+  212<204 exit GeoCache.SetLocation ts=0.002 dur=0.002 ret=RV(bool: true)
+  213<204 enter EventBus.Publish ts=0.002
+  214<213 enter ResourcePool.Acquire ts=0.002
+  215<213 exit ResourcePool.Acquire ts=0.002 dur=0 ret=RV(bool: true)
+  216<213 enter .delay ts=0.002 args=RV(float: 0.005)
+  217<213 exit .delay ts=0.007 dur=0.005 ret=RV(float: 0.005)
+  218<204 exit EventBus.Publish ts=0.007 dur=0.005 ret=RV(bool: true)
+  219<201 exit LocationServiceV3.UpdateLocation ts=0.007 dur=0.007 ret=RV(bool: true)
+  220<0 exit APIGatewayV3.UpdateDriverLocation ts=0.007 dur=0.007 ret=RV(enum HttpStatusCode { Ok, Conflict, NotFound, Unauthorized, BadRequest, TooManyRequests, InternalError, InternalServerError, ServiceUnavailable };: 0)
+call 11 ret=RV(enum HttpStatusCode { Ok, Conflict, NotFound, Unauthorized, BadRequest, TooManyRequests, InternalError, InternalServerError, ServiceUnavailable };: 0) t=0.007
+  221<0 enter APIGatewayV3.UpdateDriverLocation ts=0
+  222<221 enter ResourcePool.Acquire ts=0
+  223<221 exit ResourcePool.Acquire ts=0 dur=0 ret=RV(bool: true)
+  224<221 enter LocationServiceV3.UpdateLocation ts=0
+  225<224 enter ResourcePool.Acquire ts=0
+  226<224 exit ResourcePool.Acquire ts=0 dur=0 ret=RV(bool: true)
+  227<224 enter GeoCache.SetLocation ts=0
+  228<227 enter ResourcePool.Acquire ts=0
+  229<227 exit ResourcePool.Acquire ts=0 dur=0 ret=RV(bool: true)
+  230<227 enter .delay ts=0 args=RV(float: 0.002)
+  231<227 exit .delay ts=0.002 dur=0.002 ret=RV(float: 0.002)
+  232<224 exit GeoCache.SetLocation ts=0.002 dur=0.002 ret=RV(bool: true)
+  233<224 enter EventBus.Publish ts=0.002
+  234<233 enter ResourcePool.Acquire ts=0.002
+  235<233 exit ResourcePool.Acquire ts=0.002 dur=0 ret=RV(bool: true)
+  236<233 enter .delay ts=0.002 args=RV(float: 0.005)
+  237<233 exit .delay ts=0.007 dur=0.005 ret=RV(float: 0.005)
+  238<224 exit EventBus.Publish ts=0.007 dur=0.005 ret=RV(bool: true)
+  239<221 exit LocationServiceV3.UpdateLocation ts=0.007 dur=0.007 ret=RV(bool: true)
+  240<0 exit APIGatewayV3.UpdateDriverLocation ts=0.007 dur=0.007 ret=RV(enum HttpStatusCode { Ok, Conflict, NotFound, Unauthorized, BadRequest, TooManyRequests, InternalError, InternalServerError, ServiceUnavailable };: 0)
+call 12 ret=RV(enum HttpStatusCode { Ok, Conflict, NotFound, Unauthorized, BadRequest, TooManyRequests, InternalError, InternalServerError, ServiceUnavailable };: 0) t=0.007
+  241<0 enter APIGatewayV3.UpdateDriverLocation ts=0
+  242<241 enter ResourcePool.Acquire ts=0
+  243<241 exit ResourcePool.Acquire ts=0 dur=0 ret=RV(bool: true)
+  244<241 enter LocationServiceV3.UpdateLocation ts=0
+  245<244 enter ResourcePool.Acquire ts=0
+  246<244 exit ResourcePool.Acquire ts=0 dur=0 ret=RV(bool: true)
+  247<244 enter GeoCache.SetLocation ts=0
+  248<247 enter ResourcePool.Acquire ts=0
+  249<247 exit ResourcePool.Acquire ts=0 dur=0 ret=RV(bool: true)
+  250<247 enter .delay ts=0 args=RV(float: 0.002)
+  251<247 exit .delay ts=0.002 dur=0.002 ret=RV(float: 0.002)
+  252<244 exit GeoCache.SetLocation ts=0.002 dur=0.002 ret=RV(bool: true)
+  253<244 enter EventBus.Publish ts=0.002
+  254<253 enter ResourcePool.Acquire ts=0.002
+  255<253 exit ResourcePool.Acquire ts=0.002 dur=0 ret=RV(bool: true)
+  256<253 enter .delay ts=0.002 args=RV(float: 0.005)
+  257<253 exit .delay ts=0.007 dur=0.005 ret=RV(float: 0.005)
+  258<244 exit EventBus.Publish ts=0.007 dur=0.005 ret=RV(bool: true)
+  259<241 exit LocationServiceV3.UpdateLocation ts=0.007 dur=0.007 ret=RV(bool: true)
+  260<0 exit APIGatewayV3.UpdateDriverLocation ts=0.007 dur=0.007 ret=RV(enum HttpStatusCode { Ok, Conflict, NotFound, Unauthorized, BadRequest, TooManyRequests, InternalError, InternalServerError, ServiceUnavailable };: 0)
+call 13 ret=RV(enum HttpStatusCode { Ok, Conflict, NotFound, Unauthorized, BadRequest, TooManyRequests, InternalError, InternalServerError, ServiceUnavailable };: 0) t=0.007
+  261<0 enter APIGatewayV3.UpdateDriverLocation ts=0
+  262<261 enter ResourcePool.Acquire ts=0
+  263<261 exit ResourcePool.Acquire ts=0 dur=0 ret=RV(bool: true)
+  264<261 enter LocationServiceV3.UpdateLocation ts=0
+  265<264 enter ResourcePool.Acquire ts=0
+  266<264 exit ResourcePool.Acquire ts=0 dur=0 ret=RV(bool: true)
+  267<264 enter GeoCache.SetLocation ts=0
+  268<267 enter ResourcePool.Acquire ts=0
+  269<267 exit ResourcePool.Acquire ts=0 dur=0 ret=RV(bool: true)
+  270<267 enter .delay ts=0 args=RV(float: 0.002)
+  271<267 exit .delay ts=0.002 dur=0.002 ret=RV(float: 0.002)
+  272<264 exit GeoCache.SetLocation ts=0.002 dur=0.002 ret=RV(bool: true)
+  273<264 enter EventBus.Publish ts=0.002
+  274<273 enter ResourcePool.Acquire ts=0.002
+  275<273 exit ResourcePool.Acquire ts=0.002 dur=0 ret=RV(bool: true)
+  276<273 enter .delay ts=0.002 args=RV(float: 0.005)
+  277<273 exit .delay ts=0.007 dur=0.005 ret=RV(float: 0.005)
+  278<264 exit EventBus.Publish ts=0.007 dur=0.005 ret=RV(bool: true)
+  279<261 exit LocationServiceV3.UpdateLocation ts=0.007 dur=0.007 ret=RV(bool: true)
+  280<0 exit APIGatewayV3.UpdateDriverLocation ts=0.007 dur=0.007 ret=RV(enum HttpStatusCode { Ok, Conflict, NotFound, Unauthorized, BadRequest, TooManyRequests, InternalError, InternalServerError, ServiceUnavailable };: 0)
+call 14 ret=RV(enum HttpStatusCode { Ok, Conflict, NotFound, Unauthorized, BadRequest, TooManyRequests, InternalError, InternalServerError, ServiceUnavailable };: 0) t=0.007
+  281<0 enter APIGatewayV3.UpdateDriverLocation ts=0
+  282<281 enter ResourcePool.Acquire ts=0
+  283<281 exit ResourcePool.Acquire ts=0 dur=0 ret=RV(bool: true)
+  284<281 enter LocationServiceV3.UpdateLocation ts=0
+  285<284 enter ResourcePool.Acquire ts=0
+  286<284 exit ResourcePool.Acquire ts=0 dur=0 ret=RV(bool: true)
+  287<284 enter GeoCache.SetLocation ts=0
+  288<287 enter ResourcePool.Acquire ts=0
+  289<287 exit ResourcePool.Acquire ts=0 dur=0 ret=RV(bool: true)
+  290<287 enter .delay ts=0 args=RV(float: 0.002)
+  291<287 exit .delay ts=0.002 dur=0.002 ret=RV(float: 0.002)
+  292<284 exit GeoCache.SetLocation ts=0.002 dur=0.002 ret=RV(bool: true)
+  293<284 enter EventBus.Publish ts=0.002
+  294<293 enter ResourcePool.Acquire ts=0.002
+  295<293 exit ResourcePool.Acquire ts=0.002 dur=0 ret=RV(bool: true)
+  296<293 enter .delay ts=0.002 args=RV(float: 0.005)
+  297<293 exit .delay ts=0.007 dur=0.005 ret=RV(float: 0.005)
+  298<284 exit EventBus.Publish ts=0.007 dur=0.005 ret=RV(bool: true)
+  299<281 exit LocationServiceV3.UpdateLocation ts=0.007 dur=0.007 ret=RV(bool: true)
+  300<0 exit APIGatewayV3.UpdateDriverLocation ts=0.007 dur=0.007 ret=RV(enum HttpStatusCode { Ok, Conflict, NotFound, Unauthorized, BadRequest, TooManyRequests, InternalError, InternalServerError, ServiceUnavailable };: 0)
+call 15 ret=RV(enum HttpStatusCode { Ok, Conflict, NotFound, Unauthorized, BadRequest, TooManyRequests, InternalError, InternalServerError, ServiceUnavailable };: 0) t=0.007
+  301<0 enter APIGatewayV3.UpdateDriverLocation ts=0
+  302<301 enter ResourcePool.Acquire ts=0
+  303<301 exit ResourcePool.Acquire ts=0 dur=0 ret=RV(bool: true)
+  304<301 enter LocationServiceV3.UpdateLocation ts=0
+  305<304 enter ResourcePool.Acquire ts=0
+  306<304 exit ResourcePool.Acquire ts=0 dur=0 ret=RV(bool: true)
+  307<304 enter GeoCache.SetLocation ts=0
+  308<307 enter ResourcePool.Acquire ts=0
+  309<307 exit ResourcePool.Acquire ts=0 dur=0 ret=RV(bool: true)
+  310<307 enter .delay ts=0 args=RV(float: 0.002)
+  311<307 exit .delay ts=0.002 dur=0.002 ret=RV(float: 0.002)
+  312<304 exit GeoCache.SetLocation ts=0.002 dur=0.002 ret=RV(bool: true)
+  313<304 enter EventBus.Publish ts=0.002
+  314<313 enter ResourcePool.Acquire ts=0.002
+  315<313 exit ResourcePool.Acquire ts=0.002 dur=0 ret=RV(bool: true)
+  316<313 enter .delay ts=0.002 args=RV(float: 0.005)
+  317<313 exit .delay ts=0.007 dur=0.005 ret=RV(float: 0.005)
+  318<304 exit EventBus.Publish ts=0.007 dur=0.005 ret=RV(bool: true)
+  319<301 exit LocationServiceV3.UpdateLocation ts=0.007 dur=0.007 ret=RV(bool: true)
+  320<0 exit APIGatewayV3.UpdateDriverLocation ts=0.007 dur=0.007 ret=RV(enum HttpStatusCode { Ok, Conflict, NotFound, Unauthorized, BadRequest, TooManyRequests, InternalError, InternalServerError, ServiceUnavailable };: 0)
+call 16 ret=RV(enum HttpStatusCode { Ok, Conflict, NotFound, Unauthorized, BadRequest, TooManyRequests, InternalError, InternalServerError, ServiceUnavailable };: 0) t=0.007
+  321<0 enter APIGatewayV3.UpdateDriverLocation ts=0
+  322<321 enter ResourcePool.Acquire ts=0
+  323<321 exit ResourcePool.Acquire ts=0 dur=0 ret=RV(bool: true)
+  324<321 enter LocationServiceV3.UpdateLocation ts=0
+  325<324 enter ResourcePool.Acquire ts=0
+  326<324 exit ResourcePool.Acquire ts=0 dur=0 ret=RV(bool: true)
+  327<324 enter GeoCache.SetLocation ts=0
+  328<327 enter ResourcePool.Acquire ts=0
+  329<327 exit ResourcePool.Acquire ts=0 dur=0 ret=RV(bool: true)
+  330<327 enter .delay ts=0 args=RV(float: 0.002)
+  331<327 exit .delay ts=0.002 dur=0.002 ret=RV(float: 0.002)
+  332<324 exit GeoCache.SetLocation ts=0.002 dur=0.002 ret=RV(bool: true)
+  333<324 enter EventBus.Publish ts=0.002
+  334<333 enter ResourcePool.Acquire ts=0.002
+  335<333 exit ResourcePool.Acquire ts=0.002 dur=0 ret=RV(bool: true)
+  336<333 enter .delay ts=0.002 args=RV(float: 0.005)
+  337<333 exit .delay ts=0.007 dur=0.005 ret=RV(float: 0.005)
+  338<324 exit EventBus.Publish ts=0.007 dur=0.005 ret=RV(bool: true)
+  339<321 exit LocationServiceV3.UpdateLocation ts=0.007 dur=0.007 ret=RV(bool: true)
+  340<0 exit APIGatewayV3.UpdateDriverLocation ts=0.007 dur=0.007 ret=RV(enum HttpStatusCode { Ok, Conflict, NotFound, Unauthorized, BadRequest, TooManyRequests, InternalError, InternalServerError, ServiceUnavailable };: 0)
+call 17 ret=RV(enum HttpStatusCode { Ok, Conflict, NotFound, Unauthorized, BadRequest, TooManyRequests, InternalError, InternalServerError, ServiceUnavailable };: 0) t=0.007
+  341<0 enter APIGatewayV3.UpdateDriverLocation ts=0
+  342<341 enter ResourcePool.Acquire ts=0
+  343<341 exit ResourcePool.Acquire ts=0 dur=0 ret=RV(bool: true)
+  344<341 enter LocationServiceV3.UpdateLocation ts=0
+  345<344 enter ResourcePool.Acquire ts=0
+  346<344 exit ResourcePool.Acquire ts=0 dur=0 ret=RV(bool: true)
+  347<344 enter GeoCache.SetLocation ts=0
+  348<347 enter ResourcePool.Acquire ts=0
+  349<347 exit ResourcePool.Acquire ts=0 dur=0 ret=RV(bool: true)
+  350<347 enter .delay ts=0 args=RV(float: 0.002)
+  351<347 exit .delay ts=0.002 dur=0.002 ret=RV(float: 0.002)
+  352<344 exit GeoCache.SetLocation ts=0.002 dur=0.002 ret=RV(bool: true)
+  353<344 enter EventBus.Publish ts=0.002
+  354<353 enter ResourcePool.Acquire ts=0.002
+  355<353 exit ResourcePool.Acquire ts=0.002 dur=0 ret=RV(bool: true)
+  356<353 enter .delay ts=0.002 args=RV(float: 0.005)
+  357<353 exit .delay ts=0.007 dur=0.005 ret=RV(float: 0.005)
+  358<344 exit EventBus.Publish ts=0.007 dur=0.005 ret=RV(bool: true)
+  359<341 exit LocationServiceV3.UpdateLocation ts=0.007 dur=0.007 ret=RV(bool: true)
+  360<0 exit APIGatewayV3.UpdateDriverLocation ts=0.007 dur=0.007 ret=RV(enum HttpStatusCode { Ok, Conflict, NotFound, Unauthorized, BadRequest, TooManyRequests, InternalError, InternalServerError, ServiceUnavailable };: 0)
+call 18 ret=RV(enum HttpStatusCode { Ok, Conflict, NotFound, Unauthorized, BadRequest, TooManyRequests, InternalError, InternalServerError, ServiceUnavailable };: 0) t=0.007
+  361<0 enter APIGatewayV3.UpdateDriverLocation ts=0
+  362<361 enter ResourcePool.Acquire ts=0
+  363<361 exit ResourcePool.Acquire ts=0 dur=0 ret=RV(bool: true)
+  364<361 enter LocationServiceV3.UpdateLocation ts=0
+  365<364 enter ResourcePool.Acquire ts=0
+  366<364 exit ResourcePool.Acquire ts=0 dur=0 ret=RV(bool: true)
+  367<364 enter GeoCache.SetLocation ts=0
+  368<367 enter ResourcePool.Acquire ts=0
+  369<367 exit ResourcePool.Acquire ts=0 dur=0 ret=RV(bool: true)
+  370<367 enter .delay ts=0 args=RV(float: 0.002)
+  371<367 exit .delay ts=0.002 dur=0.002 ret=RV(float: 0.002)
+  372<364 exit GeoCache.SetLocation ts=0.002 dur=0.002 ret=RV(bool: true)
+  373<364 enter EventBus.Publish ts=0.002
+  374<373 enter ResourcePool.Acquire ts=0.002
+  375<373 exit ResourcePool.Acquire ts=0.002 dur=0 ret=RV(bool: true)
+  376<373 enter .delay ts=0.002 args=RV(float: 0.005)
+  377<373 exit .delay ts=0.007 dur=0.005 ret=RV(float: 0.005)
+  378<364 exit EventBus.Publish ts=0.007 dur=0.005 ret=RV(bool: true)
+  379<361 exit LocationServiceV3.UpdateLocation ts=0.007 dur=0.007 ret=RV(bool: true)
+  380<0 exit APIGatewayV3.UpdateDriverLocation ts=0.007 dur=0.007 ret=RV(enum HttpStatusCode { Ok, Conflict, NotFound, Unauthorized, BadRequest, TooManyRequests, InternalError, InternalServerError, ServiceUnavailable };: 0)
+call 19 ret=RV(enum HttpStatusCode { Ok, Conflict, NotFound, Unauthorized, BadRequest, TooManyRequests, InternalError, InternalServerError, ServiceUnavailable };: 0) t=0.007
+  381<0 enter APIGatewayV3.UpdateDriverLocation ts=0
+  382<381 enter ResourcePool.Acquire ts=0
+  383<381 exit ResourcePool.Acquire ts=0 dur=0 ret=RV(bool: true)
+  384<381 enter LocationServiceV3.UpdateLocation ts=0
+  385<384 enter ResourcePool.Acquire ts=0
+  386<384 exit ResourcePool.Acquire ts=0 dur=0 ret=RV(bool: true)
+  387<384 enter GeoCache.SetLocation ts=0
+  388<387 enter ResourcePool.Acquire ts=0
+  389<387 exit ResourcePool.Acquire ts=0 dur=0 ret=RV(bool: true)
+  390<387 enter .delay ts=0 args=RV(float: 0.002)
+  391<387 exit .delay ts=0.002 dur=0.002 ret=RV(float: 0.002)
+  392<384 exit GeoCache.SetLocation ts=0.002 dur=0.002 ret=RV(bool: true)
+  393<384 enter EventBus.Publish ts=0.002
+  394<393 enter ResourcePool.Acquire ts=0.002
+  395<393 exit ResourcePool.Acquire ts=0.002 dur=0 ret=RV(bool: true)
+  396<393 enter .delay ts=0.002 args=RV(float: 0.005)
+  397<393 exit .delay ts=0.007 dur=0.005 ret=RV(float: 0.005)
+  398<384 exit EventBus.Publish ts=0.007 dur=0.005 ret=RV(bool: true)
+  399<381 exit LocationServiceV3.UpdateLocation ts=0.007 dur=0.007 ret=RV(bool: true)
+  400<0 exit APIGatewayV3.UpdateDriverLocation ts=0.007 dur=0.007 ret=RV(enum HttpStatusCode { Ok, Conflict, NotFound, Unauthorized, BadRequest, TooManyRequests, InternalError, InternalServerError, ServiceUnavailable };: 0)
+
+flows
+status=converged iterations=10
+rate arch.eventBus.Publish 1149.66
+rate arch.gateway.RequestRide 100
+rate arch.gateway.UpdateDriverLocation 1000
+rate arch.locationService.FindNearbyDrivers 99.9688
+rate arch.locationService.UpdateLocation 999.977
+rate arch.matchingService.FindOptimalMatch 99.9977
+rate arch.notificationService.SendNotification 199.995
+rate arch.pricingService.CalculateFare 99.9688
+rate arch.userService.GetUser 99.9977
+edge arch.gateway.RequestRide -> arch.eventBus.Publish 50
+edge arch.gateway.RequestRide -> arch.matchingService.FindOptimalMatch 100
+edge arch.gateway.RequestRide -> arch.notificationService.SendNotification 100
+edge arch.gateway.RequestRide -> arch.notificationService.SendNotification 100
+edge arch.gateway.RequestRide -> arch.userService.GetUser 100
+edge arch.gateway.UpdateDriverLocation -> arch.locationService.UpdateLocation 1000
+edge arch.locationService.UpdateLocation -> arch.eventBus.Publish 999.968
+edge arch.matchingService.FindOptimalMatch -> arch.eventBus.Publish 99.9968
+edge arch.matchingService.FindOptimalMatch -> arch.locationService.FindNearbyDrivers 99.9968
+edge arch.matchingService.FindOptimalMatch -> arch.pricingService.CalculateFare 99.9968
