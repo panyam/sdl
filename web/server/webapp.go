@@ -17,7 +17,6 @@ import (
 	protos "github.com/panyam/sdl/gen/go/sdl/v1/models"
 	"github.com/panyam/sdl/services"
 	"github.com/panyam/sdl/services/inmem"
-	gohttp "github.com/panyam/servicekit/http"
 	tmplr "github.com/panyam/templar"
 )
 
@@ -66,8 +65,7 @@ type SdlApp struct {
 	WorkspacesGroup *WorkspacesGroup
 
 	// Legacy handlers
-	api       *SDLApi
-	wsHandler *CanvasWSHandler
+	api *SDLApi
 
 	// Workspace service — manages workspace protos and design content
 	WorkspaceSvc services.WorkspaceCRUD
@@ -153,11 +151,6 @@ func NewSdlApp(grpcAddress string) (sdlApp *SdlApp, goalApp *goal.App[*SdlApp], 
 	api := NewSDLApi(grpcAddress)
 	sdlApp.api = api
 
-	// Initialize WebSocket handler
-	sdlApp.wsHandler = &CanvasWSHandler{
-		clients: make(map[string]*CanvasWSConn),
-	}
-
 	// Initialize workspace service (in-memory, seeded from examples/)
 	wsStorage := inmem.NewWorkspaceStorage()
 	wsStorage.SeedFromExamples("examples")
@@ -178,9 +171,6 @@ func (a *SdlApp) Handler() http.Handler {
 
 	// API routes
 	r.Handle("/api/", http.StripPrefix("/api", a.api.Handler()))
-
-	// WebSocket endpoint for Canvas real-time updates
-	r.HandleFunc("/ws/canvas", gohttp.WSServe(a.wsHandler, nil))
 
 	// Serve examples directory for WASM demos
 	r.Handle("/examples/", http.StripPrefix("/examples", http.FileServer(http.Dir("./examples/"))))

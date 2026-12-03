@@ -226,8 +226,6 @@ Canvas remains for server-mode gRPC paths. It implements `SimulationContext` and
 
 - All Go dependencies updated to latest versions (Go 1.25, grpc 1.79.3, etc.)
 - Removed `turnengine` dependency - storage functionality now in `goutils/storage`
-- WebSocket handling streamlined using servicekit's `BaseConn`/`WSServe` primitives
-- WebSocket endpoint registered at `/ws/canvas`
 - Local replace directives maintained for goapplib and templar
 
 ## Test Suite Status (March 2026)
