@@ -43,7 +43,7 @@ Prerequisites:
 		componentName := methodCallString[:lastDot]
 		methodName := methodCallString[lastDot+1:]
 
-		// Execute path traversal via gRPC
+		// Execute path traversal on the server
 		err := withWorkspaceClient(func(client sdlv1connect.WorkspaceServiceClient, ctx context.Context) error {
 			req := &v1.TraceAllPathsRequest{
 				WorkspaceId: workspaceID,

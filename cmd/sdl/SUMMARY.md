@@ -2,15 +2,15 @@
 
 **Purpose:**
 
-This package implements the `sdl` command-line tool. Some commands work on a local `.sdl` file. The rest talk to a running `sdl serve` over gRPC and drive its workspace: load a design, pick a system, start generators, change parameters.
+This package implements the `sdl` command-line tool. Some commands work on a local `.sdl` file. The rest talk to a running `sdl serve` over Connect and drive its workspace: load a design, pick a system, start generators, change parameters.
 
 **Core Structure & Files:**
 
 *   **`main.go`**: The entry point. It calls `commands.Execute()`.
 *   **`commands/` (sub-package):** The Cobra commands.
-    *   **`root.go`**: The root `sdl` command. It sets the persistent flags `--grpcaddr`, `--gwaddr`, `--workspace` and `-f/--file`. The address flags default to `CANVAS_GRPC_SERVER_ADDRESS` and `CANVAS_GATEWAY_SERVER_ADDRESS`.
-    *   **`serve.go`**: `sdl serve`. It starts the gRPC server on `:7070` and the web server on `:6060`. The web server hosts the dashboard and the grpc-gateway REST routes under `/api/v1/`. `--load` loads files at startup.
-    *   **`grpc_client.go`**: The gRPC client for the workspace service. Every server-backed command goes through `withWorkspaceClient`.
+    *   **`root.go`**: The root `sdl` command. It sets the persistent flags `--gwaddr`, `--workspace` and `-f/--file`. `--gwaddr` defaults to `CANVAS_GATEWAY_SERVER_ADDRESS`, then `:6060`.
+    *   **`serve.go`**: `sdl serve`. It starts the web server on `:6060`, which hosts the dashboard and the Connect routes for the workspace service. `--load` loads files at startup.
+    *   **`rpc_client.go`**: The Connect client for the workspace service. Every server-backed command goes through `withWorkspaceClient`.
     *   **`workspace.go`**, **`workspace_parent.go`**, **`workspace_create.go`**, **`workspace_list.go`**: `load`, `use`, `set`, `get`, `info`, and `workspace create/list`.
     *   **`generators.go`**: `gen add/list/start/stop/status/update/remove`.
     *   **`metrics.go`**: `metrics add/remove/list/query`.
@@ -23,7 +23,7 @@ This package implements the `sdl` command-line tool. Some commands work on a loc
 
 **Server/Client Split:**
 
-*   `sdl serve` holds the workspace state. Server-backed commands are thin gRPC calls, so shell scripts and recipes can drive a demo.
+*   `sdl serve` holds the workspace state. Server-backed commands are thin RPC calls, so shell scripts and recipes can drive a demo.
 *   Many commands print `❌ Error` and still exit 0. Scripts must check output, not just exit codes (#58).
 
 **Workflows:**

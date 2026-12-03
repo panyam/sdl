@@ -11,7 +11,7 @@ SDL enables rapid analysis of system designs through:
 - **SLO evaluation** and performance exploration
 - **Interactive analysis** with parameter modification
 - **Real-time visualization** with web dashboard
-- **gRPC API** (with a REST gateway) that the CLI and scripts use to drive a running simulation
+- **Connect API** that the CLI and scripts use to drive a running simulation
 - **Diagram generation** from system definitions
 
 ## 🚀 Quick Start
@@ -218,7 +218,7 @@ Navigate to `http://localhost:6060` for the **"Incredible Machine"** experience:
 
 ### Driving a Simulation from the CLI
 
-With `sdl serve` running, the CLI talks to it over gRPC (`:7070` by default):
+With `sdl serve` running, the CLI talks to it over Connect on the web port (`:6060` by default):
 
 ```bash
 sdl load examples/uber/mvp.sdl
@@ -327,7 +327,7 @@ SDL is built as a modular Go system:
 - **`runtime`**: Executes simulations and manages component instances
 - **`components`**: Library of pre-built system components (disk, cache, etc.)
 - **`services`**: Workspace service, presenter and simulation environment (`DevEnv`)
-- **`web/server`**: gRPC server, REST gateway and dashboard pages for `sdl serve`
+- **`web/server`**: Dashboard pages and the Connect routes for `sdl serve`
 - **`viz`**: Plotting and diagram generation
 - **`cmd/sdl`**: Command-line interface
 
@@ -414,18 +414,13 @@ See `SUMMARY.md` files in each package for detailed technical documentation:
 
 ### Server API
 
-`sdl serve` exposes the workspace service two ways:
-
-- **gRPC** on `:7070`, used by the CLI
-- **REST** through grpc-gateway under `/api/v1/` on `:6060`, e.g. `GET /api/v1/workspaces/{id}`
+`sdl serve` serves the workspace service over Connect on the web port (`:6060`), under `/sdl.v1.WorkspaceService/`. The CLI uses it. Connect also accepts gRPC-Web and JSON over HTTP/1.1, e.g. `curl -H 'Content-Type: application/json' -d '{}' localhost:6060/sdl.v1.WorkspaceService/ListWorkspaces`. `CANVAS_GATEWAY_SERVER_ADDRESS` moves it, for the server and the CLI alike.
 
 ### Web Server Architecture
 
 `web/server/` holds the server side of `sdl serve`:
 
-- **`grpcserver.go`**: The gRPC server for the workspace service
-- **`api.go`**: The grpc-gateway REST routes under `/api/v1/`
-- **`webapp.go`**: Dashboard pages, rendered from Go templates in `web/templates/`, and the built bundle in `dist/`
+- **`webapp.go`**: Dashboard pages, plus the Connect routes `sdl serve` registers in `RPCRoutes`, rendered from Go templates in `web/templates/`, and the built bundle in `dist/`
 
 ### Frontend Architecture
 

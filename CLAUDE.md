@@ -93,7 +93,7 @@ system Twitter(arch TwitterArch) {
 ## CLI Gotchas
 
 - Many `sdl` commands print `❌ Error` and still exit 0. Scripts must check output, not just exit codes (see `scripts/exercise.sh`, #58).
-- `sdl serve` defaults to :6060 (HTTP) and :7070 (gRPC). Set `CANVAS_GATEWAY_SERVER_ADDRESS` and `CANVAS_GRPC_SERVER_ADDRESS` to run a second server; the CLI reads the same vars.
+- `sdl serve` serves the dashboard and the Connect RPCs on one port, :6060. Set `CANVAS_GATEWAY_SERVER_ADDRESS` to run a second server; the CLI reads the same var (#43).
 
 ## Dead Code
 

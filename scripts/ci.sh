@@ -23,7 +23,7 @@ free_port() {
 
 # with_ports <cmd...>: runs a command with its own sdl serve ports.
 with_ports() {
-  CANVAS_GATEWAY_SERVER_ADDRESS=":$(free_port)" CANVAS_GRPC_SERVER_ADDRESS=":$(free_port)" "$@"
+  CANVAS_GATEWAY_SERVER_ADDRESS=":$(free_port)" "$@"
 }
 
 group_go() {

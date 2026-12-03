@@ -17,7 +17,7 @@
 **Scope**: project-wide
 
 ### Service Backends Follow Lilbattle Pattern
-**Rule**: Service backends live in sub-packages named by storage type: `devenvbe/` (local DevEnv), `connectclient/` (remote gRPC), `inmem/` (in-memory CRUD). All use proto request/response types.
+**Rule**: Service backends live in sub-packages named by storage type: `devenvbe/` (local DevEnv), `connectclient/` (remote, over Connect), `inmem/` (in-memory CRUD). All use proto request/response types.
 **Why**: Consistent with lilbattle's `fsbe/`, `gormbe/`, `connectclient/` pattern. Enables shared CLI lib extraction.
 **Verify**: manual
 **Scope**: services/

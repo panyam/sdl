@@ -73,7 +73,7 @@ If no strategy is provided, uses the default (runtime) strategy.`,
 			strategy = args[0]
 		}
 
-		// Use gRPC client to evaluate flows
+		// Ask the server to evaluate flows
 		return withWorkspaceClient(func(client sdlv1connect.WorkspaceServiceClient, ctx context.Context) error {
 			// First, get current flow state
 			currentState, err := client.GetFlowState(context.Background(), &protos.GetFlowStateRequest{

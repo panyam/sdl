@@ -39,7 +39,7 @@ Prerequisites:
 		componentName := methodCallString[:lastDot]
 		methodName := methodCallString[lastDot+1:]
 
-		// Execute trace via gRPC
+		// Execute trace on the server
 		err := withWorkspaceClient(func(client sdlv1connect.WorkspaceServiceClient, ctx context.Context) error {
 			req := &v1.ExecuteTraceRequest{
 				WorkspaceId: workspaceID,

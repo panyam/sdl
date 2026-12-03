@@ -13,7 +13,6 @@ RECIPES=(
   examples/bitly/mvp.recipe.sh
 )
 export CANVAS_GATEWAY_SERVER_ADDRESS="${CANVAS_GATEWAY_SERVER_ADDRESS:-:16061}"
-export CANVAS_GRPC_SERVER_ADDRESS="${CANVAS_GRPC_SERVER_ADDRESS:-:17071}"
 unset START_PROMPTING
 
 WORKDIR="$(mktemp -d)"
@@ -30,7 +29,7 @@ export PATH="$WORKDIR:$PATH"
 "$WORKDIR/sdl" serve >"$WORKDIR/server.log" 2>&1 &
 SERVER_PID=$!
 for _ in $(seq 1 30); do
-  nc -z localhost "${CANVAS_GRPC_SERVER_ADDRESS##*:}" 2>/dev/null && break
+  nc -z localhost "${CANVAS_GATEWAY_SERVER_ADDRESS##*:}" 2>/dev/null && break
   sleep 1
 done
 
