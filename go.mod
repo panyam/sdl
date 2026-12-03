@@ -5,7 +5,7 @@ go 1.26.9
 require (
 	connectrpc.com/connect v1.19.1
 	github.com/grpc-ecosystem/grpc-gateway/v2 v2.28.0
-	github.com/panyam/goapplib v0.7.51
+	github.com/panyam/goapplib v0.7.53
 	github.com/panyam/goutils v0.1.16
 	github.com/panyam/protoc-gen-go-wasmjs v0.0.33
 	github.com/panyam/servicekit v0.0.11

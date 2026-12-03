@@ -8,7 +8,7 @@ sources:
   goapplib:
     url: github.com/panyam/goapplib
     path: templates
-    ref: v0.7.51
+    ref: v0.7.53
 
 vendor_dir: ./templar_modules
 search_paths:

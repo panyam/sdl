@@ -1,5 +1,5 @@
 allowBuilds:
   esbuild: true
 minimumReleaseAgeExclude:
-  - '@panyam/tsappkit@0.7.51'
-  - '@panyam/tsappkit-dock@0.7.51'
+  - '@panyam/tsappkit@0.7.53'
+  - '@panyam/tsappkit-dock@0.7.53'
