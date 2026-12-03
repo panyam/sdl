@@ -35,14 +35,15 @@ describe('DevEnv Cleanup: No CanvasDashboardPage in active code', () => {
 
   /**
    * Verifies that WorkspaceViewerPageBase gets the presenter's updates from the
-   * WatchWorkspace stream, through a Connect client over the worker (#53).
+   * WatchWorkspace stream, through a Connect client over the worker (#53, #89).
    */
   it('should apply WatchWorkspace events in WorkspaceViewerPageBase', () => {
     const basePath = path.join(SRC_DIR, 'pages/WorkspaceViewerPage/WorkspaceViewerPageBase.ts');
-    const content = fs.readFileSync(basePath, 'utf-8');
+    const workerPath = path.join(SRC_DIR, 'pages/WorkspaceViewerPage/SimulationWorker.ts');
 
-    expect(content).toContain('watchWorkspace(');
-    expect(content).toContain('workerFetch(this.worker)');
+    expect(fs.readFileSync(basePath, 'utf-8')).toContain('(event) => this.applyEvent(event)');
+    expect(fs.readFileSync(workerPath, 'utf-8')).toContain('watchWorkspace(');
+    expect(fs.readFileSync(workerPath, 'utf-8')).toContain('workerFetch(worker)');
   });
 
   /**

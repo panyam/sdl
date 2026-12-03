@@ -1,17 +1,13 @@
 import { BasePage, LCMComponent } from '@panyam/tsappkit';
 import { WorkspaceConfig } from '../../boot';
-import { createClient, type Client } from '@connectrpc/connect';
-import { createConnectTransport } from '@connectrpc/connect-web';
-import { addFiles, startWorker, workerFetch } from '@panyam/tsappkit/wasmhost';
-import { WorkspacePresenter } from '../../../gen/sdl/v1/services/presenter_pb';
 import type { WorkspaceEvent } from '../../../gen/sdl/v1/models/presenter_pb';
 import type { SystemDiagram, Generator, Metric } from '../../../gen/sdl/v1/models/models_pb';
+import { SimulationWorker, type PresenterClient, type WorkerAssets } from './SimulationWorker';
 
-/** The presenter's Connect client, answered by the simulation's Web Worker (#53). */
-export type PresenterClient = Client<typeof WorkspacePresenter>;
+export type { PresenterClient };
 
 /** The worker's files: goapplib's worker script, Go's loader, and sdl's wasm build. */
-export const WORKER_ASSETS = { worker: '/wasmhost/worker.js', exec: '/wasm_exec.js', wasm: '/wasm/sdl.wasm', ns: 'sdl' };
+export const WORKER_ASSETS: WorkerAssets = { worker: '/wasmhost/worker.js', exec: '/wasm_exec.js', wasm: '/wasm/sdl.wasm', ns: 'sdl' };
 
 /** The wasmhost mount that holds design sources, read by the presenter as /designs/<file>. */
 export const DESIGNS_MOUNT = 'designs';
@@ -35,9 +31,10 @@ export abstract class WorkspaceViewerPageBase extends BasePage implements LCMCom
     // =========================================================================
     // Protected Fields - Available to child classes
     // =========================================================================
-    protected worker: Worker;
+    protected simulation: SimulationWorker;
     protected workspacePresenterClient: PresenterClient;
-    private watchAbort = new AbortController();
+    /** Each design's latest source, by file name, pushed into every worker the page starts. */
+    protected designSources = new Map<string, string>();
     protected readonly: boolean = false;
     protected currentWorkspaceId: string | null;
 
@@ -165,8 +162,6 @@ export abstract class WorkspaceViewerPageBase extends BasePage implements LCMCom
     async activate(): Promise<void> {
         this.bindWorkspaceEvents();
 
-        void this.watchWorkspace();
-
         // Initialize the presenter
         await this.initializePresenter();
 
@@ -181,32 +176,18 @@ export abstract class WorkspaceViewerPageBase extends BasePage implements LCMCom
      * Start the simulation's worker and the presenter client that talks to it.
      */
     protected async loadWASM(): Promise<void> {
-        this.worker = await startWorker(WORKER_ASSETS);
-        this.workspacePresenterClient = createClient(WorkspacePresenter, createConnectTransport({
-            baseUrl: location.origin,
-            fetch: workerFetch(this.worker),
-        }));
-        console.log('[WorkspaceViewerPage] Simulation worker started');
-    }
-
-    /**
-     * Apply the presenter's updates as the worker streams them, until the page goes away.
-     */
-    private async watchWorkspace(): Promise<void> {
-        try {
-            const events = this.workspacePresenterClient.watchWorkspace(
-                { workspaceId: this.currentWorkspaceId || '' },
-                { signal: this.watchAbort.signal },
-            );
-            for await (const event of events) {
-                this.applyEvent(event);
-            }
-        } catch (err) {
-            if (!this.watchAbort.signal.aborted) {
+        this.simulation = new SimulationWorker(
+            WORKER_ASSETS,
+            this.currentWorkspaceId || '',
+            (event) => this.applyEvent(event),
+            (err) => {
                 console.error('[WorkspaceViewerPage] Workspace updates stopped:', err);
                 this.logToConsole('error', `Workspace updates stopped: ${err}`);
-            }
-        }
+            },
+        );
+        this.workspacePresenterClient = this.simulation.client;
+        await this.simulation.start();
+        console.log('[WorkspaceViewerPage] Simulation worker started');
     }
 
     /** Applies one streamed update to the page. */
@@ -230,7 +211,8 @@ export abstract class WorkspaceViewerPageBase extends BasePage implements LCMCom
      * Files go in before the presenter is asked to load them (#53).
      */
     protected async putDesign(file: string, content: string): Promise<string> {
-        await addFiles(this.worker, DESIGNS_MOUNT, { [file]: new TextEncoder().encode(content) });
+        this.designSources.set(file, content);
+        await this.simulation.addFiles(DESIGNS_MOUNT, { [file]: new TextEncoder().encode(content) });
         return `/${DESIGNS_MOUNT}/${file}`;
     }
 
