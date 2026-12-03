@@ -95,10 +95,13 @@ component URLShortenerAPI {
 }
 
 // Complete system
-system URLShortener {
-    use api URLShortenerAPI
-    use cache Cache(HitRate = 0.9)
-    use db URLDatabase
+component URLShortenerArch {
+    uses api URLShortenerAPI()
+    uses cache Cache(HitRate = 0.9)
+    uses db URLDatabase()
+}
+
+system URLShortener(arch URLShortenerArch) {
 }
 ```
 
@@ -271,11 +274,14 @@ component RideTrackingService {
     }
 }
 
-system RideSharingPlatform {
-    use matching MatchingService
-    use location LocationService  
-    use tracking RideTrackingService
-    use notifications NotificationService
+component RideSharingPlatformArch {
+    uses matching MatchingService()
+    uses location LocationService()
+    uses tracking RideTrackingService()
+    uses notifications NotificationService()
+}
+
+system RideSharingPlatform(arch RideSharingPlatformArch) {
 }
 ```
 
@@ -428,15 +434,15 @@ component DistributedCache {
 
 ### 1. Load Testing
 
-```sdl
-// Test increasing load
-sdl gen add load_10 api.endpoint 10
-sdl gen add load_100 api.endpoint 100  
-sdl gen add load_1000 api.endpoint 1000
-sdl gen add load_10000 api.endpoint 10000
-
-// Measure response times at each level
-sdl measure add latency_10 api.endpoint latency
+```bash
+# Measure response times while stepping up the load
+sdl metrics add latency arch.api Endpoint --type latency --aggregation p95
+sdl gen add load arch.api.Endpoint 10
+sdl gen start
+sdl gen update load 100
+sdl gen update load 1000
+sdl gen update load 10000
+sdl metrics query latency
 ```
 
 ### 2. Bottleneck Identification
@@ -504,15 +510,16 @@ component ImprovedAPI {
 
 ### 3. Validate Design Decisions
 
-```sdl
-// Test: Does caching help?
-sdl set cache.HitRate 0.0   // No cache
-sdl measure add no_cache api.Handle latency
+```bash
+# Test: Does caching help?
+sdl metrics add latency arch.api Handle --type latency --aggregation p95
+sdl set arch.cache.HitRate 0.0   # No cache
+sdl metrics query latency
 
-sdl set cache.HitRate 0.8   // 80% cache hit
-sdl measure add with_cache api.Handle latency
+sdl set arch.cache.HitRate 0.8   # 80% cache hit
+sdl metrics query latency
 
-// Compare results to validate caching benefit
+# Compare the two to validate the caching benefit
 ```
 
 ### 4. Explore Trade-offs

@@ -146,6 +146,9 @@ component Cache {
 ```
 
 ### Component Dependencies
+
+`uses x Foo` with no parentheses declares a dependency that the enclosing component must provide. `uses x Foo()` creates a default instance, and `uses x Foo(dep = y)` creates one and wires `dep` to the sibling `y`.
+
 ```sdl
 component AppServer {
     uses db Database
@@ -167,23 +170,44 @@ component WebServer {
 
 ## Systems
 
-Systems compose components into complete architectures.
+A system names an architecture and the traffic and metrics to run against it. Components do all the wiring with `uses`. The system takes the top-level component as a typed parameter, and its body holds only `generator(...)` and `metric(...)` calls.
 
 ### Basic System
 ```sdl
-system MySystem {
-    use web WebServer
-    use db Database
+component ShopArch {
+    uses web WebServer(db = database)
+    uses database Database()
+}
+
+system Shop(arch ShopArch) {
 }
 ```
 
-### System with Configuration
+### Generators and Metrics
 ```sdl
-system EcommerceSystem {
-    use frontend WebServer(MaxConnections = 1000)
-    use api APIServer(db = database, cache = redis)
-    use database Database(ConnectionPoolSize = 100)
-    use redis Cache(Capacity = 50000)
+system Shop(arch ShopArch) {
+    generator("baseline", arch.web.HandleRequest, rate(100))
+    generator("batch", arch.web.Reindex, rate(1, 5s))
+    metric("request_latency", arch.web.HandleRequest, "latency", "p95", 5s)
+    metric("request_count", arch.web.HandleRequest, "count", "sum", 1s)
+}
+```
+
+- `generator(name, target, rate(count [, interval]) [, duration])` sends traffic to a method. `rate(100)` is 100 calls a second, and `rate(1, 5s)` is one call every 5 seconds.
+- `metric(name, target, type, aggregation, window)` records a method's results. The type is `"latency"`, `"count"` or `"utilization"`.
+- Both are ordinary function calls. Inference checks their arguments when the file loads.
+
+### Configured Dependencies
+```sdl
+component EcommerceArch {
+    uses frontend WebServer(MaxConnections = 1000, api = api)
+    uses api APIServer(db = database, cache = redis)
+    uses database Database(ConnectionPoolSize = 100)
+    uses redis Cache(Capacity = 50000)
+}
+
+system Ecommerce(arch EcommerceArch) {
+    generator("browse", arch.frontend.HandleRequest, rate(500))
 }
 ```
 
@@ -571,9 +595,12 @@ import Cache as RedisCache from "./cache.sdl"
 
 ### Using Imported Components
 ```sdl
-system MySystem {
-    use db DB(ConnectionPoolSize = 50)
-    use cache RedisCache(Capacity = 10000)
+component MySystemArch {
+    uses db DB(ConnectionPoolSize = 50)
+    uses cache RedisCache(Capacity = 10000)
+}
+
+system MySystem(arch MySystemArch) {
 }
 ```
 
@@ -765,11 +792,15 @@ component APIService {
 }
 
 // system.sdl - Complete system
-system ProductionSystem {
-    use api APIService(
-        cache = Cache(HitRate = 0.85, Capacity = 50000),
-        db = Database(ConnectionPoolSize = 100)
-    )
+component ProductionArch {
+    uses api APIService(cache = cache, db = db)
+    uses cache Cache(HitRate = 0.85, Capacity = 50000)
+    uses db Database(ConnectionPoolSize = 100)
+}
+
+system Production(arch ProductionArch) {
+    generator("baseline", arch.api.HandleRequest, rate(200))
+    metric("api_latency", arch.api.HandleRequest, "latency", "p95", 5s)
 }
 ```
 

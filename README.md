@@ -84,6 +84,8 @@ If you encounter issues:
 Create a simple disk model (`mydisk.sdl`):
 
 ```sdl
+import delay from "@stdlib/common.sdl"
+
 // Define a disk component with realistic performance characteristics
 component SimpleDisk {
     param ReadLatency = dist {
@@ -101,8 +103,13 @@ component SimpleDisk {
     }
 }
 
-system MySystem {
-    use disk SimpleDisk
+component MySystemArch {
+    uses disk SimpleDisk()
+}
+
+system MySystem(arch MySystemArch) {
+    generator("reads", arch.disk.Read, rate(50))
+    metric("read_latency", arch.disk.Read, "latency", "p95", 5s)
 }
 ```
 
@@ -113,13 +120,13 @@ system MySystem {
 sdl validate mydisk.sdl
 
 # Run 1000 simulations and analyze latency
-sdl run -f mydisk.sdl MySystem disk Read --runs 1000 -o results.json
+sdl run -f mydisk.sdl MySystem arch.disk Read --runs 1000 -o results.json
 
 # Generate latency distribution plot
-sdl plot results.json --type latency --output latency.png
+sdl plot --from results.json --y-axis latency -o latency.svg
 
 # Create system architecture diagram
-sdl diagram mydisk.sdl MySystem --type static --output architecture.svg
+sdl diagram static MySystem -f mydisk.sdl --format svg -o architecture.svg
 ```
 
 ## 🏗️ Core Concepts
@@ -148,9 +155,12 @@ component Database {
 }
 
 // Compose into systems
-system WebService {
-    use db Database
-    use loadBalancer LoadBalancer
+component WebServiceArch {
+    uses db Database()
+    uses loadBalancer LoadBalancer()
+}
+
+system WebService(arch WebServiceArch) {
 }
 ```
 
@@ -246,20 +256,20 @@ sdl run -f <file.sdl> <SystemName> <instance> <method> [options]
   --workers <n>      # Concurrent workers (default 50)
   -o, --out <file>   # JSON results file (required)
 
-# Generate plots from simulation results  
-sdl plot <results.json> [options]
-  --type latency|histogram|timeseries
-  --output <file.png>
+# Generate plots from simulation results
+sdl plot --from <results.json> [options]
+  --y-axis latency|count|histogram
+  -o, --output <file.svg>
   --title "Custom Title"
 
 # Create system diagrams
-sdl diagram <file.sdl> <SystemName> [options]
-  --type static|dynamic
-  --format svg|png|excalidraw
-  --output <file>
+sdl diagram static <SystemName> -f <file.sdl> [options]
+sdl diagram dynamic --from <trace.json>
+  --format dot|mermaid|excalidraw|svg
+  -o, --output <file>
 
-# Single execution trace (for debugging)
-sdl trace <file.sdl> <SystemName> <method>
+# Single execution trace on a running server (after sdl load and sdl use)
+sdl trace <component.method>
 ```
 
 ### Analysis and Inspection

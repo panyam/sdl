@@ -11,7 +11,7 @@ export default defineConfig({
       reporter: ['text', 'json', 'html'],
       exclude: [
         'node_modules/',
-        'src/__tests__/',
+        'src/.__tests__/',
         '**/*.d.ts',
         '**/*.config.*',
         '**/mockServiceWorker.js',
