@@ -1,0 +1,64 @@
+#!/usr/bin/env bash
+# Exercise for the engine boundary mission (#113). It runs each check, prints
+# PASS or FAIL for it, and exits non-zero if any failed. The import checks
+# fail until the engine drops its front-end and transport imports (#116, #111).
+set -uo pipefail
+
+cd "$(dirname "$0")/.."
+
+WORKDIR="$(mktemp -d)"
+trap 'rm -rf "$WORKDIR"' EXIT
+
+FAILED=()
+report() {
+  if [ "$2" = 0 ]; then
+    echo "PASS  $1"
+  else
+    echo "FAIL  $1"
+    FAILED+=("$1")
+  fi
+}
+
+# Lists the packages in $2 (one per line) whose import path matches $1.
+matching() { grep -E "$1" <<<"$2" | sed 's/^/        /'; }
+
+echo "== 1. golden traces and error positions"
+go test ./lib/runtime/ -run Golden -count=1 && go test ./lib/loader/ -run CompileErrorPositions -count=1
+report "goldens" $?
+
+echo "== 2. lib/runtime imports no front-end, proto models or grpc"
+RUNTIME_BANNED='^github.com/panyam/sdl/lib/(loader|parser)$|^github.com/panyam/sdl/gen/go/sdl/v1/models$|^google.golang.org/grpc(/|$)'
+DEPS="$(go list -deps ./lib/runtime)"
+HITS="$(matching "$RUNTIME_BANNED" "$DEPS")"
+[ -n "$HITS" ] && echo "$HITS"
+[ -z "$HITS" ]
+report "runtime imports" $?
+
+echo "== 3. wasm worker imports no grpc, connect or net/http"
+WASM_BANNED='^google.golang.org/grpc(/|$)|^connectrpc.com/connect(/|$)|^net/http$'
+DEPS="$(GOOS=js GOARCH=wasm go list -deps ./cmd/wasm)"
+HITS="$(matching "$WASM_BANNED" "$DEPS")"
+[ -n "$HITS" ] && echo "$HITS"
+[ -z "$HITS" ]
+report "wasm imports" $?
+
+if GOOS=js GOARCH=wasm go build -o "$WORKDIR/sdl.wasm" ./cmd/wasm; then
+  RAW=$(wc -c <"$WORKDIR/sdl.wasm" | tr -d ' ')
+  GZ=$(gzip -9 -c "$WORKDIR/sdl.wasm" | wc -c | tr -d ' ')
+  echo "        wasm size: $((RAW / 1024)) KiB raw, $((GZ / 1024)) KiB gzipped"
+  report "wasm build" 0
+else
+  report "wasm build" 1
+fi
+
+echo "== 4. make exercise"
+make exercise
+report "exercise" $?
+
+echo
+if [ ${#FAILED[@]} -eq 0 ]; then
+  echo "enginecheck: all checks passed"
+else
+  echo "enginecheck: failed: ${FAILED[*]}"
+  exit 1
+fi

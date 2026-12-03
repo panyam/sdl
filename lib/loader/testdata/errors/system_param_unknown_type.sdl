@@ -1,0 +1,5 @@
+component Arch {
+}
+
+system S(arch Missing) {
+}

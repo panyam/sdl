@@ -1,0 +1,1267 @@
+system UberIntermediate seed=1 calls=20
+
+generator baseline arch.gateway.RequestRide
+call 0 ret=RV(enum HttpStatusCode { Ok, Conflict, NotFound, Unauthorized, BadRequest, TooManyRequests, InternalError, InternalServerError, ServiceUnavailable };: 0) t=3.2e-07
+  1<0 enter APIGateway.RequestRide ts=0
+  2<1 enter ResourcePool.Acquire ts=0
+  3<1 exit ResourcePool.Acquire ts=0 dur=0 ret=RV(bool: true)
+  4<1 enter UserService.AuthenticateUser ts=0
+  5<4 enter ResourcePool.Acquire ts=0
+  6<4 exit ResourcePool.Acquire ts=0 dur=0 ret=RV(bool: true)
+  7<4 enter Cache.Read ts=0
+  8<4 exit Cache.Read ts=1e-07 dur=1e-07 ret=RV(bool: true)
+  9<1 exit UserService.AuthenticateUser ts=1e-07 dur=1e-07 ret=RV(enum AuthResult { Success, InvalidToken, TokenExpired, UserNotFound, RateLimited, Failed };: 0)
+  10<1 enter MatchingService.MatchRider ts=1e-07
+  11<10 enter ResourcePool.Acquire ts=1e-07
+  12<10 exit ResourcePool.Acquire ts=1e-07 dur=0 ret=RV(bool: true)
+  13<10 enter DriverService.FindNearbyDrivers ts=1e-07
+  14<13 enter ResourcePool.Acquire ts=1e-07
+  15<13 exit ResourcePool.Acquire ts=1e-07 dur=0 ret=RV(bool: true)
+  16<13 enter Cache.Read ts=1e-07
+  17<13 exit Cache.Read ts=2e-07 dur=1e-07 ret=RV(bool: true)
+  18<10 exit DriverService.FindNearbyDrivers ts=2e-07 dur=1e-07 ret=RV(bool: true)
+  19<10 enter Cache.Read ts=2e-07
+  20<10 exit Cache.Read ts=3e-07 dur=1e-07 ret=RV(bool: true)
+  21<1 exit MatchingService.MatchRider ts=3e-07 dur=2e-07 ret=RV(enum MatchResult { Matched, NoDriversAvailable, OutsideServiceArea, RateLimited, Failed };: 0)
+  22<1 enter NotificationService.NotifyDriver ts=3e-07
+  23<22 enter ResourcePool.Acquire ts=3e-07
+  24<22 exit ResourcePool.Acquire ts=3e-07 dur=0 ret=RV(bool: true)
+  25<22 enter MM1Queue.Enqueue ts=3e-07
+  26<22 exit MM1Queue.Enqueue ts=3.1e-07 dur=1.000000000000001e-08 ret=RV(bool: true)
+  27<1 exit NotificationService.NotifyDriver ts=3.1e-07 dur=1.000000000000001e-08 ret=RV(enum NotificationResult { Sent, Queued, Failed, DeviceNotRegistered };: 1)
+  28<1 enter NotificationService.NotifyRider ts=3.1e-07
+  29<28 enter ResourcePool.Acquire ts=3.1e-07
+  30<28 exit ResourcePool.Acquire ts=3.1e-07 dur=0 ret=RV(bool: true)
+  31<28 enter MM1Queue.Enqueue ts=3.1e-07
+  32<28 exit MM1Queue.Enqueue ts=3.2e-07 dur=1.000000000000001e-08 ret=RV(bool: true)
+  33<1 exit NotificationService.NotifyRider ts=3.2e-07 dur=1.000000000000001e-08 ret=RV(enum NotificationResult { Sent, Queued, Failed, DeviceNotRegistered };: 1)
+  34<0 exit APIGateway.RequestRide ts=3.2e-07 dur=3.2e-07 ret=RV(enum HttpStatusCode { Ok, Conflict, NotFound, Unauthorized, BadRequest, TooManyRequests, InternalError, InternalServerError, ServiceUnavailable };: 0)
+call 1 ret=RV(enum HttpStatusCode { Ok, Conflict, NotFound, Unauthorized, BadRequest, TooManyRequests, InternalError, InternalServerError, ServiceUnavailable };: 0) t=3.2e-07
+  35<0 enter APIGateway.RequestRide ts=0
+  36<35 enter ResourcePool.Acquire ts=0
+  37<35 exit ResourcePool.Acquire ts=0 dur=0 ret=RV(bool: true)
+  38<35 enter UserService.AuthenticateUser ts=0
+  39<38 enter ResourcePool.Acquire ts=0
+  40<38 exit ResourcePool.Acquire ts=0 dur=0 ret=RV(bool: true)
+  41<38 enter Cache.Read ts=0
+  42<38 exit Cache.Read ts=1e-07 dur=1e-07 ret=RV(bool: true)
+  43<35 exit UserService.AuthenticateUser ts=1e-07 dur=1e-07 ret=RV(enum AuthResult { Success, InvalidToken, TokenExpired, UserNotFound, RateLimited, Failed };: 0)
+  44<35 enter MatchingService.MatchRider ts=1e-07
+  45<44 enter ResourcePool.Acquire ts=1e-07
+  46<44 exit ResourcePool.Acquire ts=1e-07 dur=0 ret=RV(bool: true)
+  47<44 enter DriverService.FindNearbyDrivers ts=1e-07
+  48<47 enter ResourcePool.Acquire ts=1e-07
+  49<47 exit ResourcePool.Acquire ts=1e-07 dur=0 ret=RV(bool: true)
+  50<47 enter Cache.Read ts=1e-07
+  51<47 exit Cache.Read ts=2e-07 dur=1e-07 ret=RV(bool: true)
+  52<44 exit DriverService.FindNearbyDrivers ts=2e-07 dur=1e-07 ret=RV(bool: true)
+  53<44 enter Cache.Read ts=2e-07
+  54<44 exit Cache.Read ts=3e-07 dur=1e-07 ret=RV(bool: true)
+  55<35 exit MatchingService.MatchRider ts=3e-07 dur=2e-07 ret=RV(enum MatchResult { Matched, NoDriversAvailable, OutsideServiceArea, RateLimited, Failed };: 0)
+  56<35 enter NotificationService.NotifyDriver ts=3e-07
+  57<56 enter ResourcePool.Acquire ts=3e-07
+  58<56 exit ResourcePool.Acquire ts=3e-07 dur=0 ret=RV(bool: true)
+  59<56 enter MM1Queue.Enqueue ts=3e-07
+  60<56 exit MM1Queue.Enqueue ts=3.1e-07 dur=1.000000000000001e-08 ret=RV(bool: true)
+  61<35 exit NotificationService.NotifyDriver ts=3.1e-07 dur=1.000000000000001e-08 ret=RV(enum NotificationResult { Sent, Queued, Failed, DeviceNotRegistered };: 1)
+  62<35 enter NotificationService.NotifyRider ts=3.1e-07
+  63<62 enter ResourcePool.Acquire ts=3.1e-07
+  64<62 exit ResourcePool.Acquire ts=3.1e-07 dur=0 ret=RV(bool: true)
+  65<62 enter MM1Queue.Enqueue ts=3.1e-07
+  66<62 exit MM1Queue.Enqueue ts=3.2e-07 dur=1.000000000000001e-08 ret=RV(bool: true)
+  67<35 exit NotificationService.NotifyRider ts=3.2e-07 dur=1.000000000000001e-08 ret=RV(enum NotificationResult { Sent, Queued, Failed, DeviceNotRegistered };: 1)
+  68<0 exit APIGateway.RequestRide ts=3.2e-07 dur=3.2e-07 ret=RV(enum HttpStatusCode { Ok, Conflict, NotFound, Unauthorized, BadRequest, TooManyRequests, InternalError, InternalServerError, ServiceUnavailable };: 0)
+call 2 ret=RV(enum HttpStatusCode { Ok, Conflict, NotFound, Unauthorized, BadRequest, TooManyRequests, InternalError, InternalServerError, ServiceUnavailable };: 0) t=5.4e-07
+  69<0 enter APIGateway.RequestRide ts=0
+  70<69 enter ResourcePool.Acquire ts=0
+  71<69 exit ResourcePool.Acquire ts=0 dur=0 ret=RV(bool: true)
+  72<69 enter UserService.AuthenticateUser ts=0
+  73<72 enter ResourcePool.Acquire ts=0
+  74<72 exit ResourcePool.Acquire ts=0 dur=0 ret=RV(bool: true)
+  75<72 enter Cache.Read ts=0
+  76<72 exit Cache.Read ts=1e-07 dur=1e-07 ret=RV(bool: true)
+  77<69 exit UserService.AuthenticateUser ts=1e-07 dur=1e-07 ret=RV(enum AuthResult { Success, InvalidToken, TokenExpired, UserNotFound, RateLimited, Failed };: 0)
+  78<69 enter MatchingService.MatchRider ts=1e-07
+  79<78 enter ResourcePool.Acquire ts=1e-07
+  80<78 exit ResourcePool.Acquire ts=1e-07 dur=0 ret=RV(bool: true)
+  81<78 enter DriverService.FindNearbyDrivers ts=1e-07
+  82<81 enter ResourcePool.Acquire ts=1e-07
+  83<81 exit ResourcePool.Acquire ts=1e-07 dur=0 ret=RV(bool: true)
+  84<81 enter Cache.Read ts=1e-07
+  85<81 exit Cache.Read ts=2e-07 dur=1e-07 ret=RV(bool: true)
+  86<78 exit DriverService.FindNearbyDrivers ts=2e-07 dur=1e-07 ret=RV(bool: true)
+  87<78 enter Cache.Read ts=2e-07
+  88<78 exit Cache.Read ts=4e-07 dur=2e-07 ret=RV(bool: false)
+  89<78 enter ResourcePool.Acquire ts=4e-07
+  90<78 exit ResourcePool.Acquire ts=4e-07 dur=0 ret=RV(bool: true)
+  91<78 enter Cache.Write ts=4e-07
+  92<78 exit Cache.Write ts=5.2e-07 dur=1.2000000000000002e-07 ret=RV(bool: true)
+  93<69 exit MatchingService.MatchRider ts=5.2e-07 dur=4.2e-07 ret=RV(enum MatchResult { Matched, NoDriversAvailable, OutsideServiceArea, RateLimited, Failed };: 0)
+  94<69 enter NotificationService.NotifyDriver ts=5.2e-07
+  95<94 enter ResourcePool.Acquire ts=5.2e-07
+  96<94 exit ResourcePool.Acquire ts=5.2e-07 dur=0 ret=RV(bool: true)
+  97<94 enter MM1Queue.Enqueue ts=5.2e-07
+  98<94 exit MM1Queue.Enqueue ts=5.3e-07 dur=1.000000000000001e-08 ret=RV(bool: true)
+  99<69 exit NotificationService.NotifyDriver ts=5.3e-07 dur=1.000000000000001e-08 ret=RV(enum NotificationResult { Sent, Queued, Failed, DeviceNotRegistered };: 1)
+  100<69 enter NotificationService.NotifyRider ts=5.3e-07
+  101<100 enter ResourcePool.Acquire ts=5.3e-07
+  102<100 exit ResourcePool.Acquire ts=5.3e-07 dur=0 ret=RV(bool: true)
+  103<100 enter MM1Queue.Enqueue ts=5.3e-07
+  104<100 exit MM1Queue.Enqueue ts=5.4e-07 dur=1.000000000000001e-08 ret=RV(bool: true)
+  105<69 exit NotificationService.NotifyRider ts=5.4e-07 dur=1.000000000000001e-08 ret=RV(enum NotificationResult { Sent, Queued, Failed, DeviceNotRegistered };: 1)
+  106<0 exit APIGateway.RequestRide ts=5.4e-07 dur=5.4e-07 ret=RV(enum HttpStatusCode { Ok, Conflict, NotFound, Unauthorized, BadRequest, TooManyRequests, InternalError, InternalServerError, ServiceUnavailable };: 0)
+call 3 ret=RV(enum HttpStatusCode { Ok, Conflict, NotFound, Unauthorized, BadRequest, TooManyRequests, InternalError, InternalServerError, ServiceUnavailable };: 0) t=3.2e-07
+  107<0 enter APIGateway.RequestRide ts=0
+  108<107 enter ResourcePool.Acquire ts=0
+  109<107 exit ResourcePool.Acquire ts=0 dur=0 ret=RV(bool: true)
+  110<107 enter UserService.AuthenticateUser ts=0
+  111<110 enter ResourcePool.Acquire ts=0
+  112<110 exit ResourcePool.Acquire ts=0 dur=0 ret=RV(bool: true)
+  113<110 enter Cache.Read ts=0
+  114<110 exit Cache.Read ts=1e-07 dur=1e-07 ret=RV(bool: true)
+  115<107 exit UserService.AuthenticateUser ts=1e-07 dur=1e-07 ret=RV(enum AuthResult { Success, InvalidToken, TokenExpired, UserNotFound, RateLimited, Failed };: 0)
+  116<107 enter MatchingService.MatchRider ts=1e-07
+  117<116 enter ResourcePool.Acquire ts=1e-07
+  118<116 exit ResourcePool.Acquire ts=1e-07 dur=0 ret=RV(bool: true)
+  119<116 enter DriverService.FindNearbyDrivers ts=1e-07
+  120<119 enter ResourcePool.Acquire ts=1e-07
+  121<119 exit ResourcePool.Acquire ts=1e-07 dur=0 ret=RV(bool: true)
+  122<119 enter Cache.Read ts=1e-07
+  123<119 exit Cache.Read ts=2e-07 dur=1e-07 ret=RV(bool: true)
+  124<116 exit DriverService.FindNearbyDrivers ts=2e-07 dur=1e-07 ret=RV(bool: true)
+  125<116 enter Cache.Read ts=2e-07
+  126<116 exit Cache.Read ts=3e-07 dur=1e-07 ret=RV(bool: true)
+  127<107 exit MatchingService.MatchRider ts=3e-07 dur=2e-07 ret=RV(enum MatchResult { Matched, NoDriversAvailable, OutsideServiceArea, RateLimited, Failed };: 0)
+  128<107 enter NotificationService.NotifyDriver ts=3e-07
+  129<128 enter ResourcePool.Acquire ts=3e-07
+  130<128 exit ResourcePool.Acquire ts=3e-07 dur=0 ret=RV(bool: true)
+  131<128 enter MM1Queue.Enqueue ts=3e-07
+  132<128 exit MM1Queue.Enqueue ts=3.1e-07 dur=1.000000000000001e-08 ret=RV(bool: true)
+  133<107 exit NotificationService.NotifyDriver ts=3.1e-07 dur=1.000000000000001e-08 ret=RV(enum NotificationResult { Sent, Queued, Failed, DeviceNotRegistered };: 1)
+  134<107 enter NotificationService.NotifyRider ts=3.1e-07
+  135<134 enter ResourcePool.Acquire ts=3.1e-07
+  136<134 exit ResourcePool.Acquire ts=3.1e-07 dur=0 ret=RV(bool: true)
+  137<134 enter MM1Queue.Enqueue ts=3.1e-07
+  138<134 exit MM1Queue.Enqueue ts=3.2e-07 dur=1.000000000000001e-08 ret=RV(bool: true)
+  139<107 exit NotificationService.NotifyRider ts=3.2e-07 dur=1.000000000000001e-08 ret=RV(enum NotificationResult { Sent, Queued, Failed, DeviceNotRegistered };: 1)
+  140<0 exit APIGateway.RequestRide ts=3.2e-07 dur=3.2e-07 ret=RV(enum HttpStatusCode { Ok, Conflict, NotFound, Unauthorized, BadRequest, TooManyRequests, InternalError, InternalServerError, ServiceUnavailable };: 0)
+call 4 ret=RV(enum HttpStatusCode { Ok, Conflict, NotFound, Unauthorized, BadRequest, TooManyRequests, InternalError, InternalServerError, ServiceUnavailable };: 0) t=1.4199999999999997e-06
+  141<0 enter APIGateway.RequestRide ts=0
+  142<141 enter ResourcePool.Acquire ts=0
+  143<141 exit ResourcePool.Acquire ts=0 dur=0 ret=RV(bool: true)
+  144<141 enter UserService.AuthenticateUser ts=0
+  145<144 enter ResourcePool.Acquire ts=0
+  146<144 exit ResourcePool.Acquire ts=0 dur=0 ret=RV(bool: true)
+  147<144 enter Cache.Read ts=0
+  148<144 exit Cache.Read ts=5e-07 dur=5e-07 ret=RV(bool: true)
+  149<141 exit UserService.AuthenticateUser ts=5e-07 dur=5e-07 ret=RV(enum AuthResult { Success, InvalidToken, TokenExpired, UserNotFound, RateLimited, Failed };: 0)
+  150<141 enter MatchingService.MatchRider ts=5e-07
+  151<150 enter ResourcePool.Acquire ts=5e-07
+  152<150 exit ResourcePool.Acquire ts=5e-07 dur=0 ret=RV(bool: true)
+  153<150 enter DriverService.FindNearbyDrivers ts=5e-07
+  154<153 enter ResourcePool.Acquire ts=5e-07
+  155<153 exit ResourcePool.Acquire ts=5e-07 dur=0 ret=RV(bool: true)
+  156<153 enter Cache.Read ts=5e-07
+  157<153 exit Cache.Read ts=6e-07 dur=1e-07 ret=RV(bool: true)
+  158<150 exit DriverService.FindNearbyDrivers ts=6e-07 dur=1e-07 ret=RV(bool: true)
+  159<150 enter Cache.Read ts=6e-07
+  160<150 exit Cache.Read ts=8e-07 dur=2e-07 ret=RV(bool: false)
+  161<150 enter ResourcePool.Acquire ts=8e-07
+  162<150 exit ResourcePool.Acquire ts=8e-07 dur=0 ret=RV(bool: true)
+  163<150 enter Cache.Write ts=8e-07
+  164<150 exit Cache.Write ts=1.4e-06 dur=6e-07 ret=RV(bool: true)
+  165<141 exit MatchingService.MatchRider ts=1.4e-06 dur=9e-07 ret=RV(enum MatchResult { Matched, NoDriversAvailable, OutsideServiceArea, RateLimited, Failed };: 0)
+  166<141 enter NotificationService.NotifyDriver ts=1.4e-06
+  167<166 enter ResourcePool.Acquire ts=1.4e-06
+  168<166 exit ResourcePool.Acquire ts=1.4e-06 dur=0 ret=RV(bool: true)
+  169<166 enter MM1Queue.Enqueue ts=1.4e-06
+  170<166 exit MM1Queue.Enqueue ts=1.4099999999999998e-06 dur=9.999999999999904e-09 ret=RV(bool: true)
+  171<141 exit NotificationService.NotifyDriver ts=1.4099999999999998e-06 dur=9.999999999999904e-09 ret=RV(enum NotificationResult { Sent, Queued, Failed, DeviceNotRegistered };: 1)
+  172<141 enter NotificationService.NotifyRider ts=1.4099999999999998e-06
+  173<172 enter ResourcePool.Acquire ts=1.4099999999999998e-06
+  174<172 exit ResourcePool.Acquire ts=1.4099999999999998e-06 dur=0 ret=RV(bool: true)
+  175<172 enter MM1Queue.Enqueue ts=1.4099999999999998e-06
+  176<172 exit MM1Queue.Enqueue ts=1.4199999999999997e-06 dur=9.999999999999904e-09 ret=RV(bool: true)
+  177<141 exit NotificationService.NotifyRider ts=1.4199999999999997e-06 dur=9.999999999999904e-09 ret=RV(enum NotificationResult { Sent, Queued, Failed, DeviceNotRegistered };: 1)
+  178<0 exit APIGateway.RequestRide ts=1.4199999999999997e-06 dur=1.4199999999999997e-06 ret=RV(enum HttpStatusCode { Ok, Conflict, NotFound, Unauthorized, BadRequest, TooManyRequests, InternalError, InternalServerError, ServiceUnavailable };: 0)
+call 5 ret=RV(enum HttpStatusCode { Ok, Conflict, NotFound, Unauthorized, BadRequest, TooManyRequests, InternalError, InternalServerError, ServiceUnavailable };: 0) t=7.2e-07
+  179<0 enter APIGateway.RequestRide ts=0
+  180<179 enter ResourcePool.Acquire ts=0
+  181<179 exit ResourcePool.Acquire ts=0 dur=0 ret=RV(bool: true)
+  182<179 enter UserService.AuthenticateUser ts=0
+  183<182 enter ResourcePool.Acquire ts=0
+  184<182 exit ResourcePool.Acquire ts=0 dur=0 ret=RV(bool: true)
+  185<182 enter Cache.Read ts=0
+  186<182 exit Cache.Read ts=5e-07 dur=5e-07 ret=RV(bool: true)
+  187<179 exit UserService.AuthenticateUser ts=5e-07 dur=5e-07 ret=RV(enum AuthResult { Success, InvalidToken, TokenExpired, UserNotFound, RateLimited, Failed };: 0)
+  188<179 enter MatchingService.MatchRider ts=5e-07
+  189<188 enter ResourcePool.Acquire ts=5e-07
+  190<188 exit ResourcePool.Acquire ts=5e-07 dur=0 ret=RV(bool: true)
+  191<188 enter DriverService.FindNearbyDrivers ts=5e-07
+  192<191 enter ResourcePool.Acquire ts=5e-07
+  193<191 exit ResourcePool.Acquire ts=5e-07 dur=0 ret=RV(bool: true)
+  194<191 enter Cache.Read ts=5e-07
+  195<191 exit Cache.Read ts=6e-07 dur=1e-07 ret=RV(bool: true)
+  196<188 exit DriverService.FindNearbyDrivers ts=6e-07 dur=1e-07 ret=RV(bool: true)
+  197<188 enter Cache.Read ts=6e-07
+  198<188 exit Cache.Read ts=7e-07 dur=1e-07 ret=RV(bool: true)
+  199<179 exit MatchingService.MatchRider ts=7e-07 dur=2e-07 ret=RV(enum MatchResult { Matched, NoDriversAvailable, OutsideServiceArea, RateLimited, Failed };: 0)
+  200<179 enter NotificationService.NotifyDriver ts=7e-07
+  201<200 enter ResourcePool.Acquire ts=7e-07
+  202<200 exit ResourcePool.Acquire ts=7e-07 dur=0 ret=RV(bool: true)
+  203<200 enter MM1Queue.Enqueue ts=7e-07
+  204<200 exit MM1Queue.Enqueue ts=7.1e-07 dur=1.000000000000001e-08 ret=RV(bool: true)
+  205<179 exit NotificationService.NotifyDriver ts=7.1e-07 dur=1.000000000000001e-08 ret=RV(enum NotificationResult { Sent, Queued, Failed, DeviceNotRegistered };: 1)
+  206<179 enter NotificationService.NotifyRider ts=7.1e-07
+  207<206 enter ResourcePool.Acquire ts=7.1e-07
+  208<206 exit ResourcePool.Acquire ts=7.1e-07 dur=0 ret=RV(bool: true)
+  209<206 enter MM1Queue.Enqueue ts=7.1e-07
+  210<206 exit MM1Queue.Enqueue ts=7.2e-07 dur=1.000000000000001e-08 ret=RV(bool: true)
+  211<179 exit NotificationService.NotifyRider ts=7.2e-07 dur=1.000000000000001e-08 ret=RV(enum NotificationResult { Sent, Queued, Failed, DeviceNotRegistered };: 1)
+  212<0 exit APIGateway.RequestRide ts=7.2e-07 dur=7.2e-07 ret=RV(enum HttpStatusCode { Ok, Conflict, NotFound, Unauthorized, BadRequest, TooManyRequests, InternalError, InternalServerError, ServiceUnavailable };: 0)
+call 6 ret=RV(enum HttpStatusCode { Ok, Conflict, NotFound, Unauthorized, BadRequest, TooManyRequests, InternalError, InternalServerError, ServiceUnavailable };: 0) t=0.05000054000000001
+  213<0 enter APIGateway.RequestRide ts=0
+  214<213 enter ResourcePool.Acquire ts=0
+  215<213 exit ResourcePool.Acquire ts=0 dur=0 ret=RV(bool: true)
+  216<213 enter UserService.AuthenticateUser ts=0
+  217<216 enter ResourcePool.Acquire ts=0
+  218<216 exit ResourcePool.Acquire ts=0 dur=0 ret=RV(bool: true)
+  219<216 enter Cache.Read ts=0
+  220<216 exit Cache.Read ts=2e-07 dur=2e-07 ret=RV(bool: false)
+  221<216 enter Database.Read ts=2e-07
+  222<221 enter ResourcePool.Acquire ts=2e-07
+  223<221 exit ResourcePool.Acquire ts=2e-07 dur=0 ret=RV(bool: true)
+  224<221 enter .delay ts=2e-07 args=RV(float: 0.05)
+  225<221 exit .delay ts=0.0500002 dur=0.05 ret=RV(float: 0.05)
+  226<216 exit Database.Read ts=0.0500002 dur=0.05 ret=RV(bool: true)
+  227<216 enter Cache.Write ts=0.0500002
+  228<216 exit Cache.Write ts=0.05000032 dur=1.1999999999928734e-07 ret=RV(bool: true)
+  229<213 exit UserService.AuthenticateUser ts=0.05000032 dur=0.05000032 ret=RV(enum AuthResult { Success, InvalidToken, TokenExpired, UserNotFound, RateLimited, Failed };: 0)
+  230<213 enter MatchingService.MatchRider ts=0.05000032
+  231<230 enter ResourcePool.Acquire ts=0.05000032
+  232<230 exit ResourcePool.Acquire ts=0.05000032 dur=0 ret=RV(bool: true)
+  233<230 enter DriverService.FindNearbyDrivers ts=0.05000032
+  234<233 enter ResourcePool.Acquire ts=0.05000032
+  235<233 exit ResourcePool.Acquire ts=0.05000032 dur=0 ret=RV(bool: true)
+  236<233 enter Cache.Read ts=0.05000032
+  237<233 exit Cache.Read ts=0.050000420000000004 dur=1.0000000000287557e-07 ret=RV(bool: true)
+  238<230 exit DriverService.FindNearbyDrivers ts=0.050000420000000004 dur=1.0000000000287557e-07 ret=RV(bool: true)
+  239<230 enter Cache.Read ts=0.050000420000000004
+  240<230 exit Cache.Read ts=0.05000052000000001 dur=1.0000000000287557e-07 ret=RV(bool: true)
+  241<213 exit MatchingService.MatchRider ts=0.05000052000000001 dur=2.0000000000575113e-07 ret=RV(enum MatchResult { Matched, NoDriversAvailable, OutsideServiceArea, RateLimited, Failed };: 0)
+  242<213 enter NotificationService.NotifyDriver ts=0.05000052000000001
+  243<242 enter ResourcePool.Acquire ts=0.05000052000000001
+  244<242 exit ResourcePool.Acquire ts=0.05000052000000001 dur=0 ret=RV(bool: true)
+  245<242 enter MM1Queue.Enqueue ts=0.05000052000000001
+  246<242 exit MM1Queue.Enqueue ts=0.05000053000000001 dur=1.0000000001675335e-08 ret=RV(bool: true)
+  247<213 exit NotificationService.NotifyDriver ts=0.05000053000000001 dur=1.0000000001675335e-08 ret=RV(enum NotificationResult { Sent, Queued, Failed, DeviceNotRegistered };: 1)
+  248<213 enter NotificationService.NotifyRider ts=0.05000053000000001
+  249<248 enter ResourcePool.Acquire ts=0.05000053000000001
+  250<248 exit ResourcePool.Acquire ts=0.05000053000000001 dur=0 ret=RV(bool: true)
+  251<248 enter MM1Queue.Enqueue ts=0.05000053000000001
+  252<248 exit MM1Queue.Enqueue ts=0.05000054000000001 dur=1.0000000001675335e-08 ret=RV(bool: true)
+  253<213 exit NotificationService.NotifyRider ts=0.05000054000000001 dur=1.0000000001675335e-08 ret=RV(enum NotificationResult { Sent, Queued, Failed, DeviceNotRegistered };: 1)
+  254<0 exit APIGateway.RequestRide ts=0.05000054000000001 dur=0.05000054000000001 ret=RV(enum HttpStatusCode { Ok, Conflict, NotFound, Unauthorized, BadRequest, TooManyRequests, InternalError, InternalServerError, ServiceUnavailable };: 0)
+call 7 ret=RV(enum HttpStatusCode { Ok, Conflict, NotFound, Unauthorized, BadRequest, TooManyRequests, InternalError, InternalServerError, ServiceUnavailable };: 0) t=3.2e-07
+  255<0 enter APIGateway.RequestRide ts=0
+  256<255 enter ResourcePool.Acquire ts=0
+  257<255 exit ResourcePool.Acquire ts=0 dur=0 ret=RV(bool: true)
+  258<255 enter UserService.AuthenticateUser ts=0
+  259<258 enter ResourcePool.Acquire ts=0
+  260<258 exit ResourcePool.Acquire ts=0 dur=0 ret=RV(bool: true)
+  261<258 enter Cache.Read ts=0
+  262<258 exit Cache.Read ts=1e-07 dur=1e-07 ret=RV(bool: true)
+  263<255 exit UserService.AuthenticateUser ts=1e-07 dur=1e-07 ret=RV(enum AuthResult { Success, InvalidToken, TokenExpired, UserNotFound, RateLimited, Failed };: 0)
+  264<255 enter MatchingService.MatchRider ts=1e-07
+  265<264 enter ResourcePool.Acquire ts=1e-07
+  266<264 exit ResourcePool.Acquire ts=1e-07 dur=0 ret=RV(bool: true)
+  267<264 enter DriverService.FindNearbyDrivers ts=1e-07
+  268<267 enter ResourcePool.Acquire ts=1e-07
+  269<267 exit ResourcePool.Acquire ts=1e-07 dur=0 ret=RV(bool: true)
+  270<267 enter Cache.Read ts=1e-07
+  271<267 exit Cache.Read ts=2e-07 dur=1e-07 ret=RV(bool: true)
+  272<264 exit DriverService.FindNearbyDrivers ts=2e-07 dur=1e-07 ret=RV(bool: true)
+  273<264 enter Cache.Read ts=2e-07
+  274<264 exit Cache.Read ts=3e-07 dur=1e-07 ret=RV(bool: true)
+  275<255 exit MatchingService.MatchRider ts=3e-07 dur=2e-07 ret=RV(enum MatchResult { Matched, NoDriversAvailable, OutsideServiceArea, RateLimited, Failed };: 0)
+  276<255 enter NotificationService.NotifyDriver ts=3e-07
+  277<276 enter ResourcePool.Acquire ts=3e-07
+  278<276 exit ResourcePool.Acquire ts=3e-07 dur=0 ret=RV(bool: true)
+  279<276 enter MM1Queue.Enqueue ts=3e-07
+  280<276 exit MM1Queue.Enqueue ts=3.1e-07 dur=1.000000000000001e-08 ret=RV(bool: true)
+  281<255 exit NotificationService.NotifyDriver ts=3.1e-07 dur=1.000000000000001e-08 ret=RV(enum NotificationResult { Sent, Queued, Failed, DeviceNotRegistered };: 1)
+  282<255 enter NotificationService.NotifyRider ts=3.1e-07
+  283<282 enter ResourcePool.Acquire ts=3.1e-07
+  284<282 exit ResourcePool.Acquire ts=3.1e-07 dur=0 ret=RV(bool: true)
+  285<282 enter MM1Queue.Enqueue ts=3.1e-07
+  286<282 exit MM1Queue.Enqueue ts=3.2e-07 dur=1.000000000000001e-08 ret=RV(bool: true)
+  287<255 exit NotificationService.NotifyRider ts=3.2e-07 dur=1.000000000000001e-08 ret=RV(enum NotificationResult { Sent, Queued, Failed, DeviceNotRegistered };: 1)
+  288<0 exit APIGateway.RequestRide ts=3.2e-07 dur=3.2e-07 ret=RV(enum HttpStatusCode { Ok, Conflict, NotFound, Unauthorized, BadRequest, TooManyRequests, InternalError, InternalServerError, ServiceUnavailable };: 0)
+call 8 ret=RV(enum HttpStatusCode { Ok, Conflict, NotFound, Unauthorized, BadRequest, TooManyRequests, InternalError, InternalServerError, ServiceUnavailable };: 0) t=3.2e-07
+  289<0 enter APIGateway.RequestRide ts=0
+  290<289 enter ResourcePool.Acquire ts=0
+  291<289 exit ResourcePool.Acquire ts=0 dur=0 ret=RV(bool: true)
+  292<289 enter UserService.AuthenticateUser ts=0
+  293<292 enter ResourcePool.Acquire ts=0
+  294<292 exit ResourcePool.Acquire ts=0 dur=0 ret=RV(bool: true)
+  295<292 enter Cache.Read ts=0
+  296<292 exit Cache.Read ts=1e-07 dur=1e-07 ret=RV(bool: true)
+  297<289 exit UserService.AuthenticateUser ts=1e-07 dur=1e-07 ret=RV(enum AuthResult { Success, InvalidToken, TokenExpired, UserNotFound, RateLimited, Failed };: 0)
+  298<289 enter MatchingService.MatchRider ts=1e-07
+  299<298 enter ResourcePool.Acquire ts=1e-07
+  300<298 exit ResourcePool.Acquire ts=1e-07 dur=0 ret=RV(bool: true)
+  301<298 enter DriverService.FindNearbyDrivers ts=1e-07
+  302<301 enter ResourcePool.Acquire ts=1e-07
+  303<301 exit ResourcePool.Acquire ts=1e-07 dur=0 ret=RV(bool: true)
+  304<301 enter Cache.Read ts=1e-07
+  305<301 exit Cache.Read ts=2e-07 dur=1e-07 ret=RV(bool: true)
+  306<298 exit DriverService.FindNearbyDrivers ts=2e-07 dur=1e-07 ret=RV(bool: true)
+  307<298 enter Cache.Read ts=2e-07
+  308<298 exit Cache.Read ts=3e-07 dur=1e-07 ret=RV(bool: true)
+  309<289 exit MatchingService.MatchRider ts=3e-07 dur=2e-07 ret=RV(enum MatchResult { Matched, NoDriversAvailable, OutsideServiceArea, RateLimited, Failed };: 0)
+  310<289 enter NotificationService.NotifyDriver ts=3e-07
+  311<310 enter ResourcePool.Acquire ts=3e-07
+  312<310 exit ResourcePool.Acquire ts=3e-07 dur=0 ret=RV(bool: true)
+  313<310 enter MM1Queue.Enqueue ts=3e-07
+  314<310 exit MM1Queue.Enqueue ts=3.1e-07 dur=1.000000000000001e-08 ret=RV(bool: true)
+  315<289 exit NotificationService.NotifyDriver ts=3.1e-07 dur=1.000000000000001e-08 ret=RV(enum NotificationResult { Sent, Queued, Failed, DeviceNotRegistered };: 1)
+  316<289 enter NotificationService.NotifyRider ts=3.1e-07
+  317<316 enter ResourcePool.Acquire ts=3.1e-07
+  318<316 exit ResourcePool.Acquire ts=3.1e-07 dur=0 ret=RV(bool: true)
+  319<316 enter MM1Queue.Enqueue ts=3.1e-07
+  320<316 exit MM1Queue.Enqueue ts=3.2e-07 dur=1.000000000000001e-08 ret=RV(bool: true)
+  321<289 exit NotificationService.NotifyRider ts=3.2e-07 dur=1.000000000000001e-08 ret=RV(enum NotificationResult { Sent, Queued, Failed, DeviceNotRegistered };: 1)
+  322<0 exit APIGateway.RequestRide ts=3.2e-07 dur=3.2e-07 ret=RV(enum HttpStatusCode { Ok, Conflict, NotFound, Unauthorized, BadRequest, TooManyRequests, InternalError, InternalServerError, ServiceUnavailable };: 0)
+call 9 ret=RV(enum HttpStatusCode { Ok, Conflict, NotFound, Unauthorized, BadRequest, TooManyRequests, InternalError, InternalServerError, ServiceUnavailable };: 0) t=7.2e-07
+  323<0 enter APIGateway.RequestRide ts=0
+  324<323 enter ResourcePool.Acquire ts=0
+  325<323 exit ResourcePool.Acquire ts=0 dur=0 ret=RV(bool: true)
+  326<323 enter UserService.AuthenticateUser ts=0
+  327<326 enter ResourcePool.Acquire ts=0
+  328<326 exit ResourcePool.Acquire ts=0 dur=0 ret=RV(bool: true)
+  329<326 enter Cache.Read ts=0
+  330<326 exit Cache.Read ts=5e-07 dur=5e-07 ret=RV(bool: true)
+  331<323 exit UserService.AuthenticateUser ts=5e-07 dur=5e-07 ret=RV(enum AuthResult { Success, InvalidToken, TokenExpired, UserNotFound, RateLimited, Failed };: 0)
+  332<323 enter MatchingService.MatchRider ts=5e-07
+  333<332 enter ResourcePool.Acquire ts=5e-07
+  334<332 exit ResourcePool.Acquire ts=5e-07 dur=0 ret=RV(bool: true)
+  335<332 enter DriverService.FindNearbyDrivers ts=5e-07
+  336<335 enter ResourcePool.Acquire ts=5e-07
+  337<335 exit ResourcePool.Acquire ts=5e-07 dur=0 ret=RV(bool: true)
+  338<335 enter Cache.Read ts=5e-07
+  339<335 exit Cache.Read ts=6e-07 dur=1e-07 ret=RV(bool: true)
+  340<332 exit DriverService.FindNearbyDrivers ts=6e-07 dur=1e-07 ret=RV(bool: true)
+  341<332 enter Cache.Read ts=6e-07
+  342<332 exit Cache.Read ts=7e-07 dur=1e-07 ret=RV(bool: true)
+  343<323 exit MatchingService.MatchRider ts=7e-07 dur=2e-07 ret=RV(enum MatchResult { Matched, NoDriversAvailable, OutsideServiceArea, RateLimited, Failed };: 0)
+  344<323 enter NotificationService.NotifyDriver ts=7e-07
+  345<344 enter ResourcePool.Acquire ts=7e-07
+  346<344 exit ResourcePool.Acquire ts=7e-07 dur=0 ret=RV(bool: true)
+  347<344 enter MM1Queue.Enqueue ts=7e-07
+  348<344 exit MM1Queue.Enqueue ts=7.1e-07 dur=1.000000000000001e-08 ret=RV(bool: true)
+  349<323 exit NotificationService.NotifyDriver ts=7.1e-07 dur=1.000000000000001e-08 ret=RV(enum NotificationResult { Sent, Queued, Failed, DeviceNotRegistered };: 1)
+  350<323 enter NotificationService.NotifyRider ts=7.1e-07
+  351<350 enter ResourcePool.Acquire ts=7.1e-07
+  352<350 exit ResourcePool.Acquire ts=7.1e-07 dur=0 ret=RV(bool: true)
+  353<350 enter MM1Queue.Enqueue ts=7.1e-07
+  354<350 exit MM1Queue.Enqueue ts=7.2e-07 dur=1.000000000000001e-08 ret=RV(bool: true)
+  355<323 exit NotificationService.NotifyRider ts=7.2e-07 dur=1.000000000000001e-08 ret=RV(enum NotificationResult { Sent, Queued, Failed, DeviceNotRegistered };: 1)
+  356<0 exit APIGateway.RequestRide ts=7.2e-07 dur=7.2e-07 ret=RV(enum HttpStatusCode { Ok, Conflict, NotFound, Unauthorized, BadRequest, TooManyRequests, InternalError, InternalServerError, ServiceUnavailable };: 0)
+call 10 ret=RV(enum HttpStatusCode { Ok, Conflict, NotFound, Unauthorized, BadRequest, TooManyRequests, InternalError, InternalServerError, ServiceUnavailable };: 0) t=0.08000075999999999
+  357<0 enter APIGateway.RequestRide ts=0
+  358<357 enter ResourcePool.Acquire ts=0
+  359<357 exit ResourcePool.Acquire ts=0 dur=0 ret=RV(bool: true)
+  360<357 enter UserService.AuthenticateUser ts=0
+  361<360 enter ResourcePool.Acquire ts=0
+  362<360 exit ResourcePool.Acquire ts=0 dur=0 ret=RV(bool: true)
+  363<360 enter Cache.Read ts=0
+  364<360 exit Cache.Read ts=2e-07 dur=2e-07 ret=RV(bool: false)
+  365<360 enter Database.Read ts=2e-07
+  366<365 enter ResourcePool.Acquire ts=2e-07
+  367<365 exit ResourcePool.Acquire ts=2e-07 dur=0 ret=RV(bool: true)
+  368<365 enter .delay ts=2e-07 args=RV(float: 0.05)
+  369<365 exit .delay ts=0.0500002 dur=0.05 ret=RV(float: 0.05)
+  370<360 exit Database.Read ts=0.0500002 dur=0.05 ret=RV(bool: true)
+  371<360 enter Cache.Write ts=0.0500002
+  372<360 exit Cache.Write ts=0.05000032 dur=1.1999999999928734e-07 ret=RV(bool: true)
+  373<357 exit UserService.AuthenticateUser ts=0.05000032 dur=0.05000032 ret=RV(enum AuthResult { Success, InvalidToken, TokenExpired, UserNotFound, RateLimited, Failed };: 0)
+  374<357 enter MatchingService.MatchRider ts=0.05000032
+  375<374 enter ResourcePool.Acquire ts=0.05000032
+  376<374 exit ResourcePool.Acquire ts=0.05000032 dur=0 ret=RV(bool: true)
+  377<374 enter DriverService.FindNearbyDrivers ts=0.05000032
+  378<377 enter ResourcePool.Acquire ts=0.05000032
+  379<377 exit ResourcePool.Acquire ts=0.05000032 dur=0 ret=RV(bool: true)
+  380<377 enter Cache.Read ts=0.05000032
+  381<377 exit Cache.Read ts=0.05000052 dur=1.9999999999881224e-07 ret=RV(bool: false)
+  382<377 enter Database.Read ts=0.05000052
+  383<382 enter ResourcePool.Acquire ts=0.05000052
+  384<382 exit ResourcePool.Acquire ts=0.05000052 dur=0 ret=RV(bool: true)
+  385<382 enter .delay ts=0.05000052 args=RV(float: 0.03)
+  386<382 exit .delay ts=0.08000051999999999 dur=0.029999999999999992 ret=RV(float: 0.03)
+  387<377 exit Database.Read ts=0.08000051999999999 dur=0.029999999999999992 ret=RV(bool: true)
+  388<377 enter Cache.Write ts=0.08000051999999999
+  389<377 exit Cache.Write ts=0.08000064 dur=1.2000000000622624e-07 ret=RV(bool: true)
+  390<374 exit DriverService.FindNearbyDrivers ts=0.08000064 dur=0.030000319999999997 ret=RV(bool: true)
+  391<374 enter Cache.Read ts=0.08000064
+  392<374 exit Cache.Read ts=0.08000074 dur=1.0000000000287557e-07 ret=RV(bool: true)
+  393<357 exit MatchingService.MatchRider ts=0.08000074 dur=0.03000042 ret=RV(enum MatchResult { Matched, NoDriversAvailable, OutsideServiceArea, RateLimited, Failed };: 0)
+  394<357 enter NotificationService.NotifyDriver ts=0.08000074
+  395<394 enter ResourcePool.Acquire ts=0.08000074
+  396<394 exit ResourcePool.Acquire ts=0.08000074 dur=0 ret=RV(bool: true)
+  397<394 enter MM1Queue.Enqueue ts=0.08000074
+  398<394 exit MM1Queue.Enqueue ts=0.08000075 dur=9.999999994736442e-09 ret=RV(bool: true)
+  399<357 exit NotificationService.NotifyDriver ts=0.08000075 dur=9.999999994736442e-09 ret=RV(enum NotificationResult { Sent, Queued, Failed, DeviceNotRegistered };: 1)
+  400<357 enter NotificationService.NotifyRider ts=0.08000075
+  401<400 enter ResourcePool.Acquire ts=0.08000075
+  402<400 exit ResourcePool.Acquire ts=0.08000075 dur=0 ret=RV(bool: true)
+  403<400 enter MM1Queue.Enqueue ts=0.08000075
+  404<400 exit MM1Queue.Enqueue ts=0.08000075999999999 dur=9.999999994736442e-09 ret=RV(bool: true)
+  405<357 exit NotificationService.NotifyRider ts=0.08000075999999999 dur=9.999999994736442e-09 ret=RV(enum NotificationResult { Sent, Queued, Failed, DeviceNotRegistered };: 1)
+  406<0 exit APIGateway.RequestRide ts=0.08000075999999999 dur=0.08000075999999999 ret=RV(enum HttpStatusCode { Ok, Conflict, NotFound, Unauthorized, BadRequest, TooManyRequests, InternalError, InternalServerError, ServiceUnavailable };: 0)
+call 11 ret=RV(enum HttpStatusCode { Ok, Conflict, NotFound, Unauthorized, BadRequest, TooManyRequests, InternalError, InternalServerError, ServiceUnavailable };: 0) t=0.050000760000000005
+  407<0 enter APIGateway.RequestRide ts=0
+  408<407 enter ResourcePool.Acquire ts=0
+  409<407 exit ResourcePool.Acquire ts=0 dur=0 ret=RV(bool: true)
+  410<407 enter UserService.AuthenticateUser ts=0
+  411<410 enter ResourcePool.Acquire ts=0
+  412<410 exit ResourcePool.Acquire ts=0 dur=0 ret=RV(bool: true)
+  413<410 enter Cache.Read ts=0
+  414<410 exit Cache.Read ts=2e-07 dur=2e-07 ret=RV(bool: false)
+  415<410 enter Database.Read ts=2e-07
+  416<415 enter ResourcePool.Acquire ts=2e-07
+  417<415 exit ResourcePool.Acquire ts=2e-07 dur=0 ret=RV(bool: true)
+  418<415 enter .delay ts=2e-07 args=RV(float: 0.05)
+  419<415 exit .delay ts=0.0500002 dur=0.05 ret=RV(float: 0.05)
+  420<410 exit Database.Read ts=0.0500002 dur=0.05 ret=RV(bool: true)
+  421<410 enter Cache.Write ts=0.0500002
+  422<410 exit Cache.Write ts=0.05000032 dur=1.1999999999928734e-07 ret=RV(bool: true)
+  423<407 exit UserService.AuthenticateUser ts=0.05000032 dur=0.05000032 ret=RV(enum AuthResult { Success, InvalidToken, TokenExpired, UserNotFound, RateLimited, Failed };: 0)
+  424<407 enter MatchingService.MatchRider ts=0.05000032
+  425<424 enter ResourcePool.Acquire ts=0.05000032
+  426<424 exit ResourcePool.Acquire ts=0.05000032 dur=0 ret=RV(bool: true)
+  427<424 enter DriverService.FindNearbyDrivers ts=0.05000032
+  428<427 enter ResourcePool.Acquire ts=0.05000032
+  429<427 exit ResourcePool.Acquire ts=0.05000032 dur=0 ret=RV(bool: true)
+  430<427 enter Cache.Read ts=0.05000032
+  431<427 exit Cache.Read ts=0.050000420000000004 dur=1.0000000000287557e-07 ret=RV(bool: true)
+  432<424 exit DriverService.FindNearbyDrivers ts=0.050000420000000004 dur=1.0000000000287557e-07 ret=RV(bool: true)
+  433<424 enter Cache.Read ts=0.050000420000000004
+  434<424 exit Cache.Read ts=0.05000062 dur=1.9999999999881224e-07 ret=RV(bool: false)
+  435<424 enter ResourcePool.Acquire ts=0.05000062
+  436<424 exit ResourcePool.Acquire ts=0.05000062 dur=0 ret=RV(bool: true)
+  437<424 enter Cache.Write ts=0.05000062
+  438<424 exit Cache.Write ts=0.05000074 dur=1.1999999999928734e-07 ret=RV(bool: true)
+  439<407 exit MatchingService.MatchRider ts=0.05000074 dur=4.2000000000097515e-07 ret=RV(enum MatchResult { Matched, NoDriversAvailable, OutsideServiceArea, RateLimited, Failed };: 0)
+  440<407 enter NotificationService.NotifyDriver ts=0.05000074
+  441<440 enter ResourcePool.Acquire ts=0.05000074
+  442<440 exit ResourcePool.Acquire ts=0.05000074 dur=0 ret=RV(bool: true)
+  443<440 enter MM1Queue.Enqueue ts=0.05000074
+  444<440 exit MM1Queue.Enqueue ts=0.050000750000000004 dur=1.0000000001675335e-08 ret=RV(bool: true)
+  445<407 exit NotificationService.NotifyDriver ts=0.050000750000000004 dur=1.0000000001675335e-08 ret=RV(enum NotificationResult { Sent, Queued, Failed, DeviceNotRegistered };: 1)
+  446<407 enter NotificationService.NotifyRider ts=0.050000750000000004
+  447<446 enter ResourcePool.Acquire ts=0.050000750000000004
+  448<446 exit ResourcePool.Acquire ts=0.050000750000000004 dur=0 ret=RV(bool: true)
+  449<446 enter MM1Queue.Enqueue ts=0.050000750000000004
+  450<446 exit MM1Queue.Enqueue ts=0.050000760000000005 dur=1.0000000001675335e-08 ret=RV(bool: true)
+  451<407 exit NotificationService.NotifyRider ts=0.050000760000000005 dur=1.0000000001675335e-08 ret=RV(enum NotificationResult { Sent, Queued, Failed, DeviceNotRegistered };: 1)
+  452<0 exit APIGateway.RequestRide ts=0.050000760000000005 dur=0.050000760000000005 ret=RV(enum HttpStatusCode { Ok, Conflict, NotFound, Unauthorized, BadRequest, TooManyRequests, InternalError, InternalServerError, ServiceUnavailable };: 0)
+call 12 ret=RV(enum HttpStatusCode { Ok, Conflict, NotFound, Unauthorized, BadRequest, TooManyRequests, InternalError, InternalServerError, ServiceUnavailable };: 0) t=3.2e-07
+  453<0 enter APIGateway.RequestRide ts=0
+  454<453 enter ResourcePool.Acquire ts=0
+  455<453 exit ResourcePool.Acquire ts=0 dur=0 ret=RV(bool: true)
+  456<453 enter UserService.AuthenticateUser ts=0
+  457<456 enter ResourcePool.Acquire ts=0
+  458<456 exit ResourcePool.Acquire ts=0 dur=0 ret=RV(bool: true)
+  459<456 enter Cache.Read ts=0
+  460<456 exit Cache.Read ts=1e-07 dur=1e-07 ret=RV(bool: true)
+  461<453 exit UserService.AuthenticateUser ts=1e-07 dur=1e-07 ret=RV(enum AuthResult { Success, InvalidToken, TokenExpired, UserNotFound, RateLimited, Failed };: 0)
+  462<453 enter MatchingService.MatchRider ts=1e-07
+  463<462 enter ResourcePool.Acquire ts=1e-07
+  464<462 exit ResourcePool.Acquire ts=1e-07 dur=0 ret=RV(bool: true)
+  465<462 enter DriverService.FindNearbyDrivers ts=1e-07
+  466<465 enter ResourcePool.Acquire ts=1e-07
+  467<465 exit ResourcePool.Acquire ts=1e-07 dur=0 ret=RV(bool: true)
+  468<465 enter Cache.Read ts=1e-07
+  469<465 exit Cache.Read ts=2e-07 dur=1e-07 ret=RV(bool: true)
+  470<462 exit DriverService.FindNearbyDrivers ts=2e-07 dur=1e-07 ret=RV(bool: true)
+  471<462 enter Cache.Read ts=2e-07
+  472<462 exit Cache.Read ts=3e-07 dur=1e-07 ret=RV(bool: true)
+  473<453 exit MatchingService.MatchRider ts=3e-07 dur=2e-07 ret=RV(enum MatchResult { Matched, NoDriversAvailable, OutsideServiceArea, RateLimited, Failed };: 0)
+  474<453 enter NotificationService.NotifyDriver ts=3e-07
+  475<474 enter ResourcePool.Acquire ts=3e-07
+  476<474 exit ResourcePool.Acquire ts=3e-07 dur=0 ret=RV(bool: true)
+  477<474 enter MM1Queue.Enqueue ts=3e-07
+  478<474 exit MM1Queue.Enqueue ts=3.1e-07 dur=1.000000000000001e-08 ret=RV(bool: true)
+  479<453 exit NotificationService.NotifyDriver ts=3.1e-07 dur=1.000000000000001e-08 ret=RV(enum NotificationResult { Sent, Queued, Failed, DeviceNotRegistered };: 1)
+  480<453 enter NotificationService.NotifyRider ts=3.1e-07
+  481<480 enter ResourcePool.Acquire ts=3.1e-07
+  482<480 exit ResourcePool.Acquire ts=3.1e-07 dur=0 ret=RV(bool: true)
+  483<480 enter MM1Queue.Enqueue ts=3.1e-07
+  484<480 exit MM1Queue.Enqueue ts=3.2e-07 dur=1.000000000000001e-08 ret=RV(bool: true)
+  485<453 exit NotificationService.NotifyRider ts=3.2e-07 dur=1.000000000000001e-08 ret=RV(enum NotificationResult { Sent, Queued, Failed, DeviceNotRegistered };: 1)
+  486<0 exit APIGateway.RequestRide ts=3.2e-07 dur=3.2e-07 ret=RV(enum HttpStatusCode { Ok, Conflict, NotFound, Unauthorized, BadRequest, TooManyRequests, InternalError, InternalServerError, ServiceUnavailable };: 0)
+call 13 ret=RV(enum HttpStatusCode { Ok, Conflict, NotFound, Unauthorized, BadRequest, TooManyRequests, InternalError, InternalServerError, ServiceUnavailable };: 0) t=3.2e-07
+  487<0 enter APIGateway.RequestRide ts=0
+  488<487 enter ResourcePool.Acquire ts=0
+  489<487 exit ResourcePool.Acquire ts=0 dur=0 ret=RV(bool: true)
+  490<487 enter UserService.AuthenticateUser ts=0
+  491<490 enter ResourcePool.Acquire ts=0
+  492<490 exit ResourcePool.Acquire ts=0 dur=0 ret=RV(bool: true)
+  493<490 enter Cache.Read ts=0
+  494<490 exit Cache.Read ts=1e-07 dur=1e-07 ret=RV(bool: true)
+  495<487 exit UserService.AuthenticateUser ts=1e-07 dur=1e-07 ret=RV(enum AuthResult { Success, InvalidToken, TokenExpired, UserNotFound, RateLimited, Failed };: 0)
+  496<487 enter MatchingService.MatchRider ts=1e-07
+  497<496 enter ResourcePool.Acquire ts=1e-07
+  498<496 exit ResourcePool.Acquire ts=1e-07 dur=0 ret=RV(bool: true)
+  499<496 enter DriverService.FindNearbyDrivers ts=1e-07
+  500<499 enter ResourcePool.Acquire ts=1e-07
+  501<499 exit ResourcePool.Acquire ts=1e-07 dur=0 ret=RV(bool: true)
+  502<499 enter Cache.Read ts=1e-07
+  503<499 exit Cache.Read ts=2e-07 dur=1e-07 ret=RV(bool: true)
+  504<496 exit DriverService.FindNearbyDrivers ts=2e-07 dur=1e-07 ret=RV(bool: true)
+  505<496 enter Cache.Read ts=2e-07
+  506<496 exit Cache.Read ts=3e-07 dur=1e-07 ret=RV(bool: true)
+  507<487 exit MatchingService.MatchRider ts=3e-07 dur=2e-07 ret=RV(enum MatchResult { Matched, NoDriversAvailable, OutsideServiceArea, RateLimited, Failed };: 0)
+  508<487 enter NotificationService.NotifyDriver ts=3e-07
+  509<508 enter ResourcePool.Acquire ts=3e-07
+  510<508 exit ResourcePool.Acquire ts=3e-07 dur=0 ret=RV(bool: true)
+  511<508 enter MM1Queue.Enqueue ts=3e-07
+  512<508 exit MM1Queue.Enqueue ts=3.1e-07 dur=1.000000000000001e-08 ret=RV(bool: true)
+  513<487 exit NotificationService.NotifyDriver ts=3.1e-07 dur=1.000000000000001e-08 ret=RV(enum NotificationResult { Sent, Queued, Failed, DeviceNotRegistered };: 1)
+  514<487 enter NotificationService.NotifyRider ts=3.1e-07
+  515<514 enter ResourcePool.Acquire ts=3.1e-07
+  516<514 exit ResourcePool.Acquire ts=3.1e-07 dur=0 ret=RV(bool: true)
+  517<514 enter MM1Queue.Enqueue ts=3.1e-07
+  518<514 exit MM1Queue.Enqueue ts=3.2e-07 dur=1.000000000000001e-08 ret=RV(bool: true)
+  519<487 exit NotificationService.NotifyRider ts=3.2e-07 dur=1.000000000000001e-08 ret=RV(enum NotificationResult { Sent, Queued, Failed, DeviceNotRegistered };: 1)
+  520<0 exit APIGateway.RequestRide ts=3.2e-07 dur=3.2e-07 ret=RV(enum HttpStatusCode { Ok, Conflict, NotFound, Unauthorized, BadRequest, TooManyRequests, InternalError, InternalServerError, ServiceUnavailable };: 0)
+call 14 ret=RV(enum HttpStatusCode { Ok, Conflict, NotFound, Unauthorized, BadRequest, TooManyRequests, InternalError, InternalServerError, ServiceUnavailable };: 0) t=3.2e-07
+  521<0 enter APIGateway.RequestRide ts=0
+  522<521 enter ResourcePool.Acquire ts=0
+  523<521 exit ResourcePool.Acquire ts=0 dur=0 ret=RV(bool: true)
+  524<521 enter UserService.AuthenticateUser ts=0
+  525<524 enter ResourcePool.Acquire ts=0
+  526<524 exit ResourcePool.Acquire ts=0 dur=0 ret=RV(bool: true)
+  527<524 enter Cache.Read ts=0
+  528<524 exit Cache.Read ts=1e-07 dur=1e-07 ret=RV(bool: true)
+  529<521 exit UserService.AuthenticateUser ts=1e-07 dur=1e-07 ret=RV(enum AuthResult { Success, InvalidToken, TokenExpired, UserNotFound, RateLimited, Failed };: 0)
+  530<521 enter MatchingService.MatchRider ts=1e-07
+  531<530 enter ResourcePool.Acquire ts=1e-07
+  532<530 exit ResourcePool.Acquire ts=1e-07 dur=0 ret=RV(bool: true)
+  533<530 enter DriverService.FindNearbyDrivers ts=1e-07
+  534<533 enter ResourcePool.Acquire ts=1e-07
+  535<533 exit ResourcePool.Acquire ts=1e-07 dur=0 ret=RV(bool: true)
+  536<533 enter Cache.Read ts=1e-07
+  537<533 exit Cache.Read ts=2e-07 dur=1e-07 ret=RV(bool: true)
+  538<530 exit DriverService.FindNearbyDrivers ts=2e-07 dur=1e-07 ret=RV(bool: true)
+  539<530 enter Cache.Read ts=2e-07
+  540<530 exit Cache.Read ts=3e-07 dur=1e-07 ret=RV(bool: true)
+  541<521 exit MatchingService.MatchRider ts=3e-07 dur=2e-07 ret=RV(enum MatchResult { Matched, NoDriversAvailable, OutsideServiceArea, RateLimited, Failed };: 0)
+  542<521 enter NotificationService.NotifyDriver ts=3e-07
+  543<542 enter ResourcePool.Acquire ts=3e-07
+  544<542 exit ResourcePool.Acquire ts=3e-07 dur=0 ret=RV(bool: true)
+  545<542 enter MM1Queue.Enqueue ts=3e-07
+  546<542 exit MM1Queue.Enqueue ts=3.1e-07 dur=1.000000000000001e-08 ret=RV(bool: true)
+  547<521 exit NotificationService.NotifyDriver ts=3.1e-07 dur=1.000000000000001e-08 ret=RV(enum NotificationResult { Sent, Queued, Failed, DeviceNotRegistered };: 1)
+  548<521 enter NotificationService.NotifyRider ts=3.1e-07
+  549<548 enter ResourcePool.Acquire ts=3.1e-07
+  550<548 exit ResourcePool.Acquire ts=3.1e-07 dur=0 ret=RV(bool: true)
+  551<548 enter MM1Queue.Enqueue ts=3.1e-07
+  552<548 exit MM1Queue.Enqueue ts=3.2e-07 dur=1.000000000000001e-08 ret=RV(bool: true)
+  553<521 exit NotificationService.NotifyRider ts=3.2e-07 dur=1.000000000000001e-08 ret=RV(enum NotificationResult { Sent, Queued, Failed, DeviceNotRegistered };: 1)
+  554<0 exit APIGateway.RequestRide ts=3.2e-07 dur=3.2e-07 ret=RV(enum HttpStatusCode { Ok, Conflict, NotFound, Unauthorized, BadRequest, TooManyRequests, InternalError, InternalServerError, ServiceUnavailable };: 0)
+call 15 ret=RV(enum HttpStatusCode { Ok, Conflict, NotFound, Unauthorized, BadRequest, TooManyRequests, InternalError, InternalServerError, ServiceUnavailable };: 0) t=0.030000540000000003
+  555<0 enter APIGateway.RequestRide ts=0
+  556<555 enter ResourcePool.Acquire ts=0
+  557<555 exit ResourcePool.Acquire ts=0 dur=0 ret=RV(bool: true)
+  558<555 enter UserService.AuthenticateUser ts=0
+  559<558 enter ResourcePool.Acquire ts=0
+  560<558 exit ResourcePool.Acquire ts=0 dur=0 ret=RV(bool: true)
+  561<558 enter Cache.Read ts=0
+  562<558 exit Cache.Read ts=1e-07 dur=1e-07 ret=RV(bool: true)
+  563<555 exit UserService.AuthenticateUser ts=1e-07 dur=1e-07 ret=RV(enum AuthResult { Success, InvalidToken, TokenExpired, UserNotFound, RateLimited, Failed };: 0)
+  564<555 enter MatchingService.MatchRider ts=1e-07
+  565<564 enter ResourcePool.Acquire ts=1e-07
+  566<564 exit ResourcePool.Acquire ts=1e-07 dur=0 ret=RV(bool: true)
+  567<564 enter DriverService.FindNearbyDrivers ts=1e-07
+  568<567 enter ResourcePool.Acquire ts=1e-07
+  569<567 exit ResourcePool.Acquire ts=1e-07 dur=0 ret=RV(bool: true)
+  570<567 enter Cache.Read ts=1e-07
+  571<567 exit Cache.Read ts=3e-07 dur=2e-07 ret=RV(bool: false)
+  572<567 enter Database.Read ts=3e-07
+  573<572 enter ResourcePool.Acquire ts=3e-07
+  574<572 exit ResourcePool.Acquire ts=3e-07 dur=0 ret=RV(bool: true)
+  575<572 enter .delay ts=3e-07 args=RV(float: 0.03)
+  576<572 exit .delay ts=0.0300003 dur=0.03 ret=RV(float: 0.03)
+  577<567 exit Database.Read ts=0.0300003 dur=0.03 ret=RV(bool: true)
+  578<567 enter Cache.Write ts=0.0300003
+  579<567 exit Cache.Write ts=0.03000042 dur=1.1999999999928734e-07 ret=RV(bool: true)
+  580<564 exit DriverService.FindNearbyDrivers ts=0.03000042 dur=0.03000032 ret=RV(bool: true)
+  581<564 enter Cache.Read ts=0.03000042
+  582<564 exit Cache.Read ts=0.03000052 dur=9.999999999940612e-08 ret=RV(bool: true)
+  583<555 exit MatchingService.MatchRider ts=0.03000052 dur=0.03000042 ret=RV(enum MatchResult { Matched, NoDriversAvailable, OutsideServiceArea, RateLimited, Failed };: 0)
+  584<555 enter NotificationService.NotifyDriver ts=0.03000052
+  585<584 enter ResourcePool.Acquire ts=0.03000052
+  586<584 exit ResourcePool.Acquire ts=0.03000052 dur=0 ret=RV(bool: true)
+  587<584 enter MM1Queue.Enqueue ts=0.03000052
+  588<584 exit MM1Queue.Enqueue ts=0.03000053 dur=1.0000000001675335e-08 ret=RV(bool: true)
+  589<555 exit NotificationService.NotifyDriver ts=0.03000053 dur=1.0000000001675335e-08 ret=RV(enum NotificationResult { Sent, Queued, Failed, DeviceNotRegistered };: 1)
+  590<555 enter NotificationService.NotifyRider ts=0.03000053
+  591<590 enter ResourcePool.Acquire ts=0.03000053
+  592<590 exit ResourcePool.Acquire ts=0.03000053 dur=0 ret=RV(bool: true)
+  593<590 enter MM1Queue.Enqueue ts=0.03000053
+  594<590 exit MM1Queue.Enqueue ts=0.030000540000000003 dur=1.0000000001675335e-08 ret=RV(bool: true)
+  595<555 exit NotificationService.NotifyRider ts=0.030000540000000003 dur=1.0000000001675335e-08 ret=RV(enum NotificationResult { Sent, Queued, Failed, DeviceNotRegistered };: 1)
+  596<0 exit APIGateway.RequestRide ts=0.030000540000000003 dur=0.030000540000000003 ret=RV(enum HttpStatusCode { Ok, Conflict, NotFound, Unauthorized, BadRequest, TooManyRequests, InternalError, InternalServerError, ServiceUnavailable };: 0)
+call 16 ret=RV(enum HttpStatusCode { Ok, Conflict, NotFound, Unauthorized, BadRequest, TooManyRequests, InternalError, InternalServerError, ServiceUnavailable };: 0) t=0.05000094000000001
+  597<0 enter APIGateway.RequestRide ts=0
+  598<597 enter ResourcePool.Acquire ts=0
+  599<597 exit ResourcePool.Acquire ts=0 dur=0 ret=RV(bool: true)
+  600<597 enter UserService.AuthenticateUser ts=0
+  601<600 enter ResourcePool.Acquire ts=0
+  602<600 exit ResourcePool.Acquire ts=0 dur=0 ret=RV(bool: true)
+  603<600 enter Cache.Read ts=0
+  604<600 exit Cache.Read ts=2e-07 dur=2e-07 ret=RV(bool: false)
+  605<600 enter Database.Read ts=2e-07
+  606<605 enter ResourcePool.Acquire ts=2e-07
+  607<605 exit ResourcePool.Acquire ts=2e-07 dur=0 ret=RV(bool: true)
+  608<605 enter .delay ts=2e-07 args=RV(float: 0.05)
+  609<605 exit .delay ts=0.0500002 dur=0.05 ret=RV(float: 0.05)
+  610<600 exit Database.Read ts=0.0500002 dur=0.05 ret=RV(bool: true)
+  611<600 enter Cache.Write ts=0.0500002
+  612<600 exit Cache.Write ts=0.05000032 dur=1.1999999999928734e-07 ret=RV(bool: true)
+  613<597 exit UserService.AuthenticateUser ts=0.05000032 dur=0.05000032 ret=RV(enum AuthResult { Success, InvalidToken, TokenExpired, UserNotFound, RateLimited, Failed };: 0)
+  614<597 enter MatchingService.MatchRider ts=0.05000032
+  615<614 enter ResourcePool.Acquire ts=0.05000032
+  616<614 exit ResourcePool.Acquire ts=0.05000032 dur=0 ret=RV(bool: true)
+  617<614 enter DriverService.FindNearbyDrivers ts=0.05000032
+  618<617 enter ResourcePool.Acquire ts=0.05000032
+  619<617 exit ResourcePool.Acquire ts=0.05000032 dur=0 ret=RV(bool: true)
+  620<617 enter Cache.Read ts=0.05000032
+  621<617 exit Cache.Read ts=0.050000420000000004 dur=1.0000000000287557e-07 ret=RV(bool: true)
+  622<614 exit DriverService.FindNearbyDrivers ts=0.050000420000000004 dur=1.0000000000287557e-07 ret=RV(bool: true)
+  623<614 enter Cache.Read ts=0.050000420000000004
+  624<614 exit Cache.Read ts=0.050000920000000004 dur=5.000000000005e-07 ret=RV(bool: true)
+  625<597 exit MatchingService.MatchRider ts=0.050000920000000004 dur=6.000000000033756e-07 ret=RV(enum MatchResult { Matched, NoDriversAvailable, OutsideServiceArea, RateLimited, Failed };: 0)
+  626<597 enter NotificationService.NotifyDriver ts=0.050000920000000004
+  627<626 enter ResourcePool.Acquire ts=0.050000920000000004
+  628<626 exit ResourcePool.Acquire ts=0.050000920000000004 dur=0 ret=RV(bool: true)
+  629<626 enter MM1Queue.Enqueue ts=0.050000920000000004
+  630<626 exit MM1Queue.Enqueue ts=0.050000930000000006 dur=1.0000000001675335e-08 ret=RV(bool: true)
+  631<597 exit NotificationService.NotifyDriver ts=0.050000930000000006 dur=1.0000000001675335e-08 ret=RV(enum NotificationResult { Sent, Queued, Failed, DeviceNotRegistered };: 1)
+  632<597 enter NotificationService.NotifyRider ts=0.050000930000000006
+  633<632 enter ResourcePool.Acquire ts=0.050000930000000006
+  634<632 exit ResourcePool.Acquire ts=0.050000930000000006 dur=0 ret=RV(bool: true)
+  635<632 enter MM1Queue.Enqueue ts=0.050000930000000006
+  636<632 exit MM1Queue.Enqueue ts=0.05000094000000001 dur=1.0000000001675335e-08 ret=RV(bool: true)
+  637<597 exit NotificationService.NotifyRider ts=0.05000094000000001 dur=1.0000000001675335e-08 ret=RV(enum NotificationResult { Sent, Queued, Failed, DeviceNotRegistered };: 1)
+  638<0 exit APIGateway.RequestRide ts=0.05000094000000001 dur=0.05000094000000001 ret=RV(enum HttpStatusCode { Ok, Conflict, NotFound, Unauthorized, BadRequest, TooManyRequests, InternalError, InternalServerError, ServiceUnavailable };: 0)
+call 17 ret=RV(enum HttpStatusCode { Ok, Conflict, NotFound, Unauthorized, BadRequest, TooManyRequests, InternalError, InternalServerError, ServiceUnavailable };: 0) t=3.2e-07
+  639<0 enter APIGateway.RequestRide ts=0
+  640<639 enter ResourcePool.Acquire ts=0
+  641<639 exit ResourcePool.Acquire ts=0 dur=0 ret=RV(bool: true)
+  642<639 enter UserService.AuthenticateUser ts=0
+  643<642 enter ResourcePool.Acquire ts=0
+  644<642 exit ResourcePool.Acquire ts=0 dur=0 ret=RV(bool: true)
+  645<642 enter Cache.Read ts=0
+  646<642 exit Cache.Read ts=1e-07 dur=1e-07 ret=RV(bool: true)
+  647<639 exit UserService.AuthenticateUser ts=1e-07 dur=1e-07 ret=RV(enum AuthResult { Success, InvalidToken, TokenExpired, UserNotFound, RateLimited, Failed };: 0)
+  648<639 enter MatchingService.MatchRider ts=1e-07
+  649<648 enter ResourcePool.Acquire ts=1e-07
+  650<648 exit ResourcePool.Acquire ts=1e-07 dur=0 ret=RV(bool: true)
+  651<648 enter DriverService.FindNearbyDrivers ts=1e-07
+  652<651 enter ResourcePool.Acquire ts=1e-07
+  653<651 exit ResourcePool.Acquire ts=1e-07 dur=0 ret=RV(bool: true)
+  654<651 enter Cache.Read ts=1e-07
+  655<651 exit Cache.Read ts=2e-07 dur=1e-07 ret=RV(bool: true)
+  656<648 exit DriverService.FindNearbyDrivers ts=2e-07 dur=1e-07 ret=RV(bool: true)
+  657<648 enter Cache.Read ts=2e-07
+  658<648 exit Cache.Read ts=3e-07 dur=1e-07 ret=RV(bool: true)
+  659<639 exit MatchingService.MatchRider ts=3e-07 dur=2e-07 ret=RV(enum MatchResult { Matched, NoDriversAvailable, OutsideServiceArea, RateLimited, Failed };: 0)
+  660<639 enter NotificationService.NotifyDriver ts=3e-07
+  661<660 enter ResourcePool.Acquire ts=3e-07
+  662<660 exit ResourcePool.Acquire ts=3e-07 dur=0 ret=RV(bool: true)
+  663<660 enter MM1Queue.Enqueue ts=3e-07
+  664<660 exit MM1Queue.Enqueue ts=3.1e-07 dur=1.000000000000001e-08 ret=RV(bool: true)
+  665<639 exit NotificationService.NotifyDriver ts=3.1e-07 dur=1.000000000000001e-08 ret=RV(enum NotificationResult { Sent, Queued, Failed, DeviceNotRegistered };: 1)
+  666<639 enter NotificationService.NotifyRider ts=3.1e-07
+  667<666 enter ResourcePool.Acquire ts=3.1e-07
+  668<666 exit ResourcePool.Acquire ts=3.1e-07 dur=0 ret=RV(bool: true)
+  669<666 enter MM1Queue.Enqueue ts=3.1e-07
+  670<666 exit MM1Queue.Enqueue ts=3.2e-07 dur=1.000000000000001e-08 ret=RV(bool: true)
+  671<639 exit NotificationService.NotifyRider ts=3.2e-07 dur=1.000000000000001e-08 ret=RV(enum NotificationResult { Sent, Queued, Failed, DeviceNotRegistered };: 1)
+  672<0 exit APIGateway.RequestRide ts=3.2e-07 dur=3.2e-07 ret=RV(enum HttpStatusCode { Ok, Conflict, NotFound, Unauthorized, BadRequest, TooManyRequests, InternalError, InternalServerError, ServiceUnavailable };: 0)
+call 18 ret=RV(enum HttpStatusCode { Ok, Conflict, NotFound, Unauthorized, BadRequest, TooManyRequests, InternalError, InternalServerError, ServiceUnavailable };: 0) t=0.05000054000000001
+  673<0 enter APIGateway.RequestRide ts=0
+  674<673 enter ResourcePool.Acquire ts=0
+  675<673 exit ResourcePool.Acquire ts=0 dur=0 ret=RV(bool: true)
+  676<673 enter UserService.AuthenticateUser ts=0
+  677<676 enter ResourcePool.Acquire ts=0
+  678<676 exit ResourcePool.Acquire ts=0 dur=0 ret=RV(bool: true)
+  679<676 enter Cache.Read ts=0
+  680<676 exit Cache.Read ts=2e-07 dur=2e-07 ret=RV(bool: false)
+  681<676 enter Database.Read ts=2e-07
+  682<681 enter ResourcePool.Acquire ts=2e-07
+  683<681 exit ResourcePool.Acquire ts=2e-07 dur=0 ret=RV(bool: true)
+  684<681 enter .delay ts=2e-07 args=RV(float: 0.05)
+  685<681 exit .delay ts=0.0500002 dur=0.05 ret=RV(float: 0.05)
+  686<676 exit Database.Read ts=0.0500002 dur=0.05 ret=RV(bool: true)
+  687<676 enter Cache.Write ts=0.0500002
+  688<676 exit Cache.Write ts=0.05000032 dur=1.1999999999928734e-07 ret=RV(bool: true)
+  689<673 exit UserService.AuthenticateUser ts=0.05000032 dur=0.05000032 ret=RV(enum AuthResult { Success, InvalidToken, TokenExpired, UserNotFound, RateLimited, Failed };: 0)
+  690<673 enter MatchingService.MatchRider ts=0.05000032
+  691<690 enter ResourcePool.Acquire ts=0.05000032
+  692<690 exit ResourcePool.Acquire ts=0.05000032 dur=0 ret=RV(bool: true)
+  693<690 enter DriverService.FindNearbyDrivers ts=0.05000032
+  694<693 enter ResourcePool.Acquire ts=0.05000032
+  695<693 exit ResourcePool.Acquire ts=0.05000032 dur=0 ret=RV(bool: true)
+  696<693 enter Cache.Read ts=0.05000032
+  697<693 exit Cache.Read ts=0.050000420000000004 dur=1.0000000000287557e-07 ret=RV(bool: true)
+  698<690 exit DriverService.FindNearbyDrivers ts=0.050000420000000004 dur=1.0000000000287557e-07 ret=RV(bool: true)
+  699<690 enter Cache.Read ts=0.050000420000000004
+  700<690 exit Cache.Read ts=0.05000052000000001 dur=1.0000000000287557e-07 ret=RV(bool: true)
+  701<673 exit MatchingService.MatchRider ts=0.05000052000000001 dur=2.0000000000575113e-07 ret=RV(enum MatchResult { Matched, NoDriversAvailable, OutsideServiceArea, RateLimited, Failed };: 0)
+  702<673 enter NotificationService.NotifyDriver ts=0.05000052000000001
+  703<702 enter ResourcePool.Acquire ts=0.05000052000000001
+  704<702 exit ResourcePool.Acquire ts=0.05000052000000001 dur=0 ret=RV(bool: true)
+  705<702 enter MM1Queue.Enqueue ts=0.05000052000000001
+  706<702 exit MM1Queue.Enqueue ts=0.05000053000000001 dur=1.0000000001675335e-08 ret=RV(bool: true)
+  707<673 exit NotificationService.NotifyDriver ts=0.05000053000000001 dur=1.0000000001675335e-08 ret=RV(enum NotificationResult { Sent, Queued, Failed, DeviceNotRegistered };: 1)
+  708<673 enter NotificationService.NotifyRider ts=0.05000053000000001
+  709<708 enter ResourcePool.Acquire ts=0.05000053000000001
+  710<708 exit ResourcePool.Acquire ts=0.05000053000000001 dur=0 ret=RV(bool: true)
+  711<708 enter MM1Queue.Enqueue ts=0.05000053000000001
+  712<708 exit MM1Queue.Enqueue ts=0.05000054000000001 dur=1.0000000001675335e-08 ret=RV(bool: true)
+  713<673 exit NotificationService.NotifyRider ts=0.05000054000000001 dur=1.0000000001675335e-08 ret=RV(enum NotificationResult { Sent, Queued, Failed, DeviceNotRegistered };: 1)
+  714<0 exit APIGateway.RequestRide ts=0.05000054000000001 dur=0.05000054000000001 ret=RV(enum HttpStatusCode { Ok, Conflict, NotFound, Unauthorized, BadRequest, TooManyRequests, InternalError, InternalServerError, ServiceUnavailable };: 0)
+call 19 ret=RV(enum HttpStatusCode { Ok, Conflict, NotFound, Unauthorized, BadRequest, TooManyRequests, InternalError, InternalServerError, ServiceUnavailable };: 0) t=1.1199999999999999e-06
+  715<0 enter APIGateway.RequestRide ts=0
+  716<715 enter ResourcePool.Acquire ts=0
+  717<715 exit ResourcePool.Acquire ts=0 dur=0 ret=RV(bool: true)
+  718<715 enter UserService.AuthenticateUser ts=0
+  719<718 enter ResourcePool.Acquire ts=0
+  720<718 exit ResourcePool.Acquire ts=0 dur=0 ret=RV(bool: true)
+  721<718 enter Cache.Read ts=0
+  722<718 exit Cache.Read ts=5e-07 dur=5e-07 ret=RV(bool: true)
+  723<715 exit UserService.AuthenticateUser ts=5e-07 dur=5e-07 ret=RV(enum AuthResult { Success, InvalidToken, TokenExpired, UserNotFound, RateLimited, Failed };: 0)
+  724<715 enter MatchingService.MatchRider ts=5e-07
+  725<724 enter ResourcePool.Acquire ts=5e-07
+  726<724 exit ResourcePool.Acquire ts=5e-07 dur=0 ret=RV(bool: true)
+  727<724 enter DriverService.FindNearbyDrivers ts=5e-07
+  728<727 enter ResourcePool.Acquire ts=5e-07
+  729<727 exit ResourcePool.Acquire ts=5e-07 dur=0 ret=RV(bool: true)
+  730<727 enter Cache.Read ts=5e-07
+  731<727 exit Cache.Read ts=6e-07 dur=1e-07 ret=RV(bool: true)
+  732<724 exit DriverService.FindNearbyDrivers ts=6e-07 dur=1e-07 ret=RV(bool: true)
+  733<724 enter Cache.Read ts=6e-07
+  734<724 exit Cache.Read ts=1.1e-06 dur=5.000000000000001e-07 ret=RV(bool: true)
+  735<715 exit MatchingService.MatchRider ts=1.1e-06 dur=6.000000000000001e-07 ret=RV(enum MatchResult { Matched, NoDriversAvailable, OutsideServiceArea, RateLimited, Failed };: 0)
+  736<715 enter NotificationService.NotifyDriver ts=1.1e-06
+  737<736 enter ResourcePool.Acquire ts=1.1e-06
+  738<736 exit ResourcePool.Acquire ts=1.1e-06 dur=0 ret=RV(bool: true)
+  739<736 enter MM1Queue.Enqueue ts=1.1e-06
+  740<736 exit MM1Queue.Enqueue ts=1.11e-06 dur=9.999999999999904e-09 ret=RV(bool: true)
+  741<715 exit NotificationService.NotifyDriver ts=1.11e-06 dur=9.999999999999904e-09 ret=RV(enum NotificationResult { Sent, Queued, Failed, DeviceNotRegistered };: 1)
+  742<715 enter NotificationService.NotifyRider ts=1.11e-06
+  743<742 enter ResourcePool.Acquire ts=1.11e-06
+  744<742 exit ResourcePool.Acquire ts=1.11e-06 dur=0 ret=RV(bool: true)
+  745<742 enter MM1Queue.Enqueue ts=1.11e-06
+  746<742 exit MM1Queue.Enqueue ts=1.1199999999999999e-06 dur=9.999999999999904e-09 ret=RV(bool: true)
+  747<715 exit NotificationService.NotifyRider ts=1.1199999999999999e-06 dur=9.999999999999904e-09 ret=RV(enum NotificationResult { Sent, Queued, Failed, DeviceNotRegistered };: 1)
+  748<0 exit APIGateway.RequestRide ts=1.1199999999999999e-06 dur=1.1199999999999999e-06 ret=RV(enum HttpStatusCode { Ok, Conflict, NotFound, Unauthorized, BadRequest, TooManyRequests, InternalError, InternalServerError, ServiceUnavailable };: 0)
+
+generator drivers arch.gateway.UpdateDriverLocation
+call 0 ret=RV(enum HttpStatusCode { Ok, Conflict, NotFound, Unauthorized, BadRequest, TooManyRequests, InternalError, InternalServerError, ServiceUnavailable };: 0) t=0.050000220000000005
+  1<0 enter APIGateway.UpdateDriverLocation ts=0
+  2<1 enter ResourcePool.Acquire ts=0
+  3<1 exit ResourcePool.Acquire ts=0 dur=0 ret=RV(bool: true)
+  4<1 enter UserService.AuthenticateUser ts=0
+  5<4 enter ResourcePool.Acquire ts=0
+  6<4 exit ResourcePool.Acquire ts=0 dur=0 ret=RV(bool: true)
+  7<4 enter Cache.Read ts=0
+  8<4 exit Cache.Read ts=1e-07 dur=1e-07 ret=RV(bool: true)
+  9<1 exit UserService.AuthenticateUser ts=1e-07 dur=1e-07 ret=RV(enum AuthResult { Success, InvalidToken, TokenExpired, UserNotFound, RateLimited, Failed };: 0)
+  10<1 enter DriverService.UpdateLocation ts=1e-07
+  11<10 enter ResourcePool.Acquire ts=1e-07
+  12<10 exit ResourcePool.Acquire ts=1e-07 dur=0 ret=RV(bool: true)
+  13<10 enter Cache.Write ts=1e-07
+  14<10 exit Cache.Write ts=2.1999999999999998e-07 dur=1.2e-07 ret=RV(bool: true)
+  15<10 enter Database.Write ts=2.1999999999999998e-07
+  16<15 enter ResourcePool.Acquire ts=2.1999999999999998e-07
+  17<15 exit ResourcePool.Acquire ts=2.1999999999999998e-07 dur=0 ret=RV(bool: true)
+  18<15 enter .delay ts=2.1999999999999998e-07 args=RV(float: 0.05)
+  19<15 exit .delay ts=0.050000220000000005 dur=0.05 ret=RV(float: 0.05)
+  20<10 exit Database.Write ts=0.050000220000000005 dur=0.05 ret=RV(bool: true)
+  21<1 exit DriverService.UpdateLocation ts=0.050000220000000005 dur=0.05000012 ret=RV(bool: true)
+  22<0 exit APIGateway.UpdateDriverLocation ts=0.050000220000000005 dur=0.050000220000000005 ret=RV(enum HttpStatusCode { Ok, Conflict, NotFound, Unauthorized, BadRequest, TooManyRequests, InternalError, InternalServerError, ServiceUnavailable };: 0)
+call 1 ret=RV(enum HttpStatusCode { Ok, Conflict, NotFound, Unauthorized, BadRequest, TooManyRequests, InternalError, InternalServerError, ServiceUnavailable };: 0) t=0.050000220000000005
+  23<0 enter APIGateway.UpdateDriverLocation ts=0
+  24<23 enter ResourcePool.Acquire ts=0
+  25<23 exit ResourcePool.Acquire ts=0 dur=0 ret=RV(bool: true)
+  26<23 enter UserService.AuthenticateUser ts=0
+  27<26 enter ResourcePool.Acquire ts=0
+  28<26 exit ResourcePool.Acquire ts=0 dur=0 ret=RV(bool: true)
+  29<26 enter Cache.Read ts=0
+  30<26 exit Cache.Read ts=1e-07 dur=1e-07 ret=RV(bool: true)
+  31<23 exit UserService.AuthenticateUser ts=1e-07 dur=1e-07 ret=RV(enum AuthResult { Success, InvalidToken, TokenExpired, UserNotFound, RateLimited, Failed };: 0)
+  32<23 enter DriverService.UpdateLocation ts=1e-07
+  33<32 enter ResourcePool.Acquire ts=1e-07
+  34<32 exit ResourcePool.Acquire ts=1e-07 dur=0 ret=RV(bool: true)
+  35<32 enter Cache.Write ts=1e-07
+  36<32 exit Cache.Write ts=2.1999999999999998e-07 dur=1.2e-07 ret=RV(bool: true)
+  37<32 enter Database.Write ts=2.1999999999999998e-07
+  38<37 enter ResourcePool.Acquire ts=2.1999999999999998e-07
+  39<37 exit ResourcePool.Acquire ts=2.1999999999999998e-07 dur=0 ret=RV(bool: true)
+  40<37 enter .delay ts=2.1999999999999998e-07 args=RV(float: 0.05)
+  41<37 exit .delay ts=0.050000220000000005 dur=0.05 ret=RV(float: 0.05)
+  42<32 exit Database.Write ts=0.050000220000000005 dur=0.05 ret=RV(bool: true)
+  43<23 exit DriverService.UpdateLocation ts=0.050000220000000005 dur=0.05000012 ret=RV(bool: true)
+  44<0 exit APIGateway.UpdateDriverLocation ts=0.050000220000000005 dur=0.050000220000000005 ret=RV(enum HttpStatusCode { Ok, Conflict, NotFound, Unauthorized, BadRequest, TooManyRequests, InternalError, InternalServerError, ServiceUnavailable };: 0)
+call 2 ret=RV(enum HttpStatusCode { Ok, Conflict, NotFound, Unauthorized, BadRequest, TooManyRequests, InternalError, InternalServerError, ServiceUnavailable };: 0) t=0.050000220000000005
+  45<0 enter APIGateway.UpdateDriverLocation ts=0
+  46<45 enter ResourcePool.Acquire ts=0
+  47<45 exit ResourcePool.Acquire ts=0 dur=0 ret=RV(bool: true)
+  48<45 enter UserService.AuthenticateUser ts=0
+  49<48 enter ResourcePool.Acquire ts=0
+  50<48 exit ResourcePool.Acquire ts=0 dur=0 ret=RV(bool: true)
+  51<48 enter Cache.Read ts=0
+  52<48 exit Cache.Read ts=1e-07 dur=1e-07 ret=RV(bool: true)
+  53<45 exit UserService.AuthenticateUser ts=1e-07 dur=1e-07 ret=RV(enum AuthResult { Success, InvalidToken, TokenExpired, UserNotFound, RateLimited, Failed };: 0)
+  54<45 enter DriverService.UpdateLocation ts=1e-07
+  55<54 enter ResourcePool.Acquire ts=1e-07
+  56<54 exit ResourcePool.Acquire ts=1e-07 dur=0 ret=RV(bool: true)
+  57<54 enter Cache.Write ts=1e-07
+  58<54 exit Cache.Write ts=2.1999999999999998e-07 dur=1.2e-07 ret=RV(bool: true)
+  59<54 enter Database.Write ts=2.1999999999999998e-07
+  60<59 enter ResourcePool.Acquire ts=2.1999999999999998e-07
+  61<59 exit ResourcePool.Acquire ts=2.1999999999999998e-07 dur=0 ret=RV(bool: true)
+  62<59 enter .delay ts=2.1999999999999998e-07 args=RV(float: 0.05)
+  63<59 exit .delay ts=0.050000220000000005 dur=0.05 ret=RV(float: 0.05)
+  64<54 exit Database.Write ts=0.050000220000000005 dur=0.05 ret=RV(bool: true)
+  65<45 exit DriverService.UpdateLocation ts=0.050000220000000005 dur=0.05000012 ret=RV(bool: true)
+  66<0 exit APIGateway.UpdateDriverLocation ts=0.050000220000000005 dur=0.050000220000000005 ret=RV(enum HttpStatusCode { Ok, Conflict, NotFound, Unauthorized, BadRequest, TooManyRequests, InternalError, InternalServerError, ServiceUnavailable };: 0)
+call 3 ret=RV(enum HttpStatusCode { Ok, Conflict, NotFound, Unauthorized, BadRequest, TooManyRequests, InternalError, InternalServerError, ServiceUnavailable };: 0) t=0.050000220000000005
+  67<0 enter APIGateway.UpdateDriverLocation ts=0
+  68<67 enter ResourcePool.Acquire ts=0
+  69<67 exit ResourcePool.Acquire ts=0 dur=0 ret=RV(bool: true)
+  70<67 enter UserService.AuthenticateUser ts=0
+  71<70 enter ResourcePool.Acquire ts=0
+  72<70 exit ResourcePool.Acquire ts=0 dur=0 ret=RV(bool: true)
+  73<70 enter Cache.Read ts=0
+  74<70 exit Cache.Read ts=1e-07 dur=1e-07 ret=RV(bool: true)
+  75<67 exit UserService.AuthenticateUser ts=1e-07 dur=1e-07 ret=RV(enum AuthResult { Success, InvalidToken, TokenExpired, UserNotFound, RateLimited, Failed };: 0)
+  76<67 enter DriverService.UpdateLocation ts=1e-07
+  77<76 enter ResourcePool.Acquire ts=1e-07
+  78<76 exit ResourcePool.Acquire ts=1e-07 dur=0 ret=RV(bool: true)
+  79<76 enter Cache.Write ts=1e-07
+  80<76 exit Cache.Write ts=2.1999999999999998e-07 dur=1.2e-07 ret=RV(bool: true)
+  81<76 enter Database.Write ts=2.1999999999999998e-07
+  82<81 enter ResourcePool.Acquire ts=2.1999999999999998e-07
+  83<81 exit ResourcePool.Acquire ts=2.1999999999999998e-07 dur=0 ret=RV(bool: true)
+  84<81 enter .delay ts=2.1999999999999998e-07 args=RV(float: 0.05)
+  85<81 exit .delay ts=0.050000220000000005 dur=0.05 ret=RV(float: 0.05)
+  86<76 exit Database.Write ts=0.050000220000000005 dur=0.05 ret=RV(bool: true)
+  87<67 exit DriverService.UpdateLocation ts=0.050000220000000005 dur=0.05000012 ret=RV(bool: true)
+  88<0 exit APIGateway.UpdateDriverLocation ts=0.050000220000000005 dur=0.050000220000000005 ret=RV(enum HttpStatusCode { Ok, Conflict, NotFound, Unauthorized, BadRequest, TooManyRequests, InternalError, InternalServerError, ServiceUnavailable };: 0)
+call 4 ret=RV(enum HttpStatusCode { Ok, Conflict, NotFound, Unauthorized, BadRequest, TooManyRequests, InternalError, InternalServerError, ServiceUnavailable };: 0) t=0.05000062
+  89<0 enter APIGateway.UpdateDriverLocation ts=0
+  90<89 enter ResourcePool.Acquire ts=0
+  91<89 exit ResourcePool.Acquire ts=0 dur=0 ret=RV(bool: true)
+  92<89 enter UserService.AuthenticateUser ts=0
+  93<92 enter ResourcePool.Acquire ts=0
+  94<92 exit ResourcePool.Acquire ts=0 dur=0 ret=RV(bool: true)
+  95<92 enter Cache.Read ts=0
+  96<92 exit Cache.Read ts=5e-07 dur=5e-07 ret=RV(bool: true)
+  97<89 exit UserService.AuthenticateUser ts=5e-07 dur=5e-07 ret=RV(enum AuthResult { Success, InvalidToken, TokenExpired, UserNotFound, RateLimited, Failed };: 0)
+  98<89 enter DriverService.UpdateLocation ts=5e-07
+  99<98 enter ResourcePool.Acquire ts=5e-07
+  100<98 exit ResourcePool.Acquire ts=5e-07 dur=0 ret=RV(bool: true)
+  101<98 enter Cache.Write ts=5e-07
+  102<98 exit Cache.Write ts=6.2e-07 dur=1.2000000000000002e-07 ret=RV(bool: true)
+  103<98 enter Database.Write ts=6.2e-07
+  104<103 enter ResourcePool.Acquire ts=6.2e-07
+  105<103 exit ResourcePool.Acquire ts=6.2e-07 dur=0 ret=RV(bool: true)
+  106<103 enter .delay ts=6.2e-07 args=RV(float: 0.05)
+  107<103 exit .delay ts=0.05000062 dur=0.05 ret=RV(float: 0.05)
+  108<98 exit Database.Write ts=0.05000062 dur=0.05 ret=RV(bool: true)
+  109<89 exit DriverService.UpdateLocation ts=0.05000062 dur=0.05000012 ret=RV(bool: true)
+  110<0 exit APIGateway.UpdateDriverLocation ts=0.05000062 dur=0.05000062 ret=RV(enum HttpStatusCode { Ok, Conflict, NotFound, Unauthorized, BadRequest, TooManyRequests, InternalError, InternalServerError, ServiceUnavailable };: 0)
+call 5 ret=RV(enum HttpStatusCode { Ok, Conflict, NotFound, Unauthorized, BadRequest, TooManyRequests, InternalError, InternalServerError, ServiceUnavailable };: 0) t=0.0500007
+  111<0 enter APIGateway.UpdateDriverLocation ts=0
+  112<111 enter ResourcePool.Acquire ts=0
+  113<111 exit ResourcePool.Acquire ts=0 dur=0 ret=RV(bool: true)
+  114<111 enter UserService.AuthenticateUser ts=0
+  115<114 enter ResourcePool.Acquire ts=0
+  116<114 exit ResourcePool.Acquire ts=0 dur=0 ret=RV(bool: true)
+  117<114 enter Cache.Read ts=0
+  118<114 exit Cache.Read ts=1e-07 dur=1e-07 ret=RV(bool: true)
+  119<111 exit UserService.AuthenticateUser ts=1e-07 dur=1e-07 ret=RV(enum AuthResult { Success, InvalidToken, TokenExpired, UserNotFound, RateLimited, Failed };: 0)
+  120<111 enter DriverService.UpdateLocation ts=1e-07
+  121<120 enter ResourcePool.Acquire ts=1e-07
+  122<120 exit ResourcePool.Acquire ts=1e-07 dur=0 ret=RV(bool: true)
+  123<120 enter Cache.Write ts=1e-07
+  124<120 exit Cache.Write ts=7e-07 dur=6e-07 ret=RV(bool: true)
+  125<120 enter Database.Write ts=7e-07
+  126<125 enter ResourcePool.Acquire ts=7e-07
+  127<125 exit ResourcePool.Acquire ts=7e-07 dur=0 ret=RV(bool: true)
+  128<125 enter .delay ts=7e-07 args=RV(float: 0.05)
+  129<125 exit .delay ts=0.0500007 dur=0.05 ret=RV(float: 0.05)
+  130<120 exit Database.Write ts=0.0500007 dur=0.05 ret=RV(bool: true)
+  131<111 exit DriverService.UpdateLocation ts=0.0500007 dur=0.0500006 ret=RV(bool: true)
+  132<0 exit APIGateway.UpdateDriverLocation ts=0.0500007 dur=0.0500007 ret=RV(enum HttpStatusCode { Ok, Conflict, NotFound, Unauthorized, BadRequest, TooManyRequests, InternalError, InternalServerError, ServiceUnavailable };: 0)
+call 6 ret=RV(enum HttpStatusCode { Ok, Conflict, NotFound, Unauthorized, BadRequest, TooManyRequests, InternalError, InternalServerError, ServiceUnavailable };: 0) t=0.050000220000000005
+  133<0 enter APIGateway.UpdateDriverLocation ts=0
+  134<133 enter ResourcePool.Acquire ts=0
+  135<133 exit ResourcePool.Acquire ts=0 dur=0 ret=RV(bool: true)
+  136<133 enter UserService.AuthenticateUser ts=0
+  137<136 enter ResourcePool.Acquire ts=0
+  138<136 exit ResourcePool.Acquire ts=0 dur=0 ret=RV(bool: true)
+  139<136 enter Cache.Read ts=0
+  140<136 exit Cache.Read ts=1e-07 dur=1e-07 ret=RV(bool: true)
+  141<133 exit UserService.AuthenticateUser ts=1e-07 dur=1e-07 ret=RV(enum AuthResult { Success, InvalidToken, TokenExpired, UserNotFound, RateLimited, Failed };: 0)
+  142<133 enter DriverService.UpdateLocation ts=1e-07
+  143<142 enter ResourcePool.Acquire ts=1e-07
+  144<142 exit ResourcePool.Acquire ts=1e-07 dur=0 ret=RV(bool: true)
+  145<142 enter Cache.Write ts=1e-07
+  146<142 exit Cache.Write ts=2.1999999999999998e-07 dur=1.2e-07 ret=RV(bool: true)
+  147<142 enter Database.Write ts=2.1999999999999998e-07
+  148<147 enter ResourcePool.Acquire ts=2.1999999999999998e-07
+  149<147 exit ResourcePool.Acquire ts=2.1999999999999998e-07 dur=0 ret=RV(bool: true)
+  150<147 enter .delay ts=2.1999999999999998e-07 args=RV(float: 0.05)
+  151<147 exit .delay ts=0.050000220000000005 dur=0.05 ret=RV(float: 0.05)
+  152<142 exit Database.Write ts=0.050000220000000005 dur=0.05 ret=RV(bool: true)
+  153<133 exit DriverService.UpdateLocation ts=0.050000220000000005 dur=0.05000012 ret=RV(bool: true)
+  154<0 exit APIGateway.UpdateDriverLocation ts=0.050000220000000005 dur=0.050000220000000005 ret=RV(enum HttpStatusCode { Ok, Conflict, NotFound, Unauthorized, BadRequest, TooManyRequests, InternalError, InternalServerError, ServiceUnavailable };: 0)
+call 7 ret=RV(enum HttpStatusCode { Ok, Conflict, NotFound, Unauthorized, BadRequest, TooManyRequests, InternalError, InternalServerError, ServiceUnavailable };: 0) t=0.050000220000000005
+  155<0 enter APIGateway.UpdateDriverLocation ts=0
+  156<155 enter ResourcePool.Acquire ts=0
+  157<155 exit ResourcePool.Acquire ts=0 dur=0 ret=RV(bool: true)
+  158<155 enter UserService.AuthenticateUser ts=0
+  159<158 enter ResourcePool.Acquire ts=0
+  160<158 exit ResourcePool.Acquire ts=0 dur=0 ret=RV(bool: true)
+  161<158 enter Cache.Read ts=0
+  162<158 exit Cache.Read ts=1e-07 dur=1e-07 ret=RV(bool: true)
+  163<155 exit UserService.AuthenticateUser ts=1e-07 dur=1e-07 ret=RV(enum AuthResult { Success, InvalidToken, TokenExpired, UserNotFound, RateLimited, Failed };: 0)
+  164<155 enter DriverService.UpdateLocation ts=1e-07
+  165<164 enter ResourcePool.Acquire ts=1e-07
+  166<164 exit ResourcePool.Acquire ts=1e-07 dur=0 ret=RV(bool: true)
+  167<164 enter Cache.Write ts=1e-07
+  168<164 exit Cache.Write ts=2.1999999999999998e-07 dur=1.2e-07 ret=RV(bool: true)
+  169<164 enter Database.Write ts=2.1999999999999998e-07
+  170<169 enter ResourcePool.Acquire ts=2.1999999999999998e-07
+  171<169 exit ResourcePool.Acquire ts=2.1999999999999998e-07 dur=0 ret=RV(bool: true)
+  172<169 enter .delay ts=2.1999999999999998e-07 args=RV(float: 0.05)
+  173<169 exit .delay ts=0.050000220000000005 dur=0.05 ret=RV(float: 0.05)
+  174<164 exit Database.Write ts=0.050000220000000005 dur=0.05 ret=RV(bool: true)
+  175<155 exit DriverService.UpdateLocation ts=0.050000220000000005 dur=0.05000012 ret=RV(bool: true)
+  176<0 exit APIGateway.UpdateDriverLocation ts=0.050000220000000005 dur=0.050000220000000005 ret=RV(enum HttpStatusCode { Ok, Conflict, NotFound, Unauthorized, BadRequest, TooManyRequests, InternalError, InternalServerError, ServiceUnavailable };: 0)
+call 8 ret=RV(enum HttpStatusCode { Ok, Conflict, NotFound, Unauthorized, BadRequest, TooManyRequests, InternalError, InternalServerError, ServiceUnavailable };: 0) t=0.10000092000000001
+  177<0 enter APIGateway.UpdateDriverLocation ts=0
+  178<177 enter ResourcePool.Acquire ts=0
+  179<177 exit ResourcePool.Acquire ts=0 dur=0 ret=RV(bool: true)
+  180<177 enter UserService.AuthenticateUser ts=0
+  181<180 enter ResourcePool.Acquire ts=0
+  182<180 exit ResourcePool.Acquire ts=0 dur=0 ret=RV(bool: true)
+  183<180 enter Cache.Read ts=0
+  184<180 exit Cache.Read ts=2e-07 dur=2e-07 ret=RV(bool: false)
+  185<180 enter Database.Read ts=2e-07
+  186<185 enter ResourcePool.Acquire ts=2e-07
+  187<185 exit ResourcePool.Acquire ts=2e-07 dur=0 ret=RV(bool: true)
+  188<185 enter .delay ts=2e-07 args=RV(float: 0.05)
+  189<185 exit .delay ts=0.0500002 dur=0.05 ret=RV(float: 0.05)
+  190<180 exit Database.Read ts=0.0500002 dur=0.05 ret=RV(bool: true)
+  191<180 enter Cache.Write ts=0.0500002
+  192<180 exit Cache.Write ts=0.05000032 dur=1.1999999999928734e-07 ret=RV(bool: true)
+  193<177 exit UserService.AuthenticateUser ts=0.05000032 dur=0.05000032 ret=RV(enum AuthResult { Success, InvalidToken, TokenExpired, UserNotFound, RateLimited, Failed };: 0)
+  194<177 enter DriverService.UpdateLocation ts=0.05000032
+  195<194 enter ResourcePool.Acquire ts=0.05000032
+  196<194 exit ResourcePool.Acquire ts=0.05000032 dur=0 ret=RV(bool: true)
+  197<194 enter Cache.Write ts=0.05000032
+  198<194 exit Cache.Write ts=0.050000920000000004 dur=6.000000000033756e-07 ret=RV(bool: true)
+  199<194 enter Database.Write ts=0.050000920000000004
+  200<199 enter ResourcePool.Acquire ts=0.050000920000000004
+  201<199 exit ResourcePool.Acquire ts=0.050000920000000004 dur=0 ret=RV(bool: true)
+  202<199 enter .delay ts=0.050000920000000004 args=RV(float: 0.05)
+  203<199 exit .delay ts=0.10000092000000001 dur=0.05 ret=RV(float: 0.05)
+  204<194 exit Database.Write ts=0.10000092000000001 dur=0.05 ret=RV(bool: true)
+  205<177 exit DriverService.UpdateLocation ts=0.10000092000000001 dur=0.050000600000000006 ret=RV(bool: true)
+  206<0 exit APIGateway.UpdateDriverLocation ts=0.10000092000000001 dur=0.10000092000000001 ret=RV(enum HttpStatusCode { Ok, Conflict, NotFound, Unauthorized, BadRequest, TooManyRequests, InternalError, InternalServerError, ServiceUnavailable };: 0)
+call 9 ret=RV(enum HttpStatusCode { Ok, Conflict, NotFound, Unauthorized, BadRequest, TooManyRequests, InternalError, InternalServerError, ServiceUnavailable };: 0) t=0.0500007
+  207<0 enter APIGateway.UpdateDriverLocation ts=0
+  208<207 enter ResourcePool.Acquire ts=0
+  209<207 exit ResourcePool.Acquire ts=0 dur=0 ret=RV(bool: true)
+  210<207 enter UserService.AuthenticateUser ts=0
+  211<210 enter ResourcePool.Acquire ts=0
+  212<210 exit ResourcePool.Acquire ts=0 dur=0 ret=RV(bool: true)
+  213<210 enter Cache.Read ts=0
+  214<210 exit Cache.Read ts=1e-07 dur=1e-07 ret=RV(bool: true)
+  215<207 exit UserService.AuthenticateUser ts=1e-07 dur=1e-07 ret=RV(enum AuthResult { Success, InvalidToken, TokenExpired, UserNotFound, RateLimited, Failed };: 0)
+  216<207 enter DriverService.UpdateLocation ts=1e-07
+  217<216 enter ResourcePool.Acquire ts=1e-07
+  218<216 exit ResourcePool.Acquire ts=1e-07 dur=0 ret=RV(bool: true)
+  219<216 enter Cache.Write ts=1e-07
+  220<216 exit Cache.Write ts=7e-07 dur=6e-07 ret=RV(bool: true)
+  221<216 enter Database.Write ts=7e-07
+  222<221 enter ResourcePool.Acquire ts=7e-07
+  223<221 exit ResourcePool.Acquire ts=7e-07 dur=0 ret=RV(bool: true)
+  224<221 enter .delay ts=7e-07 args=RV(float: 0.05)
+  225<221 exit .delay ts=0.0500007 dur=0.05 ret=RV(float: 0.05)
+  226<216 exit Database.Write ts=0.0500007 dur=0.05 ret=RV(bool: true)
+  227<207 exit DriverService.UpdateLocation ts=0.0500007 dur=0.0500006 ret=RV(bool: true)
+  228<0 exit APIGateway.UpdateDriverLocation ts=0.0500007 dur=0.0500007 ret=RV(enum HttpStatusCode { Ok, Conflict, NotFound, Unauthorized, BadRequest, TooManyRequests, InternalError, InternalServerError, ServiceUnavailable };: 0)
+call 10 ret=RV(enum HttpStatusCode { Ok, Conflict, NotFound, Unauthorized, BadRequest, TooManyRequests, InternalError, InternalServerError, ServiceUnavailable };: 0) t=0.050000220000000005
+  229<0 enter APIGateway.UpdateDriverLocation ts=0
+  230<229 enter ResourcePool.Acquire ts=0
+  231<229 exit ResourcePool.Acquire ts=0 dur=0 ret=RV(bool: true)
+  232<229 enter UserService.AuthenticateUser ts=0
+  233<232 enter ResourcePool.Acquire ts=0
+  234<232 exit ResourcePool.Acquire ts=0 dur=0 ret=RV(bool: true)
+  235<232 enter Cache.Read ts=0
+  236<232 exit Cache.Read ts=1e-07 dur=1e-07 ret=RV(bool: true)
+  237<229 exit UserService.AuthenticateUser ts=1e-07 dur=1e-07 ret=RV(enum AuthResult { Success, InvalidToken, TokenExpired, UserNotFound, RateLimited, Failed };: 0)
+  238<229 enter DriverService.UpdateLocation ts=1e-07
+  239<238 enter ResourcePool.Acquire ts=1e-07
+  240<238 exit ResourcePool.Acquire ts=1e-07 dur=0 ret=RV(bool: true)
+  241<238 enter Cache.Write ts=1e-07
+  242<238 exit Cache.Write ts=2.1999999999999998e-07 dur=1.2e-07 ret=RV(bool: true)
+  243<238 enter Database.Write ts=2.1999999999999998e-07
+  244<243 enter ResourcePool.Acquire ts=2.1999999999999998e-07
+  245<243 exit ResourcePool.Acquire ts=2.1999999999999998e-07 dur=0 ret=RV(bool: true)
+  246<243 enter .delay ts=2.1999999999999998e-07 args=RV(float: 0.05)
+  247<243 exit .delay ts=0.050000220000000005 dur=0.05 ret=RV(float: 0.05)
+  248<238 exit Database.Write ts=0.050000220000000005 dur=0.05 ret=RV(bool: true)
+  249<229 exit DriverService.UpdateLocation ts=0.050000220000000005 dur=0.05000012 ret=RV(bool: true)
+  250<0 exit APIGateway.UpdateDriverLocation ts=0.050000220000000005 dur=0.050000220000000005 ret=RV(enum HttpStatusCode { Ok, Conflict, NotFound, Unauthorized, BadRequest, TooManyRequests, InternalError, InternalServerError, ServiceUnavailable };: 0)
+call 11 ret=RV(enum HttpStatusCode { Ok, Conflict, NotFound, Unauthorized, BadRequest, TooManyRequests, InternalError, InternalServerError, ServiceUnavailable };: 0) t=0.0500007
+  251<0 enter APIGateway.UpdateDriverLocation ts=0
+  252<251 enter ResourcePool.Acquire ts=0
+  253<251 exit ResourcePool.Acquire ts=0 dur=0 ret=RV(bool: true)
+  254<251 enter UserService.AuthenticateUser ts=0
+  255<254 enter ResourcePool.Acquire ts=0
+  256<254 exit ResourcePool.Acquire ts=0 dur=0 ret=RV(bool: true)
+  257<254 enter Cache.Read ts=0
+  258<254 exit Cache.Read ts=1e-07 dur=1e-07 ret=RV(bool: true)
+  259<251 exit UserService.AuthenticateUser ts=1e-07 dur=1e-07 ret=RV(enum AuthResult { Success, InvalidToken, TokenExpired, UserNotFound, RateLimited, Failed };: 0)
+  260<251 enter DriverService.UpdateLocation ts=1e-07
+  261<260 enter ResourcePool.Acquire ts=1e-07
+  262<260 exit ResourcePool.Acquire ts=1e-07 dur=0 ret=RV(bool: true)
+  263<260 enter Cache.Write ts=1e-07
+  264<260 exit Cache.Write ts=7e-07 dur=6e-07 ret=RV(bool: true)
+  265<260 enter Database.Write ts=7e-07
+  266<265 enter ResourcePool.Acquire ts=7e-07
+  267<265 exit ResourcePool.Acquire ts=7e-07 dur=0 ret=RV(bool: true)
+  268<265 enter .delay ts=7e-07 args=RV(float: 0.05)
+  269<265 exit .delay ts=0.0500007 dur=0.05 ret=RV(float: 0.05)
+  270<260 exit Database.Write ts=0.0500007 dur=0.05 ret=RV(bool: true)
+  271<251 exit DriverService.UpdateLocation ts=0.0500007 dur=0.0500006 ret=RV(bool: true)
+  272<0 exit APIGateway.UpdateDriverLocation ts=0.0500007 dur=0.0500007 ret=RV(enum HttpStatusCode { Ok, Conflict, NotFound, Unauthorized, BadRequest, TooManyRequests, InternalError, InternalServerError, ServiceUnavailable };: 0)
+call 12 ret=RV(enum HttpStatusCode { Ok, Conflict, NotFound, Unauthorized, BadRequest, TooManyRequests, InternalError, InternalServerError, ServiceUnavailable };: 0) t=0.050000220000000005
+  273<0 enter APIGateway.UpdateDriverLocation ts=0
+  274<273 enter ResourcePool.Acquire ts=0
+  275<273 exit ResourcePool.Acquire ts=0 dur=0 ret=RV(bool: true)
+  276<273 enter UserService.AuthenticateUser ts=0
+  277<276 enter ResourcePool.Acquire ts=0
+  278<276 exit ResourcePool.Acquire ts=0 dur=0 ret=RV(bool: true)
+  279<276 enter Cache.Read ts=0
+  280<276 exit Cache.Read ts=1e-07 dur=1e-07 ret=RV(bool: true)
+  281<273 exit UserService.AuthenticateUser ts=1e-07 dur=1e-07 ret=RV(enum AuthResult { Success, InvalidToken, TokenExpired, UserNotFound, RateLimited, Failed };: 0)
+  282<273 enter DriverService.UpdateLocation ts=1e-07
+  283<282 enter ResourcePool.Acquire ts=1e-07
+  284<282 exit ResourcePool.Acquire ts=1e-07 dur=0 ret=RV(bool: true)
+  285<282 enter Cache.Write ts=1e-07
+  286<282 exit Cache.Write ts=2.1999999999999998e-07 dur=1.2e-07 ret=RV(bool: true)
+  287<282 enter Database.Write ts=2.1999999999999998e-07
+  288<287 enter ResourcePool.Acquire ts=2.1999999999999998e-07
+  289<287 exit ResourcePool.Acquire ts=2.1999999999999998e-07 dur=0 ret=RV(bool: true)
+  290<287 enter .delay ts=2.1999999999999998e-07 args=RV(float: 0.05)
+  291<287 exit .delay ts=0.050000220000000005 dur=0.05 ret=RV(float: 0.05)
+  292<282 exit Database.Write ts=0.050000220000000005 dur=0.05 ret=RV(bool: true)
+  293<273 exit DriverService.UpdateLocation ts=0.050000220000000005 dur=0.05000012 ret=RV(bool: true)
+  294<0 exit APIGateway.UpdateDriverLocation ts=0.050000220000000005 dur=0.050000220000000005 ret=RV(enum HttpStatusCode { Ok, Conflict, NotFound, Unauthorized, BadRequest, TooManyRequests, InternalError, InternalServerError, ServiceUnavailable };: 0)
+call 13 ret=RV(enum HttpStatusCode { Ok, Conflict, NotFound, Unauthorized, BadRequest, TooManyRequests, InternalError, InternalServerError, ServiceUnavailable };: 0) t=0.050000220000000005
+  295<0 enter APIGateway.UpdateDriverLocation ts=0
+  296<295 enter ResourcePool.Acquire ts=0
+  297<295 exit ResourcePool.Acquire ts=0 dur=0 ret=RV(bool: true)
+  298<295 enter UserService.AuthenticateUser ts=0
+  299<298 enter ResourcePool.Acquire ts=0
+  300<298 exit ResourcePool.Acquire ts=0 dur=0 ret=RV(bool: true)
+  301<298 enter Cache.Read ts=0
+  302<298 exit Cache.Read ts=1e-07 dur=1e-07 ret=RV(bool: true)
+  303<295 exit UserService.AuthenticateUser ts=1e-07 dur=1e-07 ret=RV(enum AuthResult { Success, InvalidToken, TokenExpired, UserNotFound, RateLimited, Failed };: 0)
+  304<295 enter DriverService.UpdateLocation ts=1e-07
+  305<304 enter ResourcePool.Acquire ts=1e-07
+  306<304 exit ResourcePool.Acquire ts=1e-07 dur=0 ret=RV(bool: true)
+  307<304 enter Cache.Write ts=1e-07
+  308<304 exit Cache.Write ts=2.1999999999999998e-07 dur=1.2e-07 ret=RV(bool: true)
+  309<304 enter Database.Write ts=2.1999999999999998e-07
+  310<309 enter ResourcePool.Acquire ts=2.1999999999999998e-07
+  311<309 exit ResourcePool.Acquire ts=2.1999999999999998e-07 dur=0 ret=RV(bool: true)
+  312<309 enter .delay ts=2.1999999999999998e-07 args=RV(float: 0.05)
+  313<309 exit .delay ts=0.050000220000000005 dur=0.05 ret=RV(float: 0.05)
+  314<304 exit Database.Write ts=0.050000220000000005 dur=0.05 ret=RV(bool: true)
+  315<295 exit DriverService.UpdateLocation ts=0.050000220000000005 dur=0.05000012 ret=RV(bool: true)
+  316<0 exit APIGateway.UpdateDriverLocation ts=0.050000220000000005 dur=0.050000220000000005 ret=RV(enum HttpStatusCode { Ok, Conflict, NotFound, Unauthorized, BadRequest, TooManyRequests, InternalError, InternalServerError, ServiceUnavailable };: 0)
+call 14 ret=RV(enum HttpStatusCode { Ok, Conflict, NotFound, Unauthorized, BadRequest, TooManyRequests, InternalError, InternalServerError, ServiceUnavailable };: 0) t=0.050000220000000005
+  317<0 enter APIGateway.UpdateDriverLocation ts=0
+  318<317 enter ResourcePool.Acquire ts=0
+  319<317 exit ResourcePool.Acquire ts=0 dur=0 ret=RV(bool: true)
+  320<317 enter UserService.AuthenticateUser ts=0
+  321<320 enter ResourcePool.Acquire ts=0
+  322<320 exit ResourcePool.Acquire ts=0 dur=0 ret=RV(bool: true)
+  323<320 enter Cache.Read ts=0
+  324<320 exit Cache.Read ts=1e-07 dur=1e-07 ret=RV(bool: true)
+  325<317 exit UserService.AuthenticateUser ts=1e-07 dur=1e-07 ret=RV(enum AuthResult { Success, InvalidToken, TokenExpired, UserNotFound, RateLimited, Failed };: 0)
+  326<317 enter DriverService.UpdateLocation ts=1e-07
+  327<326 enter ResourcePool.Acquire ts=1e-07
+  328<326 exit ResourcePool.Acquire ts=1e-07 dur=0 ret=RV(bool: true)
+  329<326 enter Cache.Write ts=1e-07
+  330<326 exit Cache.Write ts=2.1999999999999998e-07 dur=1.2e-07 ret=RV(bool: true)
+  331<326 enter Database.Write ts=2.1999999999999998e-07
+  332<331 enter ResourcePool.Acquire ts=2.1999999999999998e-07
+  333<331 exit ResourcePool.Acquire ts=2.1999999999999998e-07 dur=0 ret=RV(bool: true)
+  334<331 enter .delay ts=2.1999999999999998e-07 args=RV(float: 0.05)
+  335<331 exit .delay ts=0.050000220000000005 dur=0.05 ret=RV(float: 0.05)
+  336<326 exit Database.Write ts=0.050000220000000005 dur=0.05 ret=RV(bool: true)
+  337<317 exit DriverService.UpdateLocation ts=0.050000220000000005 dur=0.05000012 ret=RV(bool: true)
+  338<0 exit APIGateway.UpdateDriverLocation ts=0.050000220000000005 dur=0.050000220000000005 ret=RV(enum HttpStatusCode { Ok, Conflict, NotFound, Unauthorized, BadRequest, TooManyRequests, InternalError, InternalServerError, ServiceUnavailable };: 0)
+call 15 ret=RV(enum HttpStatusCode { Ok, Conflict, NotFound, Unauthorized, BadRequest, TooManyRequests, InternalError, InternalServerError, ServiceUnavailable };: 0) t=0.050000220000000005
+  339<0 enter APIGateway.UpdateDriverLocation ts=0
+  340<339 enter ResourcePool.Acquire ts=0
+  341<339 exit ResourcePool.Acquire ts=0 dur=0 ret=RV(bool: true)
+  342<339 enter UserService.AuthenticateUser ts=0
+  343<342 enter ResourcePool.Acquire ts=0
+  344<342 exit ResourcePool.Acquire ts=0 dur=0 ret=RV(bool: true)
+  345<342 enter Cache.Read ts=0
+  346<342 exit Cache.Read ts=1e-07 dur=1e-07 ret=RV(bool: true)
+  347<339 exit UserService.AuthenticateUser ts=1e-07 dur=1e-07 ret=RV(enum AuthResult { Success, InvalidToken, TokenExpired, UserNotFound, RateLimited, Failed };: 0)
+  348<339 enter DriverService.UpdateLocation ts=1e-07
+  349<348 enter ResourcePool.Acquire ts=1e-07
+  350<348 exit ResourcePool.Acquire ts=1e-07 dur=0 ret=RV(bool: true)
+  351<348 enter Cache.Write ts=1e-07
+  352<348 exit Cache.Write ts=2.1999999999999998e-07 dur=1.2e-07 ret=RV(bool: true)
+  353<348 enter Database.Write ts=2.1999999999999998e-07
+  354<353 enter ResourcePool.Acquire ts=2.1999999999999998e-07
+  355<353 exit ResourcePool.Acquire ts=2.1999999999999998e-07 dur=0 ret=RV(bool: true)
+  356<353 enter .delay ts=2.1999999999999998e-07 args=RV(float: 0.05)
+  357<353 exit .delay ts=0.050000220000000005 dur=0.05 ret=RV(float: 0.05)
+  358<348 exit Database.Write ts=0.050000220000000005 dur=0.05 ret=RV(bool: true)
+  359<339 exit DriverService.UpdateLocation ts=0.050000220000000005 dur=0.05000012 ret=RV(bool: true)
+  360<0 exit APIGateway.UpdateDriverLocation ts=0.050000220000000005 dur=0.050000220000000005 ret=RV(enum HttpStatusCode { Ok, Conflict, NotFound, Unauthorized, BadRequest, TooManyRequests, InternalError, InternalServerError, ServiceUnavailable };: 0)
+call 16 ret=RV(enum HttpStatusCode { Ok, Conflict, NotFound, Unauthorized, BadRequest, TooManyRequests, InternalError, InternalServerError, ServiceUnavailable };: 0) t=0.050000220000000005
+  361<0 enter APIGateway.UpdateDriverLocation ts=0
+  362<361 enter ResourcePool.Acquire ts=0
+  363<361 exit ResourcePool.Acquire ts=0 dur=0 ret=RV(bool: true)
+  364<361 enter UserService.AuthenticateUser ts=0
+  365<364 enter ResourcePool.Acquire ts=0
+  366<364 exit ResourcePool.Acquire ts=0 dur=0 ret=RV(bool: true)
+  367<364 enter Cache.Read ts=0
+  368<364 exit Cache.Read ts=1e-07 dur=1e-07 ret=RV(bool: true)
+  369<361 exit UserService.AuthenticateUser ts=1e-07 dur=1e-07 ret=RV(enum AuthResult { Success, InvalidToken, TokenExpired, UserNotFound, RateLimited, Failed };: 0)
+  370<361 enter DriverService.UpdateLocation ts=1e-07
+  371<370 enter ResourcePool.Acquire ts=1e-07
+  372<370 exit ResourcePool.Acquire ts=1e-07 dur=0 ret=RV(bool: true)
+  373<370 enter Cache.Write ts=1e-07
+  374<370 exit Cache.Write ts=2.1999999999999998e-07 dur=1.2e-07 ret=RV(bool: true)
+  375<370 enter Database.Write ts=2.1999999999999998e-07
+  376<375 enter ResourcePool.Acquire ts=2.1999999999999998e-07
+  377<375 exit ResourcePool.Acquire ts=2.1999999999999998e-07 dur=0 ret=RV(bool: true)
+  378<375 enter .delay ts=2.1999999999999998e-07 args=RV(float: 0.05)
+  379<375 exit .delay ts=0.050000220000000005 dur=0.05 ret=RV(float: 0.05)
+  380<370 exit Database.Write ts=0.050000220000000005 dur=0.05 ret=RV(bool: true)
+  381<361 exit DriverService.UpdateLocation ts=0.050000220000000005 dur=0.05000012 ret=RV(bool: true)
+  382<0 exit APIGateway.UpdateDriverLocation ts=0.050000220000000005 dur=0.050000220000000005 ret=RV(enum HttpStatusCode { Ok, Conflict, NotFound, Unauthorized, BadRequest, TooManyRequests, InternalError, InternalServerError, ServiceUnavailable };: 0)
+call 17 ret=RV(enum HttpStatusCode { Ok, Conflict, NotFound, Unauthorized, BadRequest, TooManyRequests, InternalError, InternalServerError, ServiceUnavailable };: 0) t=0.10100024
+  383<0 enter APIGateway.UpdateDriverLocation ts=0
+  384<383 enter ResourcePool.Acquire ts=0
+  385<383 exit ResourcePool.Acquire ts=0 dur=0 ret=RV(bool: true)
+  386<383 enter UserService.AuthenticateUser ts=0
+  387<386 enter ResourcePool.Acquire ts=0
+  388<386 exit ResourcePool.Acquire ts=0 dur=0 ret=RV(bool: true)
+  389<386 enter Cache.Read ts=0
+  390<386 exit Cache.Read ts=0.001 dur=0.001 ret=RV(bool: false)
+  391<386 enter Database.Read ts=0.001
+  392<391 enter ResourcePool.Acquire ts=0.001
+  393<391 exit ResourcePool.Acquire ts=0.001 dur=0 ret=RV(bool: true)
+  394<391 enter .delay ts=0.001 args=RV(float: 0.05)
+  395<391 exit .delay ts=0.051000000000000004 dur=0.05 ret=RV(float: 0.05)
+  396<386 exit Database.Read ts=0.051000000000000004 dur=0.05 ret=RV(bool: true)
+  397<386 enter Cache.Write ts=0.051000000000000004
+  398<386 exit Cache.Write ts=0.05100012 dur=1.1999999999928734e-07 ret=RV(bool: true)
+  399<383 exit UserService.AuthenticateUser ts=0.05100012 dur=0.05100012 ret=RV(enum AuthResult { Success, InvalidToken, TokenExpired, UserNotFound, RateLimited, Failed };: 0)
+  400<383 enter DriverService.UpdateLocation ts=0.05100012
+  401<400 enter ResourcePool.Acquire ts=0.05100012
+  402<400 exit ResourcePool.Acquire ts=0.05100012 dur=0 ret=RV(bool: true)
+  403<400 enter Cache.Write ts=0.05100012
+  404<400 exit Cache.Write ts=0.05100024 dur=1.1999999999928734e-07 ret=RV(bool: true)
+  405<400 enter Database.Write ts=0.05100024
+  406<405 enter ResourcePool.Acquire ts=0.05100024
+  407<405 exit ResourcePool.Acquire ts=0.05100024 dur=0 ret=RV(bool: true)
+  408<405 enter .delay ts=0.05100024 args=RV(float: 0.05)
+  409<405 exit .delay ts=0.10100024 dur=0.05 ret=RV(float: 0.05)
+  410<400 exit Database.Write ts=0.10100024 dur=0.05 ret=RV(bool: true)
+  411<383 exit DriverService.UpdateLocation ts=0.10100024 dur=0.05000012 ret=RV(bool: true)
+  412<0 exit APIGateway.UpdateDriverLocation ts=0.10100024 dur=0.10100024 ret=RV(enum HttpStatusCode { Ok, Conflict, NotFound, Unauthorized, BadRequest, TooManyRequests, InternalError, InternalServerError, ServiceUnavailable };: 0)
+call 18 ret=RV(enum HttpStatusCode { Ok, Conflict, NotFound, Unauthorized, BadRequest, TooManyRequests, InternalError, InternalServerError, ServiceUnavailable };: 0) t=0.050000220000000005
+  413<0 enter APIGateway.UpdateDriverLocation ts=0
+  414<413 enter ResourcePool.Acquire ts=0
+  415<413 exit ResourcePool.Acquire ts=0 dur=0 ret=RV(bool: true)
+  416<413 enter UserService.AuthenticateUser ts=0
+  417<416 enter ResourcePool.Acquire ts=0
+  418<416 exit ResourcePool.Acquire ts=0 dur=0 ret=RV(bool: true)
+  419<416 enter Cache.Read ts=0
+  420<416 exit Cache.Read ts=1e-07 dur=1e-07 ret=RV(bool: true)
+  421<413 exit UserService.AuthenticateUser ts=1e-07 dur=1e-07 ret=RV(enum AuthResult { Success, InvalidToken, TokenExpired, UserNotFound, RateLimited, Failed };: 0)
+  422<413 enter DriverService.UpdateLocation ts=1e-07
+  423<422 enter ResourcePool.Acquire ts=1e-07
+  424<422 exit ResourcePool.Acquire ts=1e-07 dur=0 ret=RV(bool: true)
+  425<422 enter Cache.Write ts=1e-07
+  426<422 exit Cache.Write ts=2.1999999999999998e-07 dur=1.2e-07 ret=RV(bool: true)
+  427<422 enter Database.Write ts=2.1999999999999998e-07
+  428<427 enter ResourcePool.Acquire ts=2.1999999999999998e-07
+  429<427 exit ResourcePool.Acquire ts=2.1999999999999998e-07 dur=0 ret=RV(bool: true)
+  430<427 enter .delay ts=2.1999999999999998e-07 args=RV(float: 0.05)
+  431<427 exit .delay ts=0.050000220000000005 dur=0.05 ret=RV(float: 0.05)
+  432<422 exit Database.Write ts=0.050000220000000005 dur=0.05 ret=RV(bool: true)
+  433<413 exit DriverService.UpdateLocation ts=0.050000220000000005 dur=0.05000012 ret=RV(bool: true)
+  434<0 exit APIGateway.UpdateDriverLocation ts=0.050000220000000005 dur=0.050000220000000005 ret=RV(enum HttpStatusCode { Ok, Conflict, NotFound, Unauthorized, BadRequest, TooManyRequests, InternalError, InternalServerError, ServiceUnavailable };: 0)
+call 19 ret=RV(enum HttpStatusCode { Ok, Conflict, NotFound, Unauthorized, BadRequest, TooManyRequests, InternalError, InternalServerError, ServiceUnavailable };: 0) t=0.050000220000000005
+  435<0 enter APIGateway.UpdateDriverLocation ts=0
+  436<435 enter ResourcePool.Acquire ts=0
+  437<435 exit ResourcePool.Acquire ts=0 dur=0 ret=RV(bool: true)
+  438<435 enter UserService.AuthenticateUser ts=0
+  439<438 enter ResourcePool.Acquire ts=0
+  440<438 exit ResourcePool.Acquire ts=0 dur=0 ret=RV(bool: true)
+  441<438 enter Cache.Read ts=0
+  442<438 exit Cache.Read ts=1e-07 dur=1e-07 ret=RV(bool: true)
+  443<435 exit UserService.AuthenticateUser ts=1e-07 dur=1e-07 ret=RV(enum AuthResult { Success, InvalidToken, TokenExpired, UserNotFound, RateLimited, Failed };: 0)
+  444<435 enter DriverService.UpdateLocation ts=1e-07
+  445<444 enter ResourcePool.Acquire ts=1e-07
+  446<444 exit ResourcePool.Acquire ts=1e-07 dur=0 ret=RV(bool: true)
+  447<444 enter Cache.Write ts=1e-07
+  448<444 exit Cache.Write ts=2.1999999999999998e-07 dur=1.2e-07 ret=RV(bool: true)
+  449<444 enter Database.Write ts=2.1999999999999998e-07
+  450<449 enter ResourcePool.Acquire ts=2.1999999999999998e-07
+  451<449 exit ResourcePool.Acquire ts=2.1999999999999998e-07 dur=0 ret=RV(bool: true)
+  452<449 enter .delay ts=2.1999999999999998e-07 args=RV(float: 0.05)
+  453<449 exit .delay ts=0.050000220000000005 dur=0.05 ret=RV(float: 0.05)
+  454<444 exit Database.Write ts=0.050000220000000005 dur=0.05 ret=RV(bool: true)
+  455<435 exit DriverService.UpdateLocation ts=0.050000220000000005 dur=0.05000012 ret=RV(bool: true)
+  456<0 exit APIGateway.UpdateDriverLocation ts=0.050000220000000005 dur=0.050000220000000005 ret=RV(enum HttpStatusCode { Ok, Conflict, NotFound, Unauthorized, BadRequest, TooManyRequests, InternalError, InternalServerError, ServiceUnavailable };: 0)
+
+flows
+status=converged iterations=10
+rate arch.driverService.FindNearbyDrivers 19.9938
+rate arch.driverService.UpdateLocation 49.9989
+rate arch.gateway.RequestRide 20
+rate arch.gateway.UpdateDriverLocation 50
+rate arch.matchingService.MatchRider 19.9995
+rate arch.notificationService.NotifyDriver 19.9995
+rate arch.notificationService.NotifyRider 19.9995
+rate arch.userService.AuthenticateUser 69.9984
+edge arch.gateway.RequestRide -> arch.matchingService.MatchRider 20
+edge arch.gateway.RequestRide -> arch.notificationService.NotifyDriver 20
+edge arch.gateway.RequestRide -> arch.notificationService.NotifyRider 20
+edge arch.gateway.RequestRide -> arch.userService.AuthenticateUser 20
+edge arch.gateway.UpdateDriverLocation -> arch.driverService.UpdateLocation 50
+edge arch.gateway.UpdateDriverLocation -> arch.userService.AuthenticateUser 50
+edge arch.matchingService.MatchRider -> arch.driverService.FindNearbyDrivers 19.9994

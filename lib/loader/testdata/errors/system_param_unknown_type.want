@@ -1,0 +1,1 @@
+system_param_unknown_type.sdl: panic: Line 4, Col 10: component type 'Missing' not found for system parameter 'arch'

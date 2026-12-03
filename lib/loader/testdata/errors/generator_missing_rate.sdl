@@ -1,0 +1,13 @@
+component App {
+    method Get() Bool {
+        return true
+    }
+}
+
+component Arch {
+    uses app App()
+}
+
+system S(arch Arch) {
+    generator("load", arch.app.Get, 10)
+}

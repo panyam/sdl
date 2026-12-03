@@ -1,0 +1,5 @@
+component App {
+    method Get() Bool {
+        return true
+    
+}

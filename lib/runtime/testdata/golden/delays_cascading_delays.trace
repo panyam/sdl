@@ -1,0 +1,247 @@
+system CascadingDelayDemo seed=1 calls=20
+
+generator traffic arch.api.HandleRequest
+call 0 ret=RV(bool: true) t=0.0020001000000000003
+  1<0 enter APIGateway.HandleRequest ts=0
+  2<1 enter .delay ts=0 args=RV(float: 0.001)
+  3<1 exit .delay ts=0.001 dur=0.001 ret=RV(float: 0.001)
+  4<1 enter Backend.Process ts=0.001
+  5<4 enter Cache.Read ts=0.001
+  6<4 exit Cache.Read ts=0.0010001 dur=1.0000000000005664e-07 ret=RV(bool: true)
+  7<4 enter .delay ts=0.0010001 args=RV(float: 0.001)
+  8<4 exit .delay ts=0.0020001000000000003 dur=0.0010000000000000002 ret=RV(float: 0.001)
+  9<1 exit Backend.Process ts=0.0020001000000000003 dur=0.0010001000000000003 ret=RV(bool: true)
+  10<0 exit APIGateway.HandleRequest ts=0.0020001000000000003 dur=0.0020001000000000003 ret=RV(bool: true)
+call 1 ret=RV(bool: true) t=0.05600032
+  11<0 enter APIGateway.HandleRequest ts=0
+  12<11 enter .delay ts=0 args=RV(float: 0.001)
+  13<11 exit .delay ts=0.001 dur=0.001 ret=RV(float: 0.001)
+  14<11 enter Backend.Process ts=0.001
+  15<14 enter Cache.Read ts=0.001
+  16<14 exit Cache.Read ts=0.0010002 dur=1.9999999999989644e-07 ret=RV(bool: false)
+  17<14 enter .delay ts=0.0010002 args=RV(float: 0.005)
+  18<14 exit .delay ts=0.0060002 dur=0.005 ret=RV(float: 0.005)
+  19<14 enter Database.Query ts=0.0060002
+  20<19 enter .delay ts=0.0060002 args=RV(float: 0.05)
+  21<19 exit .delay ts=0.0560002 dur=0.05 ret=RV(float: 0.05)
+  22<14 exit Database.Query ts=0.0560002 dur=0.05 ret=RV(bool: true)
+  23<14 enter Cache.Write ts=0.0560002
+  24<14 exit Cache.Write ts=0.05600032 dur=1.1999999999928734e-07 ret=RV(bool: true)
+  25<11 exit Backend.Process ts=0.05600032 dur=0.05500032 ret=RV(bool: true)
+  26<0 exit APIGateway.HandleRequest ts=0.05600032 dur=0.05600032 ret=RV(bool: true)
+call 2 ret=RV(bool: true) t=0.0020001000000000003
+  27<0 enter APIGateway.HandleRequest ts=0
+  28<27 enter .delay ts=0 args=RV(float: 0.001)
+  29<27 exit .delay ts=0.001 dur=0.001 ret=RV(float: 0.001)
+  30<27 enter Backend.Process ts=0.001
+  31<30 enter Cache.Read ts=0.001
+  32<30 exit Cache.Read ts=0.0010001 dur=1.0000000000005664e-07 ret=RV(bool: true)
+  33<30 enter .delay ts=0.0010001 args=RV(float: 0.001)
+  34<30 exit .delay ts=0.0020001000000000003 dur=0.0010000000000000002 ret=RV(float: 0.001)
+  35<27 exit Backend.Process ts=0.0020001000000000003 dur=0.0010001000000000003 ret=RV(bool: true)
+  36<0 exit APIGateway.HandleRequest ts=0.0020001000000000003 dur=0.0020001000000000003 ret=RV(bool: true)
+call 3 ret=RV(bool: true) t=0.0020001000000000003
+  37<0 enter APIGateway.HandleRequest ts=0
+  38<37 enter .delay ts=0 args=RV(float: 0.001)
+  39<37 exit .delay ts=0.001 dur=0.001 ret=RV(float: 0.001)
+  40<37 enter Backend.Process ts=0.001
+  41<40 enter Cache.Read ts=0.001
+  42<40 exit Cache.Read ts=0.0010001 dur=1.0000000000005664e-07 ret=RV(bool: true)
+  43<40 enter .delay ts=0.0010001 args=RV(float: 0.001)
+  44<40 exit .delay ts=0.0020001000000000003 dur=0.0010000000000000002 ret=RV(float: 0.001)
+  45<37 exit Backend.Process ts=0.0020001000000000003 dur=0.0010001000000000003 ret=RV(bool: true)
+  46<0 exit APIGateway.HandleRequest ts=0.0020001000000000003 dur=0.0020001000000000003 ret=RV(bool: true)
+call 4 ret=RV(bool: true) t=0.0020001000000000003
+  47<0 enter APIGateway.HandleRequest ts=0
+  48<47 enter .delay ts=0 args=RV(float: 0.001)
+  49<47 exit .delay ts=0.001 dur=0.001 ret=RV(float: 0.001)
+  50<47 enter Backend.Process ts=0.001
+  51<50 enter Cache.Read ts=0.001
+  52<50 exit Cache.Read ts=0.0010001 dur=1.0000000000005664e-07 ret=RV(bool: true)
+  53<50 enter .delay ts=0.0010001 args=RV(float: 0.001)
+  54<50 exit .delay ts=0.0020001000000000003 dur=0.0010000000000000002 ret=RV(float: 0.001)
+  55<47 exit Backend.Process ts=0.0020001000000000003 dur=0.0010001000000000003 ret=RV(bool: true)
+  56<0 exit APIGateway.HandleRequest ts=0.0020001000000000003 dur=0.0020001000000000003 ret=RV(bool: true)
+call 5 ret=RV(bool: true) t=0.0020001000000000003
+  57<0 enter APIGateway.HandleRequest ts=0
+  58<57 enter .delay ts=0 args=RV(float: 0.001)
+  59<57 exit .delay ts=0.001 dur=0.001 ret=RV(float: 0.001)
+  60<57 enter Backend.Process ts=0.001
+  61<60 enter Cache.Read ts=0.001
+  62<60 exit Cache.Read ts=0.0010001 dur=1.0000000000005664e-07 ret=RV(bool: true)
+  63<60 enter .delay ts=0.0010001 args=RV(float: 0.001)
+  64<60 exit .delay ts=0.0020001000000000003 dur=0.0010000000000000002 ret=RV(float: 0.001)
+  65<57 exit Backend.Process ts=0.0020001000000000003 dur=0.0010001000000000003 ret=RV(bool: true)
+  66<0 exit APIGateway.HandleRequest ts=0.0020001000000000003 dur=0.0020001000000000003 ret=RV(bool: true)
+call 6 ret=RV(bool: true) t=0.0020001000000000003
+  67<0 enter APIGateway.HandleRequest ts=0
+  68<67 enter .delay ts=0 args=RV(float: 0.001)
+  69<67 exit .delay ts=0.001 dur=0.001 ret=RV(float: 0.001)
+  70<67 enter Backend.Process ts=0.001
+  71<70 enter Cache.Read ts=0.001
+  72<70 exit Cache.Read ts=0.0010001 dur=1.0000000000005664e-07 ret=RV(bool: true)
+  73<70 enter .delay ts=0.0010001 args=RV(float: 0.001)
+  74<70 exit .delay ts=0.0020001000000000003 dur=0.0010000000000000002 ret=RV(float: 0.001)
+  75<67 exit Backend.Process ts=0.0020001000000000003 dur=0.0010001000000000003 ret=RV(bool: true)
+  76<0 exit APIGateway.HandleRequest ts=0.0020001000000000003 dur=0.0020001000000000003 ret=RV(bool: true)
+call 7 ret=RV(bool: true) t=0.0020001000000000003
+  77<0 enter APIGateway.HandleRequest ts=0
+  78<77 enter .delay ts=0 args=RV(float: 0.001)
+  79<77 exit .delay ts=0.001 dur=0.001 ret=RV(float: 0.001)
+  80<77 enter Backend.Process ts=0.001
+  81<80 enter Cache.Read ts=0.001
+  82<80 exit Cache.Read ts=0.0010001 dur=1.0000000000005664e-07 ret=RV(bool: true)
+  83<80 enter .delay ts=0.0010001 args=RV(float: 0.001)
+  84<80 exit .delay ts=0.0020001000000000003 dur=0.0010000000000000002 ret=RV(float: 0.001)
+  85<77 exit Backend.Process ts=0.0020001000000000003 dur=0.0010001000000000003 ret=RV(bool: true)
+  86<0 exit APIGateway.HandleRequest ts=0.0020001000000000003 dur=0.0020001000000000003 ret=RV(bool: true)
+call 8 ret=RV(bool: true) t=0.0020001000000000003
+  87<0 enter APIGateway.HandleRequest ts=0
+  88<87 enter .delay ts=0 args=RV(float: 0.001)
+  89<87 exit .delay ts=0.001 dur=0.001 ret=RV(float: 0.001)
+  90<87 enter Backend.Process ts=0.001
+  91<90 enter Cache.Read ts=0.001
+  92<90 exit Cache.Read ts=0.0010001 dur=1.0000000000005664e-07 ret=RV(bool: true)
+  93<90 enter .delay ts=0.0010001 args=RV(float: 0.001)
+  94<90 exit .delay ts=0.0020001000000000003 dur=0.0010000000000000002 ret=RV(float: 0.001)
+  95<87 exit Backend.Process ts=0.0020001000000000003 dur=0.0010001000000000003 ret=RV(bool: true)
+  96<0 exit APIGateway.HandleRequest ts=0.0020001000000000003 dur=0.0020001000000000003 ret=RV(bool: true)
+call 9 ret=RV(bool: true) t=0.0020001000000000003
+  97<0 enter APIGateway.HandleRequest ts=0
+  98<97 enter .delay ts=0 args=RV(float: 0.001)
+  99<97 exit .delay ts=0.001 dur=0.001 ret=RV(float: 0.001)
+  100<97 enter Backend.Process ts=0.001
+  101<100 enter Cache.Read ts=0.001
+  102<100 exit Cache.Read ts=0.0010001 dur=1.0000000000005664e-07 ret=RV(bool: true)
+  103<100 enter .delay ts=0.0010001 args=RV(float: 0.001)
+  104<100 exit .delay ts=0.0020001000000000003 dur=0.0010000000000000002 ret=RV(float: 0.001)
+  105<97 exit Backend.Process ts=0.0020001000000000003 dur=0.0010001000000000003 ret=RV(bool: true)
+  106<0 exit APIGateway.HandleRequest ts=0.0020001000000000003 dur=0.0020001000000000003 ret=RV(bool: true)
+call 10 ret=RV(bool: true) t=0.05600032
+  107<0 enter APIGateway.HandleRequest ts=0
+  108<107 enter .delay ts=0 args=RV(float: 0.001)
+  109<107 exit .delay ts=0.001 dur=0.001 ret=RV(float: 0.001)
+  110<107 enter Backend.Process ts=0.001
+  111<110 enter Cache.Read ts=0.001
+  112<110 exit Cache.Read ts=0.0010002 dur=1.9999999999989644e-07 ret=RV(bool: false)
+  113<110 enter .delay ts=0.0010002 args=RV(float: 0.005)
+  114<110 exit .delay ts=0.0060002 dur=0.005 ret=RV(float: 0.005)
+  115<110 enter Database.Query ts=0.0060002
+  116<115 enter .delay ts=0.0060002 args=RV(float: 0.05)
+  117<115 exit .delay ts=0.0560002 dur=0.05 ret=RV(float: 0.05)
+  118<110 exit Database.Query ts=0.0560002 dur=0.05 ret=RV(bool: true)
+  119<110 enter Cache.Write ts=0.0560002
+  120<110 exit Cache.Write ts=0.05600032 dur=1.1999999999928734e-07 ret=RV(bool: true)
+  121<107 exit Backend.Process ts=0.05600032 dur=0.05500032 ret=RV(bool: true)
+  122<0 exit APIGateway.HandleRequest ts=0.05600032 dur=0.05600032 ret=RV(bool: true)
+call 11 ret=RV(bool: true) t=0.0020001000000000003
+  123<0 enter APIGateway.HandleRequest ts=0
+  124<123 enter .delay ts=0 args=RV(float: 0.001)
+  125<123 exit .delay ts=0.001 dur=0.001 ret=RV(float: 0.001)
+  126<123 enter Backend.Process ts=0.001
+  127<126 enter Cache.Read ts=0.001
+  128<126 exit Cache.Read ts=0.0010001 dur=1.0000000000005664e-07 ret=RV(bool: true)
+  129<126 enter .delay ts=0.0010001 args=RV(float: 0.001)
+  130<126 exit .delay ts=0.0020001000000000003 dur=0.0010000000000000002 ret=RV(float: 0.001)
+  131<123 exit Backend.Process ts=0.0020001000000000003 dur=0.0010001000000000003 ret=RV(bool: true)
+  132<0 exit APIGateway.HandleRequest ts=0.0020001000000000003 dur=0.0020001000000000003 ret=RV(bool: true)
+call 12 ret=RV(bool: true) t=0.0020001000000000003
+  133<0 enter APIGateway.HandleRequest ts=0
+  134<133 enter .delay ts=0 args=RV(float: 0.001)
+  135<133 exit .delay ts=0.001 dur=0.001 ret=RV(float: 0.001)
+  136<133 enter Backend.Process ts=0.001
+  137<136 enter Cache.Read ts=0.001
+  138<136 exit Cache.Read ts=0.0010001 dur=1.0000000000005664e-07 ret=RV(bool: true)
+  139<136 enter .delay ts=0.0010001 args=RV(float: 0.001)
+  140<136 exit .delay ts=0.0020001000000000003 dur=0.0010000000000000002 ret=RV(float: 0.001)
+  141<133 exit Backend.Process ts=0.0020001000000000003 dur=0.0010001000000000003 ret=RV(bool: true)
+  142<0 exit APIGateway.HandleRequest ts=0.0020001000000000003 dur=0.0020001000000000003 ret=RV(bool: true)
+call 13 ret=RV(bool: true) t=0.0020001000000000003
+  143<0 enter APIGateway.HandleRequest ts=0
+  144<143 enter .delay ts=0 args=RV(float: 0.001)
+  145<143 exit .delay ts=0.001 dur=0.001 ret=RV(float: 0.001)
+  146<143 enter Backend.Process ts=0.001
+  147<146 enter Cache.Read ts=0.001
+  148<146 exit Cache.Read ts=0.0010001 dur=1.0000000000005664e-07 ret=RV(bool: true)
+  149<146 enter .delay ts=0.0010001 args=RV(float: 0.001)
+  150<146 exit .delay ts=0.0020001000000000003 dur=0.0010000000000000002 ret=RV(float: 0.001)
+  151<143 exit Backend.Process ts=0.0020001000000000003 dur=0.0010001000000000003 ret=RV(bool: true)
+  152<0 exit APIGateway.HandleRequest ts=0.0020001000000000003 dur=0.0020001000000000003 ret=RV(bool: true)
+call 14 ret=RV(bool: true) t=0.0020001000000000003
+  153<0 enter APIGateway.HandleRequest ts=0
+  154<153 enter .delay ts=0 args=RV(float: 0.001)
+  155<153 exit .delay ts=0.001 dur=0.001 ret=RV(float: 0.001)
+  156<153 enter Backend.Process ts=0.001
+  157<156 enter Cache.Read ts=0.001
+  158<156 exit Cache.Read ts=0.0010001 dur=1.0000000000005664e-07 ret=RV(bool: true)
+  159<156 enter .delay ts=0.0010001 args=RV(float: 0.001)
+  160<156 exit .delay ts=0.0020001000000000003 dur=0.0010000000000000002 ret=RV(float: 0.001)
+  161<153 exit Backend.Process ts=0.0020001000000000003 dur=0.0010001000000000003 ret=RV(bool: true)
+  162<0 exit APIGateway.HandleRequest ts=0.0020001000000000003 dur=0.0020001000000000003 ret=RV(bool: true)
+call 15 ret=RV(bool: true) t=0.0020001000000000003
+  163<0 enter APIGateway.HandleRequest ts=0
+  164<163 enter .delay ts=0 args=RV(float: 0.001)
+  165<163 exit .delay ts=0.001 dur=0.001 ret=RV(float: 0.001)
+  166<163 enter Backend.Process ts=0.001
+  167<166 enter Cache.Read ts=0.001
+  168<166 exit Cache.Read ts=0.0010001 dur=1.0000000000005664e-07 ret=RV(bool: true)
+  169<166 enter .delay ts=0.0010001 args=RV(float: 0.001)
+  170<166 exit .delay ts=0.0020001000000000003 dur=0.0010000000000000002 ret=RV(float: 0.001)
+  171<163 exit Backend.Process ts=0.0020001000000000003 dur=0.0010001000000000003 ret=RV(bool: true)
+  172<0 exit APIGateway.HandleRequest ts=0.0020001000000000003 dur=0.0020001000000000003 ret=RV(bool: true)
+call 16 ret=RV(bool: true) t=0.0020001000000000003
+  173<0 enter APIGateway.HandleRequest ts=0
+  174<173 enter .delay ts=0 args=RV(float: 0.001)
+  175<173 exit .delay ts=0.001 dur=0.001 ret=RV(float: 0.001)
+  176<173 enter Backend.Process ts=0.001
+  177<176 enter Cache.Read ts=0.001
+  178<176 exit Cache.Read ts=0.0010001 dur=1.0000000000005664e-07 ret=RV(bool: true)
+  179<176 enter .delay ts=0.0010001 args=RV(float: 0.001)
+  180<176 exit .delay ts=0.0020001000000000003 dur=0.0010000000000000002 ret=RV(float: 0.001)
+  181<173 exit Backend.Process ts=0.0020001000000000003 dur=0.0010001000000000003 ret=RV(bool: true)
+  182<0 exit APIGateway.HandleRequest ts=0.0020001000000000003 dur=0.0020001000000000003 ret=RV(bool: true)
+call 17 ret=RV(bool: true) t=0.0020001000000000003
+  183<0 enter APIGateway.HandleRequest ts=0
+  184<183 enter .delay ts=0 args=RV(float: 0.001)
+  185<183 exit .delay ts=0.001 dur=0.001 ret=RV(float: 0.001)
+  186<183 enter Backend.Process ts=0.001
+  187<186 enter Cache.Read ts=0.001
+  188<186 exit Cache.Read ts=0.0010001 dur=1.0000000000005664e-07 ret=RV(bool: true)
+  189<186 enter .delay ts=0.0010001 args=RV(float: 0.001)
+  190<186 exit .delay ts=0.0020001000000000003 dur=0.0010000000000000002 ret=RV(float: 0.001)
+  191<183 exit Backend.Process ts=0.0020001000000000003 dur=0.0010001000000000003 ret=RV(bool: true)
+  192<0 exit APIGateway.HandleRequest ts=0.0020001000000000003 dur=0.0020001000000000003 ret=RV(bool: true)
+call 18 ret=RV(bool: true) t=0.0020001000000000003
+  193<0 enter APIGateway.HandleRequest ts=0
+  194<193 enter .delay ts=0 args=RV(float: 0.001)
+  195<193 exit .delay ts=0.001 dur=0.001 ret=RV(float: 0.001)
+  196<193 enter Backend.Process ts=0.001
+  197<196 enter Cache.Read ts=0.001
+  198<196 exit Cache.Read ts=0.0010001 dur=1.0000000000005664e-07 ret=RV(bool: true)
+  199<196 enter .delay ts=0.0010001 args=RV(float: 0.001)
+  200<196 exit .delay ts=0.0020001000000000003 dur=0.0010000000000000002 ret=RV(float: 0.001)
+  201<193 exit Backend.Process ts=0.0020001000000000003 dur=0.0010001000000000003 ret=RV(bool: true)
+  202<0 exit APIGateway.HandleRequest ts=0.0020001000000000003 dur=0.0020001000000000003 ret=RV(bool: true)
+call 19 ret=RV(bool: true) t=0.0020001000000000003
+  203<0 enter APIGateway.HandleRequest ts=0
+  204<203 enter .delay ts=0 args=RV(float: 0.001)
+  205<203 exit .delay ts=0.001 dur=0.001 ret=RV(float: 0.001)
+  206<203 enter Backend.Process ts=0.001
+  207<206 enter Cache.Read ts=0.001
+  208<206 exit Cache.Read ts=0.0010001 dur=1.0000000000005664e-07 ret=RV(bool: true)
+  209<206 enter .delay ts=0.0010001 args=RV(float: 0.001)
+  210<206 exit .delay ts=0.0020001000000000003 dur=0.0010000000000000002 ret=RV(float: 0.001)
+  211<203 exit Backend.Process ts=0.0020001000000000003 dur=0.0010001000000000003 ret=RV(bool: true)
+  212<0 exit APIGateway.HandleRequest ts=0.0020001000000000003 dur=0.0020001000000000003 ret=RV(bool: true)
+
+flows
+status=converged iterations=10
+rate arch.api.HandleRequest 100
+rate arch.backend.Process 99.9977
+rate arch.cache.Read 99.9688
+rate arch.cache.Write 99.9688
+rate arch.db.Query 99.9688
+edge arch.api.HandleRequest -> arch.backend.Process 100
+edge arch.backend.Process -> arch.cache.Read 99.9968
+edge arch.backend.Process -> arch.cache.Write 99.9968
+edge arch.backend.Process -> arch.db.Query 99.9968

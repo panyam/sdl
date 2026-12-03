@@ -1,0 +1,860 @@
+system NetflixSystem seed=1 calls=20
+
+generator streaming arch.videoService.StreamVideo
+call 0 ret=RV(bool: true) t=0.056
+  1<0 enter VideoService.StreamVideo ts=0
+  2<1 enter LoadBalancer.RouteRequest ts=0
+  3<2 enter ResourcePool.Acquire ts=0
+  4<2 exit ResourcePool.Acquire ts=0 dur=0 ret=RV(bool: true)
+  5<2 enter .delay ts=0 args=RV(float: 0.001)
+  6<2 exit .delay ts=0.001 dur=0.001 ret=RV(float: 0.001)
+  7<1 exit LoadBalancer.RouteRequest ts=0.001 dur=0.001 ret=RV(bool: true)
+  8<1 enter VideoDatabase.GetVideoMetadata ts=0.001
+  9<8 enter ResourcePool.Acquire ts=0.001
+  10<8 exit ResourcePool.Acquire ts=0.001 dur=0 ret=RV(bool: true)
+  11<8 enter .delay ts=0.001 args=RV(float: 0.005)
+  12<8 exit .delay ts=0.006 dur=0.005 ret=RV(float: 0.005)
+  13<1 exit VideoDatabase.GetVideoMetadata ts=0.006 dur=0.005 ret=RV(bool: true)
+  14<1 enter CDN.ServeVideo ts=0.006
+  15<14 enter ResourcePool.Acquire ts=0.006
+  16<14 exit ResourcePool.Acquire ts=0.006 dur=0 ret=RV(bool: true)
+  17<14 enter .delay ts=0.006 args=RV(float: 0.05)
+  18<14 exit .delay ts=0.056 dur=0.05 ret=RV(float: 0.05)
+  19<1 exit CDN.ServeVideo ts=0.056 dur=0.05 ret=RV(bool: true)
+  20<0 exit VideoService.StreamVideo ts=0.056 dur=0.056 ret=RV(bool: true)
+call 1 ret=RV(bool: true) t=0.056
+  21<0 enter VideoService.StreamVideo ts=0
+  22<21 enter LoadBalancer.RouteRequest ts=0
+  23<22 enter ResourcePool.Acquire ts=0
+  24<22 exit ResourcePool.Acquire ts=0 dur=0 ret=RV(bool: true)
+  25<22 enter .delay ts=0 args=RV(float: 0.001)
+  26<22 exit .delay ts=0.001 dur=0.001 ret=RV(float: 0.001)
+  27<21 exit LoadBalancer.RouteRequest ts=0.001 dur=0.001 ret=RV(bool: true)
+  28<21 enter VideoDatabase.GetVideoMetadata ts=0.001
+  29<28 enter ResourcePool.Acquire ts=0.001
+  30<28 exit ResourcePool.Acquire ts=0.001 dur=0 ret=RV(bool: true)
+  31<28 enter .delay ts=0.001 args=RV(float: 0.005)
+  32<28 exit .delay ts=0.006 dur=0.005 ret=RV(float: 0.005)
+  33<21 exit VideoDatabase.GetVideoMetadata ts=0.006 dur=0.005 ret=RV(bool: true)
+  34<21 enter CDN.ServeVideo ts=0.006
+  35<34 enter ResourcePool.Acquire ts=0.006
+  36<34 exit ResourcePool.Acquire ts=0.006 dur=0 ret=RV(bool: true)
+  37<34 enter .delay ts=0.006 args=RV(float: 0.05)
+  38<34 exit .delay ts=0.056 dur=0.05 ret=RV(float: 0.05)
+  39<21 exit CDN.ServeVideo ts=0.056 dur=0.05 ret=RV(bool: true)
+  40<0 exit VideoService.StreamVideo ts=0.056 dur=0.056 ret=RV(bool: true)
+call 2 ret=RV(bool: true) t=0.056
+  41<0 enter VideoService.StreamVideo ts=0
+  42<41 enter LoadBalancer.RouteRequest ts=0
+  43<42 enter ResourcePool.Acquire ts=0
+  44<42 exit ResourcePool.Acquire ts=0 dur=0 ret=RV(bool: true)
+  45<42 enter .delay ts=0 args=RV(float: 0.001)
+  46<42 exit .delay ts=0.001 dur=0.001 ret=RV(float: 0.001)
+  47<41 exit LoadBalancer.RouteRequest ts=0.001 dur=0.001 ret=RV(bool: true)
+  48<41 enter VideoDatabase.GetVideoMetadata ts=0.001
+  49<48 enter ResourcePool.Acquire ts=0.001
+  50<48 exit ResourcePool.Acquire ts=0.001 dur=0 ret=RV(bool: true)
+  51<48 enter .delay ts=0.001 args=RV(float: 0.005)
+  52<48 exit .delay ts=0.006 dur=0.005 ret=RV(float: 0.005)
+  53<41 exit VideoDatabase.GetVideoMetadata ts=0.006 dur=0.005 ret=RV(bool: true)
+  54<41 enter CDN.ServeVideo ts=0.006
+  55<54 enter ResourcePool.Acquire ts=0.006
+  56<54 exit ResourcePool.Acquire ts=0.006 dur=0 ret=RV(bool: true)
+  57<54 enter .delay ts=0.006 args=RV(float: 0.05)
+  58<54 exit .delay ts=0.056 dur=0.05 ret=RV(float: 0.05)
+  59<41 exit CDN.ServeVideo ts=0.056 dur=0.05 ret=RV(bool: true)
+  60<0 exit VideoService.StreamVideo ts=0.056 dur=0.056 ret=RV(bool: true)
+call 3 ret=RV(bool: true) t=0.056
+  61<0 enter VideoService.StreamVideo ts=0
+  62<61 enter LoadBalancer.RouteRequest ts=0
+  63<62 enter ResourcePool.Acquire ts=0
+  64<62 exit ResourcePool.Acquire ts=0 dur=0 ret=RV(bool: true)
+  65<62 enter .delay ts=0 args=RV(float: 0.001)
+  66<62 exit .delay ts=0.001 dur=0.001 ret=RV(float: 0.001)
+  67<61 exit LoadBalancer.RouteRequest ts=0.001 dur=0.001 ret=RV(bool: true)
+  68<61 enter VideoDatabase.GetVideoMetadata ts=0.001
+  69<68 enter ResourcePool.Acquire ts=0.001
+  70<68 exit ResourcePool.Acquire ts=0.001 dur=0 ret=RV(bool: true)
+  71<68 enter .delay ts=0.001 args=RV(float: 0.005)
+  72<68 exit .delay ts=0.006 dur=0.005 ret=RV(float: 0.005)
+  73<61 exit VideoDatabase.GetVideoMetadata ts=0.006 dur=0.005 ret=RV(bool: true)
+  74<61 enter CDN.ServeVideo ts=0.006
+  75<74 enter ResourcePool.Acquire ts=0.006
+  76<74 exit ResourcePool.Acquire ts=0.006 dur=0 ret=RV(bool: true)
+  77<74 enter .delay ts=0.006 args=RV(float: 0.05)
+  78<74 exit .delay ts=0.056 dur=0.05 ret=RV(float: 0.05)
+  79<61 exit CDN.ServeVideo ts=0.056 dur=0.05 ret=RV(bool: true)
+  80<0 exit VideoService.StreamVideo ts=0.056 dur=0.056 ret=RV(bool: true)
+call 4 ret=RV(bool: true) t=0.056
+  81<0 enter VideoService.StreamVideo ts=0
+  82<81 enter LoadBalancer.RouteRequest ts=0
+  83<82 enter ResourcePool.Acquire ts=0
+  84<82 exit ResourcePool.Acquire ts=0 dur=0 ret=RV(bool: true)
+  85<82 enter .delay ts=0 args=RV(float: 0.001)
+  86<82 exit .delay ts=0.001 dur=0.001 ret=RV(float: 0.001)
+  87<81 exit LoadBalancer.RouteRequest ts=0.001 dur=0.001 ret=RV(bool: true)
+  88<81 enter VideoDatabase.GetVideoMetadata ts=0.001
+  89<88 enter ResourcePool.Acquire ts=0.001
+  90<88 exit ResourcePool.Acquire ts=0.001 dur=0 ret=RV(bool: true)
+  91<88 enter .delay ts=0.001 args=RV(float: 0.005)
+  92<88 exit .delay ts=0.006 dur=0.005 ret=RV(float: 0.005)
+  93<81 exit VideoDatabase.GetVideoMetadata ts=0.006 dur=0.005 ret=RV(bool: true)
+  94<81 enter CDN.ServeVideo ts=0.006
+  95<94 enter ResourcePool.Acquire ts=0.006
+  96<94 exit ResourcePool.Acquire ts=0.006 dur=0 ret=RV(bool: true)
+  97<94 enter .delay ts=0.006 args=RV(float: 0.05)
+  98<94 exit .delay ts=0.056 dur=0.05 ret=RV(float: 0.05)
+  99<81 exit CDN.ServeVideo ts=0.056 dur=0.05 ret=RV(bool: true)
+  100<0 exit VideoService.StreamVideo ts=0.056 dur=0.056 ret=RV(bool: true)
+call 5 ret=RV(bool: true) t=0.056
+  101<0 enter VideoService.StreamVideo ts=0
+  102<101 enter LoadBalancer.RouteRequest ts=0
+  103<102 enter ResourcePool.Acquire ts=0
+  104<102 exit ResourcePool.Acquire ts=0 dur=0 ret=RV(bool: true)
+  105<102 enter .delay ts=0 args=RV(float: 0.001)
+  106<102 exit .delay ts=0.001 dur=0.001 ret=RV(float: 0.001)
+  107<101 exit LoadBalancer.RouteRequest ts=0.001 dur=0.001 ret=RV(bool: true)
+  108<101 enter VideoDatabase.GetVideoMetadata ts=0.001
+  109<108 enter ResourcePool.Acquire ts=0.001
+  110<108 exit ResourcePool.Acquire ts=0.001 dur=0 ret=RV(bool: true)
+  111<108 enter .delay ts=0.001 args=RV(float: 0.005)
+  112<108 exit .delay ts=0.006 dur=0.005 ret=RV(float: 0.005)
+  113<101 exit VideoDatabase.GetVideoMetadata ts=0.006 dur=0.005 ret=RV(bool: true)
+  114<101 enter CDN.ServeVideo ts=0.006
+  115<114 enter ResourcePool.Acquire ts=0.006
+  116<114 exit ResourcePool.Acquire ts=0.006 dur=0 ret=RV(bool: true)
+  117<114 enter .delay ts=0.006 args=RV(float: 0.05)
+  118<114 exit .delay ts=0.056 dur=0.05 ret=RV(float: 0.05)
+  119<101 exit CDN.ServeVideo ts=0.056 dur=0.05 ret=RV(bool: true)
+  120<0 exit VideoService.StreamVideo ts=0.056 dur=0.056 ret=RV(bool: true)
+call 6 ret=RV(bool: true) t=0.256
+  121<0 enter VideoService.StreamVideo ts=0
+  122<121 enter LoadBalancer.RouteRequest ts=0
+  123<122 enter ResourcePool.Acquire ts=0
+  124<122 exit ResourcePool.Acquire ts=0 dur=0 ret=RV(bool: true)
+  125<122 enter .delay ts=0 args=RV(float: 0.001)
+  126<122 exit .delay ts=0.001 dur=0.001 ret=RV(float: 0.001)
+  127<121 exit LoadBalancer.RouteRequest ts=0.001 dur=0.001 ret=RV(bool: true)
+  128<121 enter VideoDatabase.GetVideoMetadata ts=0.001
+  129<128 enter ResourcePool.Acquire ts=0.001
+  130<128 exit ResourcePool.Acquire ts=0.001 dur=0 ret=RV(bool: true)
+  131<128 enter .delay ts=0.001 args=RV(float: 0.005)
+  132<128 exit .delay ts=0.006 dur=0.005 ret=RV(float: 0.005)
+  133<121 exit VideoDatabase.GetVideoMetadata ts=0.006 dur=0.005 ret=RV(bool: true)
+  134<121 enter CDN.ServeVideo ts=0.006
+  135<134 enter ResourcePool.Acquire ts=0.006
+  136<134 exit ResourcePool.Acquire ts=0.006 dur=0 ret=RV(bool: true)
+  137<134 enter .delay ts=0.006 args=RV(float: 0.25)
+  138<134 exit .delay ts=0.256 dur=0.25 ret=RV(float: 0.25)
+  139<121 exit CDN.ServeVideo ts=0.256 dur=0.25 ret=RV(bool: true)
+  140<0 exit VideoService.StreamVideo ts=0.256 dur=0.256 ret=RV(bool: true)
+call 7 ret=RV(bool: true) t=0.056
+  141<0 enter VideoService.StreamVideo ts=0
+  142<141 enter LoadBalancer.RouteRequest ts=0
+  143<142 enter ResourcePool.Acquire ts=0
+  144<142 exit ResourcePool.Acquire ts=0 dur=0 ret=RV(bool: true)
+  145<142 enter .delay ts=0 args=RV(float: 0.001)
+  146<142 exit .delay ts=0.001 dur=0.001 ret=RV(float: 0.001)
+  147<141 exit LoadBalancer.RouteRequest ts=0.001 dur=0.001 ret=RV(bool: true)
+  148<141 enter VideoDatabase.GetVideoMetadata ts=0.001
+  149<148 enter ResourcePool.Acquire ts=0.001
+  150<148 exit ResourcePool.Acquire ts=0.001 dur=0 ret=RV(bool: true)
+  151<148 enter .delay ts=0.001 args=RV(float: 0.005)
+  152<148 exit .delay ts=0.006 dur=0.005 ret=RV(float: 0.005)
+  153<141 exit VideoDatabase.GetVideoMetadata ts=0.006 dur=0.005 ret=RV(bool: true)
+  154<141 enter CDN.ServeVideo ts=0.006
+  155<154 enter ResourcePool.Acquire ts=0.006
+  156<154 exit ResourcePool.Acquire ts=0.006 dur=0 ret=RV(bool: true)
+  157<154 enter .delay ts=0.006 args=RV(float: 0.05)
+  158<154 exit .delay ts=0.056 dur=0.05 ret=RV(float: 0.05)
+  159<141 exit CDN.ServeVideo ts=0.056 dur=0.05 ret=RV(bool: true)
+  160<0 exit VideoService.StreamVideo ts=0.056 dur=0.056 ret=RV(bool: true)
+call 8 ret=RV(bool: true) t=0.056
+  161<0 enter VideoService.StreamVideo ts=0
+  162<161 enter LoadBalancer.RouteRequest ts=0
+  163<162 enter ResourcePool.Acquire ts=0
+  164<162 exit ResourcePool.Acquire ts=0 dur=0 ret=RV(bool: true)
+  165<162 enter .delay ts=0 args=RV(float: 0.001)
+  166<162 exit .delay ts=0.001 dur=0.001 ret=RV(float: 0.001)
+  167<161 exit LoadBalancer.RouteRequest ts=0.001 dur=0.001 ret=RV(bool: true)
+  168<161 enter VideoDatabase.GetVideoMetadata ts=0.001
+  169<168 enter ResourcePool.Acquire ts=0.001
+  170<168 exit ResourcePool.Acquire ts=0.001 dur=0 ret=RV(bool: true)
+  171<168 enter .delay ts=0.001 args=RV(float: 0.005)
+  172<168 exit .delay ts=0.006 dur=0.005 ret=RV(float: 0.005)
+  173<161 exit VideoDatabase.GetVideoMetadata ts=0.006 dur=0.005 ret=RV(bool: true)
+  174<161 enter CDN.ServeVideo ts=0.006
+  175<174 enter ResourcePool.Acquire ts=0.006
+  176<174 exit ResourcePool.Acquire ts=0.006 dur=0 ret=RV(bool: true)
+  177<174 enter .delay ts=0.006 args=RV(float: 0.05)
+  178<174 exit .delay ts=0.056 dur=0.05 ret=RV(float: 0.05)
+  179<161 exit CDN.ServeVideo ts=0.056 dur=0.05 ret=RV(bool: true)
+  180<0 exit VideoService.StreamVideo ts=0.056 dur=0.056 ret=RV(bool: true)
+call 9 ret=RV(bool: true) t=0.256
+  181<0 enter VideoService.StreamVideo ts=0
+  182<181 enter LoadBalancer.RouteRequest ts=0
+  183<182 enter ResourcePool.Acquire ts=0
+  184<182 exit ResourcePool.Acquire ts=0 dur=0 ret=RV(bool: true)
+  185<182 enter .delay ts=0 args=RV(float: 0.001)
+  186<182 exit .delay ts=0.001 dur=0.001 ret=RV(float: 0.001)
+  187<181 exit LoadBalancer.RouteRequest ts=0.001 dur=0.001 ret=RV(bool: true)
+  188<181 enter VideoDatabase.GetVideoMetadata ts=0.001
+  189<188 enter ResourcePool.Acquire ts=0.001
+  190<188 exit ResourcePool.Acquire ts=0.001 dur=0 ret=RV(bool: true)
+  191<188 enter .delay ts=0.001 args=RV(float: 0.005)
+  192<188 exit .delay ts=0.006 dur=0.005 ret=RV(float: 0.005)
+  193<181 exit VideoDatabase.GetVideoMetadata ts=0.006 dur=0.005 ret=RV(bool: true)
+  194<181 enter CDN.ServeVideo ts=0.006
+  195<194 enter ResourcePool.Acquire ts=0.006
+  196<194 exit ResourcePool.Acquire ts=0.006 dur=0 ret=RV(bool: true)
+  197<194 enter .delay ts=0.006 args=RV(float: 0.25)
+  198<194 exit .delay ts=0.256 dur=0.25 ret=RV(float: 0.25)
+  199<181 exit CDN.ServeVideo ts=0.256 dur=0.25 ret=RV(bool: true)
+  200<0 exit VideoService.StreamVideo ts=0.256 dur=0.256 ret=RV(bool: true)
+call 10 ret=RV(bool: true) t=0.056
+  201<0 enter VideoService.StreamVideo ts=0
+  202<201 enter LoadBalancer.RouteRequest ts=0
+  203<202 enter ResourcePool.Acquire ts=0
+  204<202 exit ResourcePool.Acquire ts=0 dur=0 ret=RV(bool: true)
+  205<202 enter .delay ts=0 args=RV(float: 0.001)
+  206<202 exit .delay ts=0.001 dur=0.001 ret=RV(float: 0.001)
+  207<201 exit LoadBalancer.RouteRequest ts=0.001 dur=0.001 ret=RV(bool: true)
+  208<201 enter VideoDatabase.GetVideoMetadata ts=0.001
+  209<208 enter ResourcePool.Acquire ts=0.001
+  210<208 exit ResourcePool.Acquire ts=0.001 dur=0 ret=RV(bool: true)
+  211<208 enter .delay ts=0.001 args=RV(float: 0.005)
+  212<208 exit .delay ts=0.006 dur=0.005 ret=RV(float: 0.005)
+  213<201 exit VideoDatabase.GetVideoMetadata ts=0.006 dur=0.005 ret=RV(bool: true)
+  214<201 enter CDN.ServeVideo ts=0.006
+  215<214 enter ResourcePool.Acquire ts=0.006
+  216<214 exit ResourcePool.Acquire ts=0.006 dur=0 ret=RV(bool: true)
+  217<214 enter .delay ts=0.006 args=RV(float: 0.05)
+  218<214 exit .delay ts=0.056 dur=0.05 ret=RV(float: 0.05)
+  219<201 exit CDN.ServeVideo ts=0.056 dur=0.05 ret=RV(bool: true)
+  220<0 exit VideoService.StreamVideo ts=0.056 dur=0.056 ret=RV(bool: true)
+call 11 ret=RV(bool: true) t=0.056
+  221<0 enter VideoService.StreamVideo ts=0
+  222<221 enter LoadBalancer.RouteRequest ts=0
+  223<222 enter ResourcePool.Acquire ts=0
+  224<222 exit ResourcePool.Acquire ts=0 dur=0 ret=RV(bool: true)
+  225<222 enter .delay ts=0 args=RV(float: 0.001)
+  226<222 exit .delay ts=0.001 dur=0.001 ret=RV(float: 0.001)
+  227<221 exit LoadBalancer.RouteRequest ts=0.001 dur=0.001 ret=RV(bool: true)
+  228<221 enter VideoDatabase.GetVideoMetadata ts=0.001
+  229<228 enter ResourcePool.Acquire ts=0.001
+  230<228 exit ResourcePool.Acquire ts=0.001 dur=0 ret=RV(bool: true)
+  231<228 enter .delay ts=0.001 args=RV(float: 0.005)
+  232<228 exit .delay ts=0.006 dur=0.005 ret=RV(float: 0.005)
+  233<221 exit VideoDatabase.GetVideoMetadata ts=0.006 dur=0.005 ret=RV(bool: true)
+  234<221 enter CDN.ServeVideo ts=0.006
+  235<234 enter ResourcePool.Acquire ts=0.006
+  236<234 exit ResourcePool.Acquire ts=0.006 dur=0 ret=RV(bool: true)
+  237<234 enter .delay ts=0.006 args=RV(float: 0.05)
+  238<234 exit .delay ts=0.056 dur=0.05 ret=RV(float: 0.05)
+  239<221 exit CDN.ServeVideo ts=0.056 dur=0.05 ret=RV(bool: true)
+  240<0 exit VideoService.StreamVideo ts=0.056 dur=0.056 ret=RV(bool: true)
+call 12 ret=RV(bool: true) t=0.256
+  241<0 enter VideoService.StreamVideo ts=0
+  242<241 enter LoadBalancer.RouteRequest ts=0
+  243<242 enter ResourcePool.Acquire ts=0
+  244<242 exit ResourcePool.Acquire ts=0 dur=0 ret=RV(bool: true)
+  245<242 enter .delay ts=0 args=RV(float: 0.001)
+  246<242 exit .delay ts=0.001 dur=0.001 ret=RV(float: 0.001)
+  247<241 exit LoadBalancer.RouteRequest ts=0.001 dur=0.001 ret=RV(bool: true)
+  248<241 enter VideoDatabase.GetVideoMetadata ts=0.001
+  249<248 enter ResourcePool.Acquire ts=0.001
+  250<248 exit ResourcePool.Acquire ts=0.001 dur=0 ret=RV(bool: true)
+  251<248 enter .delay ts=0.001 args=RV(float: 0.005)
+  252<248 exit .delay ts=0.006 dur=0.005 ret=RV(float: 0.005)
+  253<241 exit VideoDatabase.GetVideoMetadata ts=0.006 dur=0.005 ret=RV(bool: true)
+  254<241 enter CDN.ServeVideo ts=0.006
+  255<254 enter ResourcePool.Acquire ts=0.006
+  256<254 exit ResourcePool.Acquire ts=0.006 dur=0 ret=RV(bool: true)
+  257<254 enter .delay ts=0.006 args=RV(float: 0.25)
+  258<254 exit .delay ts=0.256 dur=0.25 ret=RV(float: 0.25)
+  259<241 exit CDN.ServeVideo ts=0.256 dur=0.25 ret=RV(bool: true)
+  260<0 exit VideoService.StreamVideo ts=0.256 dur=0.256 ret=RV(bool: true)
+call 13 ret=RV(bool: false) t=0.256
+  261<0 enter VideoService.StreamVideo ts=0
+  262<261 enter LoadBalancer.RouteRequest ts=0
+  263<262 enter ResourcePool.Acquire ts=0
+  264<262 exit ResourcePool.Acquire ts=0 dur=0 ret=RV(bool: true)
+  265<262 enter .delay ts=0 args=RV(float: 0.001)
+  266<262 exit .delay ts=0.001 dur=0.001 ret=RV(float: 0.001)
+  267<261 exit LoadBalancer.RouteRequest ts=0.001 dur=0.001 ret=RV(bool: true)
+  268<261 enter VideoDatabase.GetVideoMetadata ts=0.001
+  269<268 enter ResourcePool.Acquire ts=0.001
+  270<268 exit ResourcePool.Acquire ts=0.001 dur=0 ret=RV(bool: true)
+  271<268 enter .delay ts=0.001 args=RV(float: 0.005)
+  272<268 exit .delay ts=0.006 dur=0.005 ret=RV(float: 0.005)
+  273<261 exit VideoDatabase.GetVideoMetadata ts=0.006 dur=0.005 ret=RV(bool: true)
+  274<261 enter CDN.ServeVideo ts=0.006
+  275<274 enter ResourcePool.Acquire ts=0.006
+  276<274 exit ResourcePool.Acquire ts=0.006 dur=0 ret=RV(bool: true)
+  277<274 enter .delay ts=0.006 args=RV(float: 0.25)
+  278<274 exit .delay ts=0.256 dur=0.25 ret=RV(float: 0.25)
+  279<261 exit CDN.ServeVideo ts=0.256 dur=0.25 ret=RV(bool: false)
+  280<0 exit VideoService.StreamVideo ts=0.256 dur=0.256 ret=RV(bool: false)
+call 14 ret=RV(bool: true) t=0.056
+  281<0 enter VideoService.StreamVideo ts=0
+  282<281 enter LoadBalancer.RouteRequest ts=0
+  283<282 enter ResourcePool.Acquire ts=0
+  284<282 exit ResourcePool.Acquire ts=0 dur=0 ret=RV(bool: true)
+  285<282 enter .delay ts=0 args=RV(float: 0.001)
+  286<282 exit .delay ts=0.001 dur=0.001 ret=RV(float: 0.001)
+  287<281 exit LoadBalancer.RouteRequest ts=0.001 dur=0.001 ret=RV(bool: true)
+  288<281 enter VideoDatabase.GetVideoMetadata ts=0.001
+  289<288 enter ResourcePool.Acquire ts=0.001
+  290<288 exit ResourcePool.Acquire ts=0.001 dur=0 ret=RV(bool: true)
+  291<288 enter .delay ts=0.001 args=RV(float: 0.005)
+  292<288 exit .delay ts=0.006 dur=0.005 ret=RV(float: 0.005)
+  293<281 exit VideoDatabase.GetVideoMetadata ts=0.006 dur=0.005 ret=RV(bool: true)
+  294<281 enter CDN.ServeVideo ts=0.006
+  295<294 enter ResourcePool.Acquire ts=0.006
+  296<294 exit ResourcePool.Acquire ts=0.006 dur=0 ret=RV(bool: true)
+  297<294 enter .delay ts=0.006 args=RV(float: 0.05)
+  298<294 exit .delay ts=0.056 dur=0.05 ret=RV(float: 0.05)
+  299<281 exit CDN.ServeVideo ts=0.056 dur=0.05 ret=RV(bool: true)
+  300<0 exit VideoService.StreamVideo ts=0.056 dur=0.056 ret=RV(bool: true)
+call 15 ret=RV(bool: true) t=0.256
+  301<0 enter VideoService.StreamVideo ts=0
+  302<301 enter LoadBalancer.RouteRequest ts=0
+  303<302 enter ResourcePool.Acquire ts=0
+  304<302 exit ResourcePool.Acquire ts=0 dur=0 ret=RV(bool: true)
+  305<302 enter .delay ts=0 args=RV(float: 0.001)
+  306<302 exit .delay ts=0.001 dur=0.001 ret=RV(float: 0.001)
+  307<301 exit LoadBalancer.RouteRequest ts=0.001 dur=0.001 ret=RV(bool: true)
+  308<301 enter VideoDatabase.GetVideoMetadata ts=0.001
+  309<308 enter ResourcePool.Acquire ts=0.001
+  310<308 exit ResourcePool.Acquire ts=0.001 dur=0 ret=RV(bool: true)
+  311<308 enter .delay ts=0.001 args=RV(float: 0.005)
+  312<308 exit .delay ts=0.006 dur=0.005 ret=RV(float: 0.005)
+  313<301 exit VideoDatabase.GetVideoMetadata ts=0.006 dur=0.005 ret=RV(bool: true)
+  314<301 enter CDN.ServeVideo ts=0.006
+  315<314 enter ResourcePool.Acquire ts=0.006
+  316<314 exit ResourcePool.Acquire ts=0.006 dur=0 ret=RV(bool: true)
+  317<314 enter .delay ts=0.006 args=RV(float: 0.25)
+  318<314 exit .delay ts=0.256 dur=0.25 ret=RV(float: 0.25)
+  319<301 exit CDN.ServeVideo ts=0.256 dur=0.25 ret=RV(bool: true)
+  320<0 exit VideoService.StreamVideo ts=0.256 dur=0.256 ret=RV(bool: true)
+call 16 ret=RV(bool: true) t=0.056
+  321<0 enter VideoService.StreamVideo ts=0
+  322<321 enter LoadBalancer.RouteRequest ts=0
+  323<322 enter ResourcePool.Acquire ts=0
+  324<322 exit ResourcePool.Acquire ts=0 dur=0 ret=RV(bool: true)
+  325<322 enter .delay ts=0 args=RV(float: 0.001)
+  326<322 exit .delay ts=0.001 dur=0.001 ret=RV(float: 0.001)
+  327<321 exit LoadBalancer.RouteRequest ts=0.001 dur=0.001 ret=RV(bool: true)
+  328<321 enter VideoDatabase.GetVideoMetadata ts=0.001
+  329<328 enter ResourcePool.Acquire ts=0.001
+  330<328 exit ResourcePool.Acquire ts=0.001 dur=0 ret=RV(bool: true)
+  331<328 enter .delay ts=0.001 args=RV(float: 0.005)
+  332<328 exit .delay ts=0.006 dur=0.005 ret=RV(float: 0.005)
+  333<321 exit VideoDatabase.GetVideoMetadata ts=0.006 dur=0.005 ret=RV(bool: true)
+  334<321 enter CDN.ServeVideo ts=0.006
+  335<334 enter ResourcePool.Acquire ts=0.006
+  336<334 exit ResourcePool.Acquire ts=0.006 dur=0 ret=RV(bool: true)
+  337<334 enter .delay ts=0.006 args=RV(float: 0.05)
+  338<334 exit .delay ts=0.056 dur=0.05 ret=RV(float: 0.05)
+  339<321 exit CDN.ServeVideo ts=0.056 dur=0.05 ret=RV(bool: true)
+  340<0 exit VideoService.StreamVideo ts=0.056 dur=0.056 ret=RV(bool: true)
+call 17 ret=RV(bool: true) t=0.056
+  341<0 enter VideoService.StreamVideo ts=0
+  342<341 enter LoadBalancer.RouteRequest ts=0
+  343<342 enter ResourcePool.Acquire ts=0
+  344<342 exit ResourcePool.Acquire ts=0 dur=0 ret=RV(bool: true)
+  345<342 enter .delay ts=0 args=RV(float: 0.001)
+  346<342 exit .delay ts=0.001 dur=0.001 ret=RV(float: 0.001)
+  347<341 exit LoadBalancer.RouteRequest ts=0.001 dur=0.001 ret=RV(bool: true)
+  348<341 enter VideoDatabase.GetVideoMetadata ts=0.001
+  349<348 enter ResourcePool.Acquire ts=0.001
+  350<348 exit ResourcePool.Acquire ts=0.001 dur=0 ret=RV(bool: true)
+  351<348 enter .delay ts=0.001 args=RV(float: 0.005)
+  352<348 exit .delay ts=0.006 dur=0.005 ret=RV(float: 0.005)
+  353<341 exit VideoDatabase.GetVideoMetadata ts=0.006 dur=0.005 ret=RV(bool: true)
+  354<341 enter CDN.ServeVideo ts=0.006
+  355<354 enter ResourcePool.Acquire ts=0.006
+  356<354 exit ResourcePool.Acquire ts=0.006 dur=0 ret=RV(bool: true)
+  357<354 enter .delay ts=0.006 args=RV(float: 0.05)
+  358<354 exit .delay ts=0.056 dur=0.05 ret=RV(float: 0.05)
+  359<341 exit CDN.ServeVideo ts=0.056 dur=0.05 ret=RV(bool: true)
+  360<0 exit VideoService.StreamVideo ts=0.056 dur=0.056 ret=RV(bool: true)
+call 18 ret=RV(bool: true) t=0.056
+  361<0 enter VideoService.StreamVideo ts=0
+  362<361 enter LoadBalancer.RouteRequest ts=0
+  363<362 enter ResourcePool.Acquire ts=0
+  364<362 exit ResourcePool.Acquire ts=0 dur=0 ret=RV(bool: true)
+  365<362 enter .delay ts=0 args=RV(float: 0.001)
+  366<362 exit .delay ts=0.001 dur=0.001 ret=RV(float: 0.001)
+  367<361 exit LoadBalancer.RouteRequest ts=0.001 dur=0.001 ret=RV(bool: true)
+  368<361 enter VideoDatabase.GetVideoMetadata ts=0.001
+  369<368 enter ResourcePool.Acquire ts=0.001
+  370<368 exit ResourcePool.Acquire ts=0.001 dur=0 ret=RV(bool: true)
+  371<368 enter .delay ts=0.001 args=RV(float: 0.005)
+  372<368 exit .delay ts=0.006 dur=0.005 ret=RV(float: 0.005)
+  373<361 exit VideoDatabase.GetVideoMetadata ts=0.006 dur=0.005 ret=RV(bool: true)
+  374<361 enter CDN.ServeVideo ts=0.006
+  375<374 enter ResourcePool.Acquire ts=0.006
+  376<374 exit ResourcePool.Acquire ts=0.006 dur=0 ret=RV(bool: true)
+  377<374 enter .delay ts=0.006 args=RV(float: 0.05)
+  378<374 exit .delay ts=0.056 dur=0.05 ret=RV(float: 0.05)
+  379<361 exit CDN.ServeVideo ts=0.056 dur=0.05 ret=RV(bool: true)
+  380<0 exit VideoService.StreamVideo ts=0.056 dur=0.056 ret=RV(bool: true)
+call 19 ret=RV(bool: true) t=0.056
+  381<0 enter VideoService.StreamVideo ts=0
+  382<381 enter LoadBalancer.RouteRequest ts=0
+  383<382 enter ResourcePool.Acquire ts=0
+  384<382 exit ResourcePool.Acquire ts=0 dur=0 ret=RV(bool: true)
+  385<382 enter .delay ts=0 args=RV(float: 0.001)
+  386<382 exit .delay ts=0.001 dur=0.001 ret=RV(float: 0.001)
+  387<381 exit LoadBalancer.RouteRequest ts=0.001 dur=0.001 ret=RV(bool: true)
+  388<381 enter VideoDatabase.GetVideoMetadata ts=0.001
+  389<388 enter ResourcePool.Acquire ts=0.001
+  390<388 exit ResourcePool.Acquire ts=0.001 dur=0 ret=RV(bool: true)
+  391<388 enter .delay ts=0.001 args=RV(float: 0.005)
+  392<388 exit .delay ts=0.006 dur=0.005 ret=RV(float: 0.005)
+  393<381 exit VideoDatabase.GetVideoMetadata ts=0.006 dur=0.005 ret=RV(bool: true)
+  394<381 enter CDN.ServeVideo ts=0.006
+  395<394 enter ResourcePool.Acquire ts=0.006
+  396<394 exit ResourcePool.Acquire ts=0.006 dur=0 ret=RV(bool: true)
+  397<394 enter .delay ts=0.006 args=RV(float: 0.05)
+  398<394 exit .delay ts=0.056 dur=0.05 ret=RV(float: 0.05)
+  399<381 exit CDN.ServeVideo ts=0.056 dur=0.05 ret=RV(bool: true)
+  400<0 exit VideoService.StreamVideo ts=0.056 dur=0.056 ret=RV(bool: true)
+
+generator uploads arch.videoService.UploadVideo
+call 0 ret=RV(bool: true) t=30.006
+  1<0 enter VideoService.UploadVideo ts=0
+  2<1 enter LoadBalancer.RouteRequest ts=0
+  3<2 enter ResourcePool.Acquire ts=0
+  4<2 exit ResourcePool.Acquire ts=0 dur=0 ret=RV(bool: true)
+  5<2 enter .delay ts=0 args=RV(float: 0.001)
+  6<2 exit .delay ts=0.001 dur=0.001 ret=RV(float: 0.001)
+  7<1 exit LoadBalancer.RouteRequest ts=0.001 dur=0.001 ret=RV(bool: true)
+  8<1 enter VideoDatabase.GetVideoMetadata ts=0.001
+  9<8 enter ResourcePool.Acquire ts=0.001
+  10<8 exit ResourcePool.Acquire ts=0.001 dur=0 ret=RV(bool: true)
+  11<8 enter .delay ts=0.001 args=RV(float: 0.005)
+  12<8 exit .delay ts=0.006 dur=0.005 ret=RV(float: 0.005)
+  13<1 exit VideoDatabase.GetVideoMetadata ts=0.006 dur=0.005 ret=RV(bool: true)
+  14<1 enter VideoEncoder.EncodeVideo ts=0.006
+  15<14 enter ResourcePool.Acquire ts=0.006
+  16<14 exit ResourcePool.Acquire ts=0.006 dur=0 ret=RV(bool: true)
+  17<14 enter .delay ts=0.006 args=RV(float: 30)
+  18<14 exit .delay ts=30.006 dur=30 ret=RV(float: 30)
+  19<1 exit VideoEncoder.EncodeVideo ts=30.006 dur=30 ret=RV(bool: true)
+  20<0 exit VideoService.UploadVideo ts=30.006 dur=30.006 ret=RV(bool: true)
+call 1 ret=RV(bool: true) t=30.006
+  21<0 enter VideoService.UploadVideo ts=0
+  22<21 enter LoadBalancer.RouteRequest ts=0
+  23<22 enter ResourcePool.Acquire ts=0
+  24<22 exit ResourcePool.Acquire ts=0 dur=0 ret=RV(bool: true)
+  25<22 enter .delay ts=0 args=RV(float: 0.001)
+  26<22 exit .delay ts=0.001 dur=0.001 ret=RV(float: 0.001)
+  27<21 exit LoadBalancer.RouteRequest ts=0.001 dur=0.001 ret=RV(bool: true)
+  28<21 enter VideoDatabase.GetVideoMetadata ts=0.001
+  29<28 enter ResourcePool.Acquire ts=0.001
+  30<28 exit ResourcePool.Acquire ts=0.001 dur=0 ret=RV(bool: true)
+  31<28 enter .delay ts=0.001 args=RV(float: 0.005)
+  32<28 exit .delay ts=0.006 dur=0.005 ret=RV(float: 0.005)
+  33<21 exit VideoDatabase.GetVideoMetadata ts=0.006 dur=0.005 ret=RV(bool: true)
+  34<21 enter VideoEncoder.EncodeVideo ts=0.006
+  35<34 enter ResourcePool.Acquire ts=0.006
+  36<34 exit ResourcePool.Acquire ts=0.006 dur=0 ret=RV(bool: true)
+  37<34 enter .delay ts=0.006 args=RV(float: 30)
+  38<34 exit .delay ts=30.006 dur=30 ret=RV(float: 30)
+  39<21 exit VideoEncoder.EncodeVideo ts=30.006 dur=30 ret=RV(bool: true)
+  40<0 exit VideoService.UploadVideo ts=30.006 dur=30.006 ret=RV(bool: true)
+call 2 ret=RV(bool: true) t=30.006
+  41<0 enter VideoService.UploadVideo ts=0
+  42<41 enter LoadBalancer.RouteRequest ts=0
+  43<42 enter ResourcePool.Acquire ts=0
+  44<42 exit ResourcePool.Acquire ts=0 dur=0 ret=RV(bool: true)
+  45<42 enter .delay ts=0 args=RV(float: 0.001)
+  46<42 exit .delay ts=0.001 dur=0.001 ret=RV(float: 0.001)
+  47<41 exit LoadBalancer.RouteRequest ts=0.001 dur=0.001 ret=RV(bool: true)
+  48<41 enter VideoDatabase.GetVideoMetadata ts=0.001
+  49<48 enter ResourcePool.Acquire ts=0.001
+  50<48 exit ResourcePool.Acquire ts=0.001 dur=0 ret=RV(bool: true)
+  51<48 enter .delay ts=0.001 args=RV(float: 0.005)
+  52<48 exit .delay ts=0.006 dur=0.005 ret=RV(float: 0.005)
+  53<41 exit VideoDatabase.GetVideoMetadata ts=0.006 dur=0.005 ret=RV(bool: true)
+  54<41 enter VideoEncoder.EncodeVideo ts=0.006
+  55<54 enter ResourcePool.Acquire ts=0.006
+  56<54 exit ResourcePool.Acquire ts=0.006 dur=0 ret=RV(bool: true)
+  57<54 enter .delay ts=0.006 args=RV(float: 30)
+  58<54 exit .delay ts=30.006 dur=30 ret=RV(float: 30)
+  59<41 exit VideoEncoder.EncodeVideo ts=30.006 dur=30 ret=RV(bool: true)
+  60<0 exit VideoService.UploadVideo ts=30.006 dur=30.006 ret=RV(bool: true)
+call 3 ret=RV(bool: true) t=30.006
+  61<0 enter VideoService.UploadVideo ts=0
+  62<61 enter LoadBalancer.RouteRequest ts=0
+  63<62 enter ResourcePool.Acquire ts=0
+  64<62 exit ResourcePool.Acquire ts=0 dur=0 ret=RV(bool: true)
+  65<62 enter .delay ts=0 args=RV(float: 0.001)
+  66<62 exit .delay ts=0.001 dur=0.001 ret=RV(float: 0.001)
+  67<61 exit LoadBalancer.RouteRequest ts=0.001 dur=0.001 ret=RV(bool: true)
+  68<61 enter VideoDatabase.GetVideoMetadata ts=0.001
+  69<68 enter ResourcePool.Acquire ts=0.001
+  70<68 exit ResourcePool.Acquire ts=0.001 dur=0 ret=RV(bool: true)
+  71<68 enter .delay ts=0.001 args=RV(float: 0.005)
+  72<68 exit .delay ts=0.006 dur=0.005 ret=RV(float: 0.005)
+  73<61 exit VideoDatabase.GetVideoMetadata ts=0.006 dur=0.005 ret=RV(bool: true)
+  74<61 enter VideoEncoder.EncodeVideo ts=0.006
+  75<74 enter ResourcePool.Acquire ts=0.006
+  76<74 exit ResourcePool.Acquire ts=0.006 dur=0 ret=RV(bool: true)
+  77<74 enter .delay ts=0.006 args=RV(float: 30)
+  78<74 exit .delay ts=30.006 dur=30 ret=RV(float: 30)
+  79<61 exit VideoEncoder.EncodeVideo ts=30.006 dur=30 ret=RV(bool: true)
+  80<0 exit VideoService.UploadVideo ts=30.006 dur=30.006 ret=RV(bool: true)
+call 4 ret=RV(bool: true) t=30.006
+  81<0 enter VideoService.UploadVideo ts=0
+  82<81 enter LoadBalancer.RouteRequest ts=0
+  83<82 enter ResourcePool.Acquire ts=0
+  84<82 exit ResourcePool.Acquire ts=0 dur=0 ret=RV(bool: true)
+  85<82 enter .delay ts=0 args=RV(float: 0.001)
+  86<82 exit .delay ts=0.001 dur=0.001 ret=RV(float: 0.001)
+  87<81 exit LoadBalancer.RouteRequest ts=0.001 dur=0.001 ret=RV(bool: true)
+  88<81 enter VideoDatabase.GetVideoMetadata ts=0.001
+  89<88 enter ResourcePool.Acquire ts=0.001
+  90<88 exit ResourcePool.Acquire ts=0.001 dur=0 ret=RV(bool: true)
+  91<88 enter .delay ts=0.001 args=RV(float: 0.005)
+  92<88 exit .delay ts=0.006 dur=0.005 ret=RV(float: 0.005)
+  93<81 exit VideoDatabase.GetVideoMetadata ts=0.006 dur=0.005 ret=RV(bool: true)
+  94<81 enter VideoEncoder.EncodeVideo ts=0.006
+  95<94 enter ResourcePool.Acquire ts=0.006
+  96<94 exit ResourcePool.Acquire ts=0.006 dur=0 ret=RV(bool: true)
+  97<94 enter .delay ts=0.006 args=RV(float: 30)
+  98<94 exit .delay ts=30.006 dur=30 ret=RV(float: 30)
+  99<81 exit VideoEncoder.EncodeVideo ts=30.006 dur=30 ret=RV(bool: true)
+  100<0 exit VideoService.UploadVideo ts=30.006 dur=30.006 ret=RV(bool: true)
+call 5 ret=RV(bool: true) t=30.006
+  101<0 enter VideoService.UploadVideo ts=0
+  102<101 enter LoadBalancer.RouteRequest ts=0
+  103<102 enter ResourcePool.Acquire ts=0
+  104<102 exit ResourcePool.Acquire ts=0 dur=0 ret=RV(bool: true)
+  105<102 enter .delay ts=0 args=RV(float: 0.001)
+  106<102 exit .delay ts=0.001 dur=0.001 ret=RV(float: 0.001)
+  107<101 exit LoadBalancer.RouteRequest ts=0.001 dur=0.001 ret=RV(bool: true)
+  108<101 enter VideoDatabase.GetVideoMetadata ts=0.001
+  109<108 enter ResourcePool.Acquire ts=0.001
+  110<108 exit ResourcePool.Acquire ts=0.001 dur=0 ret=RV(bool: true)
+  111<108 enter .delay ts=0.001 args=RV(float: 0.005)
+  112<108 exit .delay ts=0.006 dur=0.005 ret=RV(float: 0.005)
+  113<101 exit VideoDatabase.GetVideoMetadata ts=0.006 dur=0.005 ret=RV(bool: true)
+  114<101 enter VideoEncoder.EncodeVideo ts=0.006
+  115<114 enter ResourcePool.Acquire ts=0.006
+  116<114 exit ResourcePool.Acquire ts=0.006 dur=0 ret=RV(bool: true)
+  117<114 enter .delay ts=0.006 args=RV(float: 30)
+  118<114 exit .delay ts=30.006 dur=30 ret=RV(float: 30)
+  119<101 exit VideoEncoder.EncodeVideo ts=30.006 dur=30 ret=RV(bool: true)
+  120<0 exit VideoService.UploadVideo ts=30.006 dur=30.006 ret=RV(bool: true)
+call 6 ret=RV(bool: true) t=30.006
+  121<0 enter VideoService.UploadVideo ts=0
+  122<121 enter LoadBalancer.RouteRequest ts=0
+  123<122 enter ResourcePool.Acquire ts=0
+  124<122 exit ResourcePool.Acquire ts=0 dur=0 ret=RV(bool: true)
+  125<122 enter .delay ts=0 args=RV(float: 0.001)
+  126<122 exit .delay ts=0.001 dur=0.001 ret=RV(float: 0.001)
+  127<121 exit LoadBalancer.RouteRequest ts=0.001 dur=0.001 ret=RV(bool: true)
+  128<121 enter VideoDatabase.GetVideoMetadata ts=0.001
+  129<128 enter ResourcePool.Acquire ts=0.001
+  130<128 exit ResourcePool.Acquire ts=0.001 dur=0 ret=RV(bool: true)
+  131<128 enter .delay ts=0.001 args=RV(float: 0.005)
+  132<128 exit .delay ts=0.006 dur=0.005 ret=RV(float: 0.005)
+  133<121 exit VideoDatabase.GetVideoMetadata ts=0.006 dur=0.005 ret=RV(bool: true)
+  134<121 enter VideoEncoder.EncodeVideo ts=0.006
+  135<134 enter ResourcePool.Acquire ts=0.006
+  136<134 exit ResourcePool.Acquire ts=0.006 dur=0 ret=RV(bool: true)
+  137<134 enter .delay ts=0.006 args=RV(float: 30)
+  138<134 exit .delay ts=30.006 dur=30 ret=RV(float: 30)
+  139<121 exit VideoEncoder.EncodeVideo ts=30.006 dur=30 ret=RV(bool: true)
+  140<0 exit VideoService.UploadVideo ts=30.006 dur=30.006 ret=RV(bool: true)
+call 7 ret=RV(bool: true) t=30.006
+  141<0 enter VideoService.UploadVideo ts=0
+  142<141 enter LoadBalancer.RouteRequest ts=0
+  143<142 enter ResourcePool.Acquire ts=0
+  144<142 exit ResourcePool.Acquire ts=0 dur=0 ret=RV(bool: true)
+  145<142 enter .delay ts=0 args=RV(float: 0.001)
+  146<142 exit .delay ts=0.001 dur=0.001 ret=RV(float: 0.001)
+  147<141 exit LoadBalancer.RouteRequest ts=0.001 dur=0.001 ret=RV(bool: true)
+  148<141 enter VideoDatabase.GetVideoMetadata ts=0.001
+  149<148 enter ResourcePool.Acquire ts=0.001
+  150<148 exit ResourcePool.Acquire ts=0.001 dur=0 ret=RV(bool: true)
+  151<148 enter .delay ts=0.001 args=RV(float: 0.005)
+  152<148 exit .delay ts=0.006 dur=0.005 ret=RV(float: 0.005)
+  153<141 exit VideoDatabase.GetVideoMetadata ts=0.006 dur=0.005 ret=RV(bool: true)
+  154<141 enter VideoEncoder.EncodeVideo ts=0.006
+  155<154 enter ResourcePool.Acquire ts=0.006
+  156<154 exit ResourcePool.Acquire ts=0.006 dur=0 ret=RV(bool: true)
+  157<154 enter .delay ts=0.006 args=RV(float: 30)
+  158<154 exit .delay ts=30.006 dur=30 ret=RV(float: 30)
+  159<141 exit VideoEncoder.EncodeVideo ts=30.006 dur=30 ret=RV(bool: true)
+  160<0 exit VideoService.UploadVideo ts=30.006 dur=30.006 ret=RV(bool: true)
+call 8 ret=RV(bool: true) t=30.006
+  161<0 enter VideoService.UploadVideo ts=0
+  162<161 enter LoadBalancer.RouteRequest ts=0
+  163<162 enter ResourcePool.Acquire ts=0
+  164<162 exit ResourcePool.Acquire ts=0 dur=0 ret=RV(bool: true)
+  165<162 enter .delay ts=0 args=RV(float: 0.001)
+  166<162 exit .delay ts=0.001 dur=0.001 ret=RV(float: 0.001)
+  167<161 exit LoadBalancer.RouteRequest ts=0.001 dur=0.001 ret=RV(bool: true)
+  168<161 enter VideoDatabase.GetVideoMetadata ts=0.001
+  169<168 enter ResourcePool.Acquire ts=0.001
+  170<168 exit ResourcePool.Acquire ts=0.001 dur=0 ret=RV(bool: true)
+  171<168 enter .delay ts=0.001 args=RV(float: 0.005)
+  172<168 exit .delay ts=0.006 dur=0.005 ret=RV(float: 0.005)
+  173<161 exit VideoDatabase.GetVideoMetadata ts=0.006 dur=0.005 ret=RV(bool: true)
+  174<161 enter VideoEncoder.EncodeVideo ts=0.006
+  175<174 enter ResourcePool.Acquire ts=0.006
+  176<174 exit ResourcePool.Acquire ts=0.006 dur=0 ret=RV(bool: true)
+  177<174 enter .delay ts=0.006 args=RV(float: 30)
+  178<174 exit .delay ts=30.006 dur=30 ret=RV(float: 30)
+  179<161 exit VideoEncoder.EncodeVideo ts=30.006 dur=30 ret=RV(bool: true)
+  180<0 exit VideoService.UploadVideo ts=30.006 dur=30.006 ret=RV(bool: true)
+call 9 ret=RV(bool: true) t=30.006
+  181<0 enter VideoService.UploadVideo ts=0
+  182<181 enter LoadBalancer.RouteRequest ts=0
+  183<182 enter ResourcePool.Acquire ts=0
+  184<182 exit ResourcePool.Acquire ts=0 dur=0 ret=RV(bool: true)
+  185<182 enter .delay ts=0 args=RV(float: 0.001)
+  186<182 exit .delay ts=0.001 dur=0.001 ret=RV(float: 0.001)
+  187<181 exit LoadBalancer.RouteRequest ts=0.001 dur=0.001 ret=RV(bool: true)
+  188<181 enter VideoDatabase.GetVideoMetadata ts=0.001
+  189<188 enter ResourcePool.Acquire ts=0.001
+  190<188 exit ResourcePool.Acquire ts=0.001 dur=0 ret=RV(bool: true)
+  191<188 enter .delay ts=0.001 args=RV(float: 0.005)
+  192<188 exit .delay ts=0.006 dur=0.005 ret=RV(float: 0.005)
+  193<181 exit VideoDatabase.GetVideoMetadata ts=0.006 dur=0.005 ret=RV(bool: true)
+  194<181 enter VideoEncoder.EncodeVideo ts=0.006
+  195<194 enter ResourcePool.Acquire ts=0.006
+  196<194 exit ResourcePool.Acquire ts=0.006 dur=0 ret=RV(bool: true)
+  197<194 enter .delay ts=0.006 args=RV(float: 30)
+  198<194 exit .delay ts=30.006 dur=30 ret=RV(float: 30)
+  199<181 exit VideoEncoder.EncodeVideo ts=30.006 dur=30 ret=RV(bool: true)
+  200<0 exit VideoService.UploadVideo ts=30.006 dur=30.006 ret=RV(bool: true)
+call 10 ret=RV(bool: true) t=30.006
+  201<0 enter VideoService.UploadVideo ts=0
+  202<201 enter LoadBalancer.RouteRequest ts=0
+  203<202 enter ResourcePool.Acquire ts=0
+  204<202 exit ResourcePool.Acquire ts=0 dur=0 ret=RV(bool: true)
+  205<202 enter .delay ts=0 args=RV(float: 0.001)
+  206<202 exit .delay ts=0.001 dur=0.001 ret=RV(float: 0.001)
+  207<201 exit LoadBalancer.RouteRequest ts=0.001 dur=0.001 ret=RV(bool: true)
+  208<201 enter VideoDatabase.GetVideoMetadata ts=0.001
+  209<208 enter ResourcePool.Acquire ts=0.001
+  210<208 exit ResourcePool.Acquire ts=0.001 dur=0 ret=RV(bool: true)
+  211<208 enter .delay ts=0.001 args=RV(float: 0.005)
+  212<208 exit .delay ts=0.006 dur=0.005 ret=RV(float: 0.005)
+  213<201 exit VideoDatabase.GetVideoMetadata ts=0.006 dur=0.005 ret=RV(bool: true)
+  214<201 enter VideoEncoder.EncodeVideo ts=0.006
+  215<214 enter ResourcePool.Acquire ts=0.006
+  216<214 exit ResourcePool.Acquire ts=0.006 dur=0 ret=RV(bool: true)
+  217<214 enter .delay ts=0.006 args=RV(float: 30)
+  218<214 exit .delay ts=30.006 dur=30 ret=RV(float: 30)
+  219<201 exit VideoEncoder.EncodeVideo ts=30.006 dur=30 ret=RV(bool: true)
+  220<0 exit VideoService.UploadVideo ts=30.006 dur=30.006 ret=RV(bool: true)
+call 11 ret=RV(bool: true) t=30.006
+  221<0 enter VideoService.UploadVideo ts=0
+  222<221 enter LoadBalancer.RouteRequest ts=0
+  223<222 enter ResourcePool.Acquire ts=0
+  224<222 exit ResourcePool.Acquire ts=0 dur=0 ret=RV(bool: true)
+  225<222 enter .delay ts=0 args=RV(float: 0.001)
+  226<222 exit .delay ts=0.001 dur=0.001 ret=RV(float: 0.001)
+  227<221 exit LoadBalancer.RouteRequest ts=0.001 dur=0.001 ret=RV(bool: true)
+  228<221 enter VideoDatabase.GetVideoMetadata ts=0.001
+  229<228 enter ResourcePool.Acquire ts=0.001
+  230<228 exit ResourcePool.Acquire ts=0.001 dur=0 ret=RV(bool: true)
+  231<228 enter .delay ts=0.001 args=RV(float: 0.005)
+  232<228 exit .delay ts=0.006 dur=0.005 ret=RV(float: 0.005)
+  233<221 exit VideoDatabase.GetVideoMetadata ts=0.006 dur=0.005 ret=RV(bool: true)
+  234<221 enter VideoEncoder.EncodeVideo ts=0.006
+  235<234 enter ResourcePool.Acquire ts=0.006
+  236<234 exit ResourcePool.Acquire ts=0.006 dur=0 ret=RV(bool: true)
+  237<234 enter .delay ts=0.006 args=RV(float: 30)
+  238<234 exit .delay ts=30.006 dur=30 ret=RV(float: 30)
+  239<221 exit VideoEncoder.EncodeVideo ts=30.006 dur=30 ret=RV(bool: true)
+  240<0 exit VideoService.UploadVideo ts=30.006 dur=30.006 ret=RV(bool: true)
+call 12 ret=RV(bool: true) t=30.006
+  241<0 enter VideoService.UploadVideo ts=0
+  242<241 enter LoadBalancer.RouteRequest ts=0
+  243<242 enter ResourcePool.Acquire ts=0
+  244<242 exit ResourcePool.Acquire ts=0 dur=0 ret=RV(bool: true)
+  245<242 enter .delay ts=0 args=RV(float: 0.001)
+  246<242 exit .delay ts=0.001 dur=0.001 ret=RV(float: 0.001)
+  247<241 exit LoadBalancer.RouteRequest ts=0.001 dur=0.001 ret=RV(bool: true)
+  248<241 enter VideoDatabase.GetVideoMetadata ts=0.001
+  249<248 enter ResourcePool.Acquire ts=0.001
+  250<248 exit ResourcePool.Acquire ts=0.001 dur=0 ret=RV(bool: true)
+  251<248 enter .delay ts=0.001 args=RV(float: 0.005)
+  252<248 exit .delay ts=0.006 dur=0.005 ret=RV(float: 0.005)
+  253<241 exit VideoDatabase.GetVideoMetadata ts=0.006 dur=0.005 ret=RV(bool: true)
+  254<241 enter VideoEncoder.EncodeVideo ts=0.006
+  255<254 enter ResourcePool.Acquire ts=0.006
+  256<254 exit ResourcePool.Acquire ts=0.006 dur=0 ret=RV(bool: true)
+  257<254 enter .delay ts=0.006 args=RV(float: 30)
+  258<254 exit .delay ts=30.006 dur=30 ret=RV(float: 30)
+  259<241 exit VideoEncoder.EncodeVideo ts=30.006 dur=30 ret=RV(bool: true)
+  260<0 exit VideoService.UploadVideo ts=30.006 dur=30.006 ret=RV(bool: true)
+call 13 ret=RV(bool: true) t=30.006
+  261<0 enter VideoService.UploadVideo ts=0
+  262<261 enter LoadBalancer.RouteRequest ts=0
+  263<262 enter ResourcePool.Acquire ts=0
+  264<262 exit ResourcePool.Acquire ts=0 dur=0 ret=RV(bool: true)
+  265<262 enter .delay ts=0 args=RV(float: 0.001)
+  266<262 exit .delay ts=0.001 dur=0.001 ret=RV(float: 0.001)
+  267<261 exit LoadBalancer.RouteRequest ts=0.001 dur=0.001 ret=RV(bool: true)
+  268<261 enter VideoDatabase.GetVideoMetadata ts=0.001
+  269<268 enter ResourcePool.Acquire ts=0.001
+  270<268 exit ResourcePool.Acquire ts=0.001 dur=0 ret=RV(bool: true)
+  271<268 enter .delay ts=0.001 args=RV(float: 0.005)
+  272<268 exit .delay ts=0.006 dur=0.005 ret=RV(float: 0.005)
+  273<261 exit VideoDatabase.GetVideoMetadata ts=0.006 dur=0.005 ret=RV(bool: true)
+  274<261 enter VideoEncoder.EncodeVideo ts=0.006
+  275<274 enter ResourcePool.Acquire ts=0.006
+  276<274 exit ResourcePool.Acquire ts=0.006 dur=0 ret=RV(bool: true)
+  277<274 enter .delay ts=0.006 args=RV(float: 30)
+  278<274 exit .delay ts=30.006 dur=30 ret=RV(float: 30)
+  279<261 exit VideoEncoder.EncodeVideo ts=30.006 dur=30 ret=RV(bool: true)
+  280<0 exit VideoService.UploadVideo ts=30.006 dur=30.006 ret=RV(bool: true)
+call 14 ret=RV(bool: true) t=30.006
+  281<0 enter VideoService.UploadVideo ts=0
+  282<281 enter LoadBalancer.RouteRequest ts=0
+  283<282 enter ResourcePool.Acquire ts=0
+  284<282 exit ResourcePool.Acquire ts=0 dur=0 ret=RV(bool: true)
+  285<282 enter .delay ts=0 args=RV(float: 0.001)
+  286<282 exit .delay ts=0.001 dur=0.001 ret=RV(float: 0.001)
+  287<281 exit LoadBalancer.RouteRequest ts=0.001 dur=0.001 ret=RV(bool: true)
+  288<281 enter VideoDatabase.GetVideoMetadata ts=0.001
+  289<288 enter ResourcePool.Acquire ts=0.001
+  290<288 exit ResourcePool.Acquire ts=0.001 dur=0 ret=RV(bool: true)
+  291<288 enter .delay ts=0.001 args=RV(float: 0.005)
+  292<288 exit .delay ts=0.006 dur=0.005 ret=RV(float: 0.005)
+  293<281 exit VideoDatabase.GetVideoMetadata ts=0.006 dur=0.005 ret=RV(bool: true)
+  294<281 enter VideoEncoder.EncodeVideo ts=0.006
+  295<294 enter ResourcePool.Acquire ts=0.006
+  296<294 exit ResourcePool.Acquire ts=0.006 dur=0 ret=RV(bool: true)
+  297<294 enter .delay ts=0.006 args=RV(float: 30)
+  298<294 exit .delay ts=30.006 dur=30 ret=RV(float: 30)
+  299<281 exit VideoEncoder.EncodeVideo ts=30.006 dur=30 ret=RV(bool: true)
+  300<0 exit VideoService.UploadVideo ts=30.006 dur=30.006 ret=RV(bool: true)
+call 15 ret=RV(bool: true) t=30.006
+  301<0 enter VideoService.UploadVideo ts=0
+  302<301 enter LoadBalancer.RouteRequest ts=0
+  303<302 enter ResourcePool.Acquire ts=0
+  304<302 exit ResourcePool.Acquire ts=0 dur=0 ret=RV(bool: true)
+  305<302 enter .delay ts=0 args=RV(float: 0.001)
+  306<302 exit .delay ts=0.001 dur=0.001 ret=RV(float: 0.001)
+  307<301 exit LoadBalancer.RouteRequest ts=0.001 dur=0.001 ret=RV(bool: true)
+  308<301 enter VideoDatabase.GetVideoMetadata ts=0.001
+  309<308 enter ResourcePool.Acquire ts=0.001
+  310<308 exit ResourcePool.Acquire ts=0.001 dur=0 ret=RV(bool: true)
+  311<308 enter .delay ts=0.001 args=RV(float: 0.005)
+  312<308 exit .delay ts=0.006 dur=0.005 ret=RV(float: 0.005)
+  313<301 exit VideoDatabase.GetVideoMetadata ts=0.006 dur=0.005 ret=RV(bool: true)
+  314<301 enter VideoEncoder.EncodeVideo ts=0.006
+  315<314 enter ResourcePool.Acquire ts=0.006
+  316<314 exit ResourcePool.Acquire ts=0.006 dur=0 ret=RV(bool: true)
+  317<314 enter .delay ts=0.006 args=RV(float: 30)
+  318<314 exit .delay ts=30.006 dur=30 ret=RV(float: 30)
+  319<301 exit VideoEncoder.EncodeVideo ts=30.006 dur=30 ret=RV(bool: true)
+  320<0 exit VideoService.UploadVideo ts=30.006 dur=30.006 ret=RV(bool: true)
+call 16 ret=RV(bool: true) t=30.006
+  321<0 enter VideoService.UploadVideo ts=0
+  322<321 enter LoadBalancer.RouteRequest ts=0
+  323<322 enter ResourcePool.Acquire ts=0
+  324<322 exit ResourcePool.Acquire ts=0 dur=0 ret=RV(bool: true)
+  325<322 enter .delay ts=0 args=RV(float: 0.001)
+  326<322 exit .delay ts=0.001 dur=0.001 ret=RV(float: 0.001)
+  327<321 exit LoadBalancer.RouteRequest ts=0.001 dur=0.001 ret=RV(bool: true)
+  328<321 enter VideoDatabase.GetVideoMetadata ts=0.001
+  329<328 enter ResourcePool.Acquire ts=0.001
+  330<328 exit ResourcePool.Acquire ts=0.001 dur=0 ret=RV(bool: true)
+  331<328 enter .delay ts=0.001 args=RV(float: 0.005)
+  332<328 exit .delay ts=0.006 dur=0.005 ret=RV(float: 0.005)
+  333<321 exit VideoDatabase.GetVideoMetadata ts=0.006 dur=0.005 ret=RV(bool: true)
+  334<321 enter VideoEncoder.EncodeVideo ts=0.006
+  335<334 enter ResourcePool.Acquire ts=0.006
+  336<334 exit ResourcePool.Acquire ts=0.006 dur=0 ret=RV(bool: true)
+  337<334 enter .delay ts=0.006 args=RV(float: 30)
+  338<334 exit .delay ts=30.006 dur=30 ret=RV(float: 30)
+  339<321 exit VideoEncoder.EncodeVideo ts=30.006 dur=30 ret=RV(bool: true)
+  340<0 exit VideoService.UploadVideo ts=30.006 dur=30.006 ret=RV(bool: true)
+call 17 ret=RV(bool: true) t=30.006
+  341<0 enter VideoService.UploadVideo ts=0
+  342<341 enter LoadBalancer.RouteRequest ts=0
+  343<342 enter ResourcePool.Acquire ts=0
+  344<342 exit ResourcePool.Acquire ts=0 dur=0 ret=RV(bool: true)
+  345<342 enter .delay ts=0 args=RV(float: 0.001)
+  346<342 exit .delay ts=0.001 dur=0.001 ret=RV(float: 0.001)
+  347<341 exit LoadBalancer.RouteRequest ts=0.001 dur=0.001 ret=RV(bool: true)
+  348<341 enter VideoDatabase.GetVideoMetadata ts=0.001
+  349<348 enter ResourcePool.Acquire ts=0.001
+  350<348 exit ResourcePool.Acquire ts=0.001 dur=0 ret=RV(bool: true)
+  351<348 enter .delay ts=0.001 args=RV(float: 0.005)
+  352<348 exit .delay ts=0.006 dur=0.005 ret=RV(float: 0.005)
+  353<341 exit VideoDatabase.GetVideoMetadata ts=0.006 dur=0.005 ret=RV(bool: true)
+  354<341 enter VideoEncoder.EncodeVideo ts=0.006
+  355<354 enter ResourcePool.Acquire ts=0.006
+  356<354 exit ResourcePool.Acquire ts=0.006 dur=0 ret=RV(bool: true)
+  357<354 enter .delay ts=0.006 args=RV(float: 30)
+  358<354 exit .delay ts=30.006 dur=30 ret=RV(float: 30)
+  359<341 exit VideoEncoder.EncodeVideo ts=30.006 dur=30 ret=RV(bool: true)
+  360<0 exit VideoService.UploadVideo ts=30.006 dur=30.006 ret=RV(bool: true)
+call 18 ret=RV(bool: true) t=30.006
+  361<0 enter VideoService.UploadVideo ts=0
+  362<361 enter LoadBalancer.RouteRequest ts=0
+  363<362 enter ResourcePool.Acquire ts=0
+  364<362 exit ResourcePool.Acquire ts=0 dur=0 ret=RV(bool: true)
+  365<362 enter .delay ts=0 args=RV(float: 0.001)
+  366<362 exit .delay ts=0.001 dur=0.001 ret=RV(float: 0.001)
+  367<361 exit LoadBalancer.RouteRequest ts=0.001 dur=0.001 ret=RV(bool: true)
+  368<361 enter VideoDatabase.GetVideoMetadata ts=0.001
+  369<368 enter ResourcePool.Acquire ts=0.001
+  370<368 exit ResourcePool.Acquire ts=0.001 dur=0 ret=RV(bool: true)
+  371<368 enter .delay ts=0.001 args=RV(float: 0.005)
+  372<368 exit .delay ts=0.006 dur=0.005 ret=RV(float: 0.005)
+  373<361 exit VideoDatabase.GetVideoMetadata ts=0.006 dur=0.005 ret=RV(bool: true)
+  374<361 enter VideoEncoder.EncodeVideo ts=0.006
+  375<374 enter ResourcePool.Acquire ts=0.006
+  376<374 exit ResourcePool.Acquire ts=0.006 dur=0 ret=RV(bool: true)
+  377<374 enter .delay ts=0.006 args=RV(float: 30)
+  378<374 exit .delay ts=30.006 dur=30 ret=RV(float: 30)
+  379<361 exit VideoEncoder.EncodeVideo ts=30.006 dur=30 ret=RV(bool: true)
+  380<0 exit VideoService.UploadVideo ts=30.006 dur=30.006 ret=RV(bool: true)
+call 19 ret=RV(bool: true) t=30.006
+  381<0 enter VideoService.UploadVideo ts=0
+  382<381 enter LoadBalancer.RouteRequest ts=0
+  383<382 enter ResourcePool.Acquire ts=0
+  384<382 exit ResourcePool.Acquire ts=0 dur=0 ret=RV(bool: true)
+  385<382 enter .delay ts=0 args=RV(float: 0.001)
+  386<382 exit .delay ts=0.001 dur=0.001 ret=RV(float: 0.001)
+  387<381 exit LoadBalancer.RouteRequest ts=0.001 dur=0.001 ret=RV(bool: true)
+  388<381 enter VideoDatabase.GetVideoMetadata ts=0.001
+  389<388 enter ResourcePool.Acquire ts=0.001
+  390<388 exit ResourcePool.Acquire ts=0.001 dur=0 ret=RV(bool: true)
+  391<388 enter .delay ts=0.001 args=RV(float: 0.005)
+  392<388 exit .delay ts=0.006 dur=0.005 ret=RV(float: 0.005)
+  393<381 exit VideoDatabase.GetVideoMetadata ts=0.006 dur=0.005 ret=RV(bool: true)
+  394<381 enter VideoEncoder.EncodeVideo ts=0.006
+  395<394 enter ResourcePool.Acquire ts=0.006
+  396<394 exit ResourcePool.Acquire ts=0.006 dur=0 ret=RV(bool: true)
+  397<394 enter .delay ts=0.006 args=RV(float: 30)
+  398<394 exit .delay ts=30.006 dur=30 ret=RV(float: 30)
+  399<381 exit VideoEncoder.EncodeVideo ts=30.006 dur=30 ret=RV(bool: true)
+  400<0 exit VideoService.UploadVideo ts=30.006 dur=30.006 ret=RV(bool: true)
+
+flows
+status=converged iterations=10
+rate arch.cdn.ServeVideo 99.9977
+rate arch.database.GetVideoMetadata 104.998
+rate arch.encoder.EncodeVideo 4.99989
+rate arch.loadBalancer.RouteRequest 104.998
+rate arch.videoService.StreamVideo 100
+rate arch.videoService.UploadVideo 5
+edge arch.videoService.StreamVideo -> arch.cdn.ServeVideo 100
+edge arch.videoService.StreamVideo -> arch.database.GetVideoMetadata 100
+edge arch.videoService.StreamVideo -> arch.loadBalancer.RouteRequest 100
+edge arch.videoService.UploadVideo -> arch.database.GetVideoMetadata 5
+edge arch.videoService.UploadVideo -> arch.encoder.EncodeVideo 5
+edge arch.videoService.UploadVideo -> arch.loadBalancer.RouteRequest 5
