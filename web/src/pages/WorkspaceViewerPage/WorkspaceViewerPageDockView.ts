@@ -1,5 +1,5 @@
 import { LCMComponent } from '@panyam/tsappkit';
-import { DockviewApi, DockviewComponent } from 'dockview-core';
+import { createDock, Dock, PanelDef } from '@panyam/tsappkit-dock';
 import { Graphviz } from "@hpcc-js/wasm-graphviz";
 import { WorkspaceViewerPageBase, PanelId } from './WorkspaceViewerPageBase';
 import { WorkspacePresenterClient } from '../../../gen/wasmjs/sdl/v1/services/workspacePresenterClient';
@@ -11,14 +11,41 @@ import { GeneratorsPanel } from '../../components/generators-panel';
 import { MetricsPanel } from '../../components/metrics-panel';
 import { createChartJsMetricChart } from '../../components/metric-chart';
 
+// The workspace's panels, in Panels-menu order (#85).
+const PANELS: PanelDef[] = [
+    { id: 'editor', title: 'Editor' },
+    { id: 'diagram', title: 'System Diagram' },
+    { id: 'console', title: 'Console' },
+    { id: 'generators', title: 'Generators' },
+    { id: 'metrics', title: 'Metrics' },
+    { id: 'flow-rates', title: 'Flow Rates' },
+];
+
+// The arrangement before anything is saved: editor and diagram side by side, and below the
+// editor the console tabs, with the metrics charts to their right so they show beside the
+// generator controls (#90).
+const DEFAULT_LAYOUT = [
+    { id: 'editor', title: 'Editor' },
+    { id: 'diagram', title: 'System Diagram', position: { direction: 'right' as const, referencePanel: 'editor' } },
+    { id: 'console', title: 'Console', position: { direction: 'below' as const, referencePanel: 'editor' } },
+    { id: 'generators', title: 'Generators', position: { direction: 'within' as const, referencePanel: 'console' } },
+    { id: 'metrics', title: 'Metrics', position: { direction: 'right' as const, referencePanel: 'console' } },
+    { id: 'flow-rates', title: 'Flow Rates', position: { direction: 'within' as const, referencePanel: 'console' } },
+];
+
+/** The saved dock layout's localStorage key. */
+export const DOCK_LAYOUT_KEY = 'sdl.workspace.dock';
+
 /**
  * DockView-based implementation of WorkspaceViewerPage
  *
- * This provides a flexible, resizable panel layout using DockView
- * with the SDL editor, diagram, console, and other panels.
+ * The panels live in a tsappkit-dock dock, which saves the layout across reloads, offers a
+ * Panels menu, and follows the document theme.
  */
 export class WorkspaceViewerPageDockView extends WorkspaceViewerPageBase {
-    private dockview: DockviewApi | null = null;
+    private dock: Dock | null = null;
+    private panelHosts = new Map<string, HTMLElement>();
+    private metricsVisibility: { dispose(): void } | null = null;
     private graphviz: any = null;
 
     // Panel components
@@ -62,38 +89,31 @@ export class WorkspaceViewerPageDockView extends WorkspaceViewerPageBase {
 
         appElement.appendChild(toolbar);
 
-        // Create DockView container with theme class
-        // Uses flex fill pattern (not absolute) so it respects the header above
+        // The dock fills the rest of #app below the toolbar.
         const dockviewContainer = document.createElement('div');
         dockviewContainer.id = 'dockview-container';
-        const isDarkMode = document.documentElement.classList.contains('dark');
-        dockviewContainer.className = isDarkMode ? 'dockview-theme-dark' : 'dockview-theme-light';
         dockviewContainer.style.cssText = 'flex: 1 1 0%; min-height: 0; min-width: 0; overflow: hidden;';
         appElement.appendChild(dockviewContainer);
 
-        // Watch for theme changes and update dockview theme class
-        const observer = new MutationObserver(() => {
-            const dark = document.documentElement.classList.contains('dark');
-            dockviewContainer.className = dark ? 'dockview-theme-dark' : 'dockview-theme-light';
-        });
-        observer.observe(document.documentElement, { attributes: true, attributeFilter: ['class'] });
-
-        // Initialize DockView
-        const dockviewComponent = new DockviewComponent(dockviewContainer, {
-            createComponent: (options) => {
-                const result = this.createDockviewComponent(options);
-                return {
-                    element: result.element,
-                    init: () => {},
-                    dispose: result.dispose,
-                };
+        this.dock = createDock({
+            container: dockviewContainer,
+            panels: PANELS,
+            defaultLayout: DEFAULT_LAYOUT,
+            hostFor: (id) => this.panelHost(id),
+            storage: window.localStorage,
+            key: DOCK_LAYOUT_KEY,
+            moved: (id) => { if (id === 'metrics') this.watchMetrics(); },
+            drawerChanged: (_edge, open, active) => {
+                if (active === 'metrics') this.metricsPanel?.setActive(open);
             },
         });
-
-        this.dockview = dockviewComponent.api;
-
-        // Add panels in initial layout
-        this.setupInitialLayout();
+        // The Panels menu's list drops down from a wrapper, below the toolbar.
+        const panelsHost = document.createElement('div');
+        panelsHost.className = 'dock-panels-host';
+        toolbar.appendChild(panelsHost);
+        this.dock.panelsMenu(panelsHost);
+        this.buildPanels();
+        this.watchMetrics();
     }
 
     protected createPanels(): LCMComponent[] {
@@ -122,12 +142,7 @@ export class WorkspaceViewerPageDockView extends WorkspaceViewerPageBase {
     }
 
     protected showPanel(panelId: PanelId): void {
-        if (!this.dockview) return;
-
-        const panel = this.dockview.getPanel(panelId);
-        if (panel) {
-            panel.api.setActive();
-        }
+        this.dock?.show(panelId);
     }
 
     protected renderDiagram(diagram: SystemDiagram): void {
@@ -324,112 +339,61 @@ export class WorkspaceViewerPageDockView extends WorkspaceViewerPageBase {
     // DockView Helpers
     // =========================================================================
 
-    private setupInitialLayout(): void {
-        if (!this.dockview) return;
-
-        // Add editor panel (left/center)
-        this.dockview.addPanel({
-            id: 'editor',
-            component: 'editor',
-            title: 'Editor',
-            position: { direction: 'left' },
-        });
-
-        // Add diagram panel (right of editor)
-        this.dockview.addPanel({
-            id: 'diagram',
-            component: 'diagram',
-            title: 'System Diagram',
-            position: { direction: 'right', referencePanel: 'editor' },
-        });
-
-        // Add console panel (bottom)
-        this.dockview.addPanel({
-            id: 'console',
-            component: 'console',
-            title: 'Console',
-            position: { direction: 'below', referencePanel: 'editor' },
-        });
-
-        // Add generators panel (tabbed with console)
-        this.dockview.addPanel({
-            id: 'generators',
-            component: 'generators',
-            title: 'Generators',
-            position: { direction: 'within', referencePanel: 'console' },
-        });
-
-        // Add metrics panel (right of the console group, so the charts and the
-        // generator controls show at the same time)
-        const metrics = this.dockview.addPanel({
-            id: 'metrics',
-            component: 'metrics',
-            title: 'Metrics',
-            position: { direction: 'right', referencePanel: 'console' },
-        });
-        metrics.api.onDidVisibilityChange((e) => this.metricsPanel?.setActive(e.isVisible));
-        this.metricsPanel?.setActive(metrics.api.isVisible);
-
-        // Add flow rates panel (tabbed with console)
-        this.dockview.addPanel({
-            id: 'flow-rates',
-            component: 'flow-rates',
-            title: 'Flow Rates',
-            position: { direction: 'within', referencePanel: 'console' },
-        });
+    /** The element a panel shows. Each panel keeps one element, so its content survives moves and closes. */
+    private panelHost(id: string): HTMLElement {
+        let host = this.panelHosts.get(id);
+        if (!host) {
+            host = document.createElement('div');
+            host.className = 'h-full w-full overflow-auto bg-white dark:bg-gray-900 text-gray-900 dark:text-gray-100';
+            this.panelHosts.set(id, host);
+        }
+        return host;
     }
 
-    private createDockviewComponent(options: any): { element: HTMLElement; dispose?: () => void } {
-        const container = document.createElement('div');
-        container.className = 'h-full w-full overflow-auto bg-white dark:bg-gray-900 text-gray-900 dark:text-gray-100';
+    /** Builds each panel's content into its host, once the dock (and its api) exists. */
+    private buildPanels(): void {
+        const editor = this.panelHost('editor');
+        this.editorContainer = editor;
+        this.tabbedEditor = new TabbedEditor(editor, this.dock!.api);
 
-        switch (options.name) {
-            case 'editor':
-                this.editorContainer = container;
-                this.tabbedEditor = new TabbedEditor(container, this.dockview!);
-                break;
+        this.diagramContainer = this.panelHost('diagram');
+        this.diagramContainer.innerHTML = '<div class="p-4 text-gray-500">Load an SDL file to see the system diagram</div>';
 
-            case 'diagram':
-                this.diagramContainer = container;
-                container.innerHTML = '<div class="p-4 text-gray-500">Load an SDL file to see the system diagram</div>';
-                break;
+        this.consolePanel = new ConsolePanel(this.panelHost('console'));
 
-            case 'console':
-                this.consolePanel = new ConsolePanel(container);
-                break;
+        this.generatorsPanel = new GeneratorsPanel(this.panelHost('generators'), {
+            startAll: () => this.callPresenter('start all generators', c => c.startAllGenerators({ workspaceId: this.workspaceId() })),
+            stopAll: () => this.callPresenter('stop all generators', c => c.stopAllGenerators({ workspaceId: this.workspaceId() })),
+            start: (name) => this.callPresenter(`start ${name}`, c => c.startGenerator({ workspaceId: this.workspaceId(), generatorName: name })),
+            stop: (name) => this.callPresenter(`stop ${name}`, c => c.stopGenerator({ workspaceId: this.workspaceId(), generatorName: name })),
+            setRate: (name, rate) => this.setGeneratorRate(name, rate),
+        });
+        this.generatorsPanel.render(this.currentGenerators);
 
-            case 'generators':
-                this.generatorsPanel = new GeneratorsPanel(container, {
-                    startAll: () => this.callPresenter('start all generators', c => c.startAllGenerators({ workspaceId: this.workspaceId() })),
-                    stopAll: () => this.callPresenter('stop all generators', c => c.stopAllGenerators({ workspaceId: this.workspaceId() })),
-                    start: (name) => this.callPresenter(`start ${name}`, c => c.startGenerator({ workspaceId: this.workspaceId(), generatorName: name })),
-                    stop: (name) => this.callPresenter(`stop ${name}`, c => c.stopGenerator({ workspaceId: this.workspaceId(), generatorName: name })),
-                    setRate: (name, rate) => this.setGeneratorRate(name, rate),
-                });
-                this.generatorsPanel.render(this.currentGenerators);
-                break;
+        this.metricsPanel = new MetricsPanel(
+            this.panelHost('metrics'),
+            (name, after) => this.workspacePresenterClient.getMetricPoints({
+                workspaceId: this.workspaceId(), metricName: name, after, limit: 0,
+            }).points || [],
+            createChartJsMetricChart,
+        );
+        this.metricsPanel.setMetrics(this.currentMetrics);
 
-            case 'metrics':
-                this.metricsPanel = new MetricsPanel(
-                    container,
-                    (name, after) => this.workspacePresenterClient.getMetricPoints({
-                        workspaceId: this.workspaceId(), metricName: name, after, limit: 0,
-                    }).points || [],
-                    createChartJsMetricChart,
-                );
-                this.metricsPanel.setMetrics(this.currentMetrics);
-                break;
+        this.flowRatesContainer = this.panelHost('flow-rates');
+        this.flowRatesContainer.innerHTML = '<div class="p-4 text-gray-500">No flow rates calculated</div>';
+    }
 
-            case 'flow-rates':
-                this.flowRatesContainer = container;
-                container.innerHTML = '<div class="p-4 text-gray-500">No flow rates calculated</div>';
-                break;
-
-            default:
-                container.innerHTML = `<div class="p-4">Unknown panel: ${options.name}</div>`;
+    /** Polls metrics only while their panel shows: dockview reports it in the grid or a float, drawerChanged in a drawer. */
+    private watchMetrics(): void {
+        this.metricsVisibility?.dispose();
+        this.metricsVisibility = null;
+        const panel = this.dock?.api.getPanel('metrics');
+        if (!panel) {
+            this.metricsPanel?.setActive(false);
+            return;
         }
-
-        return { element: container };
+        this.metricsVisibility = panel.api.onDidVisibilityChange((e) => this.metricsPanel?.setActive(e.isVisible));
+        this.metricsPanel?.setActive(panel.api.isVisible);
     }
 
     // =========================================================================

@@ -118,16 +118,15 @@ describe('Phase 1: Main Entry Point', () => {
 
 describe('Phase 1: DockView Theme', () => {
   /**
-   * Verifies that the WorkspaceViewerPageDockView applies a dockview theme class
-   * to the container element. Without this, dockview panels render unstyled.
-   * Reference: system-details-page.ts (since removed) had this correctly.
+   * Verifies that the workspace page builds its dock with tsappkit-dock's
+   * createDock, which applies dockview's theme class and follows the document
+   * theme (#85). dashcheck checks the class flips with the theme toggle.
    */
-  it('should apply dockview theme class in WorkspaceViewerPageDockView', () => {
+  it('should build the dock with tsappkit-dock in WorkspaceViewerPageDockView', () => {
     const dockviewPath = path.join(SRC_DIR, 'pages/WorkspaceViewerPage/WorkspaceViewerPageDockView.ts');
     const content = fs.readFileSync(dockviewPath, 'utf-8');
 
-    expect(content).toContain('dockview-theme-dark');
-    expect(content).toContain('dockview-theme-light');
+    expect(content).toContain('createDock');
   });
 
   /**

@@ -14,7 +14,12 @@ export const editor = {
     focus: vi.fn(),
     layout: vi.fn(),
     deltaDecorations: vi.fn(() => []),
-    revealLineInCenter: vi.fn()
+    revealLineInCenter: vi.fn(),
+    addCommand: vi.fn(),
+    setModel: vi.fn(),
+    saveViewState: vi.fn(() => null),
+    restoreViewState: vi.fn(),
+    getContainerDomNode: vi.fn(() => document.createElement('div'))
   })),
   setTheme: vi.fn(),
   defineTheme: vi.fn(),

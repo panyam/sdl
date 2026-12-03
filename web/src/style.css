@@ -1,5 +1,5 @@
 /* Import DockView CSS */
-@import 'dockview-core/dist/styles/dockview.css';
+@import 'dockview/dist/styles/dockview.css';
 
 @tailwind base;
 @tailwind components;
@@ -232,4 +232,76 @@ html, body {
 
 .loading {
   @apply text-center text-gray-400 py-12;
+}
+
+/* tsappkit-dock's Panels and ⋯ menus ship unstyled (#85). */
+.dock-panels-host {
+  position: relative;
+}
+.dock-panels-btn,
+.dock-move-btn {
+  padding: 0.25rem 0.5rem;
+  border-radius: 0.375rem;
+  font-size: 0.875rem;
+  color: #4b5563;
+}
+.dock-panels-btn:hover,
+.dock-move-btn:hover {
+  background-color: #e5e7eb;
+}
+.dark .dock-panels-btn,
+.dark .dock-move-btn {
+  color: #d1d5db;
+}
+.dark .dock-panels-btn:hover,
+.dark .dock-move-btn:hover {
+  background-color: #374151;
+}
+.dock-panels-list,
+.dock-menu {
+  min-width: 12rem;
+  padding: 0.25rem 0;
+  border: 1px solid #e5e7eb;
+  border-radius: 0.375rem;
+  background-color: #ffffff;
+  box-shadow: 0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.1);
+}
+.dock-panels-list {
+  position: absolute;
+  top: calc(100% + 0.25rem);
+  left: 0;
+  z-index: 1000;
+}
+.dark .dock-panels-list,
+.dark .dock-menu {
+  border-color: #374151;
+  background-color: #1f2937;
+}
+.dock-panels-item,
+.dock-menu-item {
+  display: block;
+  width: 100%;
+  padding: 0.375rem 0.75rem;
+  text-align: left;
+  white-space: pre;
+  font-size: 0.875rem;
+  color: #111827;
+}
+.dark .dock-panels-item,
+.dark .dock-menu-item {
+  color: #f3f4f6;
+}
+.dock-panels-item:hover,
+.dock-menu-item:hover {
+  background-color: #f3f4f6;
+}
+.dark .dock-panels-item:hover,
+.dark .dock-menu-item:hover {
+  background-color: #374151;
+}
+.dock-panels-reset {
+  border-top: 1px solid #e5e7eb;
+}
+.dark .dock-panels-reset {
+  border-top-color: #374151;
 }

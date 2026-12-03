@@ -36,14 +36,12 @@ Pages that include BasePage.html must define: `BodySection`, `PostBodySection`, 
 - URL format strings must contain `%s` placeholder for the entity ID
 - Example: `/canvases/%s/view` not `/canvases`
 
-## DockView Theming
+## Dock
 
-- Container must have `dockview-theme-dark` or `dockview-theme-light` class
-- Use MutationObserver on `document.documentElement` class changes to toggle theme
-- CSS variables defined in `web/src/style.css` (not inline in templates)
-- Panel content containers need explicit `bg-white dark:bg-gray-900` (dockview only themes chrome, not content)
-- For pages with header: use flex fill pattern (`flex: 1 1 0%; min-height: 0`) not `position: absolute` — absolute covers the header
-- See goapplib/tsappkit `BESTPRACTICES.md` for the canonical dockview pattern
+- The workspace dock is `@panyam/tsappkit-dock`'s `createDock` over dockview-core 8 (#85). Panels are the `PANELS` registry in `WorkspaceViewerPageDockView.ts`; each panel keeps one host element, so its content survives moves and closes.
+- The layout is saved in `localStorage` under `sdl.workspace.dock`. Renaming a panel id drops it from saved layouts.
+- The dock follows `<html data-theme>` itself and applies `dockview-theme-dark`/`-light`; sdl's overrides of those classes are in `web/src/style.css`. dockview 8's stylesheet comes from the `dockview` package.
+- Panel content needs explicit `bg-white dark:bg-gray-900` (dockview themes chrome, not content).
 
 ## Monaco Editor Theming
 

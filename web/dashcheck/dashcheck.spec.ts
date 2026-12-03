@@ -106,9 +106,67 @@ for (const [name, path] of [
     await expectTheme(page, 'light');
     await page.locator('#theme-toggle-button').click();
     await expectTheme(page, 'dark');
+    // The dock follows the document theme (#85).
+    if (path.endsWith('/view')) await expect(page.locator('#dockview-container .dockview-theme-dark')).toHaveCount(1);
     expect(unexpected(errors)).toEqual([]);
   });
 }
+
+// The dock saves its layout: a panel closed before a reload stays closed (#85).
+test('dock layout survives a reload', async ({ page }) => {
+  const errors = collectErrors(page);
+  await useTheme(page, 'light');
+  await page.goto('/workspaces/uber/view');
+  await waitForWorkspace(page);
+  const flowTab = page.locator('.dv-default-tab-content', { hasText: /^Flow Rates$/ });
+  await expect(flowTab).toHaveCount(1);
+
+  await page.evaluate("window.workspaceViewerPage.dock.toggle('flow-rates')");
+  await expect(flowTab).toHaveCount(0);
+
+  await page.reload();
+  await waitForWorkspace(page);
+  await expect(page.locator('.dv-default-tab-content', { hasText: /^Console$/ })).toHaveCount(1);
+  await expect(flowTab).toHaveCount(0);
+  expect(unexpected(errors)).toEqual([]);
+});
+
+// The dock's Panels and ⋯ menus open as dropdowns, one item per row, over the page (#85).
+test('dock menus open as dropdowns', async ({ page }) => {
+  const errors = collectErrors(page);
+  await useTheme(page, 'light');
+  await page.goto('/workspaces/uber/view');
+  await waitForWorkspace(page);
+
+  const tops = (sel: string) => page.locator(sel).evaluateAll((els) => els.map((e) => Math.round(e.getBoundingClientRect().top)));
+  const toolbar = await page.locator('#workspace-toolbar').boundingBox();
+
+  await page.locator('.dock-panels-btn').click();
+  const panelTops = await tops('.dock-panels-list .dock-panels-item');
+  expect(new Set(panelTops).size).toBe(panelTops.length);
+  // The list drops below the toolbar rather than widening it.
+  expect(await page.locator('#workspace-toolbar').boundingBox()).toEqual(toolbar);
+  await shot(page, 'panels-menu');
+  await page.keyboard.press('Escape');
+
+  await page.locator('.dock-move-btn').first().click();
+  const moveTops = await tops('.dock-menu .dock-menu-item');
+  expect(moveTops.length).toBeGreaterThan(1);
+  expect(new Set(moveTops).size).toBe(moveTops.length);
+  await shot(page, 'move-menu');
+  expect(unexpected(errors)).toEqual([]);
+});
+
+// The editor panel's tab names the open design (#85).
+test('editor tab title follows the open design', async ({ page }) => {
+  const errors = collectErrors(page);
+  await useTheme(page, 'light');
+  await page.goto('/workspaces/uber/view');
+  await waitForWorkspace(page);
+  await page.locator('#workspace-toolbar select').selectOption('UberMVP');
+  await expect(page.locator('.dv-default-tab-content', { hasText: /^UberMVP:UberMVP\.sdl$/ })).toHaveCount(1);
+  expect(unexpected(errors)).toEqual([]);
+});
 
 // The flow from #65: start the MVP's traffic and see a latency chart get a value.
 test('uber MVP traffic reaches the metrics chart', async ({ page }) => {
