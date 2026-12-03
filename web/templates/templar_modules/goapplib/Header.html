@@ -14,12 +14,16 @@ USAGE WITH NAMESPACES:
 CUSTOMIZABLE BLOCKS:
 - HeaderLogo: Logo and app name
 - NavigationTabs: Center navigation links (data-driven or block override)
-- HeaderActions: Right-side action buttons
+- HeaderActions: Right-side action buttons (Login, or Profile and Logout)
+- HeaderDrawerAuth: The mobile drawer's Login, or Profile and Logout links
+  An app without logins overrides both with empty blocks.
 - ExtraHeaderButtons: Additional buttons in drawer
+
+The header is var(--goal-header-height, 4rem) tall, and the drawer sizes itself from it.
 -->
 
 {{ define "Header" }}
-<header class="bg-white dark:bg-gray-800 shadow-sm px-4 py-3 flex items-center justify-between">
+<header class="bg-white dark:bg-gray-800 shadow-sm px-4 py-3 flex items-center justify-between" style="height: var(--goal-header-height, 4rem)">
     <!-- Logo and Site Name -->
     <div class="flex items-center space-x-2">
         {{ template "HeaderLogo" . }}
@@ -119,7 +123,8 @@ CUSTOMIZABLE BLOCKS:
             <!-- Navigation Tabs -->
             {{ template "NavigationTabs" . }}
 
-            <!-- User Actions (mobile only) -->
+            <!-- User Actions (mobile only). An app without logins overrides HeaderDrawerAuth with an empty block. -->
+            {{ block "HeaderDrawerAuth" . }}
             <div class="md:hidden flex flex-col space-y-2 pt-2 border-t border-gray-200 dark:border-gray-700">
                 {{ if .Header.IsLoggedIn }}
                 <a href="/profile" class="flex items-center space-x-2 px-4 py-2 rounded-md text-sm font-medium text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700 transition-colors">
@@ -143,6 +148,7 @@ CUSTOMIZABLE BLOCKS:
                 </a>
                 {{ end }}
             </div>
+            {{ end }}
 
             <!-- Page-specific buttons (pages override by defining ExtraHeaderButtons) -->
             {{ block "ExtraHeaderButtons" . }}{{ end }}
@@ -196,7 +202,7 @@ CUSTOMIZABLE BLOCKS:
         top: 0;
         left: 50%;
         transform: translateX(-50%);
-        height: 70px;
+        height: var(--goal-header-height, 4rem);
         width: auto;
         z-index: 25;
         pointer-events: none;
@@ -253,11 +259,11 @@ CUSTOMIZABLE BLOCKS:
         position: absolute;
         left: 0;
         right: 0;
-        top: 70px;
+        top: calc(var(--goal-header-height, 4rem) + 1px);
         box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1);
         border-bottom: 1px solid #E5E7EB;
         transform: translateY(-100%);
-        max-height: calc(100vh - 70px);
+        max-height: calc(100vh - var(--goal-header-height, 4rem) - 1px);
         overflow-y: auto;
     }
 
@@ -309,13 +315,17 @@ document.addEventListener('DOMContentLoaded', function() {
     const backdrop = drawer?.querySelector('.header-drawer-backdrop');
 
     if (menuBtn && drawer) {
+        // A tsappkit BasePage binds the same button and marks it; then the page owns the drawer.
+        const ownedByPage = () => !!menuBtn.dataset.drawerOwner;
         menuBtn.addEventListener('click', function() {
+            if (ownedByPage()) return;
             drawer.classList.toggle('hidden');
             drawer.classList.toggle('open');
         });
 
         if (backdrop) {
             backdrop.addEventListener('click', function() {
+                if (ownedByPage()) return;
                 drawer.classList.add('hidden');
                 drawer.classList.remove('open');
             });

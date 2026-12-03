@@ -13,10 +13,10 @@ import (
 
 	goal "github.com/panyam/goapplib"
 	"github.com/panyam/goapplib/page"
+	gotl "github.com/panyam/goutils/template"
 	protos "github.com/panyam/sdl/gen/go/sdl/v1/models"
 	"github.com/panyam/sdl/services"
 	"github.com/panyam/sdl/services/inmem"
-	gotl "github.com/panyam/goutils/template"
 	tmplr "github.com/panyam/templar"
 )
 
@@ -26,6 +26,24 @@ const TEMPLATES_FOLDER = "web/templates"
 // All pages should embed this.
 type BasePage struct {
 	goal.BasePage
+	// NavigationItems fills goapplib's NavigationTabs in the header and its drawer.
+	NavigationItems []NavItem
+}
+
+// NavItem is one link in the header's navigation.
+type NavItem struct {
+	Href   string
+	Label  string
+	Active bool
+}
+
+// setActiveTab marks tab as the page's active tab and builds the header's
+// navigation with that tab highlighted.
+func (p *BasePage) setActiveTab(tab string) {
+	p.ActiveTab = tab
+	p.NavigationItems = []NavItem{
+		{Href: "/workspaces/", Label: "Workspaces", Active: tab == "workspaces"},
+	}
 }
 
 // ViteManifestEntry represents one entry in Vite's .vite/manifest.json
@@ -292,7 +310,7 @@ type WorkspaceListingPage struct {
 
 func (p *WorkspaceListingPage) Load(r *http.Request, w http.ResponseWriter, app *goal.App[*SdlApp]) (err error, finished bool) {
 	p.Title = "Workspaces"
-	p.ActiveTab = "workspaces"
+	p.setActiveTab("workspaces")
 
 	p.Header.Load(r, w, app)
 
@@ -343,7 +361,7 @@ func workspacePageSpec(ws *protos.Workspace, readonly bool) page.Spec {
 
 func (p *WorkspacePage) Load(r *http.Request, w http.ResponseWriter, app *goal.App[*SdlApp]) (err error, finished bool) {
 	p.WorkspaceId = r.PathValue("workspaceId")
-	p.ActiveTab = "workspaces"
+	p.setActiveTab("workspaces")
 
 	p.Header.Load(r, w, app)
 
@@ -391,7 +409,7 @@ type CreateWorkspacePage struct {
 
 func (p *CreateWorkspacePage) Load(r *http.Request, w http.ResponseWriter, app *goal.App[*SdlApp]) (err error, finished bool) {
 	p.Title = "Create Workspace"
-	p.ActiveTab = "workspaces"
+	p.setActiveTab("workspaces")
 
 	// Load header
 	p.Header.Load(r, w, app)
@@ -401,8 +419,7 @@ func (p *CreateWorkspacePage) Load(r *http.Request, w http.ResponseWriter, app *
 
 // Header is a reusable header component
 type Header struct {
-	AppName   string
-	ActiveTab string
+	AppName string
 }
 
 func (h *Header) Load(r *http.Request, w http.ResponseWriter, app *goal.App[*SdlApp]) (err error, finished bool) {

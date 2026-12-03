@@ -112,6 +112,35 @@ for (const [name, path] of [
   });
 }
 
+// On a phone the header's menu button opens a drawer with the nav, and sdl has no logins to offer (#96).
+test('header drawer on a narrow screen', async ({ page }) => {
+  const errors = collectErrors(page);
+  await useTheme(page, 'light');
+  await page.setViewportSize({ width: 375, height: 700 });
+  await page.goto('/workspaces/');
+  const workspacesLink = page.locator('#header-actions-drawer a[href="/workspaces/"]');
+  await expect(workspacesLink).toBeHidden();
+
+  await page.locator('#header-actions-menu-btn').click();
+  await expect(workspacesLink).toBeVisible();
+  // The drawer slides down over 300ms and stops right under the header.
+  const headerBottom = await page.locator('header').evaluate((h) => h.parentElement!.getBoundingClientRect().bottom);
+  const drawer = page.locator('#header-actions-drawer .header-drawer-container');
+  await expect.poll(async () => (await drawer.boundingBox())?.y).toBe(headerBottom);
+  await expect(page.locator('a[href="/login"], a[href="/profile"], a[href="/auth/logout"]')).toHaveCount(0);
+  await shot(page, 'header-drawer-narrow');
+  expect(unexpected(errors)).toEqual([]);
+});
+
+// On a desktop the nav sits centred in the header (#96).
+test('header nav is centred in the header', async ({ page }) => {
+  await useTheme(page, 'light');
+  await page.goto('/workspaces/');
+  const header = (await page.locator('header').boundingBox())!;
+  const tab = (await page.locator('#header-actions-drawer .navigation-tab').first().boundingBox())!;
+  expect(Math.abs((tab.y + tab.height / 2) - (header.y + header.height / 2))).toBeLessThanOrEqual(1);
+});
+
 // The dock saves its layout: a panel closed before a reload stays closed (#85).
 test('dock layout survives a reload', async ({ page }) => {
   const errors = collectErrors(page);

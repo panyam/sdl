@@ -123,6 +123,22 @@ html, body {
   opacity: 1 !important;
 }
 
+/* Header nav in sdl's indigo; goapplib's Header.html styles .navigation-tab in blue (#96) */
+#header-actions-drawer .navigation-tab {
+  color: #4B5563;
+}
+.dark #header-actions-drawer .navigation-tab {
+  color: #D1D5DB;
+}
+#header-actions-drawer .navigation-tab.active {
+  background-color: #EEF2FF;
+  color: #4F46E5;
+}
+.dark #header-actions-drawer .navigation-tab.active {
+  background-color: rgba(99, 102, 241, 0.2);
+  color: #A5B4FC;
+}
+
 /* System Listing Page Styles */
 .system-listing-page {
   @apply min-h-screen bg-gray-900 text-white;
