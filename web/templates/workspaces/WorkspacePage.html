@@ -1,5 +1,6 @@
 {{# include "BasePage.html" #}}
 {{# include "@goapplib/components/BorderLayout.html" #}}
+{{# include "@goapplib/page/Islands.html" #}}
 
 {{define "BodySection"}}
 <!-- The dock renders inside #app, BorderLayout's center, which fills the space below the header -->
@@ -13,20 +14,8 @@
 <textarea class="sdl-design-source" data-design="{{$name}}" style="display:none">{{$content}}</textarea>
 {{end}}
 
-<script>
-    // Set up page data for the frontend
-    window.sdlPageData = {
-        pageType: 'workspace-dashboard',
-        workspaceId: '{{.WorkspaceId}}',
-        workspaceName: '{{.Workspace.Name}}',
-        mode: 'server',
-        readonly: {{.ReadOnly}},
-        // Collect design names from embedded textarea tags
-        designs: Array.from(document.querySelectorAll('textarea.sdl-design-source'))
-            .map(el => el.dataset.design)
-            .filter(Boolean)
-    };
-</script>
+<!-- The page spec: main.ts mounts the workspace island from it (#86) -->
+{{ template "PageSpecScript" .Spec }}
 {{end}}
 
 {{define "WorkspacePage"}}

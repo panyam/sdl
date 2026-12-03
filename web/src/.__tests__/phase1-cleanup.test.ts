@@ -6,7 +6,7 @@
  * - Active code has no stale imports referencing moved files
  * - The main entry point (main.ts) only references active page types
  * - DockView theme class is applied to the container
- * - The WorkspaceViewerPage template sets window.sdlPageData
+ * - The WorkspaceViewerPage template writes the page spec
  */
 
 import { describe, it, expect } from 'vitest';
@@ -148,16 +148,14 @@ describe('Phase 1: DockView Theme', () => {
 
 describe('Phase 1: Template Integrity', () => {
   /**
-   * Verifies that the WorkspaceViewerPage template sets window.sdlPageData
-   * in the PostBodySection block. This is required for main.ts to detect
-   * the page type and initialize the correct JavaScript component.
+   * Verifies that the WorkspaceViewerPage template writes the page spec in
+   * the PostBodySection block. main.ts mounts the workspace island from it (#86).
    */
-  it('should set window.sdlPageData in WorkspaceViewerPage template', () => {
+  it('should write the page spec in WorkspaceViewerPage template', () => {
     const templatePath = path.join(WEB_DIR, 'templates/workspaces/WorkspacePage.html');
     const content = fs.readFileSync(templatePath, 'utf-8');
 
-    expect(content).toContain('window.sdlPageData');
-    expect(content).toContain('workspace-dashboard');
+    expect(content).toContain('PageSpecScript');
     expect(content).toContain('PostBodySection');
   });
 

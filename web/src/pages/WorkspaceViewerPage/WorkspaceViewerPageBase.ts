@@ -1,4 +1,5 @@
 import { BasePage, LCMComponent } from '@panyam/tsappkit';
+import { WorkspaceConfig } from '../../boot';
 import SdlBundle from '../../../gen/wasmjs';
 import { WorkspacePageMethods } from '../../../gen/wasmjs/sdl/v1/services/workspacePageClient';
 import { WorkspacePresenterClient } from '../../../gen/wasmjs/sdl/v1/services/workspacePresenterClient';
@@ -41,6 +42,14 @@ export abstract class WorkspaceViewerPageBase extends BasePage implements LCMCom
     protected singletonInitializerClient: SingletonInitializerServiceClient;
     protected readonly: boolean = false;
     protected currentWorkspaceId: string | null;
+
+    /** The workspace island's config from the page spec (#86). */
+    protected readonly config: WorkspaceConfig;
+
+    constructor(componentId: string, config: WorkspaceConfig) {
+        super(componentId);
+        this.config = config;
+    }
 
     // Current state
     protected currentDiagram: SystemDiagram | null = null;
@@ -127,9 +136,8 @@ export abstract class WorkspaceViewerPageBase extends BasePage implements LCMCom
      * Phase 1: Initialize DOM and discover child components
      */
     async performLocalInit(): Promise<LCMComponent[]> {
-        const pageData = (window as any).sdlPageData || {};
-        this.currentWorkspaceId = pageData.workspaceId || 'default';
-        this.readonly = pageData.readonly || false;
+        this.currentWorkspaceId = this.config.workspaceId;
+        this.readonly = this.config.readonly;
 
         console.log(`[WorkspaceViewerPage] Initializing: ${this.currentWorkspaceId} (readonly: ${this.readonly})`);
 
