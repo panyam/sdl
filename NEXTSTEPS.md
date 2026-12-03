@@ -5,11 +5,12 @@ Maintained by /checkpoint: one thread per branch, pruned when the branch merges.
 
 ## At a glance
 
-- Mission #87 (lean_web) is active: 5/8. Next: #96, moving sdl's header onto goapplib's Header.html. goapplib#271 merged the `HeaderDrawerAuth` block sdl will override, but it needs a v0.7.52 release before sdl can bump. Then #53 (wasm fs fetch deadlock), which unblocks #89 (wasmhost worker).
-- Exercise for #87 last ran at 45ec92f (#99 merge): `make wasmbin dash && make dashcheck` passes (13 tests), and so do `make exercise` and `make recipes`.
+- Mission #87 (lean_web) is active: 6/8. Next: #53 (wasm fs fetch deadlock), which unblocks #89 (wasmhost worker).
+- Exercise for #87 last ran at d174a81 (#101 merge): `make wasmbin dash && make dashcheck` passes (15 tests), and so do `make exercise` and `make recipes`.
+- sdl's first tag is v0.1.0 (2026-12-03); notes in `docs/releases/v0.1.0.md`. goapplib and tsappkit are at 0.7.53.
 - #88 (jitter on `delay()`) waits for a design session.
 - GitHub lists 4 Go Dependabot alerts (grpc, x/net) for versions go.mod is already past; not rescanned since 2026-09-02.
-- This run: closed #86 (PR #97) and #85 (PR #99; #98 had merged into `page-spec-86`). Dropped the `page-spec-86` and `dock-85-main` branches.
+- This run: closed #96 (PR #101, with goapplib PR 272 for the drawer). Dropped the `header-96` branch.
 
 ## Across threads
 
