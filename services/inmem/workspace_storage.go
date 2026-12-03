@@ -5,7 +5,6 @@ package inmem
 
 import (
 	"context"
-	"fmt"
 	"log"
 	"os"
 	"path/filepath"
@@ -13,6 +12,8 @@ import (
 
 	protos "github.com/panyam/sdl/gen/go/sdl/v1/models"
 	"github.com/panyam/sdl/services"
+	"google.golang.org/grpc/codes"
+	"google.golang.org/grpc/status"
 	"google.golang.org/protobuf/types/known/timestamppb"
 )
 
@@ -76,7 +77,7 @@ func (s *WorkspaceStorage) LoadWorkspace(_ context.Context, id string) (*protos.
 	defer s.mu.RUnlock()
 	ws, ok := s.workspaces[id]
 	if !ok {
-		return nil, fmt.Errorf("workspace %s not found", id)
+		return nil, status.Errorf(codes.NotFound, "workspace %s not found", id)
 	}
 	return ws, nil
 }
@@ -111,7 +112,7 @@ func (s *WorkspaceStorage) LoadDesignContent(_ context.Context, workspaceId, des
 	key := workspaceId + "/" + designName
 	content, ok := s.designContents[key]
 	if !ok {
-		return "", fmt.Errorf("design %s not found in workspace %s", designName, workspaceId)
+		return "", status.Errorf(codes.NotFound, "design %s not found in workspace %s", designName, workspaceId)
 	}
 	return content, nil
 }
@@ -130,7 +131,7 @@ func (s *WorkspaceStorage) LoadAllDesignContents(_ context.Context, workspaceId 
 
 	ws, ok := s.workspaces[workspaceId]
 	if !ok {
-		return nil, fmt.Errorf("workspace %s not found", workspaceId)
+		return nil, status.Errorf(codes.NotFound, "workspace %s not found", workspaceId)
 	}
 
 	contents := make(map[string]string)

@@ -78,12 +78,15 @@ component WebService {
 
 ### System with Load Balancing
 ```sdl
-system ScalableAPI {
-    use lb LoadBalancer
-    use api1 APIServer(db = database)
-    use api2 APIServer(db = database)
-    use api3 APIServer(db = database)
-    use database Database(ConnectionPoolSize = 100)
+component ScalableAPIArch {
+    uses lb LoadBalancer()
+    uses api1 APIServer(db = database)
+    uses api2 APIServer(db = database)
+    uses api3 APIServer(db = database)
+    uses database Database(ConnectionPoolSize = 100)
+}
+
+system ScalableAPI(arch ScalableAPIArch) {
 }
 ```
 
@@ -92,15 +95,20 @@ system ScalableAPI {
 # Load the system
 sdl load system.sdl
 
+# Pick the system, which also registers its generators and metrics
+sdl use ScalableAPI
+
 # Start traffic generation
-sdl gen add normal api.HandleRequest 100  # 100 RPS
+sdl gen add normal arch.lb.HandleRequest 100  # 100 RPS
+sdl gen start
 
 # Measure performance
-sdl measure add latency api.HandleRequest latency
-sdl measure add success api.HandleRequest count
+sdl metrics add latency arch.lb HandleRequest --type latency --aggregation p95
+sdl metrics add requests arch.lb HandleRequest --type count --aggregation sum
 
 # View results
-sdl measure stats
+sdl metrics list
+sdl metrics query latency
 ```
 
 ## 🛠️ Common Use Cases
