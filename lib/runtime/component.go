@@ -126,12 +126,7 @@ func (ci *ComponentInstance) SetArrivalRate(methodName string, rate float64) err
 	if ci.IsNative {
 		// For native components, check if they implement arrival rate setting
 		if setter, ok := ci.NativeInstance.(interface{ SetArrivalRate(string, float64) error }); ok {
-
-			e := setter.SetArrivalRate(methodName, rate)
-			if e != nil {
-				panic(e)
-			}
-			return e
+			return setter.SetArrivalRate(methodName, rate)
 		}
 		log.Printf("Component %T Does not support SetArrivalRate", ci.NativeInstance)
 		// No error if not supported - just means infinite bandwidth

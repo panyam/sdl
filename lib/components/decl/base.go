@@ -24,13 +24,14 @@ func NewNWBase[W WrappedComponent](name string, wrapped W) NWBase[W] {
 	return NWBase[W]{Name: name, Modified: true, Wrapped: wrapped}
 }
 
-// SetArrivalRate sets the arrival rate for a specific method.
-// This forwards the rate to the underlying disk for contention modeling.
+// SetArrivalRate forwards the rate to the wrapped component for contention
+// modeling. A wrapped component without an arrival-rate model ignores it and
+// returns nil, the same as an unwrapped one in ComponentInstance.SetArrivalRate.
 func (s *NWBase[W]) SetArrivalRate(method string, rate float64) error {
 	if setter, ok := any(s.Wrapped).(interface{ SetArrivalRate(string, float64) error }); ok {
 		return setter.SetArrivalRate(method, rate)
 	}
-	return fmt.Errorf("WrappedComponent %T has no SetArrivalRate", s.Wrapped)
+	return nil
 }
 
 // GetArrivalRate returns the arrival rate for a specific method.
