@@ -5,11 +5,12 @@ Maintained by /checkpoint: one thread per branch, pruned when the branch merges.
 
 ## At a glance
 
-- Mission #87 (lean_web) has all 8 tickets closed. Its exercise passed at e592e84 (#104 merge): `make wasmbin dash && make dashcheck` (18 tests), `make exercise`, `make recipes`. Next: decide whether to close #87 and which mission comes next; `queue.sh` has nothing ready.
-- sdl's first tag is v0.1.0 (2026-12-03); notes in `docs/releases/v0.1.0.md`. goapplib and tsappkit are at 0.7.53.
-- #88 (jitter on `delay()`) waits for a design session. #105 (Uber stages side by side, one worker each) waits on demo prep.
+- Mission #107 (mission_problems, sdl's share of panyam/leetcoach#17) is active. Its first ticket, #102 (L3, P1), waits on panyam/leetcoach#20 (L2) for `problems/CATALOG.md`; #88 (jitter) follows #102. Exercise: leetcoach's `make problems`, last run 2026-12-03 (123 problems, all levels 0/123).
+- Mission #87 (lean_web) closed 2026-12-03 with all 8 tickets done.
+- sdl's first tag is v0.1.0; goapplib and tsappkit are at 0.7.53.
+- #105 (Uber stages side by side) and #68 (declared-load preview) are waiting on their triggers.
 - GitHub lists 4 Go Dependabot alerts (grpc, x/net) for versions go.mod is already past; not rescanned since 2026-09-02.
-- This run: closed #53 and #89 (PR #104; #106 merged into it). Dropped the `wasmhost-53` and `worker-run-89` branches.
+- This run: retriaged. Closed #22 (superseded by #104), #45 to P3, #88 joined #107.
 
 ## Across threads
 

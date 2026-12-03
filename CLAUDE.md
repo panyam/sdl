@@ -98,6 +98,11 @@ system Twitter(arch TwitterArch) {
 - Delete dead code; git history keeps it. `web/attic/` was removed in #83, so don't add one back.
 - WASM-only Go files (`syscall/js`) need a `js && wasm` build tag, since they can't compile on native platforms.
 
+## Issues and missions
+
+- `~/.claude/skills/retriage/queue.sh` shows the active mission and what's next; conventions are in `~/.claude/skills/retriage/CONVENTIONS.md`.
+- A new issue gets a priority (P0–P3) and a `mission_<slug>` link, or `waiting` with its trigger.
+
 ## Where to Find Things
 
 - Architecture and patterns: SUMMARY.md
