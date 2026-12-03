@@ -8,6 +8,7 @@ import (
 
 	"github.com/panyam/sdl/lib/components"
 	"github.com/panyam/sdl/lib/decl"
+	"github.com/panyam/sdl/lib/value"
 )
 
 // The runtime instance of a component. This could be Native or a UserDefined component
@@ -352,7 +353,7 @@ func (ci *ComponentInstance) NeighborsFromMethod(methodName string) []*NeighborM
 					if part == "self" {
 						continue
 					}
-					if next, ok := targetComponent.Get(part); ok && next.Type.Tag == decl.TypeTagComponent {
+					if next, ok := targetComponent.Get(part); ok && next.Type.Tag == value.TypeTagComponent {
 						targetComponent = next.Value.(*ComponentInstance)
 					}
 				}

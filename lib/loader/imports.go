@@ -1,8 +1,11 @@
 package loader
 
-import "github.com/panyam/sdl/lib/decl"
+import (
+	"github.com/panyam/sdl/lib/decl"
+	"github.com/panyam/sdl/lib/value"
+)
 
-type Env[T any] = decl.Env[T]
+type Env[T any] = value.Env[T]
 type NodeInfo = decl.NodeInfo
 type LiteralExpr = decl.LiteralExpr
 type IdentifierExpr = decl.IdentifierExpr
@@ -22,12 +25,12 @@ type ComponentDecl = decl.ComponentDecl
 type AggregatorDecl = decl.AggregatorDecl
 type SystemDecl = decl.SystemDecl
 type EnumDecl = decl.EnumDecl
-type Value = decl.Value
+type Value = value.Value
 
 type Node = decl.Node
 type FileDecl = decl.FileDecl
 
-type Type = decl.Type
+type Type = value.Type
 type UsesDecl = decl.UsesDecl
 type MethodDecl = decl.MethodDecl
 type InstanceDecl = decl.InstanceDecl
@@ -62,23 +65,23 @@ type TupleExpr = decl.TupleExpr
 type SampleExpr = decl.SampleExpr
 type IndexExpr = decl.IndexExpr
 
-var BoolType = decl.BoolType
-var StrType = decl.StrType
+var BoolType = value.BoolType
+var StrType = value.StrType
 var EnumType = decl.EnumType
-var IntType = decl.IntType
-var NilType = decl.NilType
-var FloatType = decl.FloatType
-var ListType = decl.ListType
-var TupleType = decl.TupleType
-var OutcomesType = decl.OutcomesType
+var IntType = value.IntType
+var NilType = value.NilType
+var FloatType = value.FloatType
+var ListType = value.ListType
+var TupleType = value.TupleType
+var OutcomesType = value.OutcomesType
 var ComponentType = decl.ComponentType
 var AggregatorType = decl.AggregatorType
 var MethodType = decl.MethodType
 var RefType = decl.RefType
-var UnionType = decl.UnionType
-var FutureType = decl.FutureType
+var UnionType = value.UnionType
+var FutureType = value.FutureType
 
-var BoolValue = decl.BoolValue
-var StringValue = decl.StringValue
-var IntValue = decl.IntValue
-var FloatValue = decl.FloatValue
+var BoolValue = value.BoolValue
+var StringValue = value.StringValue
+var IntValue = value.IntValue
+var FloatValue = value.FloatValue

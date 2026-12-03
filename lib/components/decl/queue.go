@@ -2,7 +2,7 @@ package decl
 
 import (
 	"github.com/panyam/sdl/lib/components"
-	"github.com/panyam/sdl/lib/decl"
+	"github.com/panyam/sdl/lib/value"
 )
 
 // --- Queue (MMCK) ---
@@ -15,11 +15,11 @@ func NewQueue(name string) *Queue {
 }
 
 // Inserts into the queue
-func (b *Queue) Enqueue() decl.Value {
+func (b *Queue) Enqueue() value.Value {
 	return OutcomesToValue(b.Wrapped.Enqueue())
 }
 
 // Removes from the queue
-func (b *Queue) Dequeue() decl.Value {
+func (b *Queue) Dequeue() value.Value {
 	return OutcomesOfDurationsToValue(b.Wrapped.Dequeue())
 }

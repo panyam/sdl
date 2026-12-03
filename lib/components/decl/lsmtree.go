@@ -2,7 +2,7 @@ package decl
 
 import (
 	"github.com/panyam/sdl/lib/components"
-	"github.com/panyam/sdl/lib/decl"
+	"github.com/panyam/sdl/lib/value"
 )
 
 type LSMTree struct {
@@ -14,11 +14,11 @@ func NewLSMTree(name string) *LSMTree {
 }
 
 // Insert builds for LSMTree Insert.
-func (b *LSMTree) Read() decl.Value {
+func (b *LSMTree) Read() value.Value {
 	return OutcomesToValue(b.Wrapped.Read())
 }
 
 // Delete builds  for LSMTree Delete.
-func (b *LSMTree) Write() decl.Value {
+func (b *LSMTree) Write() value.Value {
 	return OutcomesToValue(b.Wrapped.Write())
 }

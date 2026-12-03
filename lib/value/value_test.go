@@ -1,4 +1,4 @@
-package decl
+package value
 
 import (
 	"testing"

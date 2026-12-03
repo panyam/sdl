@@ -5,6 +5,7 @@ import (
 	"strings"
 
 	gfn "github.com/panyam/goutils/fn"
+	"github.com/panyam/sdl/lib/value"
 )
 
 // Expr represents an expression node (evaluates to a value/state).
@@ -12,31 +13,31 @@ type Expr interface {
 	Stmt
 	exprNode() // Marker method for expressions
 	PrettyPrint(cp CodePrinter)
-	InferredType() *Type
-	DeclaredType() *Type
-	SetInferredType(*Type)
-	SetDeclaredType(*Type)
+	InferredType() *value.Type
+	DeclaredType() *value.Type
+	SetInferredType(*value.Type)
+	SetDeclaredType(*value.Type)
 }
 
 type ExprBase struct {
 	NodeInfo
-	declaredType *Type
-	inferredType *Type
+	declaredType *value.Type
+	inferredType *value.Type
 }
 
-func (e *ExprBase) SetInferredType(t *Type) {
+func (e *ExprBase) SetInferredType(t *value.Type) {
 	e.inferredType = t
 }
 
-func (e *ExprBase) InferredType() *Type {
+func (e *ExprBase) InferredType() *value.Type {
 	return e.inferredType
 }
 
-func (e *ExprBase) SetDeclaredType(t *Type) {
+func (e *ExprBase) SetDeclaredType(t *value.Type) {
 	e.declaredType = t
 }
 
-func (e *ExprBase) DeclaredType() *Type {
+func (e *ExprBase) DeclaredType() *value.Type {
 	return e.declaredType
 }
 
@@ -117,7 +118,7 @@ func (e *UnaryExpr) PrettyPrint(cp CodePrinter) {
 // LiteralExpr represents literal values
 type LiteralExpr struct {
 	ExprBase
-	Value Value
+	Value value.Value
 	// Duration specific fields could be added if needed after parsing
 	// DurationUnit string
 	// NumericValue float64

@@ -1,8 +1,6 @@
 package runtime
 
-import (
-	"github.com/panyam/sdl/lib/decl"
-)
+import "github.com/panyam/sdl/lib/value"
 
 // Objects are general items with parameters, components and methods
 // We have 2 methods in our system so far - Components and Methods
@@ -28,7 +26,7 @@ func NewObjectInstance(file *FileInstance, nativeValue NativeObject) ObjectInsta
 		File:           file,
 		IsNative:       nativeValue != nil,
 		NativeInstance: nativeValue,
-		Env:            decl.NewEnv[Value](nil),
+		Env:            value.NewEnv[Value](nil),
 	}
 	// TODO:
 	// 1. SHould Env exists for native objects?

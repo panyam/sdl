@@ -2,7 +2,7 @@ package runtime
 
 import (
 	sc "github.com/panyam/sdl/lib/core"
-	"github.com/panyam/sdl/lib/decl"
+	"github.com/panyam/sdl/lib/value"
 )
 
 // TestNative represents a hash-based index structure (e.g., static, extendible, linear)
@@ -10,11 +10,11 @@ type TestNative struct {
 	Name string
 }
 
-func (n *TestNative) Set(name string, value decl.Value) error {
+func (n *TestNative) Set(name string, value value.Value) error {
 	return nil
 }
 
-func (n *TestNative) Get(name string) (v decl.Value, ok bool) {
+func (n *TestNative) Get(name string) (v value.Value, ok bool) {
 	return
 }
 

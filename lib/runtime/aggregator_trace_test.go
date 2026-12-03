@@ -4,7 +4,7 @@ import (
 	"testing"
 
 	"github.com/panyam/sdl/lib/core"
-	"github.com/panyam/sdl/lib/decl"
+	"github.com/panyam/sdl/lib/value"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 )
@@ -24,8 +24,8 @@ func (r *exitRecorder) PopParent()         {}
 func TestWaitAllTracesFutureInSeconds(t *testing.T) {
 	rec := &exitRecorder{}
 	eval := NewSimpleEval(nil, rec)
-	env := decl.NewEnv[Value](nil)
-	future, err := NewValue(decl.FutureType(BoolType, nil), &FutureValue{
+	env := value.NewEnv[Value](nil)
+	future, err := NewValue(value.FutureType(BoolType, nil), &FutureValue{
 		Body:    ThunkValue{Stmt: &LiteralExpr{Value: BoolValue(true)}, SavedEnv: env.Push()},
 		TraceID: 1,
 	})

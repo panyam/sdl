@@ -1,5 +1,4 @@
-// sdl/dsl/environment.go
-package decl
+package value
 
 import (
 	"fmt"

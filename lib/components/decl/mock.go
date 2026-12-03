@@ -2,7 +2,7 @@ package decl
 
 import (
 	"github.com/panyam/sdl/lib/components"
-	"github.com/panyam/sdl/lib/decl"
+	"github.com/panyam/sdl/lib/value"
 )
 
 // MockFlowComponent is a mock component for testing flow patterns
@@ -44,7 +44,7 @@ func NewMockFlowComponent(name string, outflows map[string]float64) *MockFlowCom
 }
 
 // Process is a mock method that can be called
-func (m *MockFlowComponent) Process() decl.Value {
+func (m *MockFlowComponent) Process() value.Value {
 	// Return a simple boolean success
-	return decl.BoolValue(true)
+	return value.BoolValue(true)
 }

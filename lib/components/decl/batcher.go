@@ -3,7 +3,7 @@ package decl
 
 import (
 	"github.com/panyam/sdl/lib/components"
-	"github.com/panyam/sdl/lib/decl"
+	"github.com/panyam/sdl/lib/value"
 )
 
 type Batcher struct {
@@ -15,6 +15,6 @@ func NewBatcher(name string) *Batcher {
 }
 
 // Submit generates  for submitting one item.
-func (d *Batcher) Submit() decl.Value {
+func (d *Batcher) Submit() value.Value {
 	return OutcomesToValue(d.Wrapped.Submit())
 }

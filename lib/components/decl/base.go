@@ -5,10 +5,10 @@ import (
 	"reflect"
 
 	"github.com/panyam/sdl/lib/components"
-	"github.com/panyam/sdl/lib/decl"
+	"github.com/panyam/sdl/lib/value"
 )
 
-type Value = decl.Value
+type Value = value.Value
 
 type WrappedComponent interface {
 	Init()
@@ -89,7 +89,7 @@ func (b *NWBase[W]) GetUtilizationInfo() []components.UtilizationInfo {
 	return []components.UtilizationInfo{}
 }
 
-func (n *NWBase[W]) Set(name string, value decl.Value) error {
+func (n *NWBase[W]) Set(name string, val value.Value) error {
 	n.Modified = true
 
 	// Use reflection to set the field on the wrapped component
@@ -113,44 +113,44 @@ func (n *NWBase[W]) Set(name string, value decl.Value) error {
 		return fmt.Errorf("field '%s' cannot be set (unexported or immutable)", name)
 	}
 
-	// Convert the decl.Value to the appropriate Go type and set the field
+	// Convert the value.Value to the appropriate Go type and set the field
 	switch field.Kind() {
 	case reflect.Float64:
-		if value.Type == decl.FloatType {
-			field.SetFloat(value.Value.(float64))
-		} else if value.Type == decl.IntType {
-			field.SetFloat(float64(value.Value.(int64)))
+		if val.Type == value.FloatType {
+			field.SetFloat(val.Value.(float64))
+		} else if val.Type == value.IntType {
+			field.SetFloat(float64(val.Value.(int64)))
 		} else {
 			return fmt.Errorf("cannot set field '%s': value of type %s is not assignable to field of type float64",
-				name, value.Type)
+				name, val.Type)
 		}
 	case reflect.Int, reflect.Int64:
-		if value.Type == decl.IntType {
-			field.SetInt(value.Value.(int64))
+		if val.Type == value.IntType {
+			field.SetInt(val.Value.(int64))
 		} else {
 			return fmt.Errorf("cannot set field '%s': value of type %s is not assignable to field of type int",
-				name, value.Type)
+				name, val.Type)
 		}
 	case reflect.Bool:
-		if value.Type == decl.BoolType {
-			field.SetBool(value.Value.(bool))
+		if val.Type == value.BoolType {
+			field.SetBool(val.Value.(bool))
 		} else {
 			return fmt.Errorf("cannot set field '%s': value of type %s is not assignable to field of type bool",
-				name, value.Type)
+				name, val.Type)
 		}
 	case reflect.String:
-		if value.Type == decl.StrType {
-			field.SetString(value.Value.(string))
+		if val.Type == value.StrType {
+			field.SetString(val.Value.(string))
 		} else {
 			return fmt.Errorf("cannot set field '%s': value of type %s is not assignable to field of type string",
-				name, value.Type)
+				name, val.Type)
 		}
 	case reflect.Uint, reflect.Uint64:
-		if value.Type == decl.IntType {
-			field.SetUint(uint64(value.Value.(int64)))
+		if val.Type == value.IntType {
+			field.SetUint(uint64(val.Value.(int64)))
 		} else {
 			return fmt.Errorf("cannot set field '%s': value of type %s is not assignable to field of type uint",
-				name, value.Type)
+				name, val.Type)
 		}
 	default:
 		return fmt.Errorf("unsupported field type for field '%s': %s", name, field.Kind())
@@ -159,14 +159,14 @@ func (n *NWBase[W]) Set(name string, value decl.Value) error {
 	return nil
 }
 
-func (n *NWBase[W]) Get(name string) (v decl.Value, ok bool) {
+func (n *NWBase[W]) Get(name string) (v value.Value, ok bool) {
 	// Use reflection to get the field from the wrapped component
 	objVal := reflect.ValueOf(n.Wrapped)
 
 	// Dereference pointers until we get to a struct
 	for objVal.Kind() == reflect.Ptr {
 		if objVal.IsNil() {
-			return decl.Value{}, false
+			return value.Value{}, false
 		}
 		objVal = objVal.Elem()
 	}
@@ -174,28 +174,28 @@ func (n *NWBase[W]) Get(name string) (v decl.Value, ok bool) {
 	// Find the field by name
 	field := objVal.FieldByName(name)
 	if !field.IsValid() {
-		return decl.Value{}, false
+		return value.Value{}, false
 	}
 
-	// Convert the field value to a decl.Value
+	// Convert the field value to a value.Value
 	var err error
 	switch field.Kind() {
 	case reflect.Float64:
-		v, err = decl.NewValue(decl.FloatType, field.Float())
+		v, err = value.NewValue(value.FloatType, field.Float())
 	case reflect.Int, reflect.Int64:
-		v, err = decl.NewValue(decl.IntType, field.Int())
+		v, err = value.NewValue(value.IntType, field.Int())
 	case reflect.Bool:
-		v, err = decl.NewValue(decl.BoolType, field.Bool())
+		v, err = value.NewValue(value.BoolType, field.Bool())
 	case reflect.String:
-		v, err = decl.NewValue(decl.StrType, field.String())
+		v, err = value.NewValue(value.StrType, field.String())
 	case reflect.Uint, reflect.Uint64:
-		v, err = decl.NewValue(decl.IntType, int64(field.Uint()))
+		v, err = value.NewValue(value.IntType, int64(field.Uint()))
 	default:
-		return decl.Value{}, false
+		return value.Value{}, false
 	}
 
 	if err != nil {
-		return decl.Value{}, false
+		return value.Value{}, false
 	}
 	return v, true
 }

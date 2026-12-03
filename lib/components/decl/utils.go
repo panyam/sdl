@@ -2,11 +2,11 @@ package decl
 
 import (
 	"github.com/panyam/sdl/lib/core"
-	"github.com/panyam/sdl/lib/decl"
+	"github.com/panyam/sdl/lib/value"
 )
 
 func Ar2Value(ar core.AccessResult) Value {
-	out, err := decl.NewValue(decl.BoolType, ar.Success)
+	out, err := value.NewValue(value.BoolType, ar.Success)
 	if err != nil {
 		panic(err)
 	}
@@ -15,7 +15,7 @@ func Ar2Value(ar core.AccessResult) Value {
 }
 
 func Dur2Value(ar core.Duration) Value {
-	out, err := decl.NewValue(decl.BoolType, true)
+	out, err := value.NewValue(value.BoolType, true)
 	if err != nil {
 		panic(err)
 	}
@@ -24,7 +24,7 @@ func Dur2Value(ar core.Duration) Value {
 }
 
 func Bool2Value(success bool, latency core.Duration) Value {
-	out, err := decl.NewValue(decl.BoolType, success)
+	out, err := value.NewValue(value.BoolType, success)
 	if err != nil {
 		panic(err)
 	}
@@ -32,20 +32,20 @@ func Bool2Value(success bool, latency core.Duration) Value {
 	return out
 }
 
-func OutcomesToValue(outcomes *core.Outcomes[core.AccessResult]) (v decl.Value) {
+func OutcomesToValue(outcomes *core.Outcomes[core.AccessResult]) (v value.Value) {
 	out := core.Map(outcomes, Ar2Value)
-	outType := decl.OutcomesType(decl.BoolType)
-	v, e := decl.NewValue(outType, out)
+	outType := value.OutcomesType(value.BoolType)
+	v, e := value.NewValue(outType, out)
 	if e != nil {
 		panic(e)
 	}
 	return v
 }
 
-func OutcomesOfDurationsToValue(outcomes *core.Outcomes[core.Duration]) (v decl.Value) {
+func OutcomesOfDurationsToValue(outcomes *core.Outcomes[core.Duration]) (v value.Value) {
 	out := core.Map(outcomes, Dur2Value)
-	outType := decl.OutcomesType(decl.FloatType)
-	v, e := decl.NewValue(outType, out)
+	outType := value.OutcomesType(value.FloatType)
+	v, e := value.NewValue(outType, out)
 	if e != nil {
 		panic(e)
 	}

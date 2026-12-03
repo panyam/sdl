@@ -8,6 +8,7 @@ import (
 	protos "github.com/panyam/sdl/gen/go/sdl/v1/models"
 	"github.com/panyam/sdl/lib/core"
 	"github.com/panyam/sdl/lib/decl"
+	"github.com/panyam/sdl/lib/value"
 )
 
 // MetricType constants
@@ -24,10 +25,10 @@ type Metric struct {
 	*protos.Metric // Embed proto (Id, Name, Component, Methods, MetricType, Aggregation, etc.)
 
 	// Resolved references
-	System                    *SystemInstance
-	Matcher                   ResultMatcher
-	ResolvedComponent         *ComponentInstance
-	ResolvedMethod            *MethodDecl
+	System            *SystemInstance
+	Matcher           ResultMatcher
+	ResolvedComponent *ComponentInstance
+	ResolvedMethod    *MethodDecl
 
 	// Runtime collection state
 	stopped   bool
@@ -46,7 +47,7 @@ func NewMetricFromSpec(spec *MetricSpec) *Metric {
 	}
 	return &Metric{
 		Metric: &protos.Metric{
-			
+
 			Name:              spec.Name,
 			Component:         spec.ComponentPath,
 			Methods:           methods,
@@ -59,7 +60,7 @@ func NewMetricFromSpec(spec *MetricSpec) *Metric {
 }
 
 // ProcessTraceEvent handles a trace event. Returns true if accepted.
-func (m *Metric) ProcessTraceEvent(ts core.Duration, duration core.Duration, comp *ComponentInstance, method *decl.MethodDecl, retVal decl.Value, err error) bool {
+func (m *Metric) ProcessTraceEvent(ts core.Duration, duration core.Duration, comp *ComponentInstance, method *decl.MethodDecl, retVal value.Value, err error) bool {
 	if method == nil || comp == nil {
 		return false
 	}
@@ -330,16 +331,16 @@ func (m *Metric) collectUtilizationMetrics(ctx context.Context) {
 
 // ResultMatcher determines if a return value matches the expected result
 type ResultMatcher interface {
-	Matches(returnValue decl.Value) bool
+	Matches(returnValue value.Value) bool
 }
 
 // ExactMatcher matches an exact value
 type ExactMatcher struct {
-	Value decl.Value
+	Value value.Value
 }
 
-func (m *ExactMatcher) Matches(returnValue decl.Value) bool {
-	if m.Value == decl.Nil {
+func (m *ExactMatcher) Matches(returnValue value.Value) bool {
+	if m.Value == value.Nil {
 		return true
 	}
 	return returnValue.Equals(&m.Value)
@@ -350,19 +351,19 @@ type NotMatcher struct {
 	Inner ResultMatcher
 }
 
-func (m *NotMatcher) Matches(returnValue decl.Value) bool {
+func (m *NotMatcher) Matches(returnValue value.Value) bool {
 	return !m.Inner.Matches(returnValue)
 }
 
 // CreateResultMatcher creates a result matcher from a string specification
 func CreateResultMatcher(spec string) ResultMatcher {
 	if spec == "*" {
-		return &ExactMatcher{Value: decl.Nil}
+		return &ExactMatcher{Value: value.Nil}
 	}
 	if len(spec) > 2 && spec[:2] == "!=" {
 		return &NotMatcher{
-			Inner: &ExactMatcher{Value: decl.StringValue(spec[2:])},
+			Inner: &ExactMatcher{Value: value.StringValue(spec[2:])},
 		}
 	}
-	return &ExactMatcher{Value: decl.StringValue(spec)}
+	return &ExactMatcher{Value: value.StringValue(spec)}
 }

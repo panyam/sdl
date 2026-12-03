@@ -4,6 +4,8 @@ import (
 	"fmt"
 	"log"
 	"strings"
+
+	"github.com/panyam/sdl/lib/value"
 )
 
 // FileDecl represents the top-level node of a parsed DSL file.
@@ -317,7 +319,7 @@ func (f *FileDecl) String() string {
 
 // When performing static checking we want to create an initial scope starting at this file
 // and adding items to the scope for name resolution
-func (f *FileDecl) AddToScope(currentScope *Env[Node]) (errors []error) {
+func (f *FileDecl) AddToScope(currentScope *value.Env[Node]) (errors []error) {
 	// 1. Add local symbols to the scope
 	localEnums, err := f.GetEnums()
 	if err != nil {

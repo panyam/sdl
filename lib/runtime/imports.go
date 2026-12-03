@@ -3,6 +3,7 @@ package runtime
 import (
 	"github.com/panyam/sdl/lib/decl"
 	"github.com/panyam/sdl/lib/loader"
+	"github.com/panyam/sdl/lib/value"
 )
 
 type Duration = float64
@@ -11,7 +12,7 @@ type LiteralExpr = decl.LiteralExpr
 type IdentifierExpr = decl.IdentifierExpr
 type Location = decl.Location
 type Expr = decl.Expr
-type Env[T any] = decl.Env[T]
+type Env[T any] = value.Env[T]
 type ExprBase = decl.ExprBase
 type Stmt = decl.Stmt
 type LetStmt = decl.LetStmt
@@ -24,16 +25,16 @@ type ParamDecl = decl.ParamDecl
 type ComponentDecl = decl.ComponentDecl
 type SystemDecl = decl.SystemDecl
 type EnumDecl = decl.EnumDecl
-type Value = decl.Value
-type FutureValue = decl.FutureValue
-type ThunkValue = decl.ThunkValue
-type MethodValue = decl.MethodValue
-type RefValue = decl.RefValue
+type Value = value.Value
+type FutureValue = value.FutureValue
+type ThunkValue = value.ThunkValue
+type MethodValue = value.MethodValue
+type RefValue = value.RefValue
 
 type Node = decl.Node
 type FileDecl = decl.FileDecl
 
-type Type = decl.Type
+type Type = value.Type
 type UsesDecl = decl.UsesDecl
 type MethodDecl = decl.MethodDecl
 type InstanceDecl = decl.InstanceDecl
@@ -65,21 +66,21 @@ type CallExpr = decl.CallExpr
 type TupleExpr = decl.TupleExpr
 type SampleExpr = decl.SampleExpr
 
-var NewValue = decl.NewValue
-var BoolType = decl.BoolType
-var StrType = decl.StrType
-var IntType = decl.IntType
-var FloatType = decl.FloatType
+var NewValue = value.NewValue
+var BoolType = value.BoolType
+var StrType = value.StrType
+var IntType = value.IntType
+var FloatType = value.FloatType
 
-var BoolValue = decl.BoolValue
-var StringValue = decl.StringValue
-var IntValue = decl.IntValue
-var FloatValue = decl.FloatValue
-var TupleValue = decl.TupleValue
-var Nil = decl.Nil
+var BoolValue = value.BoolValue
+var StringValue = value.StringValue
+var IntValue = value.IntValue
+var FloatValue = value.FloatValue
+var TupleValue = value.TupleValue
+var Nil = value.Nil
 
 type ErrorCollector = loader.ErrorCollector
 
 var NewNewExpr = decl.NewNewExpr
 
-var TypeTagFuture = decl.TypeTagFuture
+var TypeTagFuture = value.TypeTagFuture

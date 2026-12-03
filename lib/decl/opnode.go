@@ -3,6 +3,8 @@ package decl
 import (
 	"fmt"
 	"strings"
+
+	"github.com/panyam/sdl/lib/value"
 )
 
 // OpNode represents a node in the evaluated operator tree.
@@ -50,7 +52,7 @@ func (n *LeafNode) String() string {
 // SequenceNode represents a series of operations executed sequentially.
 // Only non-Nil results are typically included.
 type SequenceNode struct {
-	Steps []Value
+	Steps []value.Value
 }
 
 func (n *SequenceNode) opNode() {}
@@ -71,8 +73,8 @@ func (n *SequenceNode) String() string {
 // The actual calculation is deferred until the Tree Evaluator stage.
 type BinaryOpNode struct {
 	Op    string // Operator symbol (e.g., "+", "&&", ">")
-	Left  Value
-	Right Value
+	Left  value.Value
+	Right value.Value
 }
 
 func (n *BinaryOpNode) opNode() {}
@@ -85,9 +87,9 @@ func (n *BinaryOpNode) String() string {
 // and based on its boolean outcome (potentially probabilistic), the
 // appropriate branch(es) will be evaluated.
 type IfChoiceNode struct {
-	Condition Value
-	Then      Value
-	Else      Value
+	Condition value.Value
+	Then      value.Value
+	Else      value.Value
 }
 
 func (n *IfChoiceNode) opNode() {}

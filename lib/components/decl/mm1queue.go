@@ -2,7 +2,7 @@ package decl
 
 import (
 	"github.com/panyam/sdl/lib/components"
-	"github.com/panyam/sdl/lib/decl"
+	"github.com/panyam/sdl/lib/value"
 )
 
 type MM1Queue struct {
@@ -14,11 +14,11 @@ func NewMM1Queue(name string) *MM1Queue {
 }
 
 // Insert builds for MM1Queue Insert.
-func (b *MM1Queue) Enqueue() decl.Value {
+func (b *MM1Queue) Enqueue() value.Value {
 	return OutcomesToValue(b.Wrapped.Enqueue())
 }
 
 // Delete builds  for MM1Queue Delete.
-func (b *MM1Queue) Dequeue() decl.Value {
+func (b *MM1Queue) Dequeue() value.Value {
 	return OutcomesOfDurationsToValue(b.Wrapped.Dequeue())
 }

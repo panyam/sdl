@@ -8,6 +8,7 @@ import (
 	"time"
 
 	"github.com/panyam/sdl/lib/decl"
+	"github.com/panyam/sdl/lib/value"
 )
 
 type FileStatus struct {
@@ -298,7 +299,7 @@ func (l *Loader) validateFileDecl(fs *FileStatus, fileDecl *decl.FileDecl, visit
 	}
 
 	// Create a new scope for the current file's inference.
-	currentScope := decl.NewEnv[decl.Node](nil) // Our TypeScope, assuming Node can hold various decl types
+	currentScope := value.NewEnv[decl.Node](nil) // Our TypeScope, assuming Node can hold various decl types
 
 	// First add imports
 	l.AddImportedAliasesToScope(fs, currentScope)
@@ -313,7 +314,7 @@ func (l *Loader) validateFileDecl(fs *FileStatus, fileDecl *decl.FileDecl, visit
 	}
 
 	// Now, call InferTypesForFile with the populated scope
-	// Assuming decl.InferTypesForFile signature: func(file *decl.FileDecl, typeEnv *decl.Env[decl.Node]) []error
+	// Assuming decl.InferTypesForFile signature: func(file *decl.FileDecl, typeEnv *value.Env[decl.Node]) []error
 	// PP(fileDecl)
 	inf := NewInference(fs.FullPath, fileDecl)
 	inf.MaxErrors = 1
@@ -329,7 +330,7 @@ func (l *Loader) validateFileDecl(fs *FileStatus, fileDecl *decl.FileDecl, visit
 	return !fs.HasErrors()
 }
 
-func (l *Loader) AddImportedAliasesToScope(fs *FileStatus, currentScope *decl.Env[decl.Node]) {
+func (l *Loader) AddImportedAliasesToScope(fs *FileStatus, currentScope *value.Env[decl.Node]) {
 	fileDecl := fs.FileDecl
 	// 2. Add imported symbols to the scope, respecting aliases
 	resolvedImportsAfterLocal, err := fileDecl.Imports()

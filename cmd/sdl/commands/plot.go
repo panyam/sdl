@@ -9,9 +9,9 @@ import (
 	"strings"
 	"time"
 
-	"github.com/panyam/sdl/lib/decl"
 	"github.com/panyam/sdl/lib/loader"
 	"github.com/panyam/sdl/lib/runtime"
+	"github.com/panyam/sdl/lib/value"
 	"github.com/panyam/sdl/lib/viz"
 	"github.com/spf13/cobra"
 )
@@ -292,7 +292,7 @@ func plotFromLiveRun(systemName, instanceName, methodName, outputFile, title str
 
 	fmt.Printf("Running live simulation for %s.%s.%s...\n", systemName, instanceName, methodName)
 
-	runtime.RunCallInBatches(system, instanceName, methodName, numBatches, batchSize, numWorkers, func(batch int, batchVals []decl.Value) {
+	runtime.RunCallInBatches(system, instanceName, methodName, numBatches, batchSize, numWorkers, func(batch int, batchVals []value.Value) {
 		if (batch+1)%10 == 0 || batch == numBatches-1 {
 			log.Printf("... processed batch %d / %d", batch+1, numBatches)
 		}
