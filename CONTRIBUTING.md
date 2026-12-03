@@ -278,7 +278,7 @@ component DatabaseService {
    echo "=== Testing new feature ==="
    sdl load examples/test.sdl
    sdl use TestSystem
-   sdl run test.Method 1000
+   sdl gen start
    ```
 
 ### Running Tests

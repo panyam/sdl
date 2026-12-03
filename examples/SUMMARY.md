@@ -51,6 +51,6 @@ This package contains example system models with a primary focus on **workshop d
 
 **Workshop Development Priorities:**
 
-*   **Immediate:** Validate Netflix demo end-to-end, implement `sdl execute` and `sdl dashboard` commands for conference presentation.
+*   **Immediate:** Validate Netflix demo end-to-end, implement the `sdl dashboard` command for conference presentation.
 *   **Next:** Expand Bitly and Twitter examples into full workshop scenarios with guided progression and interactive elements.
 *   **Future:** Develop additional FAANG interview scenarios (Uber dispatch, Instagram feed, WhatsApp messaging) and automated workshop progression tools.

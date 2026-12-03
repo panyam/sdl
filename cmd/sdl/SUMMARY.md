@@ -8,7 +8,7 @@ This package implements the main command-line interface (CLI) tool for the Syste
 
 *   **`main.go`**: The entry point for the CLI application. It simply calls `commands.Execute()` to run the root Cobra command.
 *   **`commands/` (sub-package):** Contains the definitions for all CLI commands and their logic.
-    *   **`root.go`**: Defines the root command (`sdl`) using `github.com/spf13/cobra`. Sets up persistent flags for server/client configuration (`--server`, `--host`, `--port`) with environment variable support.
+    *   **`root.go`**: Defines the root command (`sdl`) using `github.com/spf13/cobra`. Sets up persistent flags for the server addresses (`--grpcaddr`, `--gwaddr`) and workspace (`--workspace`) with environment variable support.
     *   **`validate.go`**: Implements `sdl validate <dsl_file_path...>` for parsing and semantic checks using `loader.Loader`.
     *   **`list.go`**: Implements `sdl list <entity_type>` to list defined entities from a DSL file.
     *   **`describe.go`**: Implements `sdl describe <entity_type> <entity_name>` to show detailed information about a specific entity.
@@ -17,8 +17,8 @@ This package implements the main command-line interface (CLI) tool for the Syste
     *   **`plot.go`**: A versatile plotting command that generates immediate visualizations for workshop demonstrations. Creates comparison plots showing before/after performance that generate "aha moments" for audiences.
     *   **`diagram.go`**: A command that generates system architecture diagrams essential for workshop presentations. Creates static diagrams from SDL source and dynamic sequence diagrams from execution traces.
     *   **`serve.go`**: Starts the SDL Canvas server hosting simulation engine, web dashboard, and REST API endpoints. Supports graceful shutdown and statistics display.
-    *   **`api.go`**: Unified API client providing server connection handling and environment variable configuration (CANVAS_SERVER_URL, CANVAS_SERVE_HOST, CANVAS_SERVE_PORT).
-    *   **`canvas.go`**: Direct Canvas management commands (`load`, `use`, `set`, `get`, `run`, `info`, `execute`) using REST API instead of local Canvas instance.
+    *   **`grpc_client.go`**: gRPC client for the workspace service. Every server-backed command goes through `withWorkspaceClient`.
+    *   **`canvas.go`**: Direct Canvas management commands (`load`, `use`, `set`, `get`, `info`) over gRPC instead of local Canvas instance.
     *   **`generators.go`**: Traffic generator management commands (`gen add/list/start/stop/pause/resume/remove`) as direct CLI operations using REST API.
     *   **`measurements.go`**: Measurement system commands (`measure add/list/start/stop/remove/data/stats/sql/clear`) as direct CLI operations using REST API.
     *   **`shared_types.go`**: Defines shared data structures, like `RunResult`, used for serialization between commands.
@@ -51,17 +51,17 @@ This package implements the main command-line interface (CLI) tool for the Syste
     *   Real-time dashboard updates at http://localhost:8080
 
 2.  **Traditional CLI Demo (Current):**
-    *   `sdl run examples/netflix/netflix.sdl NetflixSystem videoService.StreamVideo --count=1000`
+    *   `sdl run -f examples/netflix/netflix.sdl NetflixSystem videoService StreamVideo --runs=1000 -o results.json`
     *   `sdl plot baseline,traffic_spike --type=comparison --title="Before vs After Traffic Spike"`
     *   `sdl diagram examples/netflix/netflix.sdl NetflixSystem --type=static`
 
 3.  **Scripted Demo (Current):**
     *   `sdl serve --port 8080 &`
-    *   `sdl execute examples/netflix/traffic_spike_demo.recipe`
+    *   `bash examples/uber/mvp.recipe` (recipes are bash scripts that call `sdl`)
     *   Shell scripting: `for rate in 10 50 100; do sdl set arrival_rate $rate; done`
 
 4.  **Legacy Analysis Workflows:**
-    *   `sdl run Twitter tls.GetTimeline --runs=50000 --out=timeline_results.json`
+    *   `sdl run -f twitter.sdl Twitter tls GetTimeline --runs=50000 --out=timeline_results.json`
     *   `sdl trace Twitter tls.GetTimeline --out=timeline_trace.json`
 
 **Current Status:**
@@ -72,5 +72,5 @@ This package implements the main command-line interface (CLI) tool for the Syste
 *   **Visualization Pipeline Mature:** The `viz` package integration provides immediate, high-quality plots and diagrams essential for workshop impact.
 
 **Conference Preparation Priority:**
-*   **Critical Path:** Implement `sdl execute` and `sdl dashboard` commands to enable scripted demos and multi-panel live visualization.
+*   **Critical Path:** Implement the `sdl dashboard` command to enable scripted demos and multi-panel live visualization.
 *   **Success Criteria:** Seamless workshop presentation with real-time parameter modification, immediate visual feedback, and compelling audience "aha moments" about distributed systems performance and capacity modeling.
