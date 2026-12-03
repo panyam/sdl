@@ -8,8 +8,8 @@
 {{end}}
 
 {{define "PostBodySection"}}
-<!-- Embed SDL design files for browser-side loading via ScriptTagFS.
-     Uses hidden textareas to avoid Go template HTML/JS escaping. -->
+<!-- Design sources, which the page pushes into the simulation worker (#53).
+     Hidden textareas avoid Go template HTML/JS escaping. -->
 {{range $name, $content := .DesignFiles}}
 <textarea class="sdl-design-source" data-design="{{$name}}" style="display:none">{{$content}}</textarea>
 {{end}}

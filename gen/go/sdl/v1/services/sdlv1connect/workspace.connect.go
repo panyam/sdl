@@ -129,40 +129,40 @@ const (
 
 // WorkspaceServiceClient is a client for the sdl.v1.WorkspaceService service.
 type WorkspaceServiceClient interface {
-	CreateWorkspace(context.Context, *connect.Request[models.CreateWorkspaceRequest]) (*connect.Response[models.CreateWorkspaceResponse], error)
-	GetWorkspace(context.Context, *connect.Request[models.GetWorkspaceRequest]) (*connect.Response[models.GetWorkspaceResponse], error)
-	ListWorkspaces(context.Context, *connect.Request[models.ListWorkspacesRequest]) (*connect.Response[models.ListWorkspacesResponse], error)
-	DeleteWorkspace(context.Context, *connect.Request[models.DeleteWorkspaceRequest]) (*connect.Response[models.DeleteWorkspaceResponse], error)
-	UpdateWorkspace(context.Context, *connect.Request[models.UpdateWorkspaceRequest]) (*connect.Response[models.UpdateWorkspaceResponse], error)
+	CreateWorkspace(context.Context, *models.CreateWorkspaceRequest) (*models.CreateWorkspaceResponse, error)
+	GetWorkspace(context.Context, *models.GetWorkspaceRequest) (*models.GetWorkspaceResponse, error)
+	ListWorkspaces(context.Context, *models.ListWorkspacesRequest) (*models.ListWorkspacesResponse, error)
+	DeleteWorkspace(context.Context, *models.DeleteWorkspaceRequest) (*models.DeleteWorkspaceResponse, error)
+	UpdateWorkspace(context.Context, *models.UpdateWorkspaceRequest) (*models.UpdateWorkspaceResponse, error)
 	// Get SDL content for a single design
-	GetDesignContent(context.Context, *connect.Request[models.GetDesignContentRequest]) (*connect.Response[models.GetDesignContentResponse], error)
+	GetDesignContent(context.Context, *models.GetDesignContentRequest) (*models.GetDesignContentResponse, error)
 	// Get all design contents for a workspace
-	GetAllDesignContents(context.Context, *connect.Request[models.GetAllDesignContentsRequest]) (*connect.Response[models.GetAllDesignContentsResponse], error)
+	GetAllDesignContents(context.Context, *models.GetAllDesignContentsRequest) (*models.GetAllDesignContentsResponse, error)
 	// Load an SDL file into the workspace
-	LoadFile(context.Context, *connect.Request[models.LoadFileRequest]) (*connect.Response[models.LoadFileResponse], error)
+	LoadFile(context.Context, *models.LoadFileRequest) (*models.LoadFileResponse, error)
 	// Select the active system for simulation
-	UseSystem(context.Context, *connect.Request[models.UseSystemRequest]) (*connect.Response[models.UseSystemResponse], error)
-	AddGenerator(context.Context, *connect.Request[models.AddGeneratorRequest]) (*connect.Response[models.AddGeneratorResponse], error)
-	UpdateGenerator(context.Context, *connect.Request[models.UpdateGeneratorRequest]) (*connect.Response[models.UpdateGeneratorResponse], error)
-	DeleteGenerator(context.Context, *connect.Request[models.DeleteGeneratorRequest]) (*connect.Response[models.DeleteGeneratorResponse], error)
-	ListGenerators(context.Context, *connect.Request[models.ListGeneratorsRequest]) (*connect.Response[models.ListGeneratorsResponse], error)
-	StartGenerator(context.Context, *connect.Request[models.StartGeneratorRequest]) (*connect.Response[models.StartGeneratorResponse], error)
-	StopGenerator(context.Context, *connect.Request[models.StopGeneratorRequest]) (*connect.Response[models.StopGeneratorResponse], error)
-	StartAllGenerators(context.Context, *connect.Request[models.StartAllGeneratorsRequest]) (*connect.Response[models.StartAllGeneratorsResponse], error)
-	StopAllGenerators(context.Context, *connect.Request[models.StopAllGeneratorsRequest]) (*connect.Response[models.StopAllGeneratorsResponse], error)
-	AddMetric(context.Context, *connect.Request[models.AddMetricRequest]) (*connect.Response[models.AddMetricResponse], error)
-	DeleteMetric(context.Context, *connect.Request[models.DeleteMetricRequest]) (*connect.Response[models.DeleteMetricResponse], error)
-	ListMetrics(context.Context, *connect.Request[models.ListMetricsRequest]) (*connect.Response[models.ListMetricsResponse], error)
-	SetParameter(context.Context, *connect.Request[models.SetParameterRequest]) (*connect.Response[models.SetParameterResponse], error)
-	GetParameters(context.Context, *connect.Request[models.GetParametersRequest]) (*connect.Response[models.GetParametersResponse], error)
-	EvaluateFlows(context.Context, *connect.Request[models.EvaluateFlowsRequest]) (*connect.Response[models.EvaluateFlowsResponse], error)
-	BatchSetParameters(context.Context, *connect.Request[models.BatchSetParametersRequest]) (*connect.Response[models.BatchSetParametersResponse], error)
-	GetFlowState(context.Context, *connect.Request[models.GetFlowStateRequest]) (*connect.Response[models.GetFlowStateResponse], error)
-	ExecuteTrace(context.Context, *connect.Request[models.ExecuteTraceRequest]) (*connect.Response[models.ExecuteTraceResponse], error)
-	TraceAllPaths(context.Context, *connect.Request[models.TraceAllPathsRequest]) (*connect.Response[models.TraceAllPathsResponse], error)
-	GetSystemDiagram(context.Context, *connect.Request[models.GetSystemDiagramRequest]) (*connect.Response[models.GetSystemDiagramResponse], error)
-	GetUtilization(context.Context, *connect.Request[models.GetUtilizationRequest]) (*connect.Response[models.GetUtilizationResponse], error)
-	QueryMetrics(context.Context, *connect.Request[models.QueryMetricsRequest]) (*connect.Response[models.QueryMetricsResponse], error)
+	UseSystem(context.Context, *models.UseSystemRequest) (*models.UseSystemResponse, error)
+	AddGenerator(context.Context, *models.AddGeneratorRequest) (*models.AddGeneratorResponse, error)
+	UpdateGenerator(context.Context, *models.UpdateGeneratorRequest) (*models.UpdateGeneratorResponse, error)
+	DeleteGenerator(context.Context, *models.DeleteGeneratorRequest) (*models.DeleteGeneratorResponse, error)
+	ListGenerators(context.Context, *models.ListGeneratorsRequest) (*models.ListGeneratorsResponse, error)
+	StartGenerator(context.Context, *models.StartGeneratorRequest) (*models.StartGeneratorResponse, error)
+	StopGenerator(context.Context, *models.StopGeneratorRequest) (*models.StopGeneratorResponse, error)
+	StartAllGenerators(context.Context, *models.StartAllGeneratorsRequest) (*models.StartAllGeneratorsResponse, error)
+	StopAllGenerators(context.Context, *models.StopAllGeneratorsRequest) (*models.StopAllGeneratorsResponse, error)
+	AddMetric(context.Context, *models.AddMetricRequest) (*models.AddMetricResponse, error)
+	DeleteMetric(context.Context, *models.DeleteMetricRequest) (*models.DeleteMetricResponse, error)
+	ListMetrics(context.Context, *models.ListMetricsRequest) (*models.ListMetricsResponse, error)
+	SetParameter(context.Context, *models.SetParameterRequest) (*models.SetParameterResponse, error)
+	GetParameters(context.Context, *models.GetParametersRequest) (*models.GetParametersResponse, error)
+	EvaluateFlows(context.Context, *models.EvaluateFlowsRequest) (*models.EvaluateFlowsResponse, error)
+	BatchSetParameters(context.Context, *models.BatchSetParametersRequest) (*models.BatchSetParametersResponse, error)
+	GetFlowState(context.Context, *models.GetFlowStateRequest) (*models.GetFlowStateResponse, error)
+	ExecuteTrace(context.Context, *models.ExecuteTraceRequest) (*models.ExecuteTraceResponse, error)
+	TraceAllPaths(context.Context, *models.TraceAllPathsRequest) (*models.TraceAllPathsResponse, error)
+	GetSystemDiagram(context.Context, *models.GetSystemDiagramRequest) (*models.GetSystemDiagramResponse, error)
+	GetUtilization(context.Context, *models.GetUtilizationRequest) (*models.GetUtilizationResponse, error)
+	QueryMetrics(context.Context, *models.QueryMetricsRequest) (*models.QueryMetricsResponse, error)
 }
 
 // NewWorkspaceServiceClient constructs a client for the sdl.v1.WorkspaceService service. By
@@ -394,191 +394,311 @@ type workspaceServiceClient struct {
 }
 
 // CreateWorkspace calls sdl.v1.WorkspaceService.CreateWorkspace.
-func (c *workspaceServiceClient) CreateWorkspace(ctx context.Context, req *connect.Request[models.CreateWorkspaceRequest]) (*connect.Response[models.CreateWorkspaceResponse], error) {
-	return c.createWorkspace.CallUnary(ctx, req)
+func (c *workspaceServiceClient) CreateWorkspace(ctx context.Context, req *models.CreateWorkspaceRequest) (*models.CreateWorkspaceResponse, error) {
+	response, err := c.createWorkspace.CallUnary(ctx, connect.NewRequest(req))
+	if response != nil {
+		return response.Msg, err
+	}
+	return nil, err
 }
 
 // GetWorkspace calls sdl.v1.WorkspaceService.GetWorkspace.
-func (c *workspaceServiceClient) GetWorkspace(ctx context.Context, req *connect.Request[models.GetWorkspaceRequest]) (*connect.Response[models.GetWorkspaceResponse], error) {
-	return c.getWorkspace.CallUnary(ctx, req)
+func (c *workspaceServiceClient) GetWorkspace(ctx context.Context, req *models.GetWorkspaceRequest) (*models.GetWorkspaceResponse, error) {
+	response, err := c.getWorkspace.CallUnary(ctx, connect.NewRequest(req))
+	if response != nil {
+		return response.Msg, err
+	}
+	return nil, err
 }
 
 // ListWorkspaces calls sdl.v1.WorkspaceService.ListWorkspaces.
-func (c *workspaceServiceClient) ListWorkspaces(ctx context.Context, req *connect.Request[models.ListWorkspacesRequest]) (*connect.Response[models.ListWorkspacesResponse], error) {
-	return c.listWorkspaces.CallUnary(ctx, req)
+func (c *workspaceServiceClient) ListWorkspaces(ctx context.Context, req *models.ListWorkspacesRequest) (*models.ListWorkspacesResponse, error) {
+	response, err := c.listWorkspaces.CallUnary(ctx, connect.NewRequest(req))
+	if response != nil {
+		return response.Msg, err
+	}
+	return nil, err
 }
 
 // DeleteWorkspace calls sdl.v1.WorkspaceService.DeleteWorkspace.
-func (c *workspaceServiceClient) DeleteWorkspace(ctx context.Context, req *connect.Request[models.DeleteWorkspaceRequest]) (*connect.Response[models.DeleteWorkspaceResponse], error) {
-	return c.deleteWorkspace.CallUnary(ctx, req)
+func (c *workspaceServiceClient) DeleteWorkspace(ctx context.Context, req *models.DeleteWorkspaceRequest) (*models.DeleteWorkspaceResponse, error) {
+	response, err := c.deleteWorkspace.CallUnary(ctx, connect.NewRequest(req))
+	if response != nil {
+		return response.Msg, err
+	}
+	return nil, err
 }
 
 // UpdateWorkspace calls sdl.v1.WorkspaceService.UpdateWorkspace.
-func (c *workspaceServiceClient) UpdateWorkspace(ctx context.Context, req *connect.Request[models.UpdateWorkspaceRequest]) (*connect.Response[models.UpdateWorkspaceResponse], error) {
-	return c.updateWorkspace.CallUnary(ctx, req)
+func (c *workspaceServiceClient) UpdateWorkspace(ctx context.Context, req *models.UpdateWorkspaceRequest) (*models.UpdateWorkspaceResponse, error) {
+	response, err := c.updateWorkspace.CallUnary(ctx, connect.NewRequest(req))
+	if response != nil {
+		return response.Msg, err
+	}
+	return nil, err
 }
 
 // GetDesignContent calls sdl.v1.WorkspaceService.GetDesignContent.
-func (c *workspaceServiceClient) GetDesignContent(ctx context.Context, req *connect.Request[models.GetDesignContentRequest]) (*connect.Response[models.GetDesignContentResponse], error) {
-	return c.getDesignContent.CallUnary(ctx, req)
+func (c *workspaceServiceClient) GetDesignContent(ctx context.Context, req *models.GetDesignContentRequest) (*models.GetDesignContentResponse, error) {
+	response, err := c.getDesignContent.CallUnary(ctx, connect.NewRequest(req))
+	if response != nil {
+		return response.Msg, err
+	}
+	return nil, err
 }
 
 // GetAllDesignContents calls sdl.v1.WorkspaceService.GetAllDesignContents.
-func (c *workspaceServiceClient) GetAllDesignContents(ctx context.Context, req *connect.Request[models.GetAllDesignContentsRequest]) (*connect.Response[models.GetAllDesignContentsResponse], error) {
-	return c.getAllDesignContents.CallUnary(ctx, req)
+func (c *workspaceServiceClient) GetAllDesignContents(ctx context.Context, req *models.GetAllDesignContentsRequest) (*models.GetAllDesignContentsResponse, error) {
+	response, err := c.getAllDesignContents.CallUnary(ctx, connect.NewRequest(req))
+	if response != nil {
+		return response.Msg, err
+	}
+	return nil, err
 }
 
 // LoadFile calls sdl.v1.WorkspaceService.LoadFile.
-func (c *workspaceServiceClient) LoadFile(ctx context.Context, req *connect.Request[models.LoadFileRequest]) (*connect.Response[models.LoadFileResponse], error) {
-	return c.loadFile.CallUnary(ctx, req)
+func (c *workspaceServiceClient) LoadFile(ctx context.Context, req *models.LoadFileRequest) (*models.LoadFileResponse, error) {
+	response, err := c.loadFile.CallUnary(ctx, connect.NewRequest(req))
+	if response != nil {
+		return response.Msg, err
+	}
+	return nil, err
 }
 
 // UseSystem calls sdl.v1.WorkspaceService.UseSystem.
-func (c *workspaceServiceClient) UseSystem(ctx context.Context, req *connect.Request[models.UseSystemRequest]) (*connect.Response[models.UseSystemResponse], error) {
-	return c.useSystem.CallUnary(ctx, req)
+func (c *workspaceServiceClient) UseSystem(ctx context.Context, req *models.UseSystemRequest) (*models.UseSystemResponse, error) {
+	response, err := c.useSystem.CallUnary(ctx, connect.NewRequest(req))
+	if response != nil {
+		return response.Msg, err
+	}
+	return nil, err
 }
 
 // AddGenerator calls sdl.v1.WorkspaceService.AddGenerator.
-func (c *workspaceServiceClient) AddGenerator(ctx context.Context, req *connect.Request[models.AddGeneratorRequest]) (*connect.Response[models.AddGeneratorResponse], error) {
-	return c.addGenerator.CallUnary(ctx, req)
+func (c *workspaceServiceClient) AddGenerator(ctx context.Context, req *models.AddGeneratorRequest) (*models.AddGeneratorResponse, error) {
+	response, err := c.addGenerator.CallUnary(ctx, connect.NewRequest(req))
+	if response != nil {
+		return response.Msg, err
+	}
+	return nil, err
 }
 
 // UpdateGenerator calls sdl.v1.WorkspaceService.UpdateGenerator.
-func (c *workspaceServiceClient) UpdateGenerator(ctx context.Context, req *connect.Request[models.UpdateGeneratorRequest]) (*connect.Response[models.UpdateGeneratorResponse], error) {
-	return c.updateGenerator.CallUnary(ctx, req)
+func (c *workspaceServiceClient) UpdateGenerator(ctx context.Context, req *models.UpdateGeneratorRequest) (*models.UpdateGeneratorResponse, error) {
+	response, err := c.updateGenerator.CallUnary(ctx, connect.NewRequest(req))
+	if response != nil {
+		return response.Msg, err
+	}
+	return nil, err
 }
 
 // DeleteGenerator calls sdl.v1.WorkspaceService.DeleteGenerator.
-func (c *workspaceServiceClient) DeleteGenerator(ctx context.Context, req *connect.Request[models.DeleteGeneratorRequest]) (*connect.Response[models.DeleteGeneratorResponse], error) {
-	return c.deleteGenerator.CallUnary(ctx, req)
+func (c *workspaceServiceClient) DeleteGenerator(ctx context.Context, req *models.DeleteGeneratorRequest) (*models.DeleteGeneratorResponse, error) {
+	response, err := c.deleteGenerator.CallUnary(ctx, connect.NewRequest(req))
+	if response != nil {
+		return response.Msg, err
+	}
+	return nil, err
 }
 
 // ListGenerators calls sdl.v1.WorkspaceService.ListGenerators.
-func (c *workspaceServiceClient) ListGenerators(ctx context.Context, req *connect.Request[models.ListGeneratorsRequest]) (*connect.Response[models.ListGeneratorsResponse], error) {
-	return c.listGenerators.CallUnary(ctx, req)
+func (c *workspaceServiceClient) ListGenerators(ctx context.Context, req *models.ListGeneratorsRequest) (*models.ListGeneratorsResponse, error) {
+	response, err := c.listGenerators.CallUnary(ctx, connect.NewRequest(req))
+	if response != nil {
+		return response.Msg, err
+	}
+	return nil, err
 }
 
 // StartGenerator calls sdl.v1.WorkspaceService.StartGenerator.
-func (c *workspaceServiceClient) StartGenerator(ctx context.Context, req *connect.Request[models.StartGeneratorRequest]) (*connect.Response[models.StartGeneratorResponse], error) {
-	return c.startGenerator.CallUnary(ctx, req)
+func (c *workspaceServiceClient) StartGenerator(ctx context.Context, req *models.StartGeneratorRequest) (*models.StartGeneratorResponse, error) {
+	response, err := c.startGenerator.CallUnary(ctx, connect.NewRequest(req))
+	if response != nil {
+		return response.Msg, err
+	}
+	return nil, err
 }
 
 // StopGenerator calls sdl.v1.WorkspaceService.StopGenerator.
-func (c *workspaceServiceClient) StopGenerator(ctx context.Context, req *connect.Request[models.StopGeneratorRequest]) (*connect.Response[models.StopGeneratorResponse], error) {
-	return c.stopGenerator.CallUnary(ctx, req)
+func (c *workspaceServiceClient) StopGenerator(ctx context.Context, req *models.StopGeneratorRequest) (*models.StopGeneratorResponse, error) {
+	response, err := c.stopGenerator.CallUnary(ctx, connect.NewRequest(req))
+	if response != nil {
+		return response.Msg, err
+	}
+	return nil, err
 }
 
 // StartAllGenerators calls sdl.v1.WorkspaceService.StartAllGenerators.
-func (c *workspaceServiceClient) StartAllGenerators(ctx context.Context, req *connect.Request[models.StartAllGeneratorsRequest]) (*connect.Response[models.StartAllGeneratorsResponse], error) {
-	return c.startAllGenerators.CallUnary(ctx, req)
+func (c *workspaceServiceClient) StartAllGenerators(ctx context.Context, req *models.StartAllGeneratorsRequest) (*models.StartAllGeneratorsResponse, error) {
+	response, err := c.startAllGenerators.CallUnary(ctx, connect.NewRequest(req))
+	if response != nil {
+		return response.Msg, err
+	}
+	return nil, err
 }
 
 // StopAllGenerators calls sdl.v1.WorkspaceService.StopAllGenerators.
-func (c *workspaceServiceClient) StopAllGenerators(ctx context.Context, req *connect.Request[models.StopAllGeneratorsRequest]) (*connect.Response[models.StopAllGeneratorsResponse], error) {
-	return c.stopAllGenerators.CallUnary(ctx, req)
+func (c *workspaceServiceClient) StopAllGenerators(ctx context.Context, req *models.StopAllGeneratorsRequest) (*models.StopAllGeneratorsResponse, error) {
+	response, err := c.stopAllGenerators.CallUnary(ctx, connect.NewRequest(req))
+	if response != nil {
+		return response.Msg, err
+	}
+	return nil, err
 }
 
 // AddMetric calls sdl.v1.WorkspaceService.AddMetric.
-func (c *workspaceServiceClient) AddMetric(ctx context.Context, req *connect.Request[models.AddMetricRequest]) (*connect.Response[models.AddMetricResponse], error) {
-	return c.addMetric.CallUnary(ctx, req)
+func (c *workspaceServiceClient) AddMetric(ctx context.Context, req *models.AddMetricRequest) (*models.AddMetricResponse, error) {
+	response, err := c.addMetric.CallUnary(ctx, connect.NewRequest(req))
+	if response != nil {
+		return response.Msg, err
+	}
+	return nil, err
 }
 
 // DeleteMetric calls sdl.v1.WorkspaceService.DeleteMetric.
-func (c *workspaceServiceClient) DeleteMetric(ctx context.Context, req *connect.Request[models.DeleteMetricRequest]) (*connect.Response[models.DeleteMetricResponse], error) {
-	return c.deleteMetric.CallUnary(ctx, req)
+func (c *workspaceServiceClient) DeleteMetric(ctx context.Context, req *models.DeleteMetricRequest) (*models.DeleteMetricResponse, error) {
+	response, err := c.deleteMetric.CallUnary(ctx, connect.NewRequest(req))
+	if response != nil {
+		return response.Msg, err
+	}
+	return nil, err
 }
 
 // ListMetrics calls sdl.v1.WorkspaceService.ListMetrics.
-func (c *workspaceServiceClient) ListMetrics(ctx context.Context, req *connect.Request[models.ListMetricsRequest]) (*connect.Response[models.ListMetricsResponse], error) {
-	return c.listMetrics.CallUnary(ctx, req)
+func (c *workspaceServiceClient) ListMetrics(ctx context.Context, req *models.ListMetricsRequest) (*models.ListMetricsResponse, error) {
+	response, err := c.listMetrics.CallUnary(ctx, connect.NewRequest(req))
+	if response != nil {
+		return response.Msg, err
+	}
+	return nil, err
 }
 
 // SetParameter calls sdl.v1.WorkspaceService.SetParameter.
-func (c *workspaceServiceClient) SetParameter(ctx context.Context, req *connect.Request[models.SetParameterRequest]) (*connect.Response[models.SetParameterResponse], error) {
-	return c.setParameter.CallUnary(ctx, req)
+func (c *workspaceServiceClient) SetParameter(ctx context.Context, req *models.SetParameterRequest) (*models.SetParameterResponse, error) {
+	response, err := c.setParameter.CallUnary(ctx, connect.NewRequest(req))
+	if response != nil {
+		return response.Msg, err
+	}
+	return nil, err
 }
 
 // GetParameters calls sdl.v1.WorkspaceService.GetParameters.
-func (c *workspaceServiceClient) GetParameters(ctx context.Context, req *connect.Request[models.GetParametersRequest]) (*connect.Response[models.GetParametersResponse], error) {
-	return c.getParameters.CallUnary(ctx, req)
+func (c *workspaceServiceClient) GetParameters(ctx context.Context, req *models.GetParametersRequest) (*models.GetParametersResponse, error) {
+	response, err := c.getParameters.CallUnary(ctx, connect.NewRequest(req))
+	if response != nil {
+		return response.Msg, err
+	}
+	return nil, err
 }
 
 // EvaluateFlows calls sdl.v1.WorkspaceService.EvaluateFlows.
-func (c *workspaceServiceClient) EvaluateFlows(ctx context.Context, req *connect.Request[models.EvaluateFlowsRequest]) (*connect.Response[models.EvaluateFlowsResponse], error) {
-	return c.evaluateFlows.CallUnary(ctx, req)
+func (c *workspaceServiceClient) EvaluateFlows(ctx context.Context, req *models.EvaluateFlowsRequest) (*models.EvaluateFlowsResponse, error) {
+	response, err := c.evaluateFlows.CallUnary(ctx, connect.NewRequest(req))
+	if response != nil {
+		return response.Msg, err
+	}
+	return nil, err
 }
 
 // BatchSetParameters calls sdl.v1.WorkspaceService.BatchSetParameters.
-func (c *workspaceServiceClient) BatchSetParameters(ctx context.Context, req *connect.Request[models.BatchSetParametersRequest]) (*connect.Response[models.BatchSetParametersResponse], error) {
-	return c.batchSetParameters.CallUnary(ctx, req)
+func (c *workspaceServiceClient) BatchSetParameters(ctx context.Context, req *models.BatchSetParametersRequest) (*models.BatchSetParametersResponse, error) {
+	response, err := c.batchSetParameters.CallUnary(ctx, connect.NewRequest(req))
+	if response != nil {
+		return response.Msg, err
+	}
+	return nil, err
 }
 
 // GetFlowState calls sdl.v1.WorkspaceService.GetFlowState.
-func (c *workspaceServiceClient) GetFlowState(ctx context.Context, req *connect.Request[models.GetFlowStateRequest]) (*connect.Response[models.GetFlowStateResponse], error) {
-	return c.getFlowState.CallUnary(ctx, req)
+func (c *workspaceServiceClient) GetFlowState(ctx context.Context, req *models.GetFlowStateRequest) (*models.GetFlowStateResponse, error) {
+	response, err := c.getFlowState.CallUnary(ctx, connect.NewRequest(req))
+	if response != nil {
+		return response.Msg, err
+	}
+	return nil, err
 }
 
 // ExecuteTrace calls sdl.v1.WorkspaceService.ExecuteTrace.
-func (c *workspaceServiceClient) ExecuteTrace(ctx context.Context, req *connect.Request[models.ExecuteTraceRequest]) (*connect.Response[models.ExecuteTraceResponse], error) {
-	return c.executeTrace.CallUnary(ctx, req)
+func (c *workspaceServiceClient) ExecuteTrace(ctx context.Context, req *models.ExecuteTraceRequest) (*models.ExecuteTraceResponse, error) {
+	response, err := c.executeTrace.CallUnary(ctx, connect.NewRequest(req))
+	if response != nil {
+		return response.Msg, err
+	}
+	return nil, err
 }
 
 // TraceAllPaths calls sdl.v1.WorkspaceService.TraceAllPaths.
-func (c *workspaceServiceClient) TraceAllPaths(ctx context.Context, req *connect.Request[models.TraceAllPathsRequest]) (*connect.Response[models.TraceAllPathsResponse], error) {
-	return c.traceAllPaths.CallUnary(ctx, req)
+func (c *workspaceServiceClient) TraceAllPaths(ctx context.Context, req *models.TraceAllPathsRequest) (*models.TraceAllPathsResponse, error) {
+	response, err := c.traceAllPaths.CallUnary(ctx, connect.NewRequest(req))
+	if response != nil {
+		return response.Msg, err
+	}
+	return nil, err
 }
 
 // GetSystemDiagram calls sdl.v1.WorkspaceService.GetSystemDiagram.
-func (c *workspaceServiceClient) GetSystemDiagram(ctx context.Context, req *connect.Request[models.GetSystemDiagramRequest]) (*connect.Response[models.GetSystemDiagramResponse], error) {
-	return c.getSystemDiagram.CallUnary(ctx, req)
+func (c *workspaceServiceClient) GetSystemDiagram(ctx context.Context, req *models.GetSystemDiagramRequest) (*models.GetSystemDiagramResponse, error) {
+	response, err := c.getSystemDiagram.CallUnary(ctx, connect.NewRequest(req))
+	if response != nil {
+		return response.Msg, err
+	}
+	return nil, err
 }
 
 // GetUtilization calls sdl.v1.WorkspaceService.GetUtilization.
-func (c *workspaceServiceClient) GetUtilization(ctx context.Context, req *connect.Request[models.GetUtilizationRequest]) (*connect.Response[models.GetUtilizationResponse], error) {
-	return c.getUtilization.CallUnary(ctx, req)
+func (c *workspaceServiceClient) GetUtilization(ctx context.Context, req *models.GetUtilizationRequest) (*models.GetUtilizationResponse, error) {
+	response, err := c.getUtilization.CallUnary(ctx, connect.NewRequest(req))
+	if response != nil {
+		return response.Msg, err
+	}
+	return nil, err
 }
 
 // QueryMetrics calls sdl.v1.WorkspaceService.QueryMetrics.
-func (c *workspaceServiceClient) QueryMetrics(ctx context.Context, req *connect.Request[models.QueryMetricsRequest]) (*connect.Response[models.QueryMetricsResponse], error) {
-	return c.queryMetrics.CallUnary(ctx, req)
+func (c *workspaceServiceClient) QueryMetrics(ctx context.Context, req *models.QueryMetricsRequest) (*models.QueryMetricsResponse, error) {
+	response, err := c.queryMetrics.CallUnary(ctx, connect.NewRequest(req))
+	if response != nil {
+		return response.Msg, err
+	}
+	return nil, err
 }
 
 // WorkspaceServiceHandler is an implementation of the sdl.v1.WorkspaceService service.
 type WorkspaceServiceHandler interface {
-	CreateWorkspace(context.Context, *connect.Request[models.CreateWorkspaceRequest]) (*connect.Response[models.CreateWorkspaceResponse], error)
-	GetWorkspace(context.Context, *connect.Request[models.GetWorkspaceRequest]) (*connect.Response[models.GetWorkspaceResponse], error)
-	ListWorkspaces(context.Context, *connect.Request[models.ListWorkspacesRequest]) (*connect.Response[models.ListWorkspacesResponse], error)
-	DeleteWorkspace(context.Context, *connect.Request[models.DeleteWorkspaceRequest]) (*connect.Response[models.DeleteWorkspaceResponse], error)
-	UpdateWorkspace(context.Context, *connect.Request[models.UpdateWorkspaceRequest]) (*connect.Response[models.UpdateWorkspaceResponse], error)
+	CreateWorkspace(context.Context, *models.CreateWorkspaceRequest) (*models.CreateWorkspaceResponse, error)
+	GetWorkspace(context.Context, *models.GetWorkspaceRequest) (*models.GetWorkspaceResponse, error)
+	ListWorkspaces(context.Context, *models.ListWorkspacesRequest) (*models.ListWorkspacesResponse, error)
+	DeleteWorkspace(context.Context, *models.DeleteWorkspaceRequest) (*models.DeleteWorkspaceResponse, error)
+	UpdateWorkspace(context.Context, *models.UpdateWorkspaceRequest) (*models.UpdateWorkspaceResponse, error)
 	// Get SDL content for a single design
-	GetDesignContent(context.Context, *connect.Request[models.GetDesignContentRequest]) (*connect.Response[models.GetDesignContentResponse], error)
+	GetDesignContent(context.Context, *models.GetDesignContentRequest) (*models.GetDesignContentResponse, error)
 	// Get all design contents for a workspace
-	GetAllDesignContents(context.Context, *connect.Request[models.GetAllDesignContentsRequest]) (*connect.Response[models.GetAllDesignContentsResponse], error)
+	GetAllDesignContents(context.Context, *models.GetAllDesignContentsRequest) (*models.GetAllDesignContentsResponse, error)
 	// Load an SDL file into the workspace
-	LoadFile(context.Context, *connect.Request[models.LoadFileRequest]) (*connect.Response[models.LoadFileResponse], error)
+	LoadFile(context.Context, *models.LoadFileRequest) (*models.LoadFileResponse, error)
 	// Select the active system for simulation
-	UseSystem(context.Context, *connect.Request[models.UseSystemRequest]) (*connect.Response[models.UseSystemResponse], error)
-	AddGenerator(context.Context, *connect.Request[models.AddGeneratorRequest]) (*connect.Response[models.AddGeneratorResponse], error)
-	UpdateGenerator(context.Context, *connect.Request[models.UpdateGeneratorRequest]) (*connect.Response[models.UpdateGeneratorResponse], error)
-	DeleteGenerator(context.Context, *connect.Request[models.DeleteGeneratorRequest]) (*connect.Response[models.DeleteGeneratorResponse], error)
-	ListGenerators(context.Context, *connect.Request[models.ListGeneratorsRequest]) (*connect.Response[models.ListGeneratorsResponse], error)
-	StartGenerator(context.Context, *connect.Request[models.StartGeneratorRequest]) (*connect.Response[models.StartGeneratorResponse], error)
-	StopGenerator(context.Context, *connect.Request[models.StopGeneratorRequest]) (*connect.Response[models.StopGeneratorResponse], error)
-	StartAllGenerators(context.Context, *connect.Request[models.StartAllGeneratorsRequest]) (*connect.Response[models.StartAllGeneratorsResponse], error)
-	StopAllGenerators(context.Context, *connect.Request[models.StopAllGeneratorsRequest]) (*connect.Response[models.StopAllGeneratorsResponse], error)
-	AddMetric(context.Context, *connect.Request[models.AddMetricRequest]) (*connect.Response[models.AddMetricResponse], error)
-	DeleteMetric(context.Context, *connect.Request[models.DeleteMetricRequest]) (*connect.Response[models.DeleteMetricResponse], error)
-	ListMetrics(context.Context, *connect.Request[models.ListMetricsRequest]) (*connect.Response[models.ListMetricsResponse], error)
-	SetParameter(context.Context, *connect.Request[models.SetParameterRequest]) (*connect.Response[models.SetParameterResponse], error)
-	GetParameters(context.Context, *connect.Request[models.GetParametersRequest]) (*connect.Response[models.GetParametersResponse], error)
-	EvaluateFlows(context.Context, *connect.Request[models.EvaluateFlowsRequest]) (*connect.Response[models.EvaluateFlowsResponse], error)
-	BatchSetParameters(context.Context, *connect.Request[models.BatchSetParametersRequest]) (*connect.Response[models.BatchSetParametersResponse], error)
-	GetFlowState(context.Context, *connect.Request[models.GetFlowStateRequest]) (*connect.Response[models.GetFlowStateResponse], error)
-	ExecuteTrace(context.Context, *connect.Request[models.ExecuteTraceRequest]) (*connect.Response[models.ExecuteTraceResponse], error)
-	TraceAllPaths(context.Context, *connect.Request[models.TraceAllPathsRequest]) (*connect.Response[models.TraceAllPathsResponse], error)
-	GetSystemDiagram(context.Context, *connect.Request[models.GetSystemDiagramRequest]) (*connect.Response[models.GetSystemDiagramResponse], error)
-	GetUtilization(context.Context, *connect.Request[models.GetUtilizationRequest]) (*connect.Response[models.GetUtilizationResponse], error)
-	QueryMetrics(context.Context, *connect.Request[models.QueryMetricsRequest]) (*connect.Response[models.QueryMetricsResponse], error)
+	UseSystem(context.Context, *models.UseSystemRequest) (*models.UseSystemResponse, error)
+	AddGenerator(context.Context, *models.AddGeneratorRequest) (*models.AddGeneratorResponse, error)
+	UpdateGenerator(context.Context, *models.UpdateGeneratorRequest) (*models.UpdateGeneratorResponse, error)
+	DeleteGenerator(context.Context, *models.DeleteGeneratorRequest) (*models.DeleteGeneratorResponse, error)
+	ListGenerators(context.Context, *models.ListGeneratorsRequest) (*models.ListGeneratorsResponse, error)
+	StartGenerator(context.Context, *models.StartGeneratorRequest) (*models.StartGeneratorResponse, error)
+	StopGenerator(context.Context, *models.StopGeneratorRequest) (*models.StopGeneratorResponse, error)
+	StartAllGenerators(context.Context, *models.StartAllGeneratorsRequest) (*models.StartAllGeneratorsResponse, error)
+	StopAllGenerators(context.Context, *models.StopAllGeneratorsRequest) (*models.StopAllGeneratorsResponse, error)
+	AddMetric(context.Context, *models.AddMetricRequest) (*models.AddMetricResponse, error)
+	DeleteMetric(context.Context, *models.DeleteMetricRequest) (*models.DeleteMetricResponse, error)
+	ListMetrics(context.Context, *models.ListMetricsRequest) (*models.ListMetricsResponse, error)
+	SetParameter(context.Context, *models.SetParameterRequest) (*models.SetParameterResponse, error)
+	GetParameters(context.Context, *models.GetParametersRequest) (*models.GetParametersResponse, error)
+	EvaluateFlows(context.Context, *models.EvaluateFlowsRequest) (*models.EvaluateFlowsResponse, error)
+	BatchSetParameters(context.Context, *models.BatchSetParametersRequest) (*models.BatchSetParametersResponse, error)
+	GetFlowState(context.Context, *models.GetFlowStateRequest) (*models.GetFlowStateResponse, error)
+	ExecuteTrace(context.Context, *models.ExecuteTraceRequest) (*models.ExecuteTraceResponse, error)
+	TraceAllPaths(context.Context, *models.TraceAllPathsRequest) (*models.TraceAllPathsResponse, error)
+	GetSystemDiagram(context.Context, *models.GetSystemDiagramRequest) (*models.GetSystemDiagramResponse, error)
+	GetUtilization(context.Context, *models.GetUtilizationRequest) (*models.GetUtilizationResponse, error)
+	QueryMetrics(context.Context, *models.QueryMetricsRequest) (*models.QueryMetricsResponse, error)
 }
 
 // NewWorkspaceServiceHandler builds an HTTP handler from the service implementation. It returns the
@@ -588,181 +708,181 @@ type WorkspaceServiceHandler interface {
 // and JSON codecs. They also support gzip compression.
 func NewWorkspaceServiceHandler(svc WorkspaceServiceHandler, opts ...connect.HandlerOption) (string, http.Handler) {
 	workspaceServiceMethods := services.File_sdl_v1_services_workspace_proto.Services().ByName("WorkspaceService").Methods()
-	workspaceServiceCreateWorkspaceHandler := connect.NewUnaryHandler(
+	workspaceServiceCreateWorkspaceHandler := connect.NewUnaryHandlerSimple(
 		WorkspaceServiceCreateWorkspaceProcedure,
 		svc.CreateWorkspace,
 		connect.WithSchema(workspaceServiceMethods.ByName("CreateWorkspace")),
 		connect.WithHandlerOptions(opts...),
 	)
-	workspaceServiceGetWorkspaceHandler := connect.NewUnaryHandler(
+	workspaceServiceGetWorkspaceHandler := connect.NewUnaryHandlerSimple(
 		WorkspaceServiceGetWorkspaceProcedure,
 		svc.GetWorkspace,
 		connect.WithSchema(workspaceServiceMethods.ByName("GetWorkspace")),
 		connect.WithHandlerOptions(opts...),
 	)
-	workspaceServiceListWorkspacesHandler := connect.NewUnaryHandler(
+	workspaceServiceListWorkspacesHandler := connect.NewUnaryHandlerSimple(
 		WorkspaceServiceListWorkspacesProcedure,
 		svc.ListWorkspaces,
 		connect.WithSchema(workspaceServiceMethods.ByName("ListWorkspaces")),
 		connect.WithHandlerOptions(opts...),
 	)
-	workspaceServiceDeleteWorkspaceHandler := connect.NewUnaryHandler(
+	workspaceServiceDeleteWorkspaceHandler := connect.NewUnaryHandlerSimple(
 		WorkspaceServiceDeleteWorkspaceProcedure,
 		svc.DeleteWorkspace,
 		connect.WithSchema(workspaceServiceMethods.ByName("DeleteWorkspace")),
 		connect.WithHandlerOptions(opts...),
 	)
-	workspaceServiceUpdateWorkspaceHandler := connect.NewUnaryHandler(
+	workspaceServiceUpdateWorkspaceHandler := connect.NewUnaryHandlerSimple(
 		WorkspaceServiceUpdateWorkspaceProcedure,
 		svc.UpdateWorkspace,
 		connect.WithSchema(workspaceServiceMethods.ByName("UpdateWorkspace")),
 		connect.WithHandlerOptions(opts...),
 	)
-	workspaceServiceGetDesignContentHandler := connect.NewUnaryHandler(
+	workspaceServiceGetDesignContentHandler := connect.NewUnaryHandlerSimple(
 		WorkspaceServiceGetDesignContentProcedure,
 		svc.GetDesignContent,
 		connect.WithSchema(workspaceServiceMethods.ByName("GetDesignContent")),
 		connect.WithHandlerOptions(opts...),
 	)
-	workspaceServiceGetAllDesignContentsHandler := connect.NewUnaryHandler(
+	workspaceServiceGetAllDesignContentsHandler := connect.NewUnaryHandlerSimple(
 		WorkspaceServiceGetAllDesignContentsProcedure,
 		svc.GetAllDesignContents,
 		connect.WithSchema(workspaceServiceMethods.ByName("GetAllDesignContents")),
 		connect.WithHandlerOptions(opts...),
 	)
-	workspaceServiceLoadFileHandler := connect.NewUnaryHandler(
+	workspaceServiceLoadFileHandler := connect.NewUnaryHandlerSimple(
 		WorkspaceServiceLoadFileProcedure,
 		svc.LoadFile,
 		connect.WithSchema(workspaceServiceMethods.ByName("LoadFile")),
 		connect.WithHandlerOptions(opts...),
 	)
-	workspaceServiceUseSystemHandler := connect.NewUnaryHandler(
+	workspaceServiceUseSystemHandler := connect.NewUnaryHandlerSimple(
 		WorkspaceServiceUseSystemProcedure,
 		svc.UseSystem,
 		connect.WithSchema(workspaceServiceMethods.ByName("UseSystem")),
 		connect.WithHandlerOptions(opts...),
 	)
-	workspaceServiceAddGeneratorHandler := connect.NewUnaryHandler(
+	workspaceServiceAddGeneratorHandler := connect.NewUnaryHandlerSimple(
 		WorkspaceServiceAddGeneratorProcedure,
 		svc.AddGenerator,
 		connect.WithSchema(workspaceServiceMethods.ByName("AddGenerator")),
 		connect.WithHandlerOptions(opts...),
 	)
-	workspaceServiceUpdateGeneratorHandler := connect.NewUnaryHandler(
+	workspaceServiceUpdateGeneratorHandler := connect.NewUnaryHandlerSimple(
 		WorkspaceServiceUpdateGeneratorProcedure,
 		svc.UpdateGenerator,
 		connect.WithSchema(workspaceServiceMethods.ByName("UpdateGenerator")),
 		connect.WithHandlerOptions(opts...),
 	)
-	workspaceServiceDeleteGeneratorHandler := connect.NewUnaryHandler(
+	workspaceServiceDeleteGeneratorHandler := connect.NewUnaryHandlerSimple(
 		WorkspaceServiceDeleteGeneratorProcedure,
 		svc.DeleteGenerator,
 		connect.WithSchema(workspaceServiceMethods.ByName("DeleteGenerator")),
 		connect.WithHandlerOptions(opts...),
 	)
-	workspaceServiceListGeneratorsHandler := connect.NewUnaryHandler(
+	workspaceServiceListGeneratorsHandler := connect.NewUnaryHandlerSimple(
 		WorkspaceServiceListGeneratorsProcedure,
 		svc.ListGenerators,
 		connect.WithSchema(workspaceServiceMethods.ByName("ListGenerators")),
 		connect.WithHandlerOptions(opts...),
 	)
-	workspaceServiceStartGeneratorHandler := connect.NewUnaryHandler(
+	workspaceServiceStartGeneratorHandler := connect.NewUnaryHandlerSimple(
 		WorkspaceServiceStartGeneratorProcedure,
 		svc.StartGenerator,
 		connect.WithSchema(workspaceServiceMethods.ByName("StartGenerator")),
 		connect.WithHandlerOptions(opts...),
 	)
-	workspaceServiceStopGeneratorHandler := connect.NewUnaryHandler(
+	workspaceServiceStopGeneratorHandler := connect.NewUnaryHandlerSimple(
 		WorkspaceServiceStopGeneratorProcedure,
 		svc.StopGenerator,
 		connect.WithSchema(workspaceServiceMethods.ByName("StopGenerator")),
 		connect.WithHandlerOptions(opts...),
 	)
-	workspaceServiceStartAllGeneratorsHandler := connect.NewUnaryHandler(
+	workspaceServiceStartAllGeneratorsHandler := connect.NewUnaryHandlerSimple(
 		WorkspaceServiceStartAllGeneratorsProcedure,
 		svc.StartAllGenerators,
 		connect.WithSchema(workspaceServiceMethods.ByName("StartAllGenerators")),
 		connect.WithHandlerOptions(opts...),
 	)
-	workspaceServiceStopAllGeneratorsHandler := connect.NewUnaryHandler(
+	workspaceServiceStopAllGeneratorsHandler := connect.NewUnaryHandlerSimple(
 		WorkspaceServiceStopAllGeneratorsProcedure,
 		svc.StopAllGenerators,
 		connect.WithSchema(workspaceServiceMethods.ByName("StopAllGenerators")),
 		connect.WithHandlerOptions(opts...),
 	)
-	workspaceServiceAddMetricHandler := connect.NewUnaryHandler(
+	workspaceServiceAddMetricHandler := connect.NewUnaryHandlerSimple(
 		WorkspaceServiceAddMetricProcedure,
 		svc.AddMetric,
 		connect.WithSchema(workspaceServiceMethods.ByName("AddMetric")),
 		connect.WithHandlerOptions(opts...),
 	)
-	workspaceServiceDeleteMetricHandler := connect.NewUnaryHandler(
+	workspaceServiceDeleteMetricHandler := connect.NewUnaryHandlerSimple(
 		WorkspaceServiceDeleteMetricProcedure,
 		svc.DeleteMetric,
 		connect.WithSchema(workspaceServiceMethods.ByName("DeleteMetric")),
 		connect.WithHandlerOptions(opts...),
 	)
-	workspaceServiceListMetricsHandler := connect.NewUnaryHandler(
+	workspaceServiceListMetricsHandler := connect.NewUnaryHandlerSimple(
 		WorkspaceServiceListMetricsProcedure,
 		svc.ListMetrics,
 		connect.WithSchema(workspaceServiceMethods.ByName("ListMetrics")),
 		connect.WithHandlerOptions(opts...),
 	)
-	workspaceServiceSetParameterHandler := connect.NewUnaryHandler(
+	workspaceServiceSetParameterHandler := connect.NewUnaryHandlerSimple(
 		WorkspaceServiceSetParameterProcedure,
 		svc.SetParameter,
 		connect.WithSchema(workspaceServiceMethods.ByName("SetParameter")),
 		connect.WithHandlerOptions(opts...),
 	)
-	workspaceServiceGetParametersHandler := connect.NewUnaryHandler(
+	workspaceServiceGetParametersHandler := connect.NewUnaryHandlerSimple(
 		WorkspaceServiceGetParametersProcedure,
 		svc.GetParameters,
 		connect.WithSchema(workspaceServiceMethods.ByName("GetParameters")),
 		connect.WithHandlerOptions(opts...),
 	)
-	workspaceServiceEvaluateFlowsHandler := connect.NewUnaryHandler(
+	workspaceServiceEvaluateFlowsHandler := connect.NewUnaryHandlerSimple(
 		WorkspaceServiceEvaluateFlowsProcedure,
 		svc.EvaluateFlows,
 		connect.WithSchema(workspaceServiceMethods.ByName("EvaluateFlows")),
 		connect.WithHandlerOptions(opts...),
 	)
-	workspaceServiceBatchSetParametersHandler := connect.NewUnaryHandler(
+	workspaceServiceBatchSetParametersHandler := connect.NewUnaryHandlerSimple(
 		WorkspaceServiceBatchSetParametersProcedure,
 		svc.BatchSetParameters,
 		connect.WithSchema(workspaceServiceMethods.ByName("BatchSetParameters")),
 		connect.WithHandlerOptions(opts...),
 	)
-	workspaceServiceGetFlowStateHandler := connect.NewUnaryHandler(
+	workspaceServiceGetFlowStateHandler := connect.NewUnaryHandlerSimple(
 		WorkspaceServiceGetFlowStateProcedure,
 		svc.GetFlowState,
 		connect.WithSchema(workspaceServiceMethods.ByName("GetFlowState")),
 		connect.WithHandlerOptions(opts...),
 	)
-	workspaceServiceExecuteTraceHandler := connect.NewUnaryHandler(
+	workspaceServiceExecuteTraceHandler := connect.NewUnaryHandlerSimple(
 		WorkspaceServiceExecuteTraceProcedure,
 		svc.ExecuteTrace,
 		connect.WithSchema(workspaceServiceMethods.ByName("ExecuteTrace")),
 		connect.WithHandlerOptions(opts...),
 	)
-	workspaceServiceTraceAllPathsHandler := connect.NewUnaryHandler(
+	workspaceServiceTraceAllPathsHandler := connect.NewUnaryHandlerSimple(
 		WorkspaceServiceTraceAllPathsProcedure,
 		svc.TraceAllPaths,
 		connect.WithSchema(workspaceServiceMethods.ByName("TraceAllPaths")),
 		connect.WithHandlerOptions(opts...),
 	)
-	workspaceServiceGetSystemDiagramHandler := connect.NewUnaryHandler(
+	workspaceServiceGetSystemDiagramHandler := connect.NewUnaryHandlerSimple(
 		WorkspaceServiceGetSystemDiagramProcedure,
 		svc.GetSystemDiagram,
 		connect.WithSchema(workspaceServiceMethods.ByName("GetSystemDiagram")),
 		connect.WithHandlerOptions(opts...),
 	)
-	workspaceServiceGetUtilizationHandler := connect.NewUnaryHandler(
+	workspaceServiceGetUtilizationHandler := connect.NewUnaryHandlerSimple(
 		WorkspaceServiceGetUtilizationProcedure,
 		svc.GetUtilization,
 		connect.WithSchema(workspaceServiceMethods.ByName("GetUtilization")),
 		connect.WithHandlerOptions(opts...),
 	)
-	workspaceServiceQueryMetricsHandler := connect.NewUnaryHandler(
+	workspaceServiceQueryMetricsHandler := connect.NewUnaryHandlerSimple(
 		WorkspaceServiceQueryMetricsProcedure,
 		svc.QueryMetrics,
 		connect.WithSchema(workspaceServiceMethods.ByName("QueryMetrics")),
@@ -839,122 +959,122 @@ func NewWorkspaceServiceHandler(svc WorkspaceServiceHandler, opts ...connect.Han
 // UnimplementedWorkspaceServiceHandler returns CodeUnimplemented from all methods.
 type UnimplementedWorkspaceServiceHandler struct{}
 
-func (UnimplementedWorkspaceServiceHandler) CreateWorkspace(context.Context, *connect.Request[models.CreateWorkspaceRequest]) (*connect.Response[models.CreateWorkspaceResponse], error) {
+func (UnimplementedWorkspaceServiceHandler) CreateWorkspace(context.Context, *models.CreateWorkspaceRequest) (*models.CreateWorkspaceResponse, error) {
 	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("sdl.v1.WorkspaceService.CreateWorkspace is not implemented"))
 }
 
-func (UnimplementedWorkspaceServiceHandler) GetWorkspace(context.Context, *connect.Request[models.GetWorkspaceRequest]) (*connect.Response[models.GetWorkspaceResponse], error) {
+func (UnimplementedWorkspaceServiceHandler) GetWorkspace(context.Context, *models.GetWorkspaceRequest) (*models.GetWorkspaceResponse, error) {
 	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("sdl.v1.WorkspaceService.GetWorkspace is not implemented"))
 }
 
-func (UnimplementedWorkspaceServiceHandler) ListWorkspaces(context.Context, *connect.Request[models.ListWorkspacesRequest]) (*connect.Response[models.ListWorkspacesResponse], error) {
+func (UnimplementedWorkspaceServiceHandler) ListWorkspaces(context.Context, *models.ListWorkspacesRequest) (*models.ListWorkspacesResponse, error) {
 	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("sdl.v1.WorkspaceService.ListWorkspaces is not implemented"))
 }
 
-func (UnimplementedWorkspaceServiceHandler) DeleteWorkspace(context.Context, *connect.Request[models.DeleteWorkspaceRequest]) (*connect.Response[models.DeleteWorkspaceResponse], error) {
+func (UnimplementedWorkspaceServiceHandler) DeleteWorkspace(context.Context, *models.DeleteWorkspaceRequest) (*models.DeleteWorkspaceResponse, error) {
 	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("sdl.v1.WorkspaceService.DeleteWorkspace is not implemented"))
 }
 
-func (UnimplementedWorkspaceServiceHandler) UpdateWorkspace(context.Context, *connect.Request[models.UpdateWorkspaceRequest]) (*connect.Response[models.UpdateWorkspaceResponse], error) {
+func (UnimplementedWorkspaceServiceHandler) UpdateWorkspace(context.Context, *models.UpdateWorkspaceRequest) (*models.UpdateWorkspaceResponse, error) {
 	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("sdl.v1.WorkspaceService.UpdateWorkspace is not implemented"))
 }
 
-func (UnimplementedWorkspaceServiceHandler) GetDesignContent(context.Context, *connect.Request[models.GetDesignContentRequest]) (*connect.Response[models.GetDesignContentResponse], error) {
+func (UnimplementedWorkspaceServiceHandler) GetDesignContent(context.Context, *models.GetDesignContentRequest) (*models.GetDesignContentResponse, error) {
 	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("sdl.v1.WorkspaceService.GetDesignContent is not implemented"))
 }
 
-func (UnimplementedWorkspaceServiceHandler) GetAllDesignContents(context.Context, *connect.Request[models.GetAllDesignContentsRequest]) (*connect.Response[models.GetAllDesignContentsResponse], error) {
+func (UnimplementedWorkspaceServiceHandler) GetAllDesignContents(context.Context, *models.GetAllDesignContentsRequest) (*models.GetAllDesignContentsResponse, error) {
 	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("sdl.v1.WorkspaceService.GetAllDesignContents is not implemented"))
 }
 
-func (UnimplementedWorkspaceServiceHandler) LoadFile(context.Context, *connect.Request[models.LoadFileRequest]) (*connect.Response[models.LoadFileResponse], error) {
+func (UnimplementedWorkspaceServiceHandler) LoadFile(context.Context, *models.LoadFileRequest) (*models.LoadFileResponse, error) {
 	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("sdl.v1.WorkspaceService.LoadFile is not implemented"))
 }
 
-func (UnimplementedWorkspaceServiceHandler) UseSystem(context.Context, *connect.Request[models.UseSystemRequest]) (*connect.Response[models.UseSystemResponse], error) {
+func (UnimplementedWorkspaceServiceHandler) UseSystem(context.Context, *models.UseSystemRequest) (*models.UseSystemResponse, error) {
 	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("sdl.v1.WorkspaceService.UseSystem is not implemented"))
 }
 
-func (UnimplementedWorkspaceServiceHandler) AddGenerator(context.Context, *connect.Request[models.AddGeneratorRequest]) (*connect.Response[models.AddGeneratorResponse], error) {
+func (UnimplementedWorkspaceServiceHandler) AddGenerator(context.Context, *models.AddGeneratorRequest) (*models.AddGeneratorResponse, error) {
 	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("sdl.v1.WorkspaceService.AddGenerator is not implemented"))
 }
 
-func (UnimplementedWorkspaceServiceHandler) UpdateGenerator(context.Context, *connect.Request[models.UpdateGeneratorRequest]) (*connect.Response[models.UpdateGeneratorResponse], error) {
+func (UnimplementedWorkspaceServiceHandler) UpdateGenerator(context.Context, *models.UpdateGeneratorRequest) (*models.UpdateGeneratorResponse, error) {
 	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("sdl.v1.WorkspaceService.UpdateGenerator is not implemented"))
 }
 
-func (UnimplementedWorkspaceServiceHandler) DeleteGenerator(context.Context, *connect.Request[models.DeleteGeneratorRequest]) (*connect.Response[models.DeleteGeneratorResponse], error) {
+func (UnimplementedWorkspaceServiceHandler) DeleteGenerator(context.Context, *models.DeleteGeneratorRequest) (*models.DeleteGeneratorResponse, error) {
 	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("sdl.v1.WorkspaceService.DeleteGenerator is not implemented"))
 }
 
-func (UnimplementedWorkspaceServiceHandler) ListGenerators(context.Context, *connect.Request[models.ListGeneratorsRequest]) (*connect.Response[models.ListGeneratorsResponse], error) {
+func (UnimplementedWorkspaceServiceHandler) ListGenerators(context.Context, *models.ListGeneratorsRequest) (*models.ListGeneratorsResponse, error) {
 	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("sdl.v1.WorkspaceService.ListGenerators is not implemented"))
 }
 
-func (UnimplementedWorkspaceServiceHandler) StartGenerator(context.Context, *connect.Request[models.StartGeneratorRequest]) (*connect.Response[models.StartGeneratorResponse], error) {
+func (UnimplementedWorkspaceServiceHandler) StartGenerator(context.Context, *models.StartGeneratorRequest) (*models.StartGeneratorResponse, error) {
 	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("sdl.v1.WorkspaceService.StartGenerator is not implemented"))
 }
 
-func (UnimplementedWorkspaceServiceHandler) StopGenerator(context.Context, *connect.Request[models.StopGeneratorRequest]) (*connect.Response[models.StopGeneratorResponse], error) {
+func (UnimplementedWorkspaceServiceHandler) StopGenerator(context.Context, *models.StopGeneratorRequest) (*models.StopGeneratorResponse, error) {
 	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("sdl.v1.WorkspaceService.StopGenerator is not implemented"))
 }
 
-func (UnimplementedWorkspaceServiceHandler) StartAllGenerators(context.Context, *connect.Request[models.StartAllGeneratorsRequest]) (*connect.Response[models.StartAllGeneratorsResponse], error) {
+func (UnimplementedWorkspaceServiceHandler) StartAllGenerators(context.Context, *models.StartAllGeneratorsRequest) (*models.StartAllGeneratorsResponse, error) {
 	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("sdl.v1.WorkspaceService.StartAllGenerators is not implemented"))
 }
 
-func (UnimplementedWorkspaceServiceHandler) StopAllGenerators(context.Context, *connect.Request[models.StopAllGeneratorsRequest]) (*connect.Response[models.StopAllGeneratorsResponse], error) {
+func (UnimplementedWorkspaceServiceHandler) StopAllGenerators(context.Context, *models.StopAllGeneratorsRequest) (*models.StopAllGeneratorsResponse, error) {
 	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("sdl.v1.WorkspaceService.StopAllGenerators is not implemented"))
 }
 
-func (UnimplementedWorkspaceServiceHandler) AddMetric(context.Context, *connect.Request[models.AddMetricRequest]) (*connect.Response[models.AddMetricResponse], error) {
+func (UnimplementedWorkspaceServiceHandler) AddMetric(context.Context, *models.AddMetricRequest) (*models.AddMetricResponse, error) {
 	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("sdl.v1.WorkspaceService.AddMetric is not implemented"))
 }
 
-func (UnimplementedWorkspaceServiceHandler) DeleteMetric(context.Context, *connect.Request[models.DeleteMetricRequest]) (*connect.Response[models.DeleteMetricResponse], error) {
+func (UnimplementedWorkspaceServiceHandler) DeleteMetric(context.Context, *models.DeleteMetricRequest) (*models.DeleteMetricResponse, error) {
 	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("sdl.v1.WorkspaceService.DeleteMetric is not implemented"))
 }
 
-func (UnimplementedWorkspaceServiceHandler) ListMetrics(context.Context, *connect.Request[models.ListMetricsRequest]) (*connect.Response[models.ListMetricsResponse], error) {
+func (UnimplementedWorkspaceServiceHandler) ListMetrics(context.Context, *models.ListMetricsRequest) (*models.ListMetricsResponse, error) {
 	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("sdl.v1.WorkspaceService.ListMetrics is not implemented"))
 }
 
-func (UnimplementedWorkspaceServiceHandler) SetParameter(context.Context, *connect.Request[models.SetParameterRequest]) (*connect.Response[models.SetParameterResponse], error) {
+func (UnimplementedWorkspaceServiceHandler) SetParameter(context.Context, *models.SetParameterRequest) (*models.SetParameterResponse, error) {
 	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("sdl.v1.WorkspaceService.SetParameter is not implemented"))
 }
 
-func (UnimplementedWorkspaceServiceHandler) GetParameters(context.Context, *connect.Request[models.GetParametersRequest]) (*connect.Response[models.GetParametersResponse], error) {
+func (UnimplementedWorkspaceServiceHandler) GetParameters(context.Context, *models.GetParametersRequest) (*models.GetParametersResponse, error) {
 	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("sdl.v1.WorkspaceService.GetParameters is not implemented"))
 }
 
-func (UnimplementedWorkspaceServiceHandler) EvaluateFlows(context.Context, *connect.Request[models.EvaluateFlowsRequest]) (*connect.Response[models.EvaluateFlowsResponse], error) {
+func (UnimplementedWorkspaceServiceHandler) EvaluateFlows(context.Context, *models.EvaluateFlowsRequest) (*models.EvaluateFlowsResponse, error) {
 	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("sdl.v1.WorkspaceService.EvaluateFlows is not implemented"))
 }
 
-func (UnimplementedWorkspaceServiceHandler) BatchSetParameters(context.Context, *connect.Request[models.BatchSetParametersRequest]) (*connect.Response[models.BatchSetParametersResponse], error) {
+func (UnimplementedWorkspaceServiceHandler) BatchSetParameters(context.Context, *models.BatchSetParametersRequest) (*models.BatchSetParametersResponse, error) {
 	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("sdl.v1.WorkspaceService.BatchSetParameters is not implemented"))
 }
 
-func (UnimplementedWorkspaceServiceHandler) GetFlowState(context.Context, *connect.Request[models.GetFlowStateRequest]) (*connect.Response[models.GetFlowStateResponse], error) {
+func (UnimplementedWorkspaceServiceHandler) GetFlowState(context.Context, *models.GetFlowStateRequest) (*models.GetFlowStateResponse, error) {
 	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("sdl.v1.WorkspaceService.GetFlowState is not implemented"))
 }
 
-func (UnimplementedWorkspaceServiceHandler) ExecuteTrace(context.Context, *connect.Request[models.ExecuteTraceRequest]) (*connect.Response[models.ExecuteTraceResponse], error) {
+func (UnimplementedWorkspaceServiceHandler) ExecuteTrace(context.Context, *models.ExecuteTraceRequest) (*models.ExecuteTraceResponse, error) {
 	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("sdl.v1.WorkspaceService.ExecuteTrace is not implemented"))
 }
 
-func (UnimplementedWorkspaceServiceHandler) TraceAllPaths(context.Context, *connect.Request[models.TraceAllPathsRequest]) (*connect.Response[models.TraceAllPathsResponse], error) {
+func (UnimplementedWorkspaceServiceHandler) TraceAllPaths(context.Context, *models.TraceAllPathsRequest) (*models.TraceAllPathsResponse, error) {
 	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("sdl.v1.WorkspaceService.TraceAllPaths is not implemented"))
 }
 
-func (UnimplementedWorkspaceServiceHandler) GetSystemDiagram(context.Context, *connect.Request[models.GetSystemDiagramRequest]) (*connect.Response[models.GetSystemDiagramResponse], error) {
+func (UnimplementedWorkspaceServiceHandler) GetSystemDiagram(context.Context, *models.GetSystemDiagramRequest) (*models.GetSystemDiagramResponse, error) {
 	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("sdl.v1.WorkspaceService.GetSystemDiagram is not implemented"))
 }
 
-func (UnimplementedWorkspaceServiceHandler) GetUtilization(context.Context, *connect.Request[models.GetUtilizationRequest]) (*connect.Response[models.GetUtilizationResponse], error) {
+func (UnimplementedWorkspaceServiceHandler) GetUtilization(context.Context, *models.GetUtilizationRequest) (*models.GetUtilizationResponse, error) {
 	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("sdl.v1.WorkspaceService.GetUtilization is not implemented"))
 }
 
-func (UnimplementedWorkspaceServiceHandler) QueryMetrics(context.Context, *connect.Request[models.QueryMetricsRequest]) (*connect.Response[models.QueryMetricsResponse], error) {
+func (UnimplementedWorkspaceServiceHandler) QueryMetrics(context.Context, *models.QueryMetricsRequest) (*models.QueryMetricsResponse, error) {
 	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("sdl.v1.WorkspaceService.QueryMetrics is not implemented"))
 }

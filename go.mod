@@ -7,7 +7,6 @@ require (
 	github.com/grpc-ecosystem/grpc-gateway/v2 v2.28.0
 	github.com/panyam/goapplib v0.7.53
 	github.com/panyam/goutils v0.1.16
-	github.com/panyam/protoc-gen-go-wasmjs v0.0.33
 	github.com/panyam/servicekit v0.0.11
 	github.com/panyam/templar v0.1.4
 	github.com/spf13/cobra v1.10.2

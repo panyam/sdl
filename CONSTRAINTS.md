@@ -5,7 +5,7 @@
 ## Constraints
 
 ### Panel/Page Interfaces Over WASM Types
-**Rule**: Service-layer code must reference pages via Go interfaces (WorkspacePage), never via WASM-generated client types (WorkspacePageClient). Concrete WASM implementations (BrowserWorkspacePage) belong in `cmd/wasm/browser.go`. This enables alternative implementations (ConsoleWorkspacePage, test mocks) without WASM build tags.
+**Rule**: Service-layer code must reference pages via Go interfaces (WorkspacePage), never via generated client types. The browser's implementation is `services.WorkspaceEvents`, which the presenter streams to the page over `WatchWorkspace` (#53). This enables alternative implementations (ConsoleWorkspacePage, test mocks) without WASM build tags.
 **Why**: Coupling services to WASM types makes them untestable with `go test` and prevents reuse in non-browser contexts (CLI, server-side). The lilbattle project uses the same pattern.
 **Verify**: `grep -rn 'wasmservices\.\|WorkspacePageClient\|DashboardPageClient' services/ --include='*.go' | grep -v '_test.go'`
 **Scope**: services/

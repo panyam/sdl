@@ -1,4 +1,4 @@
-import { Generator } from '../../gen/wasmjs/sdl/v1/models/interfaces';
+import type { Generator } from '../../gen/sdl/v1/models/models_pb';
 
 /** What the generators panel asks the page to do. Each call goes to the presenter. */
 export interface GeneratorControls {

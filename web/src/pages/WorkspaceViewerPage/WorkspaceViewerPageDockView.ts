@@ -1,9 +1,8 @@
 import { LCMComponent } from '@panyam/tsappkit';
 import { createDock, Dock, PanelDef } from '@panyam/tsappkit-dock';
 import { Graphviz } from "@hpcc-js/wasm-graphviz";
-import { WorkspaceViewerPageBase, PanelId } from './WorkspaceViewerPageBase';
-import { WorkspacePresenterClient } from '../../../gen/wasmjs/sdl/v1/services/workspacePresenterClient';
-import { SystemDiagram, Generator, Metric } from '../../../gen/wasmjs/sdl/v1/models/interfaces';
+import { WorkspaceViewerPageBase, PanelId, PresenterClient } from './WorkspaceViewerPageBase';
+import type { SystemDiagram, Generator, Metric } from '../../../gen/sdl/v1/models/models_pb';
 import { TabbedEditor } from '../../components/tabbed-editor';
 import { ConsolePanel } from '../../components/console-panel';
 import { DesignSelector } from '../../components/design-selector';
@@ -256,21 +255,19 @@ export class WorkspaceViewerPageDockView extends WorkspaceViewerPageBase {
     async activate(): Promise<void> {
         await super.activate();
 
-        // Discover embedded SDL designs from hidden textareas.
-        // The WASM runtime's ScriptTagFS (mounted at /designs/) reads these
-        // directly from the DOM — no manual filesystem writes needed.
-        const sdlScripts = document.querySelectorAll('textarea.sdl-design-source');
+        // The server embeds each design in a hidden textarea. Each one goes into the
+        // worker's designs mount, then the presenter loads it from there (#53).
+        const sdlScripts = document.querySelectorAll<HTMLTextAreaElement>('textarea.sdl-design-source');
         const loadedDesigns: string[] = [];
 
         for (const script of sdlScripts) {
-            const designName = (script as HTMLElement).dataset.design || '';
+            const designName = script.dataset.design || '';
             if (!designName) continue;
 
-            // Tell presenter to load via /designs/ mount → ScriptTagFS reads the DOM
             try {
                 await this.workspacePresenterClient.fileSelected({
                     workspaceId: this.currentWorkspaceId || 'default',
-                    filePath: `/designs/${designName}.sdl`,
+                    filePath: await this.putDesign(`${designName}.sdl`, script.value),
                 });
                 loadedDesigns.push(designName);
                 console.log(`[WorkspaceViewerPageDockView] Loaded design: ${designName}`);
@@ -317,7 +314,7 @@ export class WorkspaceViewerPageDockView extends WorkspaceViewerPageBase {
         return this.currentWorkspaceId || 'default';
     }
 
-    private async callPresenter(what: string, call: (client: WorkspacePresenterClient) => unknown): Promise<void> {
+    private async callPresenter(what: string, call: (client: PresenterClient) => unknown): Promise<void> {
         try {
             await call(this.workspacePresenterClient);
         } catch (err) {
@@ -372,9 +369,9 @@ export class WorkspaceViewerPageDockView extends WorkspaceViewerPageBase {
 
         this.metricsPanel = new MetricsPanel(
             this.panelHost('metrics'),
-            (name, after) => this.workspacePresenterClient.getMetricPoints({
+            async (name, after) => (await this.workspacePresenterClient.getMetricPoints({
                 workspaceId: this.workspaceId(), metricName: name, after, limit: 0,
-            }).points || [],
+            })).points,
             createChartJsMetricChart,
         );
         this.metricsPanel.setMetrics(this.currentMetrics);

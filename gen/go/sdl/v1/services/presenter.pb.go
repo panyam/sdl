@@ -27,9 +27,7 @@ var File_sdl_v1_services_presenter_proto protoreflect.FileDescriptor
 
 const file_sdl_v1_services_presenter_proto_rawDesc = "" +
 	"\n" +
-	"\x1fsdl/v1/services/presenter.proto\x12\x06sdl.v1\x1a\x1asdl/v1/models/models.proto\x1a\x1dsdl/v1/models/presenter.proto\x1a\"sdl/v1/models/canvas_service.proto\x1a\x1cgoogle/api/annotations.proto2}\n" +
-	"\x1bSingletonInitializerService\x12^\n" +
-	"\x13InitializeSingleton\x12\".sdl.v1.InitializeSingletonRequest\x1a#.sdl.v1.InitializeSingletonResponse2\x9d\f\n" +
+	"\x1fsdl/v1/services/presenter.proto\x12\x06sdl.v1\x1a\x1asdl/v1/models/models.proto\x1a\x1dsdl/v1/models/presenter.proto\x1a\"sdl/v1/models/canvas_service.proto\x1a\x1cgoogle/api/annotations.proto2\xe8\f\n" +
 	"\x12WorkspacePresenter\x12U\n" +
 	"\n" +
 	"Initialize\x12\".sdl.v1.InitializePresenterRequest\x1a#.sdl.v1.InitializePresenterResponse\x12F\n" +
@@ -47,6 +45,7 @@ const file_sdl_v1_services_presenter_proto_rawDesc = "" +
 	"\tAddMetric\x12\x18.sdl.v1.AddMetricRequest\x1a\x19.sdl.v1.AddMetricResponse\x12I\n" +
 	"\fDeleteMetric\x12\x1b.sdl.v1.DeleteMetricRequest\x1a\x1c.sdl.v1.DeleteMetricResponse\x12R\n" +
 	"\x0fGetMetricPoints\x12\x1e.sdl.v1.GetMetricPointsRequest\x1a\x1f.sdl.v1.GetMetricPointsResponse\x12I\n" +
+	"\x0eWatchWorkspace\x12\x1d.sdl.v1.WatchWorkspaceRequest\x1a\x16.sdl.v1.WorkspaceEvent0\x01\x12I\n" +
 	"\fSetParameter\x12\x1b.sdl.v1.SetParameterRequest\x1a\x1c.sdl.v1.SetParameterResponse\x12L\n" +
 	"\rEvaluateFlows\x12\x1c.sdl.v1.EvaluateFlowsRequest\x1a\x1d.sdl.v1.EvaluateFlowsResponse\x12j\n" +
 	"\x17DiagramComponentClicked\x12&.sdl.v1.DiagramComponentClickedRequest\x1a'.sdl.v1.DiagramComponentClickedResponse\x12j\n" +
@@ -55,84 +54,84 @@ const file_sdl_v1_services_presenter_proto_rawDesc = "" +
 	"com.sdl.v1B\x0ePresenterProtoP\x01Z2github.com/panyam/sdl/gen/go/sdl/v1/services;sdlv1\xa2\x02\x03SXX\xaa\x02\x06Sdl.V1\xca\x02\x06Sdl\\V1\xe2\x02\x12Sdl\\V1\\GPBMetadata\xea\x02\aSdl::V1b\x06proto3"
 
 var file_sdl_v1_services_presenter_proto_goTypes = []any{
-	(*models.InitializeSingletonRequest)(nil),      // 0: sdl.v1.InitializeSingletonRequest
-	(*models.InitializePresenterRequest)(nil),      // 1: sdl.v1.InitializePresenterRequest
-	(*models.ClientReadyRequest)(nil),              // 2: sdl.v1.ClientReadyRequest
-	(*models.FileSelectedRequest)(nil),             // 3: sdl.v1.FileSelectedRequest
-	(*models.FileSavedRequest)(nil),                // 4: sdl.v1.FileSavedRequest
-	(*models.UseSystemRequest)(nil),                // 5: sdl.v1.UseSystemRequest
-	(*models.AddGeneratorRequest)(nil),             // 6: sdl.v1.AddGeneratorRequest
-	(*models.DeleteGeneratorRequest)(nil),          // 7: sdl.v1.DeleteGeneratorRequest
-	(*models.UpdateGeneratorRequest)(nil),          // 8: sdl.v1.UpdateGeneratorRequest
-	(*models.StartGeneratorRequest)(nil),           // 9: sdl.v1.StartGeneratorRequest
-	(*models.StopGeneratorRequest)(nil),            // 10: sdl.v1.StopGeneratorRequest
-	(*models.StartAllGeneratorsRequest)(nil),       // 11: sdl.v1.StartAllGeneratorsRequest
-	(*models.StopAllGeneratorsRequest)(nil),        // 12: sdl.v1.StopAllGeneratorsRequest
-	(*models.AddMetricRequest)(nil),                // 13: sdl.v1.AddMetricRequest
-	(*models.DeleteMetricRequest)(nil),             // 14: sdl.v1.DeleteMetricRequest
-	(*models.GetMetricPointsRequest)(nil),          // 15: sdl.v1.GetMetricPointsRequest
+	(*models.InitializePresenterRequest)(nil),      // 0: sdl.v1.InitializePresenterRequest
+	(*models.ClientReadyRequest)(nil),              // 1: sdl.v1.ClientReadyRequest
+	(*models.FileSelectedRequest)(nil),             // 2: sdl.v1.FileSelectedRequest
+	(*models.FileSavedRequest)(nil),                // 3: sdl.v1.FileSavedRequest
+	(*models.UseSystemRequest)(nil),                // 4: sdl.v1.UseSystemRequest
+	(*models.AddGeneratorRequest)(nil),             // 5: sdl.v1.AddGeneratorRequest
+	(*models.DeleteGeneratorRequest)(nil),          // 6: sdl.v1.DeleteGeneratorRequest
+	(*models.UpdateGeneratorRequest)(nil),          // 7: sdl.v1.UpdateGeneratorRequest
+	(*models.StartGeneratorRequest)(nil),           // 8: sdl.v1.StartGeneratorRequest
+	(*models.StopGeneratorRequest)(nil),            // 9: sdl.v1.StopGeneratorRequest
+	(*models.StartAllGeneratorsRequest)(nil),       // 10: sdl.v1.StartAllGeneratorsRequest
+	(*models.StopAllGeneratorsRequest)(nil),        // 11: sdl.v1.StopAllGeneratorsRequest
+	(*models.AddMetricRequest)(nil),                // 12: sdl.v1.AddMetricRequest
+	(*models.DeleteMetricRequest)(nil),             // 13: sdl.v1.DeleteMetricRequest
+	(*models.GetMetricPointsRequest)(nil),          // 14: sdl.v1.GetMetricPointsRequest
+	(*models.WatchWorkspaceRequest)(nil),           // 15: sdl.v1.WatchWorkspaceRequest
 	(*models.SetParameterRequest)(nil),             // 16: sdl.v1.SetParameterRequest
 	(*models.EvaluateFlowsRequest)(nil),            // 17: sdl.v1.EvaluateFlowsRequest
 	(*models.DiagramComponentClickedRequest)(nil),  // 18: sdl.v1.DiagramComponentClickedRequest
 	(*models.DiagramComponentHoveredRequest)(nil),  // 19: sdl.v1.DiagramComponentHoveredRequest
-	(*models.InitializeSingletonResponse)(nil),     // 20: sdl.v1.InitializeSingletonResponse
-	(*models.InitializePresenterResponse)(nil),     // 21: sdl.v1.InitializePresenterResponse
-	(*models.ClientReadyResponse)(nil),             // 22: sdl.v1.ClientReadyResponse
-	(*models.FileSelectedResponse)(nil),            // 23: sdl.v1.FileSelectedResponse
-	(*models.FileSavedResponse)(nil),               // 24: sdl.v1.FileSavedResponse
-	(*models.UseSystemResponse)(nil),               // 25: sdl.v1.UseSystemResponse
-	(*models.AddGeneratorResponse)(nil),            // 26: sdl.v1.AddGeneratorResponse
-	(*models.DeleteGeneratorResponse)(nil),         // 27: sdl.v1.DeleteGeneratorResponse
-	(*models.UpdateGeneratorResponse)(nil),         // 28: sdl.v1.UpdateGeneratorResponse
-	(*models.StartGeneratorResponse)(nil),          // 29: sdl.v1.StartGeneratorResponse
-	(*models.StopGeneratorResponse)(nil),           // 30: sdl.v1.StopGeneratorResponse
-	(*models.StartAllGeneratorsResponse)(nil),      // 31: sdl.v1.StartAllGeneratorsResponse
-	(*models.StopAllGeneratorsResponse)(nil),       // 32: sdl.v1.StopAllGeneratorsResponse
-	(*models.AddMetricResponse)(nil),               // 33: sdl.v1.AddMetricResponse
-	(*models.DeleteMetricResponse)(nil),            // 34: sdl.v1.DeleteMetricResponse
-	(*models.GetMetricPointsResponse)(nil),         // 35: sdl.v1.GetMetricPointsResponse
+	(*models.InitializePresenterResponse)(nil),     // 20: sdl.v1.InitializePresenterResponse
+	(*models.ClientReadyResponse)(nil),             // 21: sdl.v1.ClientReadyResponse
+	(*models.FileSelectedResponse)(nil),            // 22: sdl.v1.FileSelectedResponse
+	(*models.FileSavedResponse)(nil),               // 23: sdl.v1.FileSavedResponse
+	(*models.UseSystemResponse)(nil),               // 24: sdl.v1.UseSystemResponse
+	(*models.AddGeneratorResponse)(nil),            // 25: sdl.v1.AddGeneratorResponse
+	(*models.DeleteGeneratorResponse)(nil),         // 26: sdl.v1.DeleteGeneratorResponse
+	(*models.UpdateGeneratorResponse)(nil),         // 27: sdl.v1.UpdateGeneratorResponse
+	(*models.StartGeneratorResponse)(nil),          // 28: sdl.v1.StartGeneratorResponse
+	(*models.StopGeneratorResponse)(nil),           // 29: sdl.v1.StopGeneratorResponse
+	(*models.StartAllGeneratorsResponse)(nil),      // 30: sdl.v1.StartAllGeneratorsResponse
+	(*models.StopAllGeneratorsResponse)(nil),       // 31: sdl.v1.StopAllGeneratorsResponse
+	(*models.AddMetricResponse)(nil),               // 32: sdl.v1.AddMetricResponse
+	(*models.DeleteMetricResponse)(nil),            // 33: sdl.v1.DeleteMetricResponse
+	(*models.GetMetricPointsResponse)(nil),         // 34: sdl.v1.GetMetricPointsResponse
+	(*models.WorkspaceEvent)(nil),                  // 35: sdl.v1.WorkspaceEvent
 	(*models.SetParameterResponse)(nil),            // 36: sdl.v1.SetParameterResponse
 	(*models.EvaluateFlowsResponse)(nil),           // 37: sdl.v1.EvaluateFlowsResponse
 	(*models.DiagramComponentClickedResponse)(nil), // 38: sdl.v1.DiagramComponentClickedResponse
 	(*models.DiagramComponentHoveredResponse)(nil), // 39: sdl.v1.DiagramComponentHoveredResponse
 }
 var file_sdl_v1_services_presenter_proto_depIdxs = []int32{
-	0,  // 0: sdl.v1.SingletonInitializerService.InitializeSingleton:input_type -> sdl.v1.InitializeSingletonRequest
-	1,  // 1: sdl.v1.WorkspacePresenter.Initialize:input_type -> sdl.v1.InitializePresenterRequest
-	2,  // 2: sdl.v1.WorkspacePresenter.ClientReady:input_type -> sdl.v1.ClientReadyRequest
-	3,  // 3: sdl.v1.WorkspacePresenter.FileSelected:input_type -> sdl.v1.FileSelectedRequest
-	4,  // 4: sdl.v1.WorkspacePresenter.FileSaved:input_type -> sdl.v1.FileSavedRequest
-	5,  // 5: sdl.v1.WorkspacePresenter.UseSystem:input_type -> sdl.v1.UseSystemRequest
-	6,  // 6: sdl.v1.WorkspacePresenter.AddGenerator:input_type -> sdl.v1.AddGeneratorRequest
-	7,  // 7: sdl.v1.WorkspacePresenter.DeleteGenerator:input_type -> sdl.v1.DeleteGeneratorRequest
-	8,  // 8: sdl.v1.WorkspacePresenter.UpdateGenerator:input_type -> sdl.v1.UpdateGeneratorRequest
-	9,  // 9: sdl.v1.WorkspacePresenter.StartGenerator:input_type -> sdl.v1.StartGeneratorRequest
-	10, // 10: sdl.v1.WorkspacePresenter.StopGenerator:input_type -> sdl.v1.StopGeneratorRequest
-	11, // 11: sdl.v1.WorkspacePresenter.StartAllGenerators:input_type -> sdl.v1.StartAllGeneratorsRequest
-	12, // 12: sdl.v1.WorkspacePresenter.StopAllGenerators:input_type -> sdl.v1.StopAllGeneratorsRequest
-	13, // 13: sdl.v1.WorkspacePresenter.AddMetric:input_type -> sdl.v1.AddMetricRequest
-	14, // 14: sdl.v1.WorkspacePresenter.DeleteMetric:input_type -> sdl.v1.DeleteMetricRequest
-	15, // 15: sdl.v1.WorkspacePresenter.GetMetricPoints:input_type -> sdl.v1.GetMetricPointsRequest
+	0,  // 0: sdl.v1.WorkspacePresenter.Initialize:input_type -> sdl.v1.InitializePresenterRequest
+	1,  // 1: sdl.v1.WorkspacePresenter.ClientReady:input_type -> sdl.v1.ClientReadyRequest
+	2,  // 2: sdl.v1.WorkspacePresenter.FileSelected:input_type -> sdl.v1.FileSelectedRequest
+	3,  // 3: sdl.v1.WorkspacePresenter.FileSaved:input_type -> sdl.v1.FileSavedRequest
+	4,  // 4: sdl.v1.WorkspacePresenter.UseSystem:input_type -> sdl.v1.UseSystemRequest
+	5,  // 5: sdl.v1.WorkspacePresenter.AddGenerator:input_type -> sdl.v1.AddGeneratorRequest
+	6,  // 6: sdl.v1.WorkspacePresenter.DeleteGenerator:input_type -> sdl.v1.DeleteGeneratorRequest
+	7,  // 7: sdl.v1.WorkspacePresenter.UpdateGenerator:input_type -> sdl.v1.UpdateGeneratorRequest
+	8,  // 8: sdl.v1.WorkspacePresenter.StartGenerator:input_type -> sdl.v1.StartGeneratorRequest
+	9,  // 9: sdl.v1.WorkspacePresenter.StopGenerator:input_type -> sdl.v1.StopGeneratorRequest
+	10, // 10: sdl.v1.WorkspacePresenter.StartAllGenerators:input_type -> sdl.v1.StartAllGeneratorsRequest
+	11, // 11: sdl.v1.WorkspacePresenter.StopAllGenerators:input_type -> sdl.v1.StopAllGeneratorsRequest
+	12, // 12: sdl.v1.WorkspacePresenter.AddMetric:input_type -> sdl.v1.AddMetricRequest
+	13, // 13: sdl.v1.WorkspacePresenter.DeleteMetric:input_type -> sdl.v1.DeleteMetricRequest
+	14, // 14: sdl.v1.WorkspacePresenter.GetMetricPoints:input_type -> sdl.v1.GetMetricPointsRequest
+	15, // 15: sdl.v1.WorkspacePresenter.WatchWorkspace:input_type -> sdl.v1.WatchWorkspaceRequest
 	16, // 16: sdl.v1.WorkspacePresenter.SetParameter:input_type -> sdl.v1.SetParameterRequest
 	17, // 17: sdl.v1.WorkspacePresenter.EvaluateFlows:input_type -> sdl.v1.EvaluateFlowsRequest
 	18, // 18: sdl.v1.WorkspacePresenter.DiagramComponentClicked:input_type -> sdl.v1.DiagramComponentClickedRequest
 	19, // 19: sdl.v1.WorkspacePresenter.DiagramComponentHovered:input_type -> sdl.v1.DiagramComponentHoveredRequest
-	20, // 20: sdl.v1.SingletonInitializerService.InitializeSingleton:output_type -> sdl.v1.InitializeSingletonResponse
-	21, // 21: sdl.v1.WorkspacePresenter.Initialize:output_type -> sdl.v1.InitializePresenterResponse
-	22, // 22: sdl.v1.WorkspacePresenter.ClientReady:output_type -> sdl.v1.ClientReadyResponse
-	23, // 23: sdl.v1.WorkspacePresenter.FileSelected:output_type -> sdl.v1.FileSelectedResponse
-	24, // 24: sdl.v1.WorkspacePresenter.FileSaved:output_type -> sdl.v1.FileSavedResponse
-	25, // 25: sdl.v1.WorkspacePresenter.UseSystem:output_type -> sdl.v1.UseSystemResponse
-	26, // 26: sdl.v1.WorkspacePresenter.AddGenerator:output_type -> sdl.v1.AddGeneratorResponse
-	27, // 27: sdl.v1.WorkspacePresenter.DeleteGenerator:output_type -> sdl.v1.DeleteGeneratorResponse
-	28, // 28: sdl.v1.WorkspacePresenter.UpdateGenerator:output_type -> sdl.v1.UpdateGeneratorResponse
-	29, // 29: sdl.v1.WorkspacePresenter.StartGenerator:output_type -> sdl.v1.StartGeneratorResponse
-	30, // 30: sdl.v1.WorkspacePresenter.StopGenerator:output_type -> sdl.v1.StopGeneratorResponse
-	31, // 31: sdl.v1.WorkspacePresenter.StartAllGenerators:output_type -> sdl.v1.StartAllGeneratorsResponse
-	32, // 32: sdl.v1.WorkspacePresenter.StopAllGenerators:output_type -> sdl.v1.StopAllGeneratorsResponse
-	33, // 33: sdl.v1.WorkspacePresenter.AddMetric:output_type -> sdl.v1.AddMetricResponse
-	34, // 34: sdl.v1.WorkspacePresenter.DeleteMetric:output_type -> sdl.v1.DeleteMetricResponse
-	35, // 35: sdl.v1.WorkspacePresenter.GetMetricPoints:output_type -> sdl.v1.GetMetricPointsResponse
+	20, // 20: sdl.v1.WorkspacePresenter.Initialize:output_type -> sdl.v1.InitializePresenterResponse
+	21, // 21: sdl.v1.WorkspacePresenter.ClientReady:output_type -> sdl.v1.ClientReadyResponse
+	22, // 22: sdl.v1.WorkspacePresenter.FileSelected:output_type -> sdl.v1.FileSelectedResponse
+	23, // 23: sdl.v1.WorkspacePresenter.FileSaved:output_type -> sdl.v1.FileSavedResponse
+	24, // 24: sdl.v1.WorkspacePresenter.UseSystem:output_type -> sdl.v1.UseSystemResponse
+	25, // 25: sdl.v1.WorkspacePresenter.AddGenerator:output_type -> sdl.v1.AddGeneratorResponse
+	26, // 26: sdl.v1.WorkspacePresenter.DeleteGenerator:output_type -> sdl.v1.DeleteGeneratorResponse
+	27, // 27: sdl.v1.WorkspacePresenter.UpdateGenerator:output_type -> sdl.v1.UpdateGeneratorResponse
+	28, // 28: sdl.v1.WorkspacePresenter.StartGenerator:output_type -> sdl.v1.StartGeneratorResponse
+	29, // 29: sdl.v1.WorkspacePresenter.StopGenerator:output_type -> sdl.v1.StopGeneratorResponse
+	30, // 30: sdl.v1.WorkspacePresenter.StartAllGenerators:output_type -> sdl.v1.StartAllGeneratorsResponse
+	31, // 31: sdl.v1.WorkspacePresenter.StopAllGenerators:output_type -> sdl.v1.StopAllGeneratorsResponse
+	32, // 32: sdl.v1.WorkspacePresenter.AddMetric:output_type -> sdl.v1.AddMetricResponse
+	33, // 33: sdl.v1.WorkspacePresenter.DeleteMetric:output_type -> sdl.v1.DeleteMetricResponse
+	34, // 34: sdl.v1.WorkspacePresenter.GetMetricPoints:output_type -> sdl.v1.GetMetricPointsResponse
+	35, // 35: sdl.v1.WorkspacePresenter.WatchWorkspace:output_type -> sdl.v1.WorkspaceEvent
 	36, // 36: sdl.v1.WorkspacePresenter.SetParameter:output_type -> sdl.v1.SetParameterResponse
 	37, // 37: sdl.v1.WorkspacePresenter.EvaluateFlows:output_type -> sdl.v1.EvaluateFlowsResponse
 	38, // 38: sdl.v1.WorkspacePresenter.DiagramComponentClicked:output_type -> sdl.v1.DiagramComponentClickedResponse
@@ -157,7 +156,7 @@ func file_sdl_v1_services_presenter_proto_init() {
 			NumEnums:      0,
 			NumMessages:   0,
 			NumExtensions: 0,
-			NumServices:   2,
+			NumServices:   1,
 		},
 		GoTypes:           file_sdl_v1_services_presenter_proto_goTypes,
 		DependencyIndexes: file_sdl_v1_services_presenter_proto_depIdxs,

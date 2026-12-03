@@ -6,84 +6,6 @@ from sdl.v1.models import canvas_service_pb2 as sdl_dot_v1_dot_models_dot_canvas
 from sdl.v1.models import presenter_pb2 as sdl_dot_v1_dot_models_dot_presenter__pb2
 
 
-class SingletonInitializerServiceStub:
-    """SingletonInitializerService initializes the WASM singleton with data
-    This is called once when the page loads to bootstrap the WASM module
-    """
-
-    def __init__(self, channel):
-        """Constructor.
-
-        Args:
-            channel: A grpc.Channel.
-        """
-        self.InitializeSingleton = channel.unary_unary(
-                '/sdl.v1.SingletonInitializerService/InitializeSingleton',
-                request_serializer=sdl_dot_v1_dot_models_dot_presenter__pb2.InitializeSingletonRequest.SerializeToString,
-                response_deserializer=sdl_dot_v1_dot_models_dot_presenter__pb2.InitializeSingletonResponse.FromString,
-                _registered_method=True)
-
-
-class SingletonInitializerServiceServicer:
-    """SingletonInitializerService initializes the WASM singleton with data
-    This is called once when the page loads to bootstrap the WASM module
-    """
-
-    def InitializeSingleton(self, request, context):
-        """Missing associated documentation comment in .proto file."""
-        context.set_code(grpc.StatusCode.UNIMPLEMENTED)
-        context.set_details('Method not implemented!')
-        raise NotImplementedError('Method not implemented!')
-
-
-def add_SingletonInitializerServiceServicer_to_server(servicer, server):
-    rpc_method_handlers = {
-            'InitializeSingleton': grpc.unary_unary_rpc_method_handler(
-                    servicer.InitializeSingleton,
-                    request_deserializer=sdl_dot_v1_dot_models_dot_presenter__pb2.InitializeSingletonRequest.FromString,
-                    response_serializer=sdl_dot_v1_dot_models_dot_presenter__pb2.InitializeSingletonResponse.SerializeToString,
-            ),
-    }
-    generic_handler = grpc.method_handlers_generic_handler(
-            'sdl.v1.SingletonInitializerService', rpc_method_handlers)
-    server.add_generic_rpc_handlers((generic_handler,))
-    server.add_registered_method_handlers('sdl.v1.SingletonInitializerService', rpc_method_handlers)
-
-
- # This class is part of an EXPERIMENTAL API.
-class SingletonInitializerService:
-    """SingletonInitializerService initializes the WASM singleton with data
-    This is called once when the page loads to bootstrap the WASM module
-    """
-
-    @staticmethod
-    def InitializeSingleton(request,
-            target,
-            options=(),
-            channel_credentials=None,
-            call_credentials=None,
-            insecure=False,
-            compression=None,
-            wait_for_ready=None,
-            timeout=None,
-            metadata=None):
-        return grpc.experimental.unary_unary(
-            request,
-            target,
-            '/sdl.v1.SingletonInitializerService/InitializeSingleton',
-            sdl_dot_v1_dot_models_dot_presenter__pb2.InitializeSingletonRequest.SerializeToString,
-            sdl_dot_v1_dot_models_dot_presenter__pb2.InitializeSingletonResponse.FromString,
-            options,
-            channel_credentials,
-            insecure,
-            call_credentials,
-            compression,
-            wait_for_ready,
-            timeout,
-            metadata,
-            _registered_method=True)
-
-
 class WorkspacePresenterStub:
     """WorkspacePresenter is the P in Model-View-Presenter.
 
@@ -179,6 +101,11 @@ class WorkspacePresenterStub:
                 '/sdl.v1.WorkspacePresenter/GetMetricPoints',
                 request_serializer=sdl_dot_v1_dot_models_dot_presenter__pb2.GetMetricPointsRequest.SerializeToString,
                 response_deserializer=sdl_dot_v1_dot_models_dot_presenter__pb2.GetMetricPointsResponse.FromString,
+                _registered_method=True)
+        self.WatchWorkspace = channel.unary_stream(
+                '/sdl.v1.WorkspacePresenter/WatchWorkspace',
+                request_serializer=sdl_dot_v1_dot_models_dot_presenter__pb2.WatchWorkspaceRequest.SerializeToString,
+                response_deserializer=sdl_dot_v1_dot_models_dot_presenter__pb2.WorkspaceEvent.FromString,
                 _registered_method=True)
         self.SetParameter = channel.unary_unary(
                 '/sdl.v1.WorkspacePresenter/SetParameter',
@@ -330,6 +257,14 @@ class WorkspacePresenterServicer:
         context.set_details('Method not implemented!')
         raise NotImplementedError('Method not implemented!')
 
+    def WatchWorkspace(self, request, context):
+        """Streams the page's updates (diagram, generators, metrics, flow rates,
+        logs) for as long as the page keeps the call open.
+        """
+        context.set_code(grpc.StatusCode.UNIMPLEMENTED)
+        context.set_details('Method not implemented!')
+        raise NotImplementedError('Method not implemented!')
+
     def SetParameter(self, request, context):
         """=== Parameter Operations ===
 
@@ -441,6 +376,11 @@ def add_WorkspacePresenterServicer_to_server(servicer, server):
                     servicer.GetMetricPoints,
                     request_deserializer=sdl_dot_v1_dot_models_dot_presenter__pb2.GetMetricPointsRequest.FromString,
                     response_serializer=sdl_dot_v1_dot_models_dot_presenter__pb2.GetMetricPointsResponse.SerializeToString,
+            ),
+            'WatchWorkspace': grpc.unary_stream_rpc_method_handler(
+                    servicer.WatchWorkspace,
+                    request_deserializer=sdl_dot_v1_dot_models_dot_presenter__pb2.WatchWorkspaceRequest.FromString,
+                    response_serializer=sdl_dot_v1_dot_models_dot_presenter__pb2.WorkspaceEvent.SerializeToString,
             ),
             'SetParameter': grpc.unary_unary_rpc_method_handler(
                     servicer.SetParameter,
@@ -880,6 +820,33 @@ class WorkspacePresenter:
             '/sdl.v1.WorkspacePresenter/GetMetricPoints',
             sdl_dot_v1_dot_models_dot_presenter__pb2.GetMetricPointsRequest.SerializeToString,
             sdl_dot_v1_dot_models_dot_presenter__pb2.GetMetricPointsResponse.FromString,
+            options,
+            channel_credentials,
+            insecure,
+            call_credentials,
+            compression,
+            wait_for_ready,
+            timeout,
+            metadata,
+            _registered_method=True)
+
+    @staticmethod
+    def WatchWorkspace(request,
+            target,
+            options=(),
+            channel_credentials=None,
+            call_credentials=None,
+            insecure=False,
+            compression=None,
+            wait_for_ready=None,
+            timeout=None,
+            metadata=None):
+        return grpc.experimental.unary_stream(
+            request,
+            target,
+            '/sdl.v1.WorkspacePresenter/WatchWorkspace',
+            sdl_dot_v1_dot_models_dot_presenter__pb2.WatchWorkspaceRequest.SerializeToString,
+            sdl_dot_v1_dot_models_dot_presenter__pb2.WorkspaceEvent.FromString,
             options,
             channel_credentials,
             insecure,

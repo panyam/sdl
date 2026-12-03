@@ -21,112 +21,6 @@ import (
 const _ = grpc.SupportPackageIsVersion9
 
 const (
-	SingletonInitializerService_InitializeSingleton_FullMethodName = "/sdl.v1.SingletonInitializerService/InitializeSingleton"
-)
-
-// SingletonInitializerServiceClient is the client API for SingletonInitializerService service.
-//
-// For semantics around ctx use and closing/ending streaming RPCs, please refer to https://pkg.go.dev/google.golang.org/grpc/?tab=doc#ClientConn.NewStream.
-//
-// SingletonInitializerService initializes the WASM singleton with data
-// This is called once when the page loads to bootstrap the WASM module
-type SingletonInitializerServiceClient interface {
-	InitializeSingleton(ctx context.Context, in *models.InitializeSingletonRequest, opts ...grpc.CallOption) (*models.InitializeSingletonResponse, error)
-}
-
-type singletonInitializerServiceClient struct {
-	cc grpc.ClientConnInterface
-}
-
-func NewSingletonInitializerServiceClient(cc grpc.ClientConnInterface) SingletonInitializerServiceClient {
-	return &singletonInitializerServiceClient{cc}
-}
-
-func (c *singletonInitializerServiceClient) InitializeSingleton(ctx context.Context, in *models.InitializeSingletonRequest, opts ...grpc.CallOption) (*models.InitializeSingletonResponse, error) {
-	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
-	out := new(models.InitializeSingletonResponse)
-	err := c.cc.Invoke(ctx, SingletonInitializerService_InitializeSingleton_FullMethodName, in, out, cOpts...)
-	if err != nil {
-		return nil, err
-	}
-	return out, nil
-}
-
-// SingletonInitializerServiceServer is the server API for SingletonInitializerService service.
-// All implementations should embed UnimplementedSingletonInitializerServiceServer
-// for forward compatibility.
-//
-// SingletonInitializerService initializes the WASM singleton with data
-// This is called once when the page loads to bootstrap the WASM module
-type SingletonInitializerServiceServer interface {
-	InitializeSingleton(context.Context, *models.InitializeSingletonRequest) (*models.InitializeSingletonResponse, error)
-}
-
-// UnimplementedSingletonInitializerServiceServer should be embedded to have
-// forward compatible implementations.
-//
-// NOTE: this should be embedded by value instead of pointer to avoid a nil
-// pointer dereference when methods are called.
-type UnimplementedSingletonInitializerServiceServer struct{}
-
-func (UnimplementedSingletonInitializerServiceServer) InitializeSingleton(context.Context, *models.InitializeSingletonRequest) (*models.InitializeSingletonResponse, error) {
-	return nil, status.Errorf(codes.Unimplemented, "method InitializeSingleton not implemented")
-}
-func (UnimplementedSingletonInitializerServiceServer) testEmbeddedByValue() {}
-
-// UnsafeSingletonInitializerServiceServer may be embedded to opt out of forward compatibility for this service.
-// Use of this interface is not recommended, as added methods to SingletonInitializerServiceServer will
-// result in compilation errors.
-type UnsafeSingletonInitializerServiceServer interface {
-	mustEmbedUnimplementedSingletonInitializerServiceServer()
-}
-
-func RegisterSingletonInitializerServiceServer(s grpc.ServiceRegistrar, srv SingletonInitializerServiceServer) {
-	// If the following call pancis, it indicates UnimplementedSingletonInitializerServiceServer was
-	// embedded by pointer and is nil.  This will cause panics if an
-	// unimplemented method is ever invoked, so we test this at initialization
-	// time to prevent it from happening at runtime later due to I/O.
-	if t, ok := srv.(interface{ testEmbeddedByValue() }); ok {
-		t.testEmbeddedByValue()
-	}
-	s.RegisterService(&SingletonInitializerService_ServiceDesc, srv)
-}
-
-func _SingletonInitializerService_InitializeSingleton_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
-	in := new(models.InitializeSingletonRequest)
-	if err := dec(in); err != nil {
-		return nil, err
-	}
-	if interceptor == nil {
-		return srv.(SingletonInitializerServiceServer).InitializeSingleton(ctx, in)
-	}
-	info := &grpc.UnaryServerInfo{
-		Server:     srv,
-		FullMethod: SingletonInitializerService_InitializeSingleton_FullMethodName,
-	}
-	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
-		return srv.(SingletonInitializerServiceServer).InitializeSingleton(ctx, req.(*models.InitializeSingletonRequest))
-	}
-	return interceptor(ctx, in, info, handler)
-}
-
-// SingletonInitializerService_ServiceDesc is the grpc.ServiceDesc for SingletonInitializerService service.
-// It's only intended for direct use with grpc.RegisterService,
-// and not to be introspected or modified (even as a copy)
-var SingletonInitializerService_ServiceDesc = grpc.ServiceDesc{
-	ServiceName: "sdl.v1.SingletonInitializerService",
-	HandlerType: (*SingletonInitializerServiceServer)(nil),
-	Methods: []grpc.MethodDesc{
-		{
-			MethodName: "InitializeSingleton",
-			Handler:    _SingletonInitializerService_InitializeSingleton_Handler,
-		},
-	},
-	Streams:  []grpc.StreamDesc{},
-	Metadata: "sdl/v1/services/presenter.proto",
-}
-
-const (
 	WorkspacePresenter_Initialize_FullMethodName              = "/sdl.v1.WorkspacePresenter/Initialize"
 	WorkspacePresenter_ClientReady_FullMethodName             = "/sdl.v1.WorkspacePresenter/ClientReady"
 	WorkspacePresenter_FileSelected_FullMethodName            = "/sdl.v1.WorkspacePresenter/FileSelected"
@@ -142,6 +36,7 @@ const (
 	WorkspacePresenter_AddMetric_FullMethodName               = "/sdl.v1.WorkspacePresenter/AddMetric"
 	WorkspacePresenter_DeleteMetric_FullMethodName            = "/sdl.v1.WorkspacePresenter/DeleteMetric"
 	WorkspacePresenter_GetMetricPoints_FullMethodName         = "/sdl.v1.WorkspacePresenter/GetMetricPoints"
+	WorkspacePresenter_WatchWorkspace_FullMethodName          = "/sdl.v1.WorkspacePresenter/WatchWorkspace"
 	WorkspacePresenter_SetParameter_FullMethodName            = "/sdl.v1.WorkspacePresenter/SetParameter"
 	WorkspacePresenter_EvaluateFlows_FullMethodName           = "/sdl.v1.WorkspacePresenter/EvaluateFlows"
 	WorkspacePresenter_DiagramComponentClicked_FullMethodName = "/sdl.v1.WorkspacePresenter/DiagramComponentClicked"
@@ -194,6 +89,9 @@ type WorkspacePresenterClient interface {
 	DeleteMetric(ctx context.Context, in *models.DeleteMetricRequest, opts ...grpc.CallOption) (*models.DeleteMetricResponse, error)
 	// Called by the page to poll a metric's new points for its chart
 	GetMetricPoints(ctx context.Context, in *models.GetMetricPointsRequest, opts ...grpc.CallOption) (*models.GetMetricPointsResponse, error)
+	// Streams the page's updates (diagram, generators, metrics, flow rates,
+	// logs) for as long as the page keeps the call open.
+	WatchWorkspace(ctx context.Context, in *models.WatchWorkspaceRequest, opts ...grpc.CallOption) (grpc.ServerStreamingClient[models.WorkspaceEvent], error)
 	// Called when user changes a component parameter
 	SetParameter(ctx context.Context, in *models.SetParameterRequest, opts ...grpc.CallOption) (*models.SetParameterResponse, error)
 	// Called when user wants to evaluate flows
@@ -362,6 +260,25 @@ func (c *workspacePresenterClient) GetMetricPoints(ctx context.Context, in *mode
 	return out, nil
 }
 
+func (c *workspacePresenterClient) WatchWorkspace(ctx context.Context, in *models.WatchWorkspaceRequest, opts ...grpc.CallOption) (grpc.ServerStreamingClient[models.WorkspaceEvent], error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	stream, err := c.cc.NewStream(ctx, &WorkspacePresenter_ServiceDesc.Streams[0], WorkspacePresenter_WatchWorkspace_FullMethodName, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	x := &grpc.GenericClientStream[models.WatchWorkspaceRequest, models.WorkspaceEvent]{ClientStream: stream}
+	if err := x.ClientStream.SendMsg(in); err != nil {
+		return nil, err
+	}
+	if err := x.ClientStream.CloseSend(); err != nil {
+		return nil, err
+	}
+	return x, nil
+}
+
+// This type alias is provided for backwards compatibility with existing code that references the prior non-generic stream type by name.
+type WorkspacePresenter_WatchWorkspaceClient = grpc.ServerStreamingClient[models.WorkspaceEvent]
+
 func (c *workspacePresenterClient) SetParameter(ctx context.Context, in *models.SetParameterRequest, opts ...grpc.CallOption) (*models.SetParameterResponse, error) {
 	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
 	out := new(models.SetParameterResponse)
@@ -448,6 +365,9 @@ type WorkspacePresenterServer interface {
 	DeleteMetric(context.Context, *models.DeleteMetricRequest) (*models.DeleteMetricResponse, error)
 	// Called by the page to poll a metric's new points for its chart
 	GetMetricPoints(context.Context, *models.GetMetricPointsRequest) (*models.GetMetricPointsResponse, error)
+	// Streams the page's updates (diagram, generators, metrics, flow rates,
+	// logs) for as long as the page keeps the call open.
+	WatchWorkspace(*models.WatchWorkspaceRequest, grpc.ServerStreamingServer[models.WorkspaceEvent]) error
 	// Called when user changes a component parameter
 	SetParameter(context.Context, *models.SetParameterRequest) (*models.SetParameterResponse, error)
 	// Called when user wants to evaluate flows
@@ -509,6 +429,9 @@ func (UnimplementedWorkspacePresenterServer) DeleteMetric(context.Context, *mode
 }
 func (UnimplementedWorkspacePresenterServer) GetMetricPoints(context.Context, *models.GetMetricPointsRequest) (*models.GetMetricPointsResponse, error) {
 	return nil, status.Errorf(codes.Unimplemented, "method GetMetricPoints not implemented")
+}
+func (UnimplementedWorkspacePresenterServer) WatchWorkspace(*models.WatchWorkspaceRequest, grpc.ServerStreamingServer[models.WorkspaceEvent]) error {
+	return status.Errorf(codes.Unimplemented, "method WatchWorkspace not implemented")
 }
 func (UnimplementedWorkspacePresenterServer) SetParameter(context.Context, *models.SetParameterRequest) (*models.SetParameterResponse, error) {
 	return nil, status.Errorf(codes.Unimplemented, "method SetParameter not implemented")
@@ -812,6 +735,17 @@ func _WorkspacePresenter_GetMetricPoints_Handler(srv interface{}, ctx context.Co
 	return interceptor(ctx, in, info, handler)
 }
 
+func _WorkspacePresenter_WatchWorkspace_Handler(srv interface{}, stream grpc.ServerStream) error {
+	m := new(models.WatchWorkspaceRequest)
+	if err := stream.RecvMsg(m); err != nil {
+		return err
+	}
+	return srv.(WorkspacePresenterServer).WatchWorkspace(m, &grpc.GenericServerStream[models.WatchWorkspaceRequest, models.WorkspaceEvent]{ServerStream: stream})
+}
+
+// This type alias is provided for backwards compatibility with existing code that references the prior non-generic stream type by name.
+type WorkspacePresenter_WatchWorkspaceServer = grpc.ServerStreamingServer[models.WorkspaceEvent]
+
 func _WorkspacePresenter_SetParameter_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
 	in := new(models.SetParameterRequest)
 	if err := dec(in); err != nil {
@@ -968,6 +902,12 @@ var WorkspacePresenter_ServiceDesc = grpc.ServiceDesc{
 			Handler:    _WorkspacePresenter_DiagramComponentHovered_Handler,
 		},
 	},
-	Streams:  []grpc.StreamDesc{},
+	Streams: []grpc.StreamDesc{
+		{
+			StreamName:    "WatchWorkspace",
+			Handler:       _WorkspacePresenter_WatchWorkspace_Handler,
+			ServerStreams: true,
+		},
+	},
 	Metadata: "sdl/v1/services/presenter.proto",
 }

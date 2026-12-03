@@ -108,7 +108,7 @@ system Twitter(arch TwitterArch) {
 - WASM browser code: `cmd/wasm/browser.go`
 - Page/presenter: `services/workspace_presenter.go`, `services/panels.go`
 - Workspace manifests: `examples/*/sdl.json`
-- Subsystem notes: `web/CLAUDE.md` (templates, dockview, Monaco, ScriptTagFS), `lib/CLAUDE.md` (value types, loader, runtime)
+- Subsystem notes: `web/CLAUDE.md` (templates, dockview, Monaco, simulation worker), `lib/CLAUDE.md` (value types, loader, runtime)
 
 ## Imports and @stdlib
 

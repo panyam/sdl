@@ -57,7 +57,7 @@ SDL aims to become the industry standard for system design education, capacity p
 - **Go 1.25**: Upgraded from Go 1.24
 - **Removed turnengine dependency**: Storage package now sourced from goutils/storage
 - **WebSocket streamlining**: Using servicekit BaseConn/WSServe primitives instead of manual handling
-- **All dependencies at latest**: goapplib, servicekit, gocurrent, protoc-gen-go-wasmjs, grpc, etc.
+- **All dependencies at latest**: goapplib, servicekit, gocurrent, grpc, etc.
 
 ## Roadmap Phases
 

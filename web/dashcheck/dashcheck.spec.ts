@@ -141,6 +141,34 @@ test('header nav is centred in the header', async ({ page }) => {
   expect(Math.abs((tab.y + tab.height / 2) - (header.y + header.height / 2))).toBeLessThanOrEqual(1);
 });
 
+// A design that imports another by URL loads, and the simulation runs off the page's main
+// thread. Before #53 the import's fetch waited inside a synchronous wasm export and hung the page.
+test('a design importing by URL loads in the worker', async ({ page }) => {
+  const errors = collectErrors(page);
+  await useTheme(page, 'light');
+  await page.route('**/workspaces/uber/view', async (route) => {
+    const res = await route.fetch();
+    const origin = new URL(route.request().url()).origin;
+    const design = [
+      `import UberMVPArch from "${origin}/examples/uber/mvp.sdl"`,
+      'system UberMVP(arch UberMVPArch) {',
+      '    generator("url_import", arch.webserver.RequestRide, rate(5))',
+      '}',
+    ].join('\n').replace(/"/g, '&#34;');
+    const html = (await res.text()).replace(
+      /(<textarea class="sdl-design-source" data-design="UberMVP"[^>]*>)[\s\S]*?(<\/textarea>)/,
+      (_m, open, close) => open + design + close);
+    await route.fulfill({ response: res, body: html });
+  });
+  await page.goto('/workspaces/uber/view');
+  await waitForWorkspace(page);
+  await page.locator('#workspace-toolbar select').selectOption('UberMVP');
+  await expect(page.locator('button[data-name="url_import"]')).toHaveCount(1, { timeout: 15_000 });
+  await expect(page.locator('button[data-name="drivers"]')).toHaveCount(0);
+  expect(await page.evaluate(() => 'sdl' in window)).toBe(false);
+  expect(unexpected(errors)).toEqual([]);
+});
+
 // The dock saves its layout: a panel closed before a reload stays closed (#85).
 test('dock layout survives a reload', async ({ page }) => {
   const errors = collectErrors(page);

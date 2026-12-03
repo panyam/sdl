@@ -26,9 +26,6 @@ importers:
       '@panyam/tsappkit-dock':
         specifier: ^0.7.53
         version: 0.7.53(dockview-core@8.11.0)
-      '@protoc-gen-go-wasmjs/runtime':
-        specifier: ^0.0.33
-        version: 0.0.33
       chart.js:
         specifier: ^4.4.0
         version: 4.5.1
@@ -392,10 +389,6 @@ packages:
 
   '@polka/url@1.0.0-next.29':
     resolution: {integrity: sha512-wwQAWhWSuHaag8c4q/KN/vCoeOJYshAIvMQwD4GpSb3OiZklFfvAgmj0VCBBImRpuF/aFgIRzllXlVX93Jevww==}
-
-  '@protoc-gen-go-wasmjs/runtime@0.0.33':
-    resolution: {integrity: sha512-Q9RDPJnCvzIkUEEaVxmLrJlieekiOI0ce02JEjU2XZgbZ+COIzcUZumNpb3rEZjl9nG0P4dZA1X5kL4GGnzxWg==}
-    engines: {node: '>=16'}
 
   '@rollup/rollup-android-arm-eabi@4.62.4':
     resolution: {integrity: sha512-RrPokAb7dmbxFoeO3TloqHyOjgye8RkBhSqmp4aJMIex4c9r46ZstPnleDQOq1t46VOVjwIuwNogIqbodV1Vvg==}
@@ -1540,8 +1533,6 @@ snapshots:
       playwright: 1.65.2
 
   '@polka/url@1.0.0-next.29': {}
-
-  '@protoc-gen-go-wasmjs/runtime@0.0.33': {}
 
   '@rollup/rollup-android-arm-eabi@4.62.4':
     optional: true

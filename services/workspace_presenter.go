@@ -1,6 +1,7 @@
 package services
 
 import (
+	"connectrpc.com/connect"
 	"context"
 	"fmt"
 	"math"
@@ -17,9 +18,12 @@ import (
 // to the runtime (DevEnv), similar to lilbattle's GameViewPresenter.
 //
 // Not WASM-tagged — the presenter logic is the same for browser and CLI.
-// WASM-specific page implementations (BrowserWorkspacePage) live in cmd/wasm/.
+// The browser's page is WorkspaceEvents, streamed by WatchWorkspace (#53).
 type WorkspacePresenter struct {
-	DevEnv      *DevEnv
+	DevEnv *DevEnv
+	// Events feeds WatchWorkspace. Set it to the WorkspaceEvents given to
+	// DevEnv.SetPage; while it is nil, WatchWorkspace is unimplemented.
+	Events      *WorkspaceEvents
 	initialized bool
 }
 
@@ -36,7 +40,7 @@ func (p *WorkspacePresenter) Initialize(ctx context.Context, req *protos.Initial
 	p.initialized = true
 	return &protos.InitializePresenterResponse{
 		Success:          true,
-		WorkspaceId:         "default",
+		WorkspaceId:      "default",
 		AvailableSystems: systemNamesToInfos(p.DevEnv.AvailableSystems()),
 	}, nil
 }
@@ -51,7 +55,7 @@ func (p *WorkspacePresenter) ClientReady(ctx context.Context, req *protos.Client
 	}
 
 	return &protos.ClientReadyResponse{
-		Success:   true,
+		Success: true,
 		Workspace: &protos.Workspace{
 			Id:           "default",
 			ActiveDesign: p.DevEnv.GetActiveSystemName(),
@@ -289,4 +293,13 @@ func systemNamesToInfos(names []string) []*protos.SystemInfo {
 		infos[i] = &protos.SystemInfo{Id: name, Name: name}
 	}
 	return infos
+}
+
+// WatchWorkspace streams the page's updates until the page closes the call
+// (#53). The stream carries what DevEnv pushes to Events, in order.
+func (p *WorkspacePresenter) WatchWorkspace(ctx context.Context, req *protos.WatchWorkspaceRequest, stream *connect.ServerStream[protos.WorkspaceEvent]) error {
+	if p.Events == nil {
+		return connect.NewError(connect.CodeUnimplemented, fmt.Errorf("this presenter has no event stream"))
+	}
+	return p.Events.Stream(ctx, stream.Send)
 }

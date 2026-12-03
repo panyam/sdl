@@ -6,7 +6,7 @@ import (
 
 // WorkspacePage is the Go interface that mirrors the WorkspacePage proto service.
 // The WorkspacePresenter pushes typed updates through this interface when state changes.
-// Implementations: BrowserWorkspacePage (WASM), ConsoleWorkspacePage (CLI), mock (tests).
+// Implementations: WorkspaceEvents (browser, via WatchWorkspace), ConsoleWorkspacePage (CLI), mock (tests).
 type WorkspacePage interface {
 	// System panel: active system has changed
 	OnSystemChanged(systemName string, availableSystems []string)

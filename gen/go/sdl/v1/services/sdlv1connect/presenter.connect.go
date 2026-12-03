@@ -23,9 +23,6 @@ import (
 const _ = connect.IsAtLeastVersion1_13_0
 
 const (
-	// SingletonInitializerServiceName is the fully-qualified name of the SingletonInitializerService
-	// service.
-	SingletonInitializerServiceName = "sdl.v1.SingletonInitializerService"
 	// WorkspacePresenterName is the fully-qualified name of the WorkspacePresenter service.
 	WorkspacePresenterName = "sdl.v1.WorkspacePresenter"
 )
@@ -38,9 +35,6 @@ const (
 // reflection-formatted method names, remove the leading slash and convert the remaining slash to a
 // period.
 const (
-	// SingletonInitializerServiceInitializeSingletonProcedure is the fully-qualified name of the
-	// SingletonInitializerService's InitializeSingleton RPC.
-	SingletonInitializerServiceInitializeSingletonProcedure = "/sdl.v1.SingletonInitializerService/InitializeSingleton"
 	// WorkspacePresenterInitializeProcedure is the fully-qualified name of the WorkspacePresenter's
 	// Initialize RPC.
 	WorkspacePresenterInitializeProcedure = "/sdl.v1.WorkspacePresenter/Initialize"
@@ -86,6 +80,9 @@ const (
 	// WorkspacePresenterGetMetricPointsProcedure is the fully-qualified name of the
 	// WorkspacePresenter's GetMetricPoints RPC.
 	WorkspacePresenterGetMetricPointsProcedure = "/sdl.v1.WorkspacePresenter/GetMetricPoints"
+	// WorkspacePresenterWatchWorkspaceProcedure is the fully-qualified name of the WorkspacePresenter's
+	// WatchWorkspace RPC.
+	WorkspacePresenterWatchWorkspaceProcedure = "/sdl.v1.WorkspacePresenter/WatchWorkspace"
 	// WorkspacePresenterSetParameterProcedure is the fully-qualified name of the WorkspacePresenter's
 	// SetParameter RPC.
 	WorkspacePresenterSetParameterProcedure = "/sdl.v1.WorkspacePresenter/SetParameter"
@@ -100,117 +97,49 @@ const (
 	WorkspacePresenterDiagramComponentHoveredProcedure = "/sdl.v1.WorkspacePresenter/DiagramComponentHovered"
 )
 
-// SingletonInitializerServiceClient is a client for the sdl.v1.SingletonInitializerService service.
-type SingletonInitializerServiceClient interface {
-	InitializeSingleton(context.Context, *connect.Request[models.InitializeSingletonRequest]) (*connect.Response[models.InitializeSingletonResponse], error)
-}
-
-// NewSingletonInitializerServiceClient constructs a client for the
-// sdl.v1.SingletonInitializerService service. By default, it uses the Connect protocol with the
-// binary Protobuf Codec, asks for gzipped responses, and sends uncompressed requests. To use the
-// gRPC or gRPC-Web protocols, supply the connect.WithGRPC() or connect.WithGRPCWeb() options.
-//
-// The URL supplied here should be the base URL for the Connect or gRPC server (for example,
-// http://api.acme.com or https://acme.com/grpc).
-func NewSingletonInitializerServiceClient(httpClient connect.HTTPClient, baseURL string, opts ...connect.ClientOption) SingletonInitializerServiceClient {
-	baseURL = strings.TrimRight(baseURL, "/")
-	singletonInitializerServiceMethods := services.File_sdl_v1_services_presenter_proto.Services().ByName("SingletonInitializerService").Methods()
-	return &singletonInitializerServiceClient{
-		initializeSingleton: connect.NewClient[models.InitializeSingletonRequest, models.InitializeSingletonResponse](
-			httpClient,
-			baseURL+SingletonInitializerServiceInitializeSingletonProcedure,
-			connect.WithSchema(singletonInitializerServiceMethods.ByName("InitializeSingleton")),
-			connect.WithClientOptions(opts...),
-		),
-	}
-}
-
-// singletonInitializerServiceClient implements SingletonInitializerServiceClient.
-type singletonInitializerServiceClient struct {
-	initializeSingleton *connect.Client[models.InitializeSingletonRequest, models.InitializeSingletonResponse]
-}
-
-// InitializeSingleton calls sdl.v1.SingletonInitializerService.InitializeSingleton.
-func (c *singletonInitializerServiceClient) InitializeSingleton(ctx context.Context, req *connect.Request[models.InitializeSingletonRequest]) (*connect.Response[models.InitializeSingletonResponse], error) {
-	return c.initializeSingleton.CallUnary(ctx, req)
-}
-
-// SingletonInitializerServiceHandler is an implementation of the sdl.v1.SingletonInitializerService
-// service.
-type SingletonInitializerServiceHandler interface {
-	InitializeSingleton(context.Context, *connect.Request[models.InitializeSingletonRequest]) (*connect.Response[models.InitializeSingletonResponse], error)
-}
-
-// NewSingletonInitializerServiceHandler builds an HTTP handler from the service implementation. It
-// returns the path on which to mount the handler and the handler itself.
-//
-// By default, handlers support the Connect, gRPC, and gRPC-Web protocols with the binary Protobuf
-// and JSON codecs. They also support gzip compression.
-func NewSingletonInitializerServiceHandler(svc SingletonInitializerServiceHandler, opts ...connect.HandlerOption) (string, http.Handler) {
-	singletonInitializerServiceMethods := services.File_sdl_v1_services_presenter_proto.Services().ByName("SingletonInitializerService").Methods()
-	singletonInitializerServiceInitializeSingletonHandler := connect.NewUnaryHandler(
-		SingletonInitializerServiceInitializeSingletonProcedure,
-		svc.InitializeSingleton,
-		connect.WithSchema(singletonInitializerServiceMethods.ByName("InitializeSingleton")),
-		connect.WithHandlerOptions(opts...),
-	)
-	return "/sdl.v1.SingletonInitializerService/", http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		switch r.URL.Path {
-		case SingletonInitializerServiceInitializeSingletonProcedure:
-			singletonInitializerServiceInitializeSingletonHandler.ServeHTTP(w, r)
-		default:
-			http.NotFound(w, r)
-		}
-	})
-}
-
-// UnimplementedSingletonInitializerServiceHandler returns CodeUnimplemented from all methods.
-type UnimplementedSingletonInitializerServiceHandler struct{}
-
-func (UnimplementedSingletonInitializerServiceHandler) InitializeSingleton(context.Context, *connect.Request[models.InitializeSingletonRequest]) (*connect.Response[models.InitializeSingletonResponse], error) {
-	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("sdl.v1.SingletonInitializerService.InitializeSingleton is not implemented"))
-}
-
 // WorkspacePresenterClient is a client for the sdl.v1.WorkspacePresenter service.
 type WorkspacePresenterClient interface {
 	// Called when the dashboard is first loaded
-	Initialize(context.Context, *connect.Request[models.InitializePresenterRequest]) (*connect.Response[models.InitializePresenterResponse], error)
+	Initialize(context.Context, *models.InitializePresenterRequest) (*models.InitializePresenterResponse, error)
 	// Called by browser after UI is fully ready for updates
-	ClientReady(context.Context, *connect.Request[models.ClientReadyRequest]) (*connect.Response[models.ClientReadyResponse], error)
+	ClientReady(context.Context, *models.ClientReadyRequest) (*models.ClientReadyResponse, error)
 	// Called when user selects a file in the explorer
-	FileSelected(context.Context, *connect.Request[models.FileSelectedRequest]) (*connect.Response[models.FileSelectedResponse], error)
+	FileSelected(context.Context, *models.FileSelectedRequest) (*models.FileSelectedResponse, error)
 	// Called when user saves a file
-	FileSaved(context.Context, *connect.Request[models.FileSavedRequest]) (*connect.Response[models.FileSavedResponse], error)
+	FileSaved(context.Context, *models.FileSavedRequest) (*models.FileSavedResponse, error)
 	// Called when user wants to load/use a system
-	UseSystem(context.Context, *connect.Request[models.UseSystemRequest]) (*connect.Response[models.UseSystemResponse], error)
+	UseSystem(context.Context, *models.UseSystemRequest) (*models.UseSystemResponse, error)
 	// Called when user adds a generator
-	AddGenerator(context.Context, *connect.Request[models.AddGeneratorRequest]) (*connect.Response[models.AddGeneratorResponse], error)
+	AddGenerator(context.Context, *models.AddGeneratorRequest) (*models.AddGeneratorResponse, error)
 	// Called when user removes a generator
-	DeleteGenerator(context.Context, *connect.Request[models.DeleteGeneratorRequest]) (*connect.Response[models.DeleteGeneratorResponse], error)
+	DeleteGenerator(context.Context, *models.DeleteGeneratorRequest) (*models.DeleteGeneratorResponse, error)
 	// Called when user updates generator rate
-	UpdateGenerator(context.Context, *connect.Request[models.UpdateGeneratorRequest]) (*connect.Response[models.UpdateGeneratorResponse], error)
+	UpdateGenerator(context.Context, *models.UpdateGeneratorRequest) (*models.UpdateGeneratorResponse, error)
 	// Called when user starts a generator
-	StartGenerator(context.Context, *connect.Request[models.StartGeneratorRequest]) (*connect.Response[models.StartGeneratorResponse], error)
+	StartGenerator(context.Context, *models.StartGeneratorRequest) (*models.StartGeneratorResponse, error)
 	// Called when user stops a generator
-	StopGenerator(context.Context, *connect.Request[models.StopGeneratorRequest]) (*connect.Response[models.StopGeneratorResponse], error)
+	StopGenerator(context.Context, *models.StopGeneratorRequest) (*models.StopGeneratorResponse, error)
 	// Called when user starts all generators
-	StartAllGenerators(context.Context, *connect.Request[models.StartAllGeneratorsRequest]) (*connect.Response[models.StartAllGeneratorsResponse], error)
+	StartAllGenerators(context.Context, *models.StartAllGeneratorsRequest) (*models.StartAllGeneratorsResponse, error)
 	// Called when user stops all generators
-	StopAllGenerators(context.Context, *connect.Request[models.StopAllGeneratorsRequest]) (*connect.Response[models.StopAllGeneratorsResponse], error)
+	StopAllGenerators(context.Context, *models.StopAllGeneratorsRequest) (*models.StopAllGeneratorsResponse, error)
 	// Called when user adds a metric to track
-	AddMetric(context.Context, *connect.Request[models.AddMetricRequest]) (*connect.Response[models.AddMetricResponse], error)
+	AddMetric(context.Context, *models.AddMetricRequest) (*models.AddMetricResponse, error)
 	// Called when user removes a metric
-	DeleteMetric(context.Context, *connect.Request[models.DeleteMetricRequest]) (*connect.Response[models.DeleteMetricResponse], error)
+	DeleteMetric(context.Context, *models.DeleteMetricRequest) (*models.DeleteMetricResponse, error)
 	// Called by the page to poll a metric's new points for its chart
-	GetMetricPoints(context.Context, *connect.Request[models.GetMetricPointsRequest]) (*connect.Response[models.GetMetricPointsResponse], error)
+	GetMetricPoints(context.Context, *models.GetMetricPointsRequest) (*models.GetMetricPointsResponse, error)
+	// Streams the page's updates (diagram, generators, metrics, flow rates,
+	// logs) for as long as the page keeps the call open.
+	WatchWorkspace(context.Context, *models.WatchWorkspaceRequest) (*connect.ServerStreamForClient[models.WorkspaceEvent], error)
 	// Called when user changes a component parameter
-	SetParameter(context.Context, *connect.Request[models.SetParameterRequest]) (*connect.Response[models.SetParameterResponse], error)
+	SetParameter(context.Context, *models.SetParameterRequest) (*models.SetParameterResponse, error)
 	// Called when user wants to evaluate flows
-	EvaluateFlows(context.Context, *connect.Request[models.EvaluateFlowsRequest]) (*connect.Response[models.EvaluateFlowsResponse], error)
+	EvaluateFlows(context.Context, *models.EvaluateFlowsRequest) (*models.EvaluateFlowsResponse, error)
 	// Called when user clicks on a component in the diagram
-	DiagramComponentClicked(context.Context, *connect.Request[models.DiagramComponentClickedRequest]) (*connect.Response[models.DiagramComponentClickedResponse], error)
+	DiagramComponentClicked(context.Context, *models.DiagramComponentClickedRequest) (*models.DiagramComponentClickedResponse, error)
 	// Called when user hovers over a component
-	DiagramComponentHovered(context.Context, *connect.Request[models.DiagramComponentHoveredRequest]) (*connect.Response[models.DiagramComponentHoveredResponse], error)
+	DiagramComponentHovered(context.Context, *models.DiagramComponentHoveredRequest) (*models.DiagramComponentHoveredResponse, error)
 }
 
 // NewWorkspacePresenterClient constructs a client for the sdl.v1.WorkspacePresenter service. By
@@ -314,6 +243,12 @@ func NewWorkspacePresenterClient(httpClient connect.HTTPClient, baseURL string, 
 			connect.WithSchema(workspacePresenterMethods.ByName("GetMetricPoints")),
 			connect.WithClientOptions(opts...),
 		),
+		watchWorkspace: connect.NewClient[models.WatchWorkspaceRequest, models.WorkspaceEvent](
+			httpClient,
+			baseURL+WorkspacePresenterWatchWorkspaceProcedure,
+			connect.WithSchema(workspacePresenterMethods.ByName("WatchWorkspace")),
+			connect.WithClientOptions(opts...),
+		),
 		setParameter: connect.NewClient[models.SetParameterRequest, models.SetParameterResponse](
 			httpClient,
 			baseURL+WorkspacePresenterSetParameterProcedure,
@@ -358,6 +293,7 @@ type workspacePresenterClient struct {
 	addMetric               *connect.Client[models.AddMetricRequest, models.AddMetricResponse]
 	deleteMetric            *connect.Client[models.DeleteMetricRequest, models.DeleteMetricResponse]
 	getMetricPoints         *connect.Client[models.GetMetricPointsRequest, models.GetMetricPointsResponse]
+	watchWorkspace          *connect.Client[models.WatchWorkspaceRequest, models.WorkspaceEvent]
 	setParameter            *connect.Client[models.SetParameterRequest, models.SetParameterResponse]
 	evaluateFlows           *connect.Client[models.EvaluateFlowsRequest, models.EvaluateFlowsResponse]
 	diagramComponentClicked *connect.Client[models.DiagramComponentClickedRequest, models.DiagramComponentClickedResponse]
@@ -365,140 +301,224 @@ type workspacePresenterClient struct {
 }
 
 // Initialize calls sdl.v1.WorkspacePresenter.Initialize.
-func (c *workspacePresenterClient) Initialize(ctx context.Context, req *connect.Request[models.InitializePresenterRequest]) (*connect.Response[models.InitializePresenterResponse], error) {
-	return c.initialize.CallUnary(ctx, req)
+func (c *workspacePresenterClient) Initialize(ctx context.Context, req *models.InitializePresenterRequest) (*models.InitializePresenterResponse, error) {
+	response, err := c.initialize.CallUnary(ctx, connect.NewRequest(req))
+	if response != nil {
+		return response.Msg, err
+	}
+	return nil, err
 }
 
 // ClientReady calls sdl.v1.WorkspacePresenter.ClientReady.
-func (c *workspacePresenterClient) ClientReady(ctx context.Context, req *connect.Request[models.ClientReadyRequest]) (*connect.Response[models.ClientReadyResponse], error) {
-	return c.clientReady.CallUnary(ctx, req)
+func (c *workspacePresenterClient) ClientReady(ctx context.Context, req *models.ClientReadyRequest) (*models.ClientReadyResponse, error) {
+	response, err := c.clientReady.CallUnary(ctx, connect.NewRequest(req))
+	if response != nil {
+		return response.Msg, err
+	}
+	return nil, err
 }
 
 // FileSelected calls sdl.v1.WorkspacePresenter.FileSelected.
-func (c *workspacePresenterClient) FileSelected(ctx context.Context, req *connect.Request[models.FileSelectedRequest]) (*connect.Response[models.FileSelectedResponse], error) {
-	return c.fileSelected.CallUnary(ctx, req)
+func (c *workspacePresenterClient) FileSelected(ctx context.Context, req *models.FileSelectedRequest) (*models.FileSelectedResponse, error) {
+	response, err := c.fileSelected.CallUnary(ctx, connect.NewRequest(req))
+	if response != nil {
+		return response.Msg, err
+	}
+	return nil, err
 }
 
 // FileSaved calls sdl.v1.WorkspacePresenter.FileSaved.
-func (c *workspacePresenterClient) FileSaved(ctx context.Context, req *connect.Request[models.FileSavedRequest]) (*connect.Response[models.FileSavedResponse], error) {
-	return c.fileSaved.CallUnary(ctx, req)
+func (c *workspacePresenterClient) FileSaved(ctx context.Context, req *models.FileSavedRequest) (*models.FileSavedResponse, error) {
+	response, err := c.fileSaved.CallUnary(ctx, connect.NewRequest(req))
+	if response != nil {
+		return response.Msg, err
+	}
+	return nil, err
 }
 
 // UseSystem calls sdl.v1.WorkspacePresenter.UseSystem.
-func (c *workspacePresenterClient) UseSystem(ctx context.Context, req *connect.Request[models.UseSystemRequest]) (*connect.Response[models.UseSystemResponse], error) {
-	return c.useSystem.CallUnary(ctx, req)
+func (c *workspacePresenterClient) UseSystem(ctx context.Context, req *models.UseSystemRequest) (*models.UseSystemResponse, error) {
+	response, err := c.useSystem.CallUnary(ctx, connect.NewRequest(req))
+	if response != nil {
+		return response.Msg, err
+	}
+	return nil, err
 }
 
 // AddGenerator calls sdl.v1.WorkspacePresenter.AddGenerator.
-func (c *workspacePresenterClient) AddGenerator(ctx context.Context, req *connect.Request[models.AddGeneratorRequest]) (*connect.Response[models.AddGeneratorResponse], error) {
-	return c.addGenerator.CallUnary(ctx, req)
+func (c *workspacePresenterClient) AddGenerator(ctx context.Context, req *models.AddGeneratorRequest) (*models.AddGeneratorResponse, error) {
+	response, err := c.addGenerator.CallUnary(ctx, connect.NewRequest(req))
+	if response != nil {
+		return response.Msg, err
+	}
+	return nil, err
 }
 
 // DeleteGenerator calls sdl.v1.WorkspacePresenter.DeleteGenerator.
-func (c *workspacePresenterClient) DeleteGenerator(ctx context.Context, req *connect.Request[models.DeleteGeneratorRequest]) (*connect.Response[models.DeleteGeneratorResponse], error) {
-	return c.deleteGenerator.CallUnary(ctx, req)
+func (c *workspacePresenterClient) DeleteGenerator(ctx context.Context, req *models.DeleteGeneratorRequest) (*models.DeleteGeneratorResponse, error) {
+	response, err := c.deleteGenerator.CallUnary(ctx, connect.NewRequest(req))
+	if response != nil {
+		return response.Msg, err
+	}
+	return nil, err
 }
 
 // UpdateGenerator calls sdl.v1.WorkspacePresenter.UpdateGenerator.
-func (c *workspacePresenterClient) UpdateGenerator(ctx context.Context, req *connect.Request[models.UpdateGeneratorRequest]) (*connect.Response[models.UpdateGeneratorResponse], error) {
-	return c.updateGenerator.CallUnary(ctx, req)
+func (c *workspacePresenterClient) UpdateGenerator(ctx context.Context, req *models.UpdateGeneratorRequest) (*models.UpdateGeneratorResponse, error) {
+	response, err := c.updateGenerator.CallUnary(ctx, connect.NewRequest(req))
+	if response != nil {
+		return response.Msg, err
+	}
+	return nil, err
 }
 
 // StartGenerator calls sdl.v1.WorkspacePresenter.StartGenerator.
-func (c *workspacePresenterClient) StartGenerator(ctx context.Context, req *connect.Request[models.StartGeneratorRequest]) (*connect.Response[models.StartGeneratorResponse], error) {
-	return c.startGenerator.CallUnary(ctx, req)
+func (c *workspacePresenterClient) StartGenerator(ctx context.Context, req *models.StartGeneratorRequest) (*models.StartGeneratorResponse, error) {
+	response, err := c.startGenerator.CallUnary(ctx, connect.NewRequest(req))
+	if response != nil {
+		return response.Msg, err
+	}
+	return nil, err
 }
 
 // StopGenerator calls sdl.v1.WorkspacePresenter.StopGenerator.
-func (c *workspacePresenterClient) StopGenerator(ctx context.Context, req *connect.Request[models.StopGeneratorRequest]) (*connect.Response[models.StopGeneratorResponse], error) {
-	return c.stopGenerator.CallUnary(ctx, req)
+func (c *workspacePresenterClient) StopGenerator(ctx context.Context, req *models.StopGeneratorRequest) (*models.StopGeneratorResponse, error) {
+	response, err := c.stopGenerator.CallUnary(ctx, connect.NewRequest(req))
+	if response != nil {
+		return response.Msg, err
+	}
+	return nil, err
 }
 
 // StartAllGenerators calls sdl.v1.WorkspacePresenter.StartAllGenerators.
-func (c *workspacePresenterClient) StartAllGenerators(ctx context.Context, req *connect.Request[models.StartAllGeneratorsRequest]) (*connect.Response[models.StartAllGeneratorsResponse], error) {
-	return c.startAllGenerators.CallUnary(ctx, req)
+func (c *workspacePresenterClient) StartAllGenerators(ctx context.Context, req *models.StartAllGeneratorsRequest) (*models.StartAllGeneratorsResponse, error) {
+	response, err := c.startAllGenerators.CallUnary(ctx, connect.NewRequest(req))
+	if response != nil {
+		return response.Msg, err
+	}
+	return nil, err
 }
 
 // StopAllGenerators calls sdl.v1.WorkspacePresenter.StopAllGenerators.
-func (c *workspacePresenterClient) StopAllGenerators(ctx context.Context, req *connect.Request[models.StopAllGeneratorsRequest]) (*connect.Response[models.StopAllGeneratorsResponse], error) {
-	return c.stopAllGenerators.CallUnary(ctx, req)
+func (c *workspacePresenterClient) StopAllGenerators(ctx context.Context, req *models.StopAllGeneratorsRequest) (*models.StopAllGeneratorsResponse, error) {
+	response, err := c.stopAllGenerators.CallUnary(ctx, connect.NewRequest(req))
+	if response != nil {
+		return response.Msg, err
+	}
+	return nil, err
 }
 
 // AddMetric calls sdl.v1.WorkspacePresenter.AddMetric.
-func (c *workspacePresenterClient) AddMetric(ctx context.Context, req *connect.Request[models.AddMetricRequest]) (*connect.Response[models.AddMetricResponse], error) {
-	return c.addMetric.CallUnary(ctx, req)
+func (c *workspacePresenterClient) AddMetric(ctx context.Context, req *models.AddMetricRequest) (*models.AddMetricResponse, error) {
+	response, err := c.addMetric.CallUnary(ctx, connect.NewRequest(req))
+	if response != nil {
+		return response.Msg, err
+	}
+	return nil, err
 }
 
 // DeleteMetric calls sdl.v1.WorkspacePresenter.DeleteMetric.
-func (c *workspacePresenterClient) DeleteMetric(ctx context.Context, req *connect.Request[models.DeleteMetricRequest]) (*connect.Response[models.DeleteMetricResponse], error) {
-	return c.deleteMetric.CallUnary(ctx, req)
+func (c *workspacePresenterClient) DeleteMetric(ctx context.Context, req *models.DeleteMetricRequest) (*models.DeleteMetricResponse, error) {
+	response, err := c.deleteMetric.CallUnary(ctx, connect.NewRequest(req))
+	if response != nil {
+		return response.Msg, err
+	}
+	return nil, err
 }
 
 // GetMetricPoints calls sdl.v1.WorkspacePresenter.GetMetricPoints.
-func (c *workspacePresenterClient) GetMetricPoints(ctx context.Context, req *connect.Request[models.GetMetricPointsRequest]) (*connect.Response[models.GetMetricPointsResponse], error) {
-	return c.getMetricPoints.CallUnary(ctx, req)
+func (c *workspacePresenterClient) GetMetricPoints(ctx context.Context, req *models.GetMetricPointsRequest) (*models.GetMetricPointsResponse, error) {
+	response, err := c.getMetricPoints.CallUnary(ctx, connect.NewRequest(req))
+	if response != nil {
+		return response.Msg, err
+	}
+	return nil, err
+}
+
+// WatchWorkspace calls sdl.v1.WorkspacePresenter.WatchWorkspace.
+func (c *workspacePresenterClient) WatchWorkspace(ctx context.Context, req *models.WatchWorkspaceRequest) (*connect.ServerStreamForClient[models.WorkspaceEvent], error) {
+	return c.watchWorkspace.CallServerStream(ctx, connect.NewRequest(req))
 }
 
 // SetParameter calls sdl.v1.WorkspacePresenter.SetParameter.
-func (c *workspacePresenterClient) SetParameter(ctx context.Context, req *connect.Request[models.SetParameterRequest]) (*connect.Response[models.SetParameterResponse], error) {
-	return c.setParameter.CallUnary(ctx, req)
+func (c *workspacePresenterClient) SetParameter(ctx context.Context, req *models.SetParameterRequest) (*models.SetParameterResponse, error) {
+	response, err := c.setParameter.CallUnary(ctx, connect.NewRequest(req))
+	if response != nil {
+		return response.Msg, err
+	}
+	return nil, err
 }
 
 // EvaluateFlows calls sdl.v1.WorkspacePresenter.EvaluateFlows.
-func (c *workspacePresenterClient) EvaluateFlows(ctx context.Context, req *connect.Request[models.EvaluateFlowsRequest]) (*connect.Response[models.EvaluateFlowsResponse], error) {
-	return c.evaluateFlows.CallUnary(ctx, req)
+func (c *workspacePresenterClient) EvaluateFlows(ctx context.Context, req *models.EvaluateFlowsRequest) (*models.EvaluateFlowsResponse, error) {
+	response, err := c.evaluateFlows.CallUnary(ctx, connect.NewRequest(req))
+	if response != nil {
+		return response.Msg, err
+	}
+	return nil, err
 }
 
 // DiagramComponentClicked calls sdl.v1.WorkspacePresenter.DiagramComponentClicked.
-func (c *workspacePresenterClient) DiagramComponentClicked(ctx context.Context, req *connect.Request[models.DiagramComponentClickedRequest]) (*connect.Response[models.DiagramComponentClickedResponse], error) {
-	return c.diagramComponentClicked.CallUnary(ctx, req)
+func (c *workspacePresenterClient) DiagramComponentClicked(ctx context.Context, req *models.DiagramComponentClickedRequest) (*models.DiagramComponentClickedResponse, error) {
+	response, err := c.diagramComponentClicked.CallUnary(ctx, connect.NewRequest(req))
+	if response != nil {
+		return response.Msg, err
+	}
+	return nil, err
 }
 
 // DiagramComponentHovered calls sdl.v1.WorkspacePresenter.DiagramComponentHovered.
-func (c *workspacePresenterClient) DiagramComponentHovered(ctx context.Context, req *connect.Request[models.DiagramComponentHoveredRequest]) (*connect.Response[models.DiagramComponentHoveredResponse], error) {
-	return c.diagramComponentHovered.CallUnary(ctx, req)
+func (c *workspacePresenterClient) DiagramComponentHovered(ctx context.Context, req *models.DiagramComponentHoveredRequest) (*models.DiagramComponentHoveredResponse, error) {
+	response, err := c.diagramComponentHovered.CallUnary(ctx, connect.NewRequest(req))
+	if response != nil {
+		return response.Msg, err
+	}
+	return nil, err
 }
 
 // WorkspacePresenterHandler is an implementation of the sdl.v1.WorkspacePresenter service.
 type WorkspacePresenterHandler interface {
 	// Called when the dashboard is first loaded
-	Initialize(context.Context, *connect.Request[models.InitializePresenterRequest]) (*connect.Response[models.InitializePresenterResponse], error)
+	Initialize(context.Context, *models.InitializePresenterRequest) (*models.InitializePresenterResponse, error)
 	// Called by browser after UI is fully ready for updates
-	ClientReady(context.Context, *connect.Request[models.ClientReadyRequest]) (*connect.Response[models.ClientReadyResponse], error)
+	ClientReady(context.Context, *models.ClientReadyRequest) (*models.ClientReadyResponse, error)
 	// Called when user selects a file in the explorer
-	FileSelected(context.Context, *connect.Request[models.FileSelectedRequest]) (*connect.Response[models.FileSelectedResponse], error)
+	FileSelected(context.Context, *models.FileSelectedRequest) (*models.FileSelectedResponse, error)
 	// Called when user saves a file
-	FileSaved(context.Context, *connect.Request[models.FileSavedRequest]) (*connect.Response[models.FileSavedResponse], error)
+	FileSaved(context.Context, *models.FileSavedRequest) (*models.FileSavedResponse, error)
 	// Called when user wants to load/use a system
-	UseSystem(context.Context, *connect.Request[models.UseSystemRequest]) (*connect.Response[models.UseSystemResponse], error)
+	UseSystem(context.Context, *models.UseSystemRequest) (*models.UseSystemResponse, error)
 	// Called when user adds a generator
-	AddGenerator(context.Context, *connect.Request[models.AddGeneratorRequest]) (*connect.Response[models.AddGeneratorResponse], error)
+	AddGenerator(context.Context, *models.AddGeneratorRequest) (*models.AddGeneratorResponse, error)
 	// Called when user removes a generator
-	DeleteGenerator(context.Context, *connect.Request[models.DeleteGeneratorRequest]) (*connect.Response[models.DeleteGeneratorResponse], error)
+	DeleteGenerator(context.Context, *models.DeleteGeneratorRequest) (*models.DeleteGeneratorResponse, error)
 	// Called when user updates generator rate
-	UpdateGenerator(context.Context, *connect.Request[models.UpdateGeneratorRequest]) (*connect.Response[models.UpdateGeneratorResponse], error)
+	UpdateGenerator(context.Context, *models.UpdateGeneratorRequest) (*models.UpdateGeneratorResponse, error)
 	// Called when user starts a generator
-	StartGenerator(context.Context, *connect.Request[models.StartGeneratorRequest]) (*connect.Response[models.StartGeneratorResponse], error)
+	StartGenerator(context.Context, *models.StartGeneratorRequest) (*models.StartGeneratorResponse, error)
 	// Called when user stops a generator
-	StopGenerator(context.Context, *connect.Request[models.StopGeneratorRequest]) (*connect.Response[models.StopGeneratorResponse], error)
+	StopGenerator(context.Context, *models.StopGeneratorRequest) (*models.StopGeneratorResponse, error)
 	// Called when user starts all generators
-	StartAllGenerators(context.Context, *connect.Request[models.StartAllGeneratorsRequest]) (*connect.Response[models.StartAllGeneratorsResponse], error)
+	StartAllGenerators(context.Context, *models.StartAllGeneratorsRequest) (*models.StartAllGeneratorsResponse, error)
 	// Called when user stops all generators
-	StopAllGenerators(context.Context, *connect.Request[models.StopAllGeneratorsRequest]) (*connect.Response[models.StopAllGeneratorsResponse], error)
+	StopAllGenerators(context.Context, *models.StopAllGeneratorsRequest) (*models.StopAllGeneratorsResponse, error)
 	// Called when user adds a metric to track
-	AddMetric(context.Context, *connect.Request[models.AddMetricRequest]) (*connect.Response[models.AddMetricResponse], error)
+	AddMetric(context.Context, *models.AddMetricRequest) (*models.AddMetricResponse, error)
 	// Called when user removes a metric
-	DeleteMetric(context.Context, *connect.Request[models.DeleteMetricRequest]) (*connect.Response[models.DeleteMetricResponse], error)
+	DeleteMetric(context.Context, *models.DeleteMetricRequest) (*models.DeleteMetricResponse, error)
 	// Called by the page to poll a metric's new points for its chart
-	GetMetricPoints(context.Context, *connect.Request[models.GetMetricPointsRequest]) (*connect.Response[models.GetMetricPointsResponse], error)
+	GetMetricPoints(context.Context, *models.GetMetricPointsRequest) (*models.GetMetricPointsResponse, error)
+	// Streams the page's updates (diagram, generators, metrics, flow rates,
+	// logs) for as long as the page keeps the call open.
+	WatchWorkspace(context.Context, *models.WatchWorkspaceRequest, *connect.ServerStream[models.WorkspaceEvent]) error
 	// Called when user changes a component parameter
-	SetParameter(context.Context, *connect.Request[models.SetParameterRequest]) (*connect.Response[models.SetParameterResponse], error)
+	SetParameter(context.Context, *models.SetParameterRequest) (*models.SetParameterResponse, error)
 	// Called when user wants to evaluate flows
-	EvaluateFlows(context.Context, *connect.Request[models.EvaluateFlowsRequest]) (*connect.Response[models.EvaluateFlowsResponse], error)
+	EvaluateFlows(context.Context, *models.EvaluateFlowsRequest) (*models.EvaluateFlowsResponse, error)
 	// Called when user clicks on a component in the diagram
-	DiagramComponentClicked(context.Context, *connect.Request[models.DiagramComponentClickedRequest]) (*connect.Response[models.DiagramComponentClickedResponse], error)
+	DiagramComponentClicked(context.Context, *models.DiagramComponentClickedRequest) (*models.DiagramComponentClickedResponse, error)
 	// Called when user hovers over a component
-	DiagramComponentHovered(context.Context, *connect.Request[models.DiagramComponentHoveredRequest]) (*connect.Response[models.DiagramComponentHoveredResponse], error)
+	DiagramComponentHovered(context.Context, *models.DiagramComponentHoveredRequest) (*models.DiagramComponentHoveredResponse, error)
 }
 
 // NewWorkspacePresenterHandler builds an HTTP handler from the service implementation. It returns
@@ -508,115 +528,121 @@ type WorkspacePresenterHandler interface {
 // and JSON codecs. They also support gzip compression.
 func NewWorkspacePresenterHandler(svc WorkspacePresenterHandler, opts ...connect.HandlerOption) (string, http.Handler) {
 	workspacePresenterMethods := services.File_sdl_v1_services_presenter_proto.Services().ByName("WorkspacePresenter").Methods()
-	workspacePresenterInitializeHandler := connect.NewUnaryHandler(
+	workspacePresenterInitializeHandler := connect.NewUnaryHandlerSimple(
 		WorkspacePresenterInitializeProcedure,
 		svc.Initialize,
 		connect.WithSchema(workspacePresenterMethods.ByName("Initialize")),
 		connect.WithHandlerOptions(opts...),
 	)
-	workspacePresenterClientReadyHandler := connect.NewUnaryHandler(
+	workspacePresenterClientReadyHandler := connect.NewUnaryHandlerSimple(
 		WorkspacePresenterClientReadyProcedure,
 		svc.ClientReady,
 		connect.WithSchema(workspacePresenterMethods.ByName("ClientReady")),
 		connect.WithHandlerOptions(opts...),
 	)
-	workspacePresenterFileSelectedHandler := connect.NewUnaryHandler(
+	workspacePresenterFileSelectedHandler := connect.NewUnaryHandlerSimple(
 		WorkspacePresenterFileSelectedProcedure,
 		svc.FileSelected,
 		connect.WithSchema(workspacePresenterMethods.ByName("FileSelected")),
 		connect.WithHandlerOptions(opts...),
 	)
-	workspacePresenterFileSavedHandler := connect.NewUnaryHandler(
+	workspacePresenterFileSavedHandler := connect.NewUnaryHandlerSimple(
 		WorkspacePresenterFileSavedProcedure,
 		svc.FileSaved,
 		connect.WithSchema(workspacePresenterMethods.ByName("FileSaved")),
 		connect.WithHandlerOptions(opts...),
 	)
-	workspacePresenterUseSystemHandler := connect.NewUnaryHandler(
+	workspacePresenterUseSystemHandler := connect.NewUnaryHandlerSimple(
 		WorkspacePresenterUseSystemProcedure,
 		svc.UseSystem,
 		connect.WithSchema(workspacePresenterMethods.ByName("UseSystem")),
 		connect.WithHandlerOptions(opts...),
 	)
-	workspacePresenterAddGeneratorHandler := connect.NewUnaryHandler(
+	workspacePresenterAddGeneratorHandler := connect.NewUnaryHandlerSimple(
 		WorkspacePresenterAddGeneratorProcedure,
 		svc.AddGenerator,
 		connect.WithSchema(workspacePresenterMethods.ByName("AddGenerator")),
 		connect.WithHandlerOptions(opts...),
 	)
-	workspacePresenterDeleteGeneratorHandler := connect.NewUnaryHandler(
+	workspacePresenterDeleteGeneratorHandler := connect.NewUnaryHandlerSimple(
 		WorkspacePresenterDeleteGeneratorProcedure,
 		svc.DeleteGenerator,
 		connect.WithSchema(workspacePresenterMethods.ByName("DeleteGenerator")),
 		connect.WithHandlerOptions(opts...),
 	)
-	workspacePresenterUpdateGeneratorHandler := connect.NewUnaryHandler(
+	workspacePresenterUpdateGeneratorHandler := connect.NewUnaryHandlerSimple(
 		WorkspacePresenterUpdateGeneratorProcedure,
 		svc.UpdateGenerator,
 		connect.WithSchema(workspacePresenterMethods.ByName("UpdateGenerator")),
 		connect.WithHandlerOptions(opts...),
 	)
-	workspacePresenterStartGeneratorHandler := connect.NewUnaryHandler(
+	workspacePresenterStartGeneratorHandler := connect.NewUnaryHandlerSimple(
 		WorkspacePresenterStartGeneratorProcedure,
 		svc.StartGenerator,
 		connect.WithSchema(workspacePresenterMethods.ByName("StartGenerator")),
 		connect.WithHandlerOptions(opts...),
 	)
-	workspacePresenterStopGeneratorHandler := connect.NewUnaryHandler(
+	workspacePresenterStopGeneratorHandler := connect.NewUnaryHandlerSimple(
 		WorkspacePresenterStopGeneratorProcedure,
 		svc.StopGenerator,
 		connect.WithSchema(workspacePresenterMethods.ByName("StopGenerator")),
 		connect.WithHandlerOptions(opts...),
 	)
-	workspacePresenterStartAllGeneratorsHandler := connect.NewUnaryHandler(
+	workspacePresenterStartAllGeneratorsHandler := connect.NewUnaryHandlerSimple(
 		WorkspacePresenterStartAllGeneratorsProcedure,
 		svc.StartAllGenerators,
 		connect.WithSchema(workspacePresenterMethods.ByName("StartAllGenerators")),
 		connect.WithHandlerOptions(opts...),
 	)
-	workspacePresenterStopAllGeneratorsHandler := connect.NewUnaryHandler(
+	workspacePresenterStopAllGeneratorsHandler := connect.NewUnaryHandlerSimple(
 		WorkspacePresenterStopAllGeneratorsProcedure,
 		svc.StopAllGenerators,
 		connect.WithSchema(workspacePresenterMethods.ByName("StopAllGenerators")),
 		connect.WithHandlerOptions(opts...),
 	)
-	workspacePresenterAddMetricHandler := connect.NewUnaryHandler(
+	workspacePresenterAddMetricHandler := connect.NewUnaryHandlerSimple(
 		WorkspacePresenterAddMetricProcedure,
 		svc.AddMetric,
 		connect.WithSchema(workspacePresenterMethods.ByName("AddMetric")),
 		connect.WithHandlerOptions(opts...),
 	)
-	workspacePresenterDeleteMetricHandler := connect.NewUnaryHandler(
+	workspacePresenterDeleteMetricHandler := connect.NewUnaryHandlerSimple(
 		WorkspacePresenterDeleteMetricProcedure,
 		svc.DeleteMetric,
 		connect.WithSchema(workspacePresenterMethods.ByName("DeleteMetric")),
 		connect.WithHandlerOptions(opts...),
 	)
-	workspacePresenterGetMetricPointsHandler := connect.NewUnaryHandler(
+	workspacePresenterGetMetricPointsHandler := connect.NewUnaryHandlerSimple(
 		WorkspacePresenterGetMetricPointsProcedure,
 		svc.GetMetricPoints,
 		connect.WithSchema(workspacePresenterMethods.ByName("GetMetricPoints")),
 		connect.WithHandlerOptions(opts...),
 	)
-	workspacePresenterSetParameterHandler := connect.NewUnaryHandler(
+	workspacePresenterWatchWorkspaceHandler := connect.NewServerStreamHandlerSimple(
+		WorkspacePresenterWatchWorkspaceProcedure,
+		svc.WatchWorkspace,
+		connect.WithSchema(workspacePresenterMethods.ByName("WatchWorkspace")),
+		connect.WithHandlerOptions(opts...),
+	)
+	workspacePresenterSetParameterHandler := connect.NewUnaryHandlerSimple(
 		WorkspacePresenterSetParameterProcedure,
 		svc.SetParameter,
 		connect.WithSchema(workspacePresenterMethods.ByName("SetParameter")),
 		connect.WithHandlerOptions(opts...),
 	)
-	workspacePresenterEvaluateFlowsHandler := connect.NewUnaryHandler(
+	workspacePresenterEvaluateFlowsHandler := connect.NewUnaryHandlerSimple(
 		WorkspacePresenterEvaluateFlowsProcedure,
 		svc.EvaluateFlows,
 		connect.WithSchema(workspacePresenterMethods.ByName("EvaluateFlows")),
 		connect.WithHandlerOptions(opts...),
 	)
-	workspacePresenterDiagramComponentClickedHandler := connect.NewUnaryHandler(
+	workspacePresenterDiagramComponentClickedHandler := connect.NewUnaryHandlerSimple(
 		WorkspacePresenterDiagramComponentClickedProcedure,
 		svc.DiagramComponentClicked,
 		connect.WithSchema(workspacePresenterMethods.ByName("DiagramComponentClicked")),
 		connect.WithHandlerOptions(opts...),
 	)
-	workspacePresenterDiagramComponentHoveredHandler := connect.NewUnaryHandler(
+	workspacePresenterDiagramComponentHoveredHandler := connect.NewUnaryHandlerSimple(
 		WorkspacePresenterDiagramComponentHoveredProcedure,
 		svc.DiagramComponentHovered,
 		connect.WithSchema(workspacePresenterMethods.ByName("DiagramComponentHovered")),
@@ -654,6 +680,8 @@ func NewWorkspacePresenterHandler(svc WorkspacePresenterHandler, opts ...connect
 			workspacePresenterDeleteMetricHandler.ServeHTTP(w, r)
 		case WorkspacePresenterGetMetricPointsProcedure:
 			workspacePresenterGetMetricPointsHandler.ServeHTTP(w, r)
+		case WorkspacePresenterWatchWorkspaceProcedure:
+			workspacePresenterWatchWorkspaceHandler.ServeHTTP(w, r)
 		case WorkspacePresenterSetParameterProcedure:
 			workspacePresenterSetParameterHandler.ServeHTTP(w, r)
 		case WorkspacePresenterEvaluateFlowsProcedure:
@@ -671,78 +699,82 @@ func NewWorkspacePresenterHandler(svc WorkspacePresenterHandler, opts ...connect
 // UnimplementedWorkspacePresenterHandler returns CodeUnimplemented from all methods.
 type UnimplementedWorkspacePresenterHandler struct{}
 
-func (UnimplementedWorkspacePresenterHandler) Initialize(context.Context, *connect.Request[models.InitializePresenterRequest]) (*connect.Response[models.InitializePresenterResponse], error) {
+func (UnimplementedWorkspacePresenterHandler) Initialize(context.Context, *models.InitializePresenterRequest) (*models.InitializePresenterResponse, error) {
 	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("sdl.v1.WorkspacePresenter.Initialize is not implemented"))
 }
 
-func (UnimplementedWorkspacePresenterHandler) ClientReady(context.Context, *connect.Request[models.ClientReadyRequest]) (*connect.Response[models.ClientReadyResponse], error) {
+func (UnimplementedWorkspacePresenterHandler) ClientReady(context.Context, *models.ClientReadyRequest) (*models.ClientReadyResponse, error) {
 	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("sdl.v1.WorkspacePresenter.ClientReady is not implemented"))
 }
 
-func (UnimplementedWorkspacePresenterHandler) FileSelected(context.Context, *connect.Request[models.FileSelectedRequest]) (*connect.Response[models.FileSelectedResponse], error) {
+func (UnimplementedWorkspacePresenterHandler) FileSelected(context.Context, *models.FileSelectedRequest) (*models.FileSelectedResponse, error) {
 	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("sdl.v1.WorkspacePresenter.FileSelected is not implemented"))
 }
 
-func (UnimplementedWorkspacePresenterHandler) FileSaved(context.Context, *connect.Request[models.FileSavedRequest]) (*connect.Response[models.FileSavedResponse], error) {
+func (UnimplementedWorkspacePresenterHandler) FileSaved(context.Context, *models.FileSavedRequest) (*models.FileSavedResponse, error) {
 	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("sdl.v1.WorkspacePresenter.FileSaved is not implemented"))
 }
 
-func (UnimplementedWorkspacePresenterHandler) UseSystem(context.Context, *connect.Request[models.UseSystemRequest]) (*connect.Response[models.UseSystemResponse], error) {
+func (UnimplementedWorkspacePresenterHandler) UseSystem(context.Context, *models.UseSystemRequest) (*models.UseSystemResponse, error) {
 	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("sdl.v1.WorkspacePresenter.UseSystem is not implemented"))
 }
 
-func (UnimplementedWorkspacePresenterHandler) AddGenerator(context.Context, *connect.Request[models.AddGeneratorRequest]) (*connect.Response[models.AddGeneratorResponse], error) {
+func (UnimplementedWorkspacePresenterHandler) AddGenerator(context.Context, *models.AddGeneratorRequest) (*models.AddGeneratorResponse, error) {
 	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("sdl.v1.WorkspacePresenter.AddGenerator is not implemented"))
 }
 
-func (UnimplementedWorkspacePresenterHandler) DeleteGenerator(context.Context, *connect.Request[models.DeleteGeneratorRequest]) (*connect.Response[models.DeleteGeneratorResponse], error) {
+func (UnimplementedWorkspacePresenterHandler) DeleteGenerator(context.Context, *models.DeleteGeneratorRequest) (*models.DeleteGeneratorResponse, error) {
 	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("sdl.v1.WorkspacePresenter.DeleteGenerator is not implemented"))
 }
 
-func (UnimplementedWorkspacePresenterHandler) UpdateGenerator(context.Context, *connect.Request[models.UpdateGeneratorRequest]) (*connect.Response[models.UpdateGeneratorResponse], error) {
+func (UnimplementedWorkspacePresenterHandler) UpdateGenerator(context.Context, *models.UpdateGeneratorRequest) (*models.UpdateGeneratorResponse, error) {
 	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("sdl.v1.WorkspacePresenter.UpdateGenerator is not implemented"))
 }
 
-func (UnimplementedWorkspacePresenterHandler) StartGenerator(context.Context, *connect.Request[models.StartGeneratorRequest]) (*connect.Response[models.StartGeneratorResponse], error) {
+func (UnimplementedWorkspacePresenterHandler) StartGenerator(context.Context, *models.StartGeneratorRequest) (*models.StartGeneratorResponse, error) {
 	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("sdl.v1.WorkspacePresenter.StartGenerator is not implemented"))
 }
 
-func (UnimplementedWorkspacePresenterHandler) StopGenerator(context.Context, *connect.Request[models.StopGeneratorRequest]) (*connect.Response[models.StopGeneratorResponse], error) {
+func (UnimplementedWorkspacePresenterHandler) StopGenerator(context.Context, *models.StopGeneratorRequest) (*models.StopGeneratorResponse, error) {
 	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("sdl.v1.WorkspacePresenter.StopGenerator is not implemented"))
 }
 
-func (UnimplementedWorkspacePresenterHandler) StartAllGenerators(context.Context, *connect.Request[models.StartAllGeneratorsRequest]) (*connect.Response[models.StartAllGeneratorsResponse], error) {
+func (UnimplementedWorkspacePresenterHandler) StartAllGenerators(context.Context, *models.StartAllGeneratorsRequest) (*models.StartAllGeneratorsResponse, error) {
 	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("sdl.v1.WorkspacePresenter.StartAllGenerators is not implemented"))
 }
 
-func (UnimplementedWorkspacePresenterHandler) StopAllGenerators(context.Context, *connect.Request[models.StopAllGeneratorsRequest]) (*connect.Response[models.StopAllGeneratorsResponse], error) {
+func (UnimplementedWorkspacePresenterHandler) StopAllGenerators(context.Context, *models.StopAllGeneratorsRequest) (*models.StopAllGeneratorsResponse, error) {
 	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("sdl.v1.WorkspacePresenter.StopAllGenerators is not implemented"))
 }
 
-func (UnimplementedWorkspacePresenterHandler) AddMetric(context.Context, *connect.Request[models.AddMetricRequest]) (*connect.Response[models.AddMetricResponse], error) {
+func (UnimplementedWorkspacePresenterHandler) AddMetric(context.Context, *models.AddMetricRequest) (*models.AddMetricResponse, error) {
 	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("sdl.v1.WorkspacePresenter.AddMetric is not implemented"))
 }
 
-func (UnimplementedWorkspacePresenterHandler) DeleteMetric(context.Context, *connect.Request[models.DeleteMetricRequest]) (*connect.Response[models.DeleteMetricResponse], error) {
+func (UnimplementedWorkspacePresenterHandler) DeleteMetric(context.Context, *models.DeleteMetricRequest) (*models.DeleteMetricResponse, error) {
 	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("sdl.v1.WorkspacePresenter.DeleteMetric is not implemented"))
 }
 
-func (UnimplementedWorkspacePresenterHandler) GetMetricPoints(context.Context, *connect.Request[models.GetMetricPointsRequest]) (*connect.Response[models.GetMetricPointsResponse], error) {
+func (UnimplementedWorkspacePresenterHandler) GetMetricPoints(context.Context, *models.GetMetricPointsRequest) (*models.GetMetricPointsResponse, error) {
 	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("sdl.v1.WorkspacePresenter.GetMetricPoints is not implemented"))
 }
 
-func (UnimplementedWorkspacePresenterHandler) SetParameter(context.Context, *connect.Request[models.SetParameterRequest]) (*connect.Response[models.SetParameterResponse], error) {
+func (UnimplementedWorkspacePresenterHandler) WatchWorkspace(context.Context, *models.WatchWorkspaceRequest, *connect.ServerStream[models.WorkspaceEvent]) error {
+	return connect.NewError(connect.CodeUnimplemented, errors.New("sdl.v1.WorkspacePresenter.WatchWorkspace is not implemented"))
+}
+
+func (UnimplementedWorkspacePresenterHandler) SetParameter(context.Context, *models.SetParameterRequest) (*models.SetParameterResponse, error) {
 	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("sdl.v1.WorkspacePresenter.SetParameter is not implemented"))
 }
 
-func (UnimplementedWorkspacePresenterHandler) EvaluateFlows(context.Context, *connect.Request[models.EvaluateFlowsRequest]) (*connect.Response[models.EvaluateFlowsResponse], error) {
+func (UnimplementedWorkspacePresenterHandler) EvaluateFlows(context.Context, *models.EvaluateFlowsRequest) (*models.EvaluateFlowsResponse, error) {
 	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("sdl.v1.WorkspacePresenter.EvaluateFlows is not implemented"))
 }
 
-func (UnimplementedWorkspacePresenterHandler) DiagramComponentClicked(context.Context, *connect.Request[models.DiagramComponentClickedRequest]) (*connect.Response[models.DiagramComponentClickedResponse], error) {
+func (UnimplementedWorkspacePresenterHandler) DiagramComponentClicked(context.Context, *models.DiagramComponentClickedRequest) (*models.DiagramComponentClickedResponse, error) {
 	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("sdl.v1.WorkspacePresenter.DiagramComponentClicked is not implemented"))
 }
 
-func (UnimplementedWorkspacePresenterHandler) DiagramComponentHovered(context.Context, *connect.Request[models.DiagramComponentHoveredRequest]) (*connect.Response[models.DiagramComponentHoveredResponse], error) {
+func (UnimplementedWorkspacePresenterHandler) DiagramComponentHovered(context.Context, *models.DiagramComponentHoveredRequest) (*models.DiagramComponentHoveredResponse, error) {
 	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("sdl.v1.WorkspacePresenter.DiagramComponentHovered is not implemented"))
 }

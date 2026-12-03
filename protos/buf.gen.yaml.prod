@@ -6,7 +6,6 @@ managed:
     # Don't modify any files in buf.build/googleapis/googleapis
     - module: buf.build/googleapis/googleapis
     - module: buf.build/grpc-ecosystem/grpc-gateway
-    - module: buf.build/panyam/protoc-gen-go-wasmjs
     - module: buf.build/prototools/protoc-gen-dal
     # - module: connectrpc.com/connect
   override:
@@ -19,7 +18,7 @@ plugins:
 
   - local: protoc-gen-connect-go
     out: ../gen/go
-    opt: paths=source_relative
+    opt: paths=source_relative,simple=true
   - local: protoc-gen-go-grpc
     out: ../gen/go
     opt: paths=source_relative,require_unimplemented_servers=false
@@ -56,25 +55,3 @@ plugins:
     include_imports: true
     # Add more plugin options here
     opt: target=ts
-
-  # Generate Go WASM bindings with new Go generator
-  - local: protoc-gen-go-wasmjs-go
-    out: ../gen/wasm/go
-    opt:
-      - wasm_export_path=.
-      - js_structure=namespaced
-      - js_namespace=sdl
-      - module_name=sdl
-      - generate_build_script=true
-
-  # Generate TypeScript clients with new TS generator
-  - local: protoc-gen-go-wasmjs-ts
-    out: ../web/gen/wasmjs
-    opt:
-      - ts_export_path=.
-      - js_structure=namespaced
-      - js_namespace=sdl
-      - module_name=sdl
-      - generate_clients=true
-      - generate_types=true
-      - generate_factories=true

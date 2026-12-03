@@ -1,6 +1,8 @@
 package loader
 
 import (
+	"io/fs"
+	pathpkg "path"
 	"fmt"
 	"io"
 	"net/http"
@@ -63,7 +65,7 @@ func (c *CompositeFS) findFS(path string) (FileSystem, string) {
 	if bestFS != nil {
 		// Strip the mount prefix so the underlying FS sees paths relative to its root.
 		// Exception: URL-based mounts (containing "://") keep the full path because
-		// their FS implementations (URLFetcherFS, GitHubFS) expect full URLs.
+		// their FS implementations (HTTPFileSystem, GitHubFS) expect full URLs.
 		adjustedPath := path
 		if !strings.Contains(bestMatch, "://") && !strings.Contains(bestMatch, ".com/") {
 			adjustedPath = strings.TrimPrefix(path, bestMatch)
@@ -374,3 +376,48 @@ func (g *GitHubFS) Exists(path string) bool {
 func (g *GitHubFS) IsReadOnly() bool {
 	return true // GitHubFS is always read-only
 }
+// FSFileSystem is a read-only FileSystem over an fs.FS. A leading "/" in a path
+// is ignored, so a CompositeFS mount can hand it the paths it strips to.
+type FSFileSystem struct {
+	fsys fs.FS
+}
+
+// NewFSFileSystem serves fsys as a read-only FileSystem.
+func NewFSFileSystem(fsys fs.FS) *FSFileSystem {
+	return &FSFileSystem{fsys: fsys}
+}
+
+func (f *FSFileSystem) name(p string) string {
+	n := strings.TrimPrefix(pathpkg.Clean("/"+p), "/")
+	if n == "" {
+		return "."
+	}
+	return n
+}
+
+func (f *FSFileSystem) ReadFile(path string) ([]byte, error) {
+	return fs.ReadFile(f.fsys, f.name(path))
+}
+
+func (f *FSFileSystem) WriteFile(path string, data []byte) error {
+	return fmt.Errorf("%s: read-only filesystem", path)
+}
+
+func (f *FSFileSystem) ListFiles(dir string) ([]string, error) {
+	entries, err := fs.ReadDir(f.fsys, f.name(dir))
+	if err != nil {
+		return nil, err
+	}
+	names := make([]string, 0, len(entries))
+	for _, e := range entries {
+		names = append(names, e.Name())
+	}
+	return names, nil
+}
+
+func (f *FSFileSystem) Exists(path string) bool {
+	_, err := fs.Stat(f.fsys, f.name(path))
+	return err == nil
+}
+
+func (f *FSFileSystem) IsReadOnly() bool { return true }

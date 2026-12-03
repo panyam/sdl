@@ -22,154 +22,6 @@ const (
 	_ = protoimpl.EnforceVersion(protoimpl.MaxVersion - 20)
 )
 
-type InitializeSingletonRequest struct {
-	state       protoimpl.MessageState `protogen:"open.v1"`
-	WorkspaceId string                 `protobuf:"bytes,1,opt,name=workspace_id,json=workspaceId,proto3" json:"workspace_id,omitempty"`
-	// SDL content to load initially
-	SdlContent string `protobuf:"bytes,2,opt,name=sdl_content,json=sdlContent,proto3" json:"sdl_content,omitempty"`
-	// System name to use after loading
-	SystemName string `protobuf:"bytes,3,opt,name=system_name,json=systemName,proto3" json:"system_name,omitempty"`
-	// JSON-encoded generator configs
-	GeneratorsData string `protobuf:"bytes,4,opt,name=generators_data,json=generatorsData,proto3" json:"generators_data,omitempty"`
-	// JSON-encoded metric configs
-	MetricsData   string `protobuf:"bytes,5,opt,name=metrics_data,json=metricsData,proto3" json:"metrics_data,omitempty"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
-}
-
-func (x *InitializeSingletonRequest) Reset() {
-	*x = InitializeSingletonRequest{}
-	mi := &file_sdl_v1_models_presenter_proto_msgTypes[0]
-	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-	ms.StoreMessageInfo(mi)
-}
-
-func (x *InitializeSingletonRequest) String() string {
-	return protoimpl.X.MessageStringOf(x)
-}
-
-func (*InitializeSingletonRequest) ProtoMessage() {}
-
-func (x *InitializeSingletonRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_sdl_v1_models_presenter_proto_msgTypes[0]
-	if x != nil {
-		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-		if ms.LoadMessageInfo() == nil {
-			ms.StoreMessageInfo(mi)
-		}
-		return ms
-	}
-	return mi.MessageOf(x)
-}
-
-// Deprecated: Use InitializeSingletonRequest.ProtoReflect.Descriptor instead.
-func (*InitializeSingletonRequest) Descriptor() ([]byte, []int) {
-	return file_sdl_v1_models_presenter_proto_rawDescGZIP(), []int{0}
-}
-
-func (x *InitializeSingletonRequest) GetWorkspaceId() string {
-	if x != nil {
-		return x.WorkspaceId
-	}
-	return ""
-}
-
-func (x *InitializeSingletonRequest) GetSdlContent() string {
-	if x != nil {
-		return x.SdlContent
-	}
-	return ""
-}
-
-func (x *InitializeSingletonRequest) GetSystemName() string {
-	if x != nil {
-		return x.SystemName
-	}
-	return ""
-}
-
-func (x *InitializeSingletonRequest) GetGeneratorsData() string {
-	if x != nil {
-		return x.GeneratorsData
-	}
-	return ""
-}
-
-func (x *InitializeSingletonRequest) GetMetricsData() string {
-	if x != nil {
-		return x.MetricsData
-	}
-	return ""
-}
-
-type InitializeSingletonResponse struct {
-	state            protoimpl.MessageState `protogen:"open.v1"`
-	Success          bool                   `protobuf:"varint,1,opt,name=success,proto3" json:"success,omitempty"`
-	Error            string                 `protobuf:"bytes,2,opt,name=error,proto3" json:"error,omitempty"`
-	WorkspaceId      string                 `protobuf:"bytes,3,opt,name=workspace_id,json=workspaceId,proto3" json:"workspace_id,omitempty"`
-	AvailableSystems []*SystemInfo          `protobuf:"bytes,4,rep,name=available_systems,json=availableSystems,proto3" json:"available_systems,omitempty"`
-	unknownFields    protoimpl.UnknownFields
-	sizeCache        protoimpl.SizeCache
-}
-
-func (x *InitializeSingletonResponse) Reset() {
-	*x = InitializeSingletonResponse{}
-	mi := &file_sdl_v1_models_presenter_proto_msgTypes[1]
-	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-	ms.StoreMessageInfo(mi)
-}
-
-func (x *InitializeSingletonResponse) String() string {
-	return protoimpl.X.MessageStringOf(x)
-}
-
-func (*InitializeSingletonResponse) ProtoMessage() {}
-
-func (x *InitializeSingletonResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_sdl_v1_models_presenter_proto_msgTypes[1]
-	if x != nil {
-		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-		if ms.LoadMessageInfo() == nil {
-			ms.StoreMessageInfo(mi)
-		}
-		return ms
-	}
-	return mi.MessageOf(x)
-}
-
-// Deprecated: Use InitializeSingletonResponse.ProtoReflect.Descriptor instead.
-func (*InitializeSingletonResponse) Descriptor() ([]byte, []int) {
-	return file_sdl_v1_models_presenter_proto_rawDescGZIP(), []int{1}
-}
-
-func (x *InitializeSingletonResponse) GetSuccess() bool {
-	if x != nil {
-		return x.Success
-	}
-	return false
-}
-
-func (x *InitializeSingletonResponse) GetError() string {
-	if x != nil {
-		return x.Error
-	}
-	return ""
-}
-
-func (x *InitializeSingletonResponse) GetWorkspaceId() string {
-	if x != nil {
-		return x.WorkspaceId
-	}
-	return ""
-}
-
-func (x *InitializeSingletonResponse) GetAvailableSystems() []*SystemInfo {
-	if x != nil {
-		return x.AvailableSystems
-	}
-	return nil
-}
-
 type InitializePresenterRequest struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
 	WorkspaceId   string                 `protobuf:"bytes,1,opt,name=workspace_id,json=workspaceId,proto3" json:"workspace_id,omitempty"`
@@ -179,7 +31,7 @@ type InitializePresenterRequest struct {
 
 func (x *InitializePresenterRequest) Reset() {
 	*x = InitializePresenterRequest{}
-	mi := &file_sdl_v1_models_presenter_proto_msgTypes[2]
+	mi := &file_sdl_v1_models_presenter_proto_msgTypes[0]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -191,7 +43,7 @@ func (x *InitializePresenterRequest) String() string {
 func (*InitializePresenterRequest) ProtoMessage() {}
 
 func (x *InitializePresenterRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_sdl_v1_models_presenter_proto_msgTypes[2]
+	mi := &file_sdl_v1_models_presenter_proto_msgTypes[0]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -204,7 +56,7 @@ func (x *InitializePresenterRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use InitializePresenterRequest.ProtoReflect.Descriptor instead.
 func (*InitializePresenterRequest) Descriptor() ([]byte, []int) {
-	return file_sdl_v1_models_presenter_proto_rawDescGZIP(), []int{2}
+	return file_sdl_v1_models_presenter_proto_rawDescGZIP(), []int{0}
 }
 
 func (x *InitializePresenterRequest) GetWorkspaceId() string {
@@ -231,7 +83,7 @@ type InitializePresenterResponse struct {
 
 func (x *InitializePresenterResponse) Reset() {
 	*x = InitializePresenterResponse{}
-	mi := &file_sdl_v1_models_presenter_proto_msgTypes[3]
+	mi := &file_sdl_v1_models_presenter_proto_msgTypes[1]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -243,7 +95,7 @@ func (x *InitializePresenterResponse) String() string {
 func (*InitializePresenterResponse) ProtoMessage() {}
 
 func (x *InitializePresenterResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_sdl_v1_models_presenter_proto_msgTypes[3]
+	mi := &file_sdl_v1_models_presenter_proto_msgTypes[1]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -256,7 +108,7 @@ func (x *InitializePresenterResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use InitializePresenterResponse.ProtoReflect.Descriptor instead.
 func (*InitializePresenterResponse) Descriptor() ([]byte, []int) {
-	return file_sdl_v1_models_presenter_proto_rawDescGZIP(), []int{3}
+	return file_sdl_v1_models_presenter_proto_rawDescGZIP(), []int{1}
 }
 
 func (x *InitializePresenterResponse) GetSuccess() bool {
@@ -317,7 +169,7 @@ type ClientReadyRequest struct {
 
 func (x *ClientReadyRequest) Reset() {
 	*x = ClientReadyRequest{}
-	mi := &file_sdl_v1_models_presenter_proto_msgTypes[4]
+	mi := &file_sdl_v1_models_presenter_proto_msgTypes[2]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -329,7 +181,7 @@ func (x *ClientReadyRequest) String() string {
 func (*ClientReadyRequest) ProtoMessage() {}
 
 func (x *ClientReadyRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_sdl_v1_models_presenter_proto_msgTypes[4]
+	mi := &file_sdl_v1_models_presenter_proto_msgTypes[2]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -342,7 +194,7 @@ func (x *ClientReadyRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ClientReadyRequest.ProtoReflect.Descriptor instead.
 func (*ClientReadyRequest) Descriptor() ([]byte, []int) {
-	return file_sdl_v1_models_presenter_proto_rawDescGZIP(), []int{4}
+	return file_sdl_v1_models_presenter_proto_rawDescGZIP(), []int{2}
 }
 
 func (x *ClientReadyRequest) GetWorkspaceId() string {
@@ -362,7 +214,7 @@ type ClientReadyResponse struct {
 
 func (x *ClientReadyResponse) Reset() {
 	*x = ClientReadyResponse{}
-	mi := &file_sdl_v1_models_presenter_proto_msgTypes[5]
+	mi := &file_sdl_v1_models_presenter_proto_msgTypes[3]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -374,7 +226,7 @@ func (x *ClientReadyResponse) String() string {
 func (*ClientReadyResponse) ProtoMessage() {}
 
 func (x *ClientReadyResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_sdl_v1_models_presenter_proto_msgTypes[5]
+	mi := &file_sdl_v1_models_presenter_proto_msgTypes[3]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -387,7 +239,7 @@ func (x *ClientReadyResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ClientReadyResponse.ProtoReflect.Descriptor instead.
 func (*ClientReadyResponse) Descriptor() ([]byte, []int) {
-	return file_sdl_v1_models_presenter_proto_rawDescGZIP(), []int{5}
+	return file_sdl_v1_models_presenter_proto_rawDescGZIP(), []int{3}
 }
 
 func (x *ClientReadyResponse) GetSuccess() bool {
@@ -414,7 +266,7 @@ type FileSelectedRequest struct {
 
 func (x *FileSelectedRequest) Reset() {
 	*x = FileSelectedRequest{}
-	mi := &file_sdl_v1_models_presenter_proto_msgTypes[6]
+	mi := &file_sdl_v1_models_presenter_proto_msgTypes[4]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -426,7 +278,7 @@ func (x *FileSelectedRequest) String() string {
 func (*FileSelectedRequest) ProtoMessage() {}
 
 func (x *FileSelectedRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_sdl_v1_models_presenter_proto_msgTypes[6]
+	mi := &file_sdl_v1_models_presenter_proto_msgTypes[4]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -439,7 +291,7 @@ func (x *FileSelectedRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use FileSelectedRequest.ProtoReflect.Descriptor instead.
 func (*FileSelectedRequest) Descriptor() ([]byte, []int) {
-	return file_sdl_v1_models_presenter_proto_rawDescGZIP(), []int{6}
+	return file_sdl_v1_models_presenter_proto_rawDescGZIP(), []int{4}
 }
 
 func (x *FileSelectedRequest) GetWorkspaceId() string {
@@ -467,7 +319,7 @@ type FileSelectedResponse struct {
 
 func (x *FileSelectedResponse) Reset() {
 	*x = FileSelectedResponse{}
-	mi := &file_sdl_v1_models_presenter_proto_msgTypes[7]
+	mi := &file_sdl_v1_models_presenter_proto_msgTypes[5]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -479,7 +331,7 @@ func (x *FileSelectedResponse) String() string {
 func (*FileSelectedResponse) ProtoMessage() {}
 
 func (x *FileSelectedResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_sdl_v1_models_presenter_proto_msgTypes[7]
+	mi := &file_sdl_v1_models_presenter_proto_msgTypes[5]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -492,7 +344,7 @@ func (x *FileSelectedResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use FileSelectedResponse.ProtoReflect.Descriptor instead.
 func (*FileSelectedResponse) Descriptor() ([]byte, []int) {
-	return file_sdl_v1_models_presenter_proto_rawDescGZIP(), []int{7}
+	return file_sdl_v1_models_presenter_proto_rawDescGZIP(), []int{5}
 }
 
 func (x *FileSelectedResponse) GetSuccess() bool {
@@ -527,7 +379,7 @@ type FileSavedRequest struct {
 
 func (x *FileSavedRequest) Reset() {
 	*x = FileSavedRequest{}
-	mi := &file_sdl_v1_models_presenter_proto_msgTypes[8]
+	mi := &file_sdl_v1_models_presenter_proto_msgTypes[6]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -539,7 +391,7 @@ func (x *FileSavedRequest) String() string {
 func (*FileSavedRequest) ProtoMessage() {}
 
 func (x *FileSavedRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_sdl_v1_models_presenter_proto_msgTypes[8]
+	mi := &file_sdl_v1_models_presenter_proto_msgTypes[6]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -552,7 +404,7 @@ func (x *FileSavedRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use FileSavedRequest.ProtoReflect.Descriptor instead.
 func (*FileSavedRequest) Descriptor() ([]byte, []int) {
-	return file_sdl_v1_models_presenter_proto_rawDescGZIP(), []int{8}
+	return file_sdl_v1_models_presenter_proto_rawDescGZIP(), []int{6}
 }
 
 func (x *FileSavedRequest) GetWorkspaceId() string {
@@ -586,7 +438,7 @@ type FileSavedResponse struct {
 
 func (x *FileSavedResponse) Reset() {
 	*x = FileSavedResponse{}
-	mi := &file_sdl_v1_models_presenter_proto_msgTypes[9]
+	mi := &file_sdl_v1_models_presenter_proto_msgTypes[7]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -598,7 +450,7 @@ func (x *FileSavedResponse) String() string {
 func (*FileSavedResponse) ProtoMessage() {}
 
 func (x *FileSavedResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_sdl_v1_models_presenter_proto_msgTypes[9]
+	mi := &file_sdl_v1_models_presenter_proto_msgTypes[7]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -611,7 +463,7 @@ func (x *FileSavedResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use FileSavedResponse.ProtoReflect.Descriptor instead.
 func (*FileSavedResponse) Descriptor() ([]byte, []int) {
-	return file_sdl_v1_models_presenter_proto_rawDescGZIP(), []int{9}
+	return file_sdl_v1_models_presenter_proto_rawDescGZIP(), []int{7}
 }
 
 func (x *FileSavedResponse) GetSuccess() bool {
@@ -639,7 +491,7 @@ type DiagramComponentClickedRequest struct {
 
 func (x *DiagramComponentClickedRequest) Reset() {
 	*x = DiagramComponentClickedRequest{}
-	mi := &file_sdl_v1_models_presenter_proto_msgTypes[10]
+	mi := &file_sdl_v1_models_presenter_proto_msgTypes[8]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -651,7 +503,7 @@ func (x *DiagramComponentClickedRequest) String() string {
 func (*DiagramComponentClickedRequest) ProtoMessage() {}
 
 func (x *DiagramComponentClickedRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_sdl_v1_models_presenter_proto_msgTypes[10]
+	mi := &file_sdl_v1_models_presenter_proto_msgTypes[8]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -664,7 +516,7 @@ func (x *DiagramComponentClickedRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use DiagramComponentClickedRequest.ProtoReflect.Descriptor instead.
 func (*DiagramComponentClickedRequest) Descriptor() ([]byte, []int) {
-	return file_sdl_v1_models_presenter_proto_rawDescGZIP(), []int{10}
+	return file_sdl_v1_models_presenter_proto_rawDescGZIP(), []int{8}
 }
 
 func (x *DiagramComponentClickedRequest) GetWorkspaceId() string {
@@ -697,7 +549,7 @@ type DiagramComponentClickedResponse struct {
 
 func (x *DiagramComponentClickedResponse) Reset() {
 	*x = DiagramComponentClickedResponse{}
-	mi := &file_sdl_v1_models_presenter_proto_msgTypes[11]
+	mi := &file_sdl_v1_models_presenter_proto_msgTypes[9]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -709,7 +561,7 @@ func (x *DiagramComponentClickedResponse) String() string {
 func (*DiagramComponentClickedResponse) ProtoMessage() {}
 
 func (x *DiagramComponentClickedResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_sdl_v1_models_presenter_proto_msgTypes[11]
+	mi := &file_sdl_v1_models_presenter_proto_msgTypes[9]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -722,7 +574,7 @@ func (x *DiagramComponentClickedResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use DiagramComponentClickedResponse.ProtoReflect.Descriptor instead.
 func (*DiagramComponentClickedResponse) Descriptor() ([]byte, []int) {
-	return file_sdl_v1_models_presenter_proto_rawDescGZIP(), []int{11}
+	return file_sdl_v1_models_presenter_proto_rawDescGZIP(), []int{9}
 }
 
 func (x *DiagramComponentClickedResponse) GetSuccess() bool {
@@ -743,7 +595,7 @@ type DiagramComponentHoveredRequest struct {
 
 func (x *DiagramComponentHoveredRequest) Reset() {
 	*x = DiagramComponentHoveredRequest{}
-	mi := &file_sdl_v1_models_presenter_proto_msgTypes[12]
+	mi := &file_sdl_v1_models_presenter_proto_msgTypes[10]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -755,7 +607,7 @@ func (x *DiagramComponentHoveredRequest) String() string {
 func (*DiagramComponentHoveredRequest) ProtoMessage() {}
 
 func (x *DiagramComponentHoveredRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_sdl_v1_models_presenter_proto_msgTypes[12]
+	mi := &file_sdl_v1_models_presenter_proto_msgTypes[10]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -768,7 +620,7 @@ func (x *DiagramComponentHoveredRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use DiagramComponentHoveredRequest.ProtoReflect.Descriptor instead.
 func (*DiagramComponentHoveredRequest) Descriptor() ([]byte, []int) {
-	return file_sdl_v1_models_presenter_proto_rawDescGZIP(), []int{12}
+	return file_sdl_v1_models_presenter_proto_rawDescGZIP(), []int{10}
 }
 
 func (x *DiagramComponentHoveredRequest) GetWorkspaceId() string {
@@ -801,7 +653,7 @@ type DiagramComponentHoveredResponse struct {
 
 func (x *DiagramComponentHoveredResponse) Reset() {
 	*x = DiagramComponentHoveredResponse{}
-	mi := &file_sdl_v1_models_presenter_proto_msgTypes[13]
+	mi := &file_sdl_v1_models_presenter_proto_msgTypes[11]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -813,7 +665,7 @@ func (x *DiagramComponentHoveredResponse) String() string {
 func (*DiagramComponentHoveredResponse) ProtoMessage() {}
 
 func (x *DiagramComponentHoveredResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_sdl_v1_models_presenter_proto_msgTypes[13]
+	mi := &file_sdl_v1_models_presenter_proto_msgTypes[11]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -826,7 +678,7 @@ func (x *DiagramComponentHoveredResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use DiagramComponentHoveredResponse.ProtoReflect.Descriptor instead.
 func (*DiagramComponentHoveredResponse) Descriptor() ([]byte, []int) {
-	return file_sdl_v1_models_presenter_proto_rawDescGZIP(), []int{13}
+	return file_sdl_v1_models_presenter_proto_rawDescGZIP(), []int{11}
 }
 
 func (x *DiagramComponentHoveredResponse) GetSuccess() bool {
@@ -853,7 +705,7 @@ type GetMetricPointsRequest struct {
 
 func (x *GetMetricPointsRequest) Reset() {
 	*x = GetMetricPointsRequest{}
-	mi := &file_sdl_v1_models_presenter_proto_msgTypes[14]
+	mi := &file_sdl_v1_models_presenter_proto_msgTypes[12]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -865,7 +717,7 @@ func (x *GetMetricPointsRequest) String() string {
 func (*GetMetricPointsRequest) ProtoMessage() {}
 
 func (x *GetMetricPointsRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_sdl_v1_models_presenter_proto_msgTypes[14]
+	mi := &file_sdl_v1_models_presenter_proto_msgTypes[12]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -878,7 +730,7 @@ func (x *GetMetricPointsRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetMetricPointsRequest.ProtoReflect.Descriptor instead.
 func (*GetMetricPointsRequest) Descriptor() ([]byte, []int) {
-	return file_sdl_v1_models_presenter_proto_rawDescGZIP(), []int{14}
+	return file_sdl_v1_models_presenter_proto_rawDescGZIP(), []int{12}
 }
 
 func (x *GetMetricPointsRequest) GetWorkspaceId() string {
@@ -919,7 +771,7 @@ type GetMetricPointsResponse struct {
 
 func (x *GetMetricPointsResponse) Reset() {
 	*x = GetMetricPointsResponse{}
-	mi := &file_sdl_v1_models_presenter_proto_msgTypes[15]
+	mi := &file_sdl_v1_models_presenter_proto_msgTypes[13]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -931,7 +783,7 @@ func (x *GetMetricPointsResponse) String() string {
 func (*GetMetricPointsResponse) ProtoMessage() {}
 
 func (x *GetMetricPointsResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_sdl_v1_models_presenter_proto_msgTypes[15]
+	mi := &file_sdl_v1_models_presenter_proto_msgTypes[13]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -944,7 +796,7 @@ func (x *GetMetricPointsResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetMetricPointsResponse.ProtoReflect.Descriptor instead.
 func (*GetMetricPointsResponse) Descriptor() ([]byte, []int) {
-	return file_sdl_v1_models_presenter_proto_rawDescGZIP(), []int{15}
+	return file_sdl_v1_models_presenter_proto_rawDescGZIP(), []int{13}
 }
 
 func (x *GetMetricPointsResponse) GetPoints() []*MetricPoint {
@@ -954,24 +806,251 @@ func (x *GetMetricPointsResponse) GetPoints() []*MetricPoint {
 	return nil
 }
 
+type WatchWorkspaceRequest struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	WorkspaceId   string                 `protobuf:"bytes,1,opt,name=workspace_id,json=workspaceId,proto3" json:"workspace_id,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *WatchWorkspaceRequest) Reset() {
+	*x = WatchWorkspaceRequest{}
+	mi := &file_sdl_v1_models_presenter_proto_msgTypes[14]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *WatchWorkspaceRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*WatchWorkspaceRequest) ProtoMessage() {}
+
+func (x *WatchWorkspaceRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_sdl_v1_models_presenter_proto_msgTypes[14]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use WatchWorkspaceRequest.ProtoReflect.Descriptor instead.
+func (*WatchWorkspaceRequest) Descriptor() ([]byte, []int) {
+	return file_sdl_v1_models_presenter_proto_rawDescGZIP(), []int{14}
+}
+
+func (x *WatchWorkspaceRequest) GetWorkspaceId() string {
+	if x != nil {
+		return x.WorkspaceId
+	}
+	return ""
+}
+
+// One update for the page, as the presenter pushes it. The page applies each
+// event in order.
+type WorkspaceEvent struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// Types that are valid to be assigned to Event:
+	//
+	//	*WorkspaceEvent_SystemChanged
+	//	*WorkspaceEvent_AvailableSystemsChanged
+	//	*WorkspaceEvent_UpdateDiagram
+	//	*WorkspaceEvent_UpdateGenerator
+	//	*WorkspaceEvent_RemoveGenerator
+	//	*WorkspaceEvent_UpdateMetric
+	//	*WorkspaceEvent_RemoveMetric
+	//	*WorkspaceEvent_UpdateFlowRates
+	//	*WorkspaceEvent_LogMessage
+	Event         isWorkspaceEvent_Event `protobuf_oneof:"event"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *WorkspaceEvent) Reset() {
+	*x = WorkspaceEvent{}
+	mi := &file_sdl_v1_models_presenter_proto_msgTypes[15]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *WorkspaceEvent) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*WorkspaceEvent) ProtoMessage() {}
+
+func (x *WorkspaceEvent) ProtoReflect() protoreflect.Message {
+	mi := &file_sdl_v1_models_presenter_proto_msgTypes[15]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use WorkspaceEvent.ProtoReflect.Descriptor instead.
+func (*WorkspaceEvent) Descriptor() ([]byte, []int) {
+	return file_sdl_v1_models_presenter_proto_rawDescGZIP(), []int{15}
+}
+
+func (x *WorkspaceEvent) GetEvent() isWorkspaceEvent_Event {
+	if x != nil {
+		return x.Event
+	}
+	return nil
+}
+
+func (x *WorkspaceEvent) GetSystemChanged() *DevEnvSystemChangedRequest {
+	if x != nil {
+		if x, ok := x.Event.(*WorkspaceEvent_SystemChanged); ok {
+			return x.SystemChanged
+		}
+	}
+	return nil
+}
+
+func (x *WorkspaceEvent) GetAvailableSystemsChanged() *DevEnvAvailableSystemsRequest {
+	if x != nil {
+		if x, ok := x.Event.(*WorkspaceEvent_AvailableSystemsChanged); ok {
+			return x.AvailableSystemsChanged
+		}
+	}
+	return nil
+}
+
+func (x *WorkspaceEvent) GetUpdateDiagram() *UpdateDiagramRequest {
+	if x != nil {
+		if x, ok := x.Event.(*WorkspaceEvent_UpdateDiagram); ok {
+			return x.UpdateDiagram
+		}
+	}
+	return nil
+}
+
+func (x *WorkspaceEvent) GetUpdateGenerator() *DevEnvUpdateGeneratorRequest {
+	if x != nil {
+		if x, ok := x.Event.(*WorkspaceEvent_UpdateGenerator); ok {
+			return x.UpdateGenerator
+		}
+	}
+	return nil
+}
+
+func (x *WorkspaceEvent) GetRemoveGenerator() *DevEnvRemoveGeneratorRequest {
+	if x != nil {
+		if x, ok := x.Event.(*WorkspaceEvent_RemoveGenerator); ok {
+			return x.RemoveGenerator
+		}
+	}
+	return nil
+}
+
+func (x *WorkspaceEvent) GetUpdateMetric() *DevEnvUpdateMetricRequest {
+	if x != nil {
+		if x, ok := x.Event.(*WorkspaceEvent_UpdateMetric); ok {
+			return x.UpdateMetric
+		}
+	}
+	return nil
+}
+
+func (x *WorkspaceEvent) GetRemoveMetric() *DevEnvRemoveMetricRequest {
+	if x != nil {
+		if x, ok := x.Event.(*WorkspaceEvent_RemoveMetric); ok {
+			return x.RemoveMetric
+		}
+	}
+	return nil
+}
+
+func (x *WorkspaceEvent) GetUpdateFlowRates() *UpdateFlowRatesRequest {
+	if x != nil {
+		if x, ok := x.Event.(*WorkspaceEvent_UpdateFlowRates); ok {
+			return x.UpdateFlowRates
+		}
+	}
+	return nil
+}
+
+func (x *WorkspaceEvent) GetLogMessage() *LogMessageRequest {
+	if x != nil {
+		if x, ok := x.Event.(*WorkspaceEvent_LogMessage); ok {
+			return x.LogMessage
+		}
+	}
+	return nil
+}
+
+type isWorkspaceEvent_Event interface {
+	isWorkspaceEvent_Event()
+}
+
+type WorkspaceEvent_SystemChanged struct {
+	SystemChanged *DevEnvSystemChangedRequest `protobuf:"bytes,1,opt,name=system_changed,json=systemChanged,proto3,oneof"`
+}
+
+type WorkspaceEvent_AvailableSystemsChanged struct {
+	AvailableSystemsChanged *DevEnvAvailableSystemsRequest `protobuf:"bytes,2,opt,name=available_systems_changed,json=availableSystemsChanged,proto3,oneof"`
+}
+
+type WorkspaceEvent_UpdateDiagram struct {
+	UpdateDiagram *UpdateDiagramRequest `protobuf:"bytes,3,opt,name=update_diagram,json=updateDiagram,proto3,oneof"`
+}
+
+type WorkspaceEvent_UpdateGenerator struct {
+	UpdateGenerator *DevEnvUpdateGeneratorRequest `protobuf:"bytes,4,opt,name=update_generator,json=updateGenerator,proto3,oneof"`
+}
+
+type WorkspaceEvent_RemoveGenerator struct {
+	RemoveGenerator *DevEnvRemoveGeneratorRequest `protobuf:"bytes,5,opt,name=remove_generator,json=removeGenerator,proto3,oneof"`
+}
+
+type WorkspaceEvent_UpdateMetric struct {
+	UpdateMetric *DevEnvUpdateMetricRequest `protobuf:"bytes,6,opt,name=update_metric,json=updateMetric,proto3,oneof"`
+}
+
+type WorkspaceEvent_RemoveMetric struct {
+	RemoveMetric *DevEnvRemoveMetricRequest `protobuf:"bytes,7,opt,name=remove_metric,json=removeMetric,proto3,oneof"`
+}
+
+type WorkspaceEvent_UpdateFlowRates struct {
+	UpdateFlowRates *UpdateFlowRatesRequest `protobuf:"bytes,8,opt,name=update_flow_rates,json=updateFlowRates,proto3,oneof"`
+}
+
+type WorkspaceEvent_LogMessage struct {
+	LogMessage *LogMessageRequest `protobuf:"bytes,9,opt,name=log_message,json=logMessage,proto3,oneof"`
+}
+
+func (*WorkspaceEvent_SystemChanged) isWorkspaceEvent_Event() {}
+
+func (*WorkspaceEvent_AvailableSystemsChanged) isWorkspaceEvent_Event() {}
+
+func (*WorkspaceEvent_UpdateDiagram) isWorkspaceEvent_Event() {}
+
+func (*WorkspaceEvent_UpdateGenerator) isWorkspaceEvent_Event() {}
+
+func (*WorkspaceEvent_RemoveGenerator) isWorkspaceEvent_Event() {}
+
+func (*WorkspaceEvent_UpdateMetric) isWorkspaceEvent_Event() {}
+
+func (*WorkspaceEvent_RemoveMetric) isWorkspaceEvent_Event() {}
+
+func (*WorkspaceEvent_UpdateFlowRates) isWorkspaceEvent_Event() {}
+
+func (*WorkspaceEvent_LogMessage) isWorkspaceEvent_Event() {}
+
 var File_sdl_v1_models_presenter_proto protoreflect.FileDescriptor
 
 const file_sdl_v1_models_presenter_proto_rawDesc = "" +
 	"\n" +
-	"\x1dsdl/v1/models/presenter.proto\x12\x06sdl.v1\x1a\x1asdl/v1/models/models.proto\x1a\x1bsdl/v1/models/systems.proto\"\xcd\x01\n" +
-	"\x1aInitializeSingletonRequest\x12!\n" +
-	"\fworkspace_id\x18\x01 \x01(\tR\vworkspaceId\x12\x1f\n" +
-	"\vsdl_content\x18\x02 \x01(\tR\n" +
-	"sdlContent\x12\x1f\n" +
-	"\vsystem_name\x18\x03 \x01(\tR\n" +
-	"systemName\x12'\n" +
-	"\x0fgenerators_data\x18\x04 \x01(\tR\x0egeneratorsData\x12!\n" +
-	"\fmetrics_data\x18\x05 \x01(\tR\vmetricsData\"\xb1\x01\n" +
-	"\x1bInitializeSingletonResponse\x12\x18\n" +
-	"\asuccess\x18\x01 \x01(\bR\asuccess\x12\x14\n" +
-	"\x05error\x18\x02 \x01(\tR\x05error\x12!\n" +
-	"\fworkspace_id\x18\x03 \x01(\tR\vworkspaceId\x12?\n" +
-	"\x11available_systems\x18\x04 \x03(\v2\x12.sdl.v1.SystemInfoR\x10availableSystems\"?\n" +
+	"\x1dsdl/v1/models/presenter.proto\x12\x06sdl.v1\x1a\x1asdl/v1/models/models.proto\x1a\x1bsdl/v1/models/systems.proto\x1a\x1esdl/v1/models/devenvpage.proto\x1a!sdl/v1/models/dashboardpage.proto\"?\n" +
 	"\x1aInitializePresenterRequest\x12!\n" +
 	"\fworkspace_id\x18\x01 \x01(\tR\vworkspaceId\"\xbf\x02\n" +
 	"\x1bInitializePresenterResponse\x12\x18\n" +
@@ -1024,7 +1103,21 @@ const file_sdl_v1_models_presenter_proto_rawDesc = "" +
 	"\x05after\x18\x03 \x01(\x01R\x05after\x12\x14\n" +
 	"\x05limit\x18\x04 \x01(\x05R\x05limit\"F\n" +
 	"\x17GetMetricPointsResponse\x12+\n" +
-	"\x06points\x18\x01 \x03(\v2\x13.sdl.v1.MetricPointR\x06pointsB\x87\x01\n" +
+	"\x06points\x18\x01 \x03(\v2\x13.sdl.v1.MetricPointR\x06points\":\n" +
+	"\x15WatchWorkspaceRequest\x12!\n" +
+	"\fworkspace_id\x18\x01 \x01(\tR\vworkspaceId\"\xd8\x05\n" +
+	"\x0eWorkspaceEvent\x12K\n" +
+	"\x0esystem_changed\x18\x01 \x01(\v2\".sdl.v1.DevEnvSystemChangedRequestH\x00R\rsystemChanged\x12c\n" +
+	"\x19available_systems_changed\x18\x02 \x01(\v2%.sdl.v1.DevEnvAvailableSystemsRequestH\x00R\x17availableSystemsChanged\x12E\n" +
+	"\x0eupdate_diagram\x18\x03 \x01(\v2\x1c.sdl.v1.UpdateDiagramRequestH\x00R\rupdateDiagram\x12Q\n" +
+	"\x10update_generator\x18\x04 \x01(\v2$.sdl.v1.DevEnvUpdateGeneratorRequestH\x00R\x0fupdateGenerator\x12Q\n" +
+	"\x10remove_generator\x18\x05 \x01(\v2$.sdl.v1.DevEnvRemoveGeneratorRequestH\x00R\x0fremoveGenerator\x12H\n" +
+	"\rupdate_metric\x18\x06 \x01(\v2!.sdl.v1.DevEnvUpdateMetricRequestH\x00R\fupdateMetric\x12H\n" +
+	"\rremove_metric\x18\a \x01(\v2!.sdl.v1.DevEnvRemoveMetricRequestH\x00R\fremoveMetric\x12L\n" +
+	"\x11update_flow_rates\x18\b \x01(\v2\x1e.sdl.v1.UpdateFlowRatesRequestH\x00R\x0fupdateFlowRates\x12<\n" +
+	"\vlog_message\x18\t \x01(\v2\x19.sdl.v1.LogMessageRequestH\x00R\n" +
+	"logMessageB\a\n" +
+	"\x05eventB\x87\x01\n" +
 	"\n" +
 	"com.sdl.v1B\x0ePresenterProtoP\x01Z0github.com/panyam/sdl/gen/go/sdl/v1/models;sdlv1\xa2\x02\x03SXX\xaa\x02\x06Sdl.V1\xca\x02\x06Sdl\\V1\xe2\x02\x12Sdl\\V1\\GPBMetadata\xea\x02\aSdl::V1b\x06proto3"
 
@@ -1042,42 +1135,59 @@ func file_sdl_v1_models_presenter_proto_rawDescGZIP() []byte {
 
 var file_sdl_v1_models_presenter_proto_msgTypes = make([]protoimpl.MessageInfo, 16)
 var file_sdl_v1_models_presenter_proto_goTypes = []any{
-	(*InitializeSingletonRequest)(nil),      // 0: sdl.v1.InitializeSingletonRequest
-	(*InitializeSingletonResponse)(nil),     // 1: sdl.v1.InitializeSingletonResponse
-	(*InitializePresenterRequest)(nil),      // 2: sdl.v1.InitializePresenterRequest
-	(*InitializePresenterResponse)(nil),     // 3: sdl.v1.InitializePresenterResponse
-	(*ClientReadyRequest)(nil),              // 4: sdl.v1.ClientReadyRequest
-	(*ClientReadyResponse)(nil),             // 5: sdl.v1.ClientReadyResponse
-	(*FileSelectedRequest)(nil),             // 6: sdl.v1.FileSelectedRequest
-	(*FileSelectedResponse)(nil),            // 7: sdl.v1.FileSelectedResponse
-	(*FileSavedRequest)(nil),                // 8: sdl.v1.FileSavedRequest
-	(*FileSavedResponse)(nil),               // 9: sdl.v1.FileSavedResponse
-	(*DiagramComponentClickedRequest)(nil),  // 10: sdl.v1.DiagramComponentClickedRequest
-	(*DiagramComponentClickedResponse)(nil), // 11: sdl.v1.DiagramComponentClickedResponse
-	(*DiagramComponentHoveredRequest)(nil),  // 12: sdl.v1.DiagramComponentHoveredRequest
-	(*DiagramComponentHoveredResponse)(nil), // 13: sdl.v1.DiagramComponentHoveredResponse
-	(*GetMetricPointsRequest)(nil),          // 14: sdl.v1.GetMetricPointsRequest
-	(*GetMetricPointsResponse)(nil),         // 15: sdl.v1.GetMetricPointsResponse
+	(*InitializePresenterRequest)(nil),      // 0: sdl.v1.InitializePresenterRequest
+	(*InitializePresenterResponse)(nil),     // 1: sdl.v1.InitializePresenterResponse
+	(*ClientReadyRequest)(nil),              // 2: sdl.v1.ClientReadyRequest
+	(*ClientReadyResponse)(nil),             // 3: sdl.v1.ClientReadyResponse
+	(*FileSelectedRequest)(nil),             // 4: sdl.v1.FileSelectedRequest
+	(*FileSelectedResponse)(nil),            // 5: sdl.v1.FileSelectedResponse
+	(*FileSavedRequest)(nil),                // 6: sdl.v1.FileSavedRequest
+	(*FileSavedResponse)(nil),               // 7: sdl.v1.FileSavedResponse
+	(*DiagramComponentClickedRequest)(nil),  // 8: sdl.v1.DiagramComponentClickedRequest
+	(*DiagramComponentClickedResponse)(nil), // 9: sdl.v1.DiagramComponentClickedResponse
+	(*DiagramComponentHoveredRequest)(nil),  // 10: sdl.v1.DiagramComponentHoveredRequest
+	(*DiagramComponentHoveredResponse)(nil), // 11: sdl.v1.DiagramComponentHoveredResponse
+	(*GetMetricPointsRequest)(nil),          // 12: sdl.v1.GetMetricPointsRequest
+	(*GetMetricPointsResponse)(nil),         // 13: sdl.v1.GetMetricPointsResponse
+	(*WatchWorkspaceRequest)(nil),           // 14: sdl.v1.WatchWorkspaceRequest
+	(*WorkspaceEvent)(nil),                  // 15: sdl.v1.WorkspaceEvent
 	(*SystemInfo)(nil),                      // 16: sdl.v1.SystemInfo
 	(*SystemDiagram)(nil),                   // 17: sdl.v1.SystemDiagram
 	(*Generator)(nil),                       // 18: sdl.v1.Generator
 	(*Metric)(nil),                          // 19: sdl.v1.Metric
 	(*Workspace)(nil),                       // 20: sdl.v1.Workspace
 	(*MetricPoint)(nil),                     // 21: sdl.v1.MetricPoint
+	(*DevEnvSystemChangedRequest)(nil),      // 22: sdl.v1.DevEnvSystemChangedRequest
+	(*DevEnvAvailableSystemsRequest)(nil),   // 23: sdl.v1.DevEnvAvailableSystemsRequest
+	(*UpdateDiagramRequest)(nil),            // 24: sdl.v1.UpdateDiagramRequest
+	(*DevEnvUpdateGeneratorRequest)(nil),    // 25: sdl.v1.DevEnvUpdateGeneratorRequest
+	(*DevEnvRemoveGeneratorRequest)(nil),    // 26: sdl.v1.DevEnvRemoveGeneratorRequest
+	(*DevEnvUpdateMetricRequest)(nil),       // 27: sdl.v1.DevEnvUpdateMetricRequest
+	(*DevEnvRemoveMetricRequest)(nil),       // 28: sdl.v1.DevEnvRemoveMetricRequest
+	(*UpdateFlowRatesRequest)(nil),          // 29: sdl.v1.UpdateFlowRatesRequest
+	(*LogMessageRequest)(nil),               // 30: sdl.v1.LogMessageRequest
 }
 var file_sdl_v1_models_presenter_proto_depIdxs = []int32{
-	16, // 0: sdl.v1.InitializeSingletonResponse.available_systems:type_name -> sdl.v1.SystemInfo
-	16, // 1: sdl.v1.InitializePresenterResponse.available_systems:type_name -> sdl.v1.SystemInfo
-	17, // 2: sdl.v1.InitializePresenterResponse.diagram:type_name -> sdl.v1.SystemDiagram
-	18, // 3: sdl.v1.InitializePresenterResponse.generators:type_name -> sdl.v1.Generator
-	19, // 4: sdl.v1.InitializePresenterResponse.metrics:type_name -> sdl.v1.Metric
-	20, // 5: sdl.v1.ClientReadyResponse.workspace:type_name -> sdl.v1.Workspace
-	21, // 6: sdl.v1.GetMetricPointsResponse.points:type_name -> sdl.v1.MetricPoint
-	7,  // [7:7] is the sub-list for method output_type
-	7,  // [7:7] is the sub-list for method input_type
-	7,  // [7:7] is the sub-list for extension type_name
-	7,  // [7:7] is the sub-list for extension extendee
-	0,  // [0:7] is the sub-list for field type_name
+	16, // 0: sdl.v1.InitializePresenterResponse.available_systems:type_name -> sdl.v1.SystemInfo
+	17, // 1: sdl.v1.InitializePresenterResponse.diagram:type_name -> sdl.v1.SystemDiagram
+	18, // 2: sdl.v1.InitializePresenterResponse.generators:type_name -> sdl.v1.Generator
+	19, // 3: sdl.v1.InitializePresenterResponse.metrics:type_name -> sdl.v1.Metric
+	20, // 4: sdl.v1.ClientReadyResponse.workspace:type_name -> sdl.v1.Workspace
+	21, // 5: sdl.v1.GetMetricPointsResponse.points:type_name -> sdl.v1.MetricPoint
+	22, // 6: sdl.v1.WorkspaceEvent.system_changed:type_name -> sdl.v1.DevEnvSystemChangedRequest
+	23, // 7: sdl.v1.WorkspaceEvent.available_systems_changed:type_name -> sdl.v1.DevEnvAvailableSystemsRequest
+	24, // 8: sdl.v1.WorkspaceEvent.update_diagram:type_name -> sdl.v1.UpdateDiagramRequest
+	25, // 9: sdl.v1.WorkspaceEvent.update_generator:type_name -> sdl.v1.DevEnvUpdateGeneratorRequest
+	26, // 10: sdl.v1.WorkspaceEvent.remove_generator:type_name -> sdl.v1.DevEnvRemoveGeneratorRequest
+	27, // 11: sdl.v1.WorkspaceEvent.update_metric:type_name -> sdl.v1.DevEnvUpdateMetricRequest
+	28, // 12: sdl.v1.WorkspaceEvent.remove_metric:type_name -> sdl.v1.DevEnvRemoveMetricRequest
+	29, // 13: sdl.v1.WorkspaceEvent.update_flow_rates:type_name -> sdl.v1.UpdateFlowRatesRequest
+	30, // 14: sdl.v1.WorkspaceEvent.log_message:type_name -> sdl.v1.LogMessageRequest
+	15, // [15:15] is the sub-list for method output_type
+	15, // [15:15] is the sub-list for method input_type
+	15, // [15:15] is the sub-list for extension type_name
+	15, // [15:15] is the sub-list for extension extendee
+	0,  // [0:15] is the sub-list for field type_name
 }
 
 func init() { file_sdl_v1_models_presenter_proto_init() }
@@ -1087,6 +1197,19 @@ func file_sdl_v1_models_presenter_proto_init() {
 	}
 	file_sdl_v1_models_models_proto_init()
 	file_sdl_v1_models_systems_proto_init()
+	file_sdl_v1_models_devenvpage_proto_init()
+	file_sdl_v1_models_dashboardpage_proto_init()
+	file_sdl_v1_models_presenter_proto_msgTypes[15].OneofWrappers = []any{
+		(*WorkspaceEvent_SystemChanged)(nil),
+		(*WorkspaceEvent_AvailableSystemsChanged)(nil),
+		(*WorkspaceEvent_UpdateDiagram)(nil),
+		(*WorkspaceEvent_UpdateGenerator)(nil),
+		(*WorkspaceEvent_RemoveGenerator)(nil),
+		(*WorkspaceEvent_UpdateMetric)(nil),
+		(*WorkspaceEvent_RemoveMetric)(nil),
+		(*WorkspaceEvent_UpdateFlowRates)(nil),
+		(*WorkspaceEvent_LogMessage)(nil),
+	}
 	type x struct{}
 	out := protoimpl.TypeBuilder{
 		File: protoimpl.DescBuilder{

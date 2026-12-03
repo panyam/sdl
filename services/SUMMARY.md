@@ -45,7 +45,7 @@ protos/sdl/v1/
 │   └── systems.proto          # SystemInfo and related types
 └── services/
     ├── canvas.proto           # CanvasService RPC definitions
-    ├── presenter.proto        # CanvasViewPresenter and SingletonInitializer services
+    ├── presenter.proto        # WorkspacePresenter service, with the WatchWorkspace stream
     ├── dashboardpage.proto    # CanvasDashboardPage browser service (browser_provided)
     └── systems.proto          # SystemsService RPC definitions
 ```

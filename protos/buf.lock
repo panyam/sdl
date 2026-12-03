@@ -7,9 +7,6 @@ deps:
   - name: buf.build/grpc-ecosystem/grpc-gateway
     commit: e9c4433c50a3404690b96522918eae82
     digest: b5:a1e39e9a25c4c9911f7d42321e75bc4364cfef621a16450b8919e9acc247825dfc740ad132daafa2449f8228ed3c1fb8412730af536e69cdee206f0de626d4ba
-  - name: buf.build/panyam/protoc-gen-go-wasmjs
-    commit: eb671d742430491b9c5146de77da1292
-    digest: b5:1086990272e32f0cd42f9d83383794fed2e5989e6be1d436d6772b40b7c9844b2d106c5980365335415a07439ef4f58f4de7544f006bbd973ac19a5276c25e4c
   - name: buf.build/protocolbuffers/wellknowntypes
     commit: f1151727eddb493abf82a1d919dc35e4
     digest: b5:e05c29a4347e1ef07cb978e9ece8a44c59c8cb6ff31884cd632f88266f81baaba7a67bcfc6ac52d8caada7f77faf2d37683af0d69755ef52d9f1288cd1fd5d93
