@@ -104,6 +104,7 @@ system Twitter(arch TwitterArch) {
 
 - `~/.claude/skills/retriage/queue.sh` shows the active mission and what's next; conventions are in `~/.claude/skills/retriage/CONVENTIONS.md`.
 - A new issue gets a priority (P0–P3) and a `mission_<slug>` link, or `waiting` with its trigger.
+- Two missions are active, one per worktree: #107 (`mission_problems`) and #113 (`mission_engine_boundary`). Narrow the queue with `MISSION=mission_<slug> queue.sh`.
 
 ## Where to Find Things
 
