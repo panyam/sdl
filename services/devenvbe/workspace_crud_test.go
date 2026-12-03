@@ -59,11 +59,11 @@ func TestWorkspaceServiceMissingIsNotFound(t *testing.T) {
 	ctx := context.Background()
 
 	_, err := svc.GetWorkspace(ctx, &protos.GetWorkspaceRequest{Id: "nope"})
-	assert.Equal(t, codes.NotFound, status.Code(err), "GetWorkspace: %v", err)
+	assert.Equal(t, connect.CodeNotFound, connect.CodeOf(err), "GetWorkspace: %v", err)
 
 	_, err = svc.GetAllDesignContents(ctx, &protos.GetAllDesignContentsRequest{WorkspaceId: "nope"})
-	assert.Equal(t, codes.NotFound, status.Code(err), "GetAllDesignContents: %v", err)
+	assert.Equal(t, connect.CodeNotFound, connect.CodeOf(err), "GetAllDesignContents: %v", err)
 
 	_, err = svc.GetDesignContent(ctx, &protos.GetDesignContentRequest{WorkspaceId: "uber", DesignName: "nope"})
-	assert.Equal(t, codes.NotFound, status.Code(err), "GetDesignContent: %v", err)
+	assert.Equal(t, connect.CodeNotFound, connect.CodeOf(err), "GetDesignContent: %v", err)
 }
