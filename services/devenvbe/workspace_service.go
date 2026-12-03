@@ -141,7 +141,7 @@ func (s *WorkspaceService) AddMetric(_ context.Context, req *protos.AddMetricReq
 	}
 	spec := &runtime.Metric{Metric: m}
 	if err := s.DevEnv.AddMetric(spec); err != nil {
-		return nil, err
+		return nil, services.RPCError(err)
 	}
 	return &protos.AddMetricResponse{Metric: m}, nil
 }
