@@ -7,7 +7,7 @@ import (
 	"reflect"
 
 	"github.com/panyam/sdl/lib/core"
-	"github.com/panyam/sdl/lib/decl"
+	"github.com/panyam/sdl/lib/value"
 )
 
 type NativeWrapper struct {
@@ -254,13 +254,13 @@ func InvokeMethod(nativeValue any, methodName string, args []Value, env *Env[Val
 		return
 	}
 	if returnVal == nil {
-		val.Type = decl.NilType
+		val.Type = value.NilType
 		val.Value = Nil
 		return
 	}
 
 	val = returnVal.(Value)
-	if val.Type.Tag == decl.TypeTagOutcomes && shouldSample {
+	if val.Type.Tag == value.TypeTagOutcomes && shouldSample {
 		// Sample for simulation-based evaluation (SimpleEval)
 		var ok bool
 		val, ok = val.OutcomesVal().Sample(rnd)

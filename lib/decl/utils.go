@@ -4,6 +4,7 @@ import (
 	"fmt"
 
 	"github.com/panyam/sdl/lib/core"
+	"github.com/panyam/sdl/lib/value"
 )
 
 var ZL = Location{}
@@ -15,17 +16,17 @@ func NewNodeInfo(start, end Location) NodeInfo {
 
 // Helper to create simple AST nodes for testing
 func NewIntLit(val int) *LiteralExpr {
-	v, _ := NewValue(IntType, val)
+	v, _ := value.NewValue(value.IntType, val)
 	return &LiteralExpr{Value: v}
 }
 
 func NewBoolLit(val bool) *LiteralExpr {
-	v, _ := NewValue(BoolType, val)
+	v, _ := value.NewValue(value.BoolType, val)
 	return &LiteralExpr{Value: v}
 }
 
 func NewStringLit(val string) *LiteralExpr {
-	v, _ := NewValue(StrType, val)
+	v, _ := value.NewValue(value.StrType, val)
 	return &LiteralExpr{Value: v}
 }
 

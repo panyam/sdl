@@ -3,7 +3,7 @@ package runtime
 import (
 	"strings"
 
-	"github.com/panyam/sdl/lib/decl"
+	"github.com/panyam/sdl/lib/value"
 )
 
 // FlowScope manages the runtime context for flow evaluation
@@ -25,7 +25,7 @@ type FlowScope struct {
 func NewFlowScope(sysEnv *Env[Value]) *FlowScope {
 	if sysEnv == nil {
 		// Create a mock environment
-		sysEnv = decl.NewEnv[Value](nil)
+		sysEnv = value.NewEnv[Value](nil)
 	}
 	return &FlowScope{
 		Outer:            nil,

@@ -2,7 +2,7 @@ package decl
 
 import (
 	"github.com/panyam/sdl/lib/components"
-	"github.com/panyam/sdl/lib/decl"
+	"github.com/panyam/sdl/lib/value"
 )
 
 type NetworkLink struct {
@@ -14,6 +14,6 @@ func NewNetworkLink(name string) *NetworkLink {
 }
 
 // Insert builds for NetworkLink Insert.
-func (b *NetworkLink) Transfer() decl.Value {
+func (b *NetworkLink) Transfer() value.Value {
 	return OutcomesToValue(b.Wrapped.Transfer())
 }

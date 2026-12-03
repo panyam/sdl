@@ -8,8 +8,8 @@ import (
 
 	cd "github.com/panyam/sdl/lib/components/decl"
 	"github.com/panyam/sdl/lib/core"
-	"github.com/panyam/sdl/lib/decl"
 	"github.com/panyam/sdl/lib/loader"
+	"github.com/panyam/sdl/lib/value"
 )
 
 type NativeMethod func(eval *SimpleEval, env *Env[Value], currTime *core.Duration, args ...Value) (result Value, returned bool)
@@ -65,7 +65,7 @@ func (r *Runtime) LoadFile(filePath string) (*FileInstance, error) {
 
 // Gets the value of a parameter given by a path "comp1.comp2...compN.ParamName" starting at a given System
 // and returns its Value
-func (r *Runtime) GetParam(system *SystemInstance, paramPath string) (value decl.Value, err error) {
+func (r *Runtime) GetParam(system *SystemInstance, paramPath string) (value value.Value, err error) {
 	// 1. resolve comp1.comp2.compN...ParamName to a nested component
 	// 2. Get the ParamName at compN (look up the component instance's env)
 	// 3. Return the value (if any)
@@ -93,7 +93,7 @@ func (r *Runtime) GetParam(system *SystemInstance, paramPath string) (value decl
 	return paramValue, nil
 }
 
-func (r *Runtime) BatchSetParams(system *SystemInstance, paramPaths []string, newValues []decl.Value, oldValues map[string]decl.Value) (err error) {
+func (r *Runtime) BatchSetParams(system *SystemInstance, paramPaths []string, newValues []value.Value, oldValues map[string]value.Value) (err error) {
 	// 1. resolve comp1.comp2.compN...ParamName to a nested component
 	// 2. Get the ParamName at compN (look up the component instance's env)
 	// 3. Eval a SetStmt(ParamName, newValue) at compN using compN's Env
@@ -142,11 +142,11 @@ func (r *Runtime) BatchSetParams(system *SystemInstance, paramPaths []string, ne
 // Sets the value of a parameter given by a path "comp1.comp2...compN.ParamName" starting at a given System
 // and sets its new value.  Returns the oldValue (whether success or failure) and returns an error
 // if setting failed
-func (r *Runtime) SetParam(system *SystemInstance, paramPath string, newValue decl.Value) (oldValue decl.Value, err error) {
-	oldValues := map[string]decl.Value{}
-	err = r.BatchSetParams(system, []string{paramPath}, []decl.Value{newValue}, oldValues)
+func (r *Runtime) SetParam(system *SystemInstance, paramPath string, newValue value.Value) (oldValue value.Value, err error) {
+	oldValues := map[string]value.Value{}
+	err = r.BatchSetParams(system, []string{paramPath}, []value.Value{newValue}, oldValues)
 	if err != nil {
-		return decl.Nil, err
+		return value.Nil, err
 	}
 	return oldValues[paramPath], err
 }

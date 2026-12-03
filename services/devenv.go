@@ -16,6 +16,7 @@ import (
 	"github.com/panyam/sdl/lib/decl"
 	"github.com/panyam/sdl/lib/loader"
 	"github.com/panyam/sdl/lib/runtime"
+	"github.com/panyam/sdl/lib/value"
 )
 
 // DevEnv is the primary simulation coordinator, replacing Canvas + CanvasViewPresenter.
@@ -62,10 +63,10 @@ func NewDevEnv(resolver loader.FileResolver) *DevEnv {
 
 // SimulationContext implementation
 
-func (d *DevEnv) GetTracer() runtime.Tracer          { return d.metricTracer }
-func (d *DevEnv) GetSimulationStartTime() time.Time   { return d.simulationStartTime }
-func (d *DevEnv) IsSimulationStarted() bool            { return d.simulationStarted }
-func (d *DevEnv) GetSimulationTime() float64           { return 0 } // TODO: virtual time tracking
+func (d *DevEnv) GetTracer() runtime.Tracer         { return d.metricTracer }
+func (d *DevEnv) GetSimulationStartTime() time.Time { return d.simulationStartTime }
+func (d *DevEnv) IsSimulationStarted() bool         { return d.simulationStarted }
+func (d *DevEnv) GetSimulationTime() float64        { return 0 } // TODO: virtual time tracking
 
 // Page handler management
 
@@ -451,7 +452,7 @@ func (d *DevEnv) RemoveMetric(id string) error {
 // Parameter management
 
 // SetParameter modifies a component parameter at runtime.
-func (d *DevEnv) SetParameter(path string, value any) error {
+func (d *DevEnv) SetParameter(path string, val any) error {
 	if d.activeSystem == nil || d.activeSystem.Env == nil {
 		return fmt.Errorf("no active system")
 	}
@@ -463,21 +464,21 @@ func (d *DevEnv) SetParameter(path string, value any) error {
 		return fmt.Errorf("component '%s' not found", componentPath)
 	}
 
-	var newValue decl.Value
+	var newValue value.Value
 	var err error
-	switch v := value.(type) {
+	switch v := val.(type) {
 	case int:
-		newValue, err = decl.NewValue(decl.IntType, int64(v))
+		newValue, err = value.NewValue(value.IntType, int64(v))
 	case int64:
-		newValue, err = decl.NewValue(decl.IntType, v)
+		newValue, err = value.NewValue(value.IntType, v)
 	case float64:
-		newValue, err = decl.NewValue(decl.FloatType, v)
+		newValue, err = value.NewValue(value.FloatType, v)
 	case bool:
-		newValue, err = decl.NewValue(decl.BoolType, v)
+		newValue, err = value.NewValue(value.BoolType, v)
 	case string:
-		newValue, err = decl.NewValue(decl.StrType, v)
+		newValue, err = value.NewValue(value.StrType, v)
 	default:
-		err = fmt.Errorf("unsupported value type: %T", value)
+		err = fmt.Errorf("unsupported value type: %T", val)
 	}
 	if err != nil {
 		return err

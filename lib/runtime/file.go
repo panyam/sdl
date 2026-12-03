@@ -6,6 +6,7 @@ import (
 
 	"github.com/panyam/sdl/lib/core"
 	"github.com/panyam/sdl/lib/decl"
+	"github.com/panyam/sdl/lib/value"
 )
 
 // Runtime information about a Filedecl and its initial environment
@@ -22,7 +23,7 @@ func NewFileInstance(r *Runtime, file *FileDecl) *FileInstance {
 
 func (f *FileInstance) Env() *Env[Value] {
 	if f.env == nil {
-		f.env = decl.NewEnv[Value](nil)
+		f.env = value.NewEnv[Value](nil)
 		// Now push all the methods etc here
 		defns, err := f.Decl.AllDefinitions()
 		ensureNoErr(err)
@@ -40,7 +41,7 @@ func (f *FileInstance) Env() *Env[Value] {
 			}
 			if methodDecl != nil {
 				methodType := decl.MethodType(methodDecl)
-				methodVal := &decl.MethodValue{
+				methodVal := &value.MethodValue{
 					Method: methodDecl, SavedEnv: f.env.Push(), IsNative: methodDecl.IsNative,
 				}
 				val, err := NewValue(methodType, methodVal)

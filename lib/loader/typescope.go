@@ -5,7 +5,7 @@ import (
 	"log"
 	"reflect"
 
-	"github.com/panyam/sdl/lib/decl"
+	"github.com/panyam/sdl/lib/value"
 	// "log" // Uncomment for debugging
 )
 
@@ -23,7 +23,7 @@ type TypeScope struct {
 // The env should be pre-populated by the loader with global and imported declarations.
 func NewRootTypeScope(env *Env[Node]) *TypeScope {
 	if env == nil {
-		env = decl.NewEnv[Node](nil)
+		env = value.NewEnv[Node](nil)
 		// panic("NewRootTypeScope requires a non-nil Env")
 	}
 	return &TypeScope{

@@ -1,4 +1,4 @@
-package decl
+package value
 
 import (
 	"fmt"
@@ -459,16 +459,23 @@ type RefValue struct {
 	Deref    func() *Value
 }
 
+// Code is a body the engine runs later: a method declaration or a statement.
+// Today it holds an AST node from lib/decl, and the evaluator asserts it back to
+// the node type it expects. #116 swaps it for an ir node.
+type Code interface {
+	String() string
+}
+
 type MethodValue struct {
 	// tells what this method is bound to (eg ComponentInstance if a comp method else nil)
 	BoundInstance any
-	Method        *MethodDecl
+	Method        Code
 	SavedEnv      *Env[Value]
 	IsNative      bool
 }
 
 type ThunkValue struct {
-	Stmt     Stmt
+	Stmt     Code
 	SavedEnv *Env[Value]
 }
 

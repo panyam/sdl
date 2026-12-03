@@ -6,6 +6,7 @@ import (
 
 	"github.com/panyam/sdl/lib/core"
 	"github.com/panyam/sdl/lib/decl"
+	"github.com/panyam/sdl/lib/value"
 )
 
 type Aggregator interface {
@@ -35,7 +36,7 @@ func (t *WaitAll) Eval(eval *SimpleEval, env *Env[Value], currTime *core.Duratio
 		// A very simplified evaluation of the "gobatch" block.
 		// It just evaluates the body once to get a representative latency and result.
 		var futureLatency core.Duration
-		res, ret := eval.Eval(fval.Body.Stmt, fval.Body.SavedEnv, &futureLatency)
+		res, ret := eval.Eval(fval.Body.Stmt.(Node), fval.Body.SavedEnv, &futureLatency)
 
 		// Emit exit event for the future
 		if eval.Tracer != nil && fval.TraceID > 0 {
@@ -73,7 +74,7 @@ func (t *WaitAll) Eval(eval *SimpleEval, env *Env[Value], currTime *core.Duratio
 		// This is still a placeholder for proper error handling.
 		if len(t.SuccessResultCodes) > 0 {
 			enumType := t.SuccessResultCodes[0].Type
-			if enumType.Tag == decl.TypeTagEnum {
+			if enumType.Tag == value.TypeTagEnum {
 				enumDecl := enumType.Info.(*decl.EnumDecl)
 				errIndex := enumDecl.IndexOfVariant("InternalError")
 				if errIndex >= 0 {

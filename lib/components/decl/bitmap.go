@@ -2,7 +2,7 @@ package decl
 
 import (
 	"github.com/panyam/sdl/lib/components"
-	"github.com/panyam/sdl/lib/decl"
+	"github.com/panyam/sdl/lib/value"
 )
 
 type BitmapIndex struct {
@@ -14,21 +14,21 @@ func NewBitmapIndex(name string) *BitmapIndex {
 }
 
 // Find builds  for BitmapIndex Find.
-func (d *BitmapIndex) Find() decl.Value {
+func (d *BitmapIndex) Find() value.Value {
 	return OutcomesToValue(d.Wrapped.Find())
 }
 
 // Insert builds  for BitmapIndex Insert.
-func (d *BitmapIndex) Insert() decl.Value {
+func (d *BitmapIndex) Insert() value.Value {
 	return OutcomesToValue(d.Wrapped.Insert())
 }
 
 // Delete builds  for BitmapIndex Delete.
-func (d *BitmapIndex) Delete() decl.Value {
+func (d *BitmapIndex) Delete() value.Value {
 	return OutcomesToValue(d.Wrapped.Delete())
 }
 
 // Update builds  for BitmapIndex Update.
-func (d *BitmapIndex) Update() decl.Value {
+func (d *BitmapIndex) Update() value.Value {
 	return OutcomesToValue(d.Wrapped.Update())
 }

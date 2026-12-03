@@ -2,13 +2,14 @@
 
 Loaded when a session works in `lib/`. The root CLAUDE.md covers builds and repo-wide rules.
 
-## Value Type System (lib/decl)
+## Value Type System (lib/value)
 
 - Type names are lowercase: `"bool"`, `"int"`, `"float"`, `"string"`, `"nil"`
 - `Value.String()` format: `RV(type: value)` — e.g., `RV(int: 10)`
 - List type string uses brackets: `List[int]`, `Outcomes[string]`
 - `NilType` is a `SimpleType` (tag `TypeTagSimple`), not `TypeTagNil` — check with `r.Type == NilType`, not `r.Type.Tag == TypeTagNil`
 - `Value.Deref()` returns `(r, error)` not `(nil, error)` for nil values — prevents nil pointer panics in callers
+- `lib/value` must not import `lib/decl` (#113). AST pointers go behind `NamedTypeInfo` and `Code`, and the runtime asserts them back to decl types.
 
 ## Loader and @stdlib (lib/loader, lib/stdlib)
 

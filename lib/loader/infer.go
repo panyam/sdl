@@ -7,6 +7,7 @@ import (
 
 	"github.com/panyam/goutils/fn"
 	"github.com/panyam/sdl/lib/decl"
+	"github.com/panyam/sdl/lib/value"
 	// "log" // Uncomment for debugging
 )
 
@@ -371,7 +372,7 @@ func (i *Inference) EvalForMemberAccessExpr(expr *MemberAccessExpr, scope *TypeS
 	memberName := expr.Member.Value
 
 	// Enums are easy - they have a fixed set of values.
-	if receiverType.Tag == decl.TypeTagEnum {
+	if receiverType.Tag == value.TypeTagEnum {
 		decl := receiverType.Info.(*EnumDecl)
 		for _, valNode := range decl.Values {
 			if valNode.Value == memberName {
@@ -385,7 +386,7 @@ func (i *Inference) EvalForMemberAccessExpr(expr *MemberAccessExpr, scope *TypeS
 	// In this case resolve the specific component or value and then create a Ref value from this.
 	// With memberAccessExpr, we always want to return References so they are resolved by the caller.
 	// This will make Set statements work correctly.
-	if receiverType.Tag == decl.TypeTagRef {
+	if receiverType.Tag == value.TypeTagRef {
 		refTypeInfo := receiverType.Info.(*decl.RefTypeInfo)
 		if refTypeInfo.ParamType == nil {
 			return nil, i.Errorf(expr.Pos(), "ref type '%s' has no parameter type declared", receiverType.String())
@@ -394,7 +395,7 @@ func (i *Inference) EvalForMemberAccessExpr(expr *MemberAccessExpr, scope *TypeS
 	}
 
 	// Receiver MUST be a Component now
-	if receiverType.Tag != decl.TypeTagComponent {
+	if receiverType.Tag != value.TypeTagComponent {
 		return nil, i.Errorf(expr.Pos(), "cannot access member '%s' on type %s; receiver is not an enum, component, or known type with this member", memberName, receiverType.String())
 	}
 
@@ -525,7 +526,7 @@ func (i *Inference) EvalForCallExpr(expr *CallExpr, scope *TypeScope) (*Type, bo
 	var expectedParamTypes []*Type
 	var funcNameForError string = expr.Function.String()
 
-	if funcType.Tag != decl.TypeTagMethod {
+	if funcType.Tag != value.TypeTagMethod {
 		return nil, i.Errorf(expr.Function.Pos(), "calling non-method type '%s' as function is not supported or function not found", funcType.String())
 	}
 
@@ -593,7 +594,7 @@ func (i *Inference) EvalForCallExpr(expr *CallExpr, scope *TypeScope) (*Type, bo
 			}
 			if !argType.Equals(expectedParamTypes[idx]) {
 				isIntToFloat := argType.Equals(IntType) && expectedParamTypes[idx].Equals(FloatType)
-				if !isIntToFloat && argType.Tag == decl.TypeTagRef {
+				if !isIntToFloat && argType.Tag == value.TypeTagRef {
 					rti := argType.Info.(*decl.RefTypeInfo)
 					if rti.ParamType.Equals(IntType) || rti.ParamType.Equals(FloatType) {
 						isIntToFloat = true
@@ -697,7 +698,7 @@ func (i *Inference) EvalForSampleExpr(expr *SampleExpr, scope *TypeScope) (*Type
 	}
 
 	// If the 'from' expression is a reference, we need to look at the type it refers to.
-	if fromType.Tag == decl.TypeTagRef {
+	if fromType.Tag == value.TypeTagRef {
 		refInfo, ok := fromType.Info.(*decl.RefTypeInfo)
 		if !ok || refInfo == nil || refInfo.ParamType == nil {
 			return nil, i.Errorf(expr.Pos(), "internal error: invalid RefType information for sample expression")
@@ -705,7 +706,7 @@ func (i *Inference) EvalForSampleExpr(expr *SampleExpr, scope *TypeScope) (*Type
 		fromType = refInfo.ParamType // Dereference to the actual type of the parameter/dependency
 	}
 
-	if fromType.Tag != decl.TypeTagOutcomes || fromType.Info == nil {
+	if fromType.Tag != value.TypeTagOutcomes || fromType.Info == nil {
 		return nil, i.Errorf(expr.Pos(), "type mismatch for sample expression: 'from' expression must be Outcomes[T], got %s", fromType.String())
 	}
 	return fromType.Info.(*Type), true
@@ -743,10 +744,10 @@ func (i *Inference) EvalForWaitExpr(expr *WaitExpr, scope *TypeScope) (returnedT
 	for _, ftIdent := range expr.FutureNames {
 		ftType, ok2 := i.EvalForExprType(ftIdent, scope)
 		ok = ok && ok2
-		if ftType.Tag != decl.TypeTagFuture {
+		if ftType.Tag != value.TypeTagFuture {
 			i.Errorf(ftIdent.Pos(), "Expected Future type, found: %T", ftType)
 		} else {
-			resFutureType := decl.ResolvedFutureType(ftType)
+			resFutureType := value.ResolvedFutureType(ftType)
 			futureTypes = append(futureTypes, resFutureType)
 		}
 	}
@@ -763,7 +764,7 @@ func (i *Inference) EvalForWaitExpr(expr *WaitExpr, scope *TypeScope) (returnedT
 	ok = ok && ok2
 
 	// TODO - ensure aggType's inputs are same as the tuple's
-	if aggType.Tag != decl.TypeTagMethod {
+	if aggType.Tag != value.TypeTagMethod {
 		i.Errorf(expr.AggregatorName.Pos(), "Aggregator must be a method, Found: %T", aggType)
 		return nil, false
 	}
@@ -787,7 +788,7 @@ func (i *Inference) EvalForIndexExpr(expr *IndexExpr, scope *TypeScope) (*Type, 
 	}
 
 	switch receiverType.Tag {
-	case decl.TypeTagList:
+	case value.TypeTagList:
 		if !keyType.Equals(IntType) {
 			return nil, i.Errorf(expr.Key.Pos(), "list index must be an integer, got %s", keyType.String())
 		}
@@ -798,8 +799,8 @@ func (i *Inference) EvalForIndexExpr(expr *IndexExpr, scope *TypeScope) (*Type, 
 		}
 		return elementType, true
 
-	case decl.TypeTagSimple:
-		if !receiverType.Equals(decl.StrType) {
+	case value.TypeTagSimple:
+		if !receiverType.Equals(value.StrType) {
 			return nil, i.Errorf(expr.Key.Pos(), "receiver for Simple types must be a string, got %s", receiverType.String())
 		}
 
@@ -809,7 +810,7 @@ func (i *Inference) EvalForIndexExpr(expr *IndexExpr, scope *TypeScope) (*Type, 
 		// Indexing a string results in a string (character)
 		return StrType, true
 
-	case decl.TypeTagTuple:
+	case value.TypeTagTuple:
 		if !keyType.Equals(IntType) {
 			return nil, i.Errorf(expr.Key.Pos(), "tuple index must be an integer, got %s", keyType.String())
 		}
@@ -836,7 +837,7 @@ func (i *Inference) EvalForIndexExpr(expr *IndexExpr, scope *TypeScope) (*Type, 
 		// A more advanced system might return a union type or a generic "any_tuple_element" type.
 		return nil, i.Errorf(expr.Key.Pos(), "tuple index must be an integer literal for precise type inference")
 
-	case decl.TypeTagOutcomes:
+	case value.TypeTagOutcomes:
 		// It's generally an error to directly index an Outcomes[T] type.
 		// The user should use 'sample' first to get a concrete value.
 		return nil, i.Errorf(expr.Receiver.Pos(), "cannot directly index an Outcomes type; use 'sample' first to get a concrete value (e.g., 'let concrete_list = sample my_outcomes_list; concrete_list[0]')")
@@ -861,7 +862,7 @@ func (i *Inference) EvalForSetStmt(s *SetStmt, scope *TypeScope) (returnType *Ty
 	}
 
 	// LHS MUST be a RefType
-	if lhsType.Tag != decl.TypeTagRef {
+	if lhsType.Tag != value.TypeTagRef {
 		return nil, i.Errorf(s.Pos(), "Cannot assign to a non ref type lhs.  Found: %s", lhsType.String())
 	}
 
@@ -884,7 +885,7 @@ func (i *Inference) EvalForLetStmt(l *LetStmt, scope *TypeScope) (returnType *Ty
 			ok = ok && i.Errorf(varIdent.Pos(), "%v", errSet)
 		}
 	} else if len(l.Variables) > 1 {
-		if valType.Tag == decl.TypeTagTuple && len(valType.Info.([]*Type)) == len(l.Variables) {
+		if valType.Tag == value.TypeTagTuple && len(valType.Info.([]*Type)) == len(l.Variables) {
 			childTypes := valType.Info.([]*Type)
 			for idx, varIdent := range l.Variables {
 				elemType := childTypes[idx]
@@ -962,7 +963,7 @@ func (i *Inference) EvalForForStmt(f *ForStmt, scope *TypeScope) (returnType *Ty
 
 func (i *Inference) EvalForBlockStmt(block *BlockStmt, parentScope *TypeScope) (returnType *Type, ok bool) {
 	ok = true
-	returnType = decl.VoidType
+	returnType = value.VoidType
 	blockScope := parentScope.Push()
 	for _, stmt := range block.Statements {
 		r1, ok2 := i.EvalForStmt(stmt, blockScope)

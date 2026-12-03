@@ -11,6 +11,7 @@ import (
 	protos "github.com/panyam/sdl/gen/go/sdl/v1/models"
 	"github.com/panyam/sdl/lib/core"
 	"github.com/panyam/sdl/lib/decl"
+	"github.com/panyam/sdl/lib/value"
 )
 
 // The main tracer that processes TraceEvents and generates metrics from them
@@ -19,7 +20,7 @@ type MetricTracer struct {
 	seriesMap  map[string]*Metric
 	system     *SystemInstance
 	store      MetricStore
-	simCtx SimulationContext // Reference to simulation context for simulation time
+	simCtx     SimulationContext // Reference to simulation context for simulation time
 }
 
 func NewMetricTracer(system *SystemInstance, simCtx SimulationContext) *MetricTracer {
@@ -179,7 +180,7 @@ func (mt *MetricTracer) GetMetricByID(id string) *protos.Metric {
 }
 
 // Main Tracer interface methods
-func (mt *MetricTracer) Exit(ts core.Duration, duration core.Duration, comp *ComponentInstance, method *decl.MethodDecl, retVal decl.Value, err error) {
+func (mt *MetricTracer) Exit(ts core.Duration, duration core.Duration, comp *ComponentInstance, method *decl.MethodDecl, retVal value.Value, err error) {
 	// Only care about events on exit
 	mt.seriesLock.RLock()
 	defer mt.seriesLock.RUnlock()

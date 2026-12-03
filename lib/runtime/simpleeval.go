@@ -9,6 +9,7 @@ import (
 
 	"github.com/panyam/sdl/lib/core"
 	"github.com/panyam/sdl/lib/decl"
+	"github.com/panyam/sdl/lib/value"
 )
 
 func ensureTypes(typ *Type, types ...*Type) {
@@ -182,7 +183,7 @@ func (s *SimpleEval) evalSetStmt(set *SetStmt, env *Env[Value], currTime *core.D
 		env.Set(lhs.Value, result)
 	case *MemberAccessExpr:
 		maeTarget, _ := s.Eval(lhs.Receiver, env, currTime)
-		if maeTarget.Type.Tag != decl.TypeTagComponent {
+		if maeTarget.Type.Tag != value.TypeTagComponent {
 			panic(fmt.Sprintf("Expected mae to be a component, found: %s -> %s", maeTarget.String(), maeTarget.Type))
 		}
 		maeTarget.Value.(*ComponentInstance).Set(lhs.Member.Value, result)
@@ -263,7 +264,7 @@ func (s *SimpleEval) evalDistributeExpr(dist *decl.DistributeExpr, env *Env[Valu
 	var caseBodies []Value
 	var totalCasesProb = 0.0
 	outcomes := &core.Outcomes[Value]{}
-	var outcomeType *decl.Type
+	var outcomeType *value.Type
 	for idx, caseExp := range dist.Cases {
 		condVal, _ := s.Eval(caseExp.Condition, env, currTime)
 		caseConds = append(caseConds, condVal)
@@ -297,7 +298,7 @@ func (s *SimpleEval) evalDistributeExpr(dist *decl.DistributeExpr, env *Env[Valu
 			outcomes.Add(defaultProb, defaultValue)
 		}
 	}
-	outVal, err := NewValue(decl.OutcomesType(outcomeType), outcomes)
+	outVal, err := NewValue(value.OutcomesType(outcomeType), outcomes)
 	ensureNoErr(err, "unexpected error.  should have been caught by validator?")
 	return outVal, false
 }
@@ -328,7 +329,7 @@ func (s *SimpleEval) evalUnaryExpr(u *UnaryExpr, env *Env[Value], currTime *core
 		// Handle both direct bool and Outcomes[Bool] types
 		if lr.Type.Equals(BoolType) {
 			lr.Value = !lr.Value.(bool)
-		} else if lr.Type.Tag == decl.TypeTagOutcomes {
+		} else if lr.Type.Tag == value.TypeTagOutcomes {
 			// Sample from outcomes and apply 'not' to the result
 			outcomesVal := lr.OutcomesVal()
 			sampledVal, ok := outcomesVal.Sample(s.Rand)
@@ -447,7 +448,7 @@ func (s *SimpleEval) evalMemberAccessExpr(m *MemberAccessExpr, env *Env[Value], 
 	var err error
 	if idexpr, ok := m.Receiver.(*IdentifierExpr); ok && idexpr.InferredType() != nil {
 		idexprType := idexpr.InferredType()
-		if idexprType.Tag == decl.TypeTagEnum {
+		if idexprType.Tag == value.TypeTagEnum {
 			enumDecl := idexprType.Info.(*EnumDecl)
 			ensureNoErr(err, "Enum value %s not found in enum %s", m.Member.Value, idexpr.Value)
 			idx := enumDecl.IndexOfVariant(m.Member.Value)
@@ -458,8 +459,8 @@ func (s *SimpleEval) evalMemberAccessExpr(m *MemberAccessExpr, env *Env[Value], 
 	}
 	maeTarget, _ := s.Eval(m.Receiver, env, currTime)
 	var compInst *ComponentInstance
-	if maeTarget.Type.Tag == decl.TypeTagRef {
-		refVal := maeTarget.Value.(*decl.RefValue)
+	if maeTarget.Type.Tag == value.TypeTagRef {
+		refVal := maeTarget.Value.(*value.RefValue)
 		compInst = refVal.Receiver.Value.(*ComponentInstance)
 		usedInst, _ := compInst.Get(refVal.Attrib)
 		if usedInst.IsNil() {
@@ -471,7 +472,7 @@ func (s *SimpleEval) evalMemberAccessExpr(m *MemberAccessExpr, env *Env[Value], 
 			panic(err)
 		}
 		compInst = usedInst.Value.(*ComponentInstance)
-	} else if maeTarget.Type.Tag != decl.TypeTagComponent {
+	} else if maeTarget.Type.Tag != value.TypeTagComponent {
 		panic(fmt.Sprintf("Expected mae to be a component, found: %s -> %s", maeTarget.String(), maeTarget.Type))
 	} else {
 		compInst = maeTarget.Value.(*ComponentInstance)
@@ -487,9 +488,9 @@ func (s *SimpleEval) evalMemberAccessExpr(m *MemberAccessExpr, env *Env[Value], 
 	if paramDecl != nil {
 		// paramType := paramDecl.Name.InferredType()
 		// refType := decl.RefType(compDecl, paramType)
-		// result, err = NewValue(refType, &decl.RefValue{Receiver: finalReceiver, Attrib: m.Member.Value})
+		// result, err = NewValue(refType, &value.RefValue{Receiver: finalReceiver, Attrib: m.Member.Value})
 		// ensureNoErr(err)
-		result, ok := compInst.Get(m.Member.Value) // NewValue(refType, &decl.RefValue{Receiver: finalReceiver, Attrib: m.Member.Value})
+		result, ok := compInst.Get(m.Member.Value) // NewValue(refType, &value.RefValue{Receiver: finalReceiver, Attrib: m.Member.Value})
 		if !ok {
 			panic("Invalid...")
 		}
@@ -499,14 +500,14 @@ func (s *SimpleEval) evalMemberAccessExpr(m *MemberAccessExpr, env *Env[Value], 
 	if usesDecl != nil {
 		depType := decl.ComponentType(usesDecl.ResolvedComponent)
 		refType := decl.RefType(compDecl, depType)
-		result, err = NewValue(refType, &decl.RefValue{Receiver: finalReceiver, Attrib: m.Member.Value})
+		result, err = NewValue(refType, &value.RefValue{Receiver: finalReceiver, Attrib: m.Member.Value})
 		ensureNoErr(err)
 		return
 	}
 	methodDecl, _ := compDecl.GetMethod(m.Member.Value)
 	if methodDecl != nil {
 		methodType := decl.MethodType(methodDecl)
-		methodVal := &decl.MethodValue{
+		methodVal := &value.MethodValue{
 			Method:        methodDecl,
 			SavedEnv:      compInst.Env.Push(),
 			IsNative:      compDecl.IsNative,
@@ -519,14 +520,14 @@ func (s *SimpleEval) evalMemberAccessExpr(m *MemberAccessExpr, env *Env[Value], 
 	err = fmt.Errorf("in file %s at line %d, col %d: member '%s' not found on component of type '%s'",
 		s.RootFile.Decl.FullPath, m.Member.Pos().Line, m.Member.Pos().Col, m.Member.Value, compDecl.Name.Value)
 	s.AddErrors(err)
-	result = decl.Nil
+	result = value.Nil
 	return result, false
 }
 
 func (s *SimpleEval) evalCallExpr(expr *CallExpr, env *Env[Value], currTime *core.Duration) (result Value, returned bool) {
 	receiver, _ := s.Eval(expr.Function, env, currTime)
-	methodValue := receiver.Value.(*decl.MethodValue)
-	methodDecl := methodValue.Method
+	methodValue := receiver.Value.(*value.MethodValue)
+	methodDecl := methodValue.Method.(*MethodDecl)
 
 	argValues := make([]Value, expr.NumArgs())
 	for i, argExpr := range expr.ArgList {
@@ -561,7 +562,7 @@ func (s *SimpleEval) evalCallExpr(expr *CallExpr, env *Env[Value], currTime *cor
 
 	if methodValue.IsNative {
 		if compInst != nil {
-			result, err := InvokeMethod(compInst.NativeInstance, methodValue.Method.Name.Value, argValues, env, currTime, s.Rand, true)
+			result, err := InvokeMethod(compInst.NativeInstance, methodDecl.Name.Value, argValues, env, currTime, s.Rand, true)
 			ensureNoErr(err, "Error calling method: ", err)
 			return result, false
 		} else {

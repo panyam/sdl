@@ -1,6 +1,9 @@
 package parser
 
-import "github.com/panyam/sdl/lib/decl"
+import (
+	"github.com/panyam/sdl/lib/decl"
+	"github.com/panyam/sdl/lib/value"
+)
 
 type NodeInfo = decl.NodeInfo
 type LiteralExpr = decl.LiteralExpr
@@ -19,12 +22,12 @@ type ComponentDecl = decl.ComponentDecl
 type SystemDecl = decl.SystemDecl
 type AggregatorDecl = decl.AggregatorDecl
 type EnumDecl = decl.EnumDecl
-type Value = decl.Value
+type Value = value.Value
 
 type Node = decl.Node
 type FileDecl = decl.FileDecl
 
-type Type = decl.Type
+type Type = value.Type
 type UsesDecl = decl.UsesDecl
 type MethodDecl = decl.MethodDecl
 type InstanceDecl = decl.InstanceDecl
@@ -55,17 +58,17 @@ type CallExpr = decl.CallExpr
 type TupleExpr = decl.TupleExpr
 type SampleExpr = decl.SampleExpr
 
-var BoolType = decl.BoolType
-var StrType = decl.StrType
-var IntType = decl.IntType
-var FloatType = decl.FloatType
+var BoolType = value.BoolType
+var StrType = value.StrType
+var IntType = value.IntType
+var FloatType = value.FloatType
 
-var BoolValue = decl.BoolValue
-var StringValue = decl.StringValue
-var IntValue = decl.IntValue
-var FloatValue = decl.FloatValue
-var NewValue = decl.NewValue
-var Nil = decl.Nil
+var BoolValue = value.BoolValue
+var StringValue = value.StringValue
+var IntValue = value.IntValue
+var FloatValue = value.FloatValue
+var NewValue = value.NewValue
+var Nil = value.Nil
 
 // Helpers for creating nodes
 var NewNodeInfo = decl.NewNodeInfo
