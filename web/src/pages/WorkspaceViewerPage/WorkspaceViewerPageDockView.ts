@@ -107,7 +107,11 @@ export class WorkspaceViewerPageDockView extends WorkspaceViewerPageBase {
                 if (active === 'metrics') this.metricsPanel?.setActive(open);
             },
         });
-        this.dock.panelsMenu(toolbar);
+        // The Panels menu's list drops down from a wrapper, below the toolbar.
+        const panelsHost = document.createElement('div');
+        panelsHost.className = 'dock-panels-host';
+        toolbar.appendChild(panelsHost);
+        this.dock.panelsMenu(panelsHost);
         this.buildPanels();
         this.watchMetrics();
     }

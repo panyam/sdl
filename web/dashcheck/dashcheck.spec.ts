@@ -131,6 +131,32 @@ test('dock layout survives a reload', async ({ page }) => {
   expect(unexpected(errors)).toEqual([]);
 });
 
+// The dock's Panels and ⋯ menus open as dropdowns, one item per row, over the page (#85).
+test('dock menus open as dropdowns', async ({ page }) => {
+  const errors = collectErrors(page);
+  await useTheme(page, 'light');
+  await page.goto('/workspaces/uber/view');
+  await waitForWorkspace(page);
+
+  const tops = (sel: string) => page.locator(sel).evaluateAll((els) => els.map((e) => Math.round(e.getBoundingClientRect().top)));
+  const toolbar = await page.locator('#workspace-toolbar').boundingBox();
+
+  await page.locator('.dock-panels-btn').click();
+  const panelTops = await tops('.dock-panels-list .dock-panels-item');
+  expect(new Set(panelTops).size).toBe(panelTops.length);
+  // The list drops below the toolbar rather than widening it.
+  expect(await page.locator('#workspace-toolbar').boundingBox()).toEqual(toolbar);
+  await shot(page, 'panels-menu');
+  await page.keyboard.press('Escape');
+
+  await page.locator('.dock-move-btn').first().click();
+  const moveTops = await tops('.dock-menu .dock-menu-item');
+  expect(moveTops.length).toBeGreaterThan(1);
+  expect(new Set(moveTops).size).toBe(moveTops.length);
+  await shot(page, 'move-menu');
+  expect(unexpected(errors)).toEqual([]);
+});
+
 // The editor panel's tab names the open design (#85).
 test('editor tab title follows the open design', async ({ page }) => {
   const errors = collectErrors(page);
