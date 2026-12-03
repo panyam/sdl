@@ -1,6 +1,7 @@
 package devenvbe
 
 import (
+	"connectrpc.com/connect"
 	"context"
 	"path/filepath"
 	goruntime "runtime"
@@ -11,8 +12,6 @@ import (
 	"github.com/panyam/sdl/services/inmem"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
-	"google.golang.org/grpc/codes"
-	"google.golang.org/grpc/status"
 )
 
 func newCatalogService(t *testing.T) *WorkspaceService {
@@ -52,5 +51,5 @@ func TestWorkspaceServiceCreateThenGet(t *testing.T) {
 func TestWorkspaceServiceWithoutCatalogIsUnimplemented(t *testing.T) {
 	svc := newTestService()
 	_, err := svc.ListWorkspaces(context.Background(), &protos.ListWorkspacesRequest{})
-	assert.Equal(t, codes.Unimplemented, status.Code(err))
+	assert.Equal(t, connect.CodeUnimplemented, connect.CodeOf(err))
 }

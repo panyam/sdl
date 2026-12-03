@@ -9,7 +9,7 @@ import (
 	"time"
 
 	v1 "github.com/panyam/sdl/gen/go/sdl/v1/models"
-	v1s "github.com/panyam/sdl/gen/go/sdl/v1/services"
+	"github.com/panyam/sdl/gen/go/sdl/v1/services/sdlv1connect"
 	"github.com/spf13/cobra"
 )
 
@@ -64,7 +64,7 @@ Examples:
 			os.Exit(1)
 		}
 
-		err := withWorkspaceClient(func(client v1s.WorkspaceServiceClient, ctx context.Context) error {
+		err := withWorkspaceClient(func(client sdlv1connect.WorkspaceServiceClient, ctx context.Context) error {
 			req := &v1.AddMetricRequest{
 				Metric: &v1.Metric{
 					Name:              id,
@@ -97,7 +97,7 @@ var removeMetricCmd = &cobra.Command{
 	Run: func(cmd *cobra.Command, args []string) {
 		metricID := args[0]
 
-		err := withWorkspaceClient(func(client v1s.WorkspaceServiceClient, ctx context.Context) error {
+		err := withWorkspaceClient(func(client sdlv1connect.WorkspaceServiceClient, ctx context.Context) error {
 			req := &v1.DeleteMetricRequest{
 				MetricName: metricID,
 			}
@@ -119,9 +119,8 @@ var listMetricsCmd = &cobra.Command{
 	Use:   "list",
 	Short: "List all available metrics",
 	Run: func(cmd *cobra.Command, args []string) {
-		err := withWorkspaceClient(func(client v1s.WorkspaceServiceClient, ctx context.Context) error {
-			req := &v1.ListMetricsRequest{
-			}
+		err := withWorkspaceClient(func(client sdlv1connect.WorkspaceServiceClient, ctx context.Context) error {
+			req := &v1.ListMetricsRequest{}
 
 			resp, err := client.ListMetrics(ctx, req)
 			if err != nil {
@@ -193,7 +192,7 @@ var queryMetricsCmd = &cobra.Command{
 		endTime := time.Now()
 		startTime := endTime.Add(-duration)
 
-		err := withWorkspaceClient(func(client v1s.WorkspaceServiceClient, ctx context.Context) error {
+		err := withWorkspaceClient(func(client sdlv1connect.WorkspaceServiceClient, ctx context.Context) error {
 			resp, err := client.QueryMetrics(ctx, &v1.QueryMetricsRequest{
 				WorkspaceId: workspaceID,
 				MetricName:  metricName,

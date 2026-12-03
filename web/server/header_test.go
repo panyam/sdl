@@ -18,7 +18,7 @@ func TestPagesUseGoapplibHeaderWithoutAuth(t *testing.T) {
 	}
 	t.Cleanup(func() { os.Chdir(wd) })
 
-	app, _, err := NewSdlApp("localhost:0")
+	app, _, err := NewSdlApp()
 	if err != nil {
 		t.Fatal(err)
 	}

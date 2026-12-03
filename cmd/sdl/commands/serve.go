@@ -8,10 +8,11 @@ import (
 	"time"
 
 	goal "github.com/panyam/goapplib"
-	skhttp "github.com/panyam/servicekit/http"
+	"github.com/panyam/sdl/gen/go/sdl/v1/services/sdlv1connect"
 	"github.com/panyam/sdl/lib/loader"
 	"github.com/panyam/sdl/services/devenvbe"
 	"github.com/panyam/sdl/web/server"
+	skhttp "github.com/panyam/servicekit/http"
 	"github.com/spf13/cobra"
 )
 
@@ -29,9 +30,8 @@ var serveCmd = &cobra.Command{
 	Long: `Start the SDL server that hosts the simulation engine, web dashboard, and API endpoints.
 
 The server provides:
-- The workspace service over gRPC (default :7070), which the CLI uses
-- The same service as REST under /api/v1/ on the web port (default :6060)
-- The web dashboard on the web port
+- The workspace service over Connect on the web port (default :6060), which the CLI uses
+- The web dashboard on the same port
 - Server statistics and health monitoring
 
 Example:
@@ -51,19 +51,11 @@ Example:
 		fsResolver := loader.NewFileSystemResolver(cfs)
 		wsSvc := devenvbe.NewWorkspaceService(fsResolver)
 
-		// Start gRPC server in background
-		// The landing page and the gRPC service share one workspace catalog
-		sdlApp, _, _ := server.NewSdlApp(grpcAddress)
+		// The landing page and the RPC service share one workspace catalog
+		sdlApp, _, _ := server.NewSdlApp()
 		wsSvc.Workspaces = sdlApp.WorkspaceSvc
-
-		log.Println("gRPC address:", grpcAddress)
-		grpcSrv := &server.Server{Address: grpcAddress, WorkspaceService: wsSvc}
-		grpcErr := make(chan error, 1)
-		grpcStop := make(chan bool, 1)
-		if err := grpcSrv.Start(cmd.Context(), grpcErr, grpcStop); err != nil {
-			slog.Error("Failed to start gRPC server", "error", err)
-			os.Exit(1)
-		}
+		path, rpc := sdlv1connect.NewWorkspaceServiceHandler(wsSvc)
+		sdlApp.RPCRoutes = map[string]http.Handler{path: rpc}
 
 		// Build HTTP handler
 		handler := goal.CORS(sdlApp.Handler())
@@ -77,13 +69,9 @@ Example:
 		}
 
 		// ListenAndServeGraceful owns the process lifetime:
-		// on SIGTERM/SIGINT → stop gRPC → drain HTTP → exit
+		// on SIGTERM/SIGINT → drain HTTP → exit
 		if err := skhttp.ListenAndServeGraceful(srv,
 			skhttp.WithDrainTimeout(10*time.Second),
-			skhttp.WithOnShutdown(func() {
-				slog.Info("Stopping gRPC server...")
-				grpcStop <- true
-			}),
 		); err != nil {
 			slog.Error("Server error", "error", err)
 			os.Exit(1)

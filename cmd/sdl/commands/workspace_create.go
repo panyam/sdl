@@ -5,7 +5,7 @@ import (
 	"fmt"
 
 	v1 "github.com/panyam/sdl/gen/go/sdl/v1/models"
-	v1s "github.com/panyam/sdl/gen/go/sdl/v1/services"
+	"github.com/panyam/sdl/gen/go/sdl/v1/services/sdlv1connect"
 	"github.com/spf13/cobra"
 )
 
@@ -17,7 +17,7 @@ var workspaceCreateCmd = &cobra.Command{
 	RunE: func(cmd *cobra.Command, args []string) error {
 		workspaceID := args[0]
 
-		return withWorkspaceClient(func(client v1s.WorkspaceServiceClient, ctx context.Context) error {
+		return withWorkspaceClient(func(client sdlv1connect.WorkspaceServiceClient, ctx context.Context) error {
 			// First, try to get the workspace to see if it exists
 			getResp, err := client.GetWorkspace(ctx, &v1.GetWorkspaceRequest{
 				Id: workspaceID,

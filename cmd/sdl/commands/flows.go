@@ -11,7 +11,7 @@ import (
 	"text/tabwriter"
 
 	protos "github.com/panyam/sdl/gen/go/sdl/v1/models"
-	v1s "github.com/panyam/sdl/gen/go/sdl/v1/services"
+	"github.com/panyam/sdl/gen/go/sdl/v1/services/sdlv1connect"
 	"github.com/panyam/sdl/lib/runtime"
 	"github.com/spf13/cobra"
 )
@@ -74,7 +74,7 @@ If no strategy is provided, uses the default (runtime) strategy.`,
 		}
 
 		// Use gRPC client to evaluate flows
-		return withWorkspaceClient(func(client v1s.WorkspaceServiceClient, ctx context.Context) error {
+		return withWorkspaceClient(func(client sdlv1connect.WorkspaceServiceClient, ctx context.Context) error {
 			// First, get current flow state
 			currentState, err := client.GetFlowState(context.Background(), &protos.GetFlowStateRequest{
 				WorkspaceId: workspaceID,
@@ -86,7 +86,7 @@ If no strategy is provided, uses the default (runtime) strategy.`,
 			// Evaluate flows with the specified strategy
 			resp, err := client.EvaluateFlows(context.Background(), &protos.EvaluateFlowsRequest{
 				WorkspaceId: workspaceID,
-				Strategy: strategy,
+				Strategy:    strategy,
 			})
 			if err != nil {
 				return fmt.Errorf("failed to evaluate flows: %w", err)
@@ -183,11 +183,11 @@ updating all component arrival rates based on the analysis.`,
 			strategy = args[0]
 		}
 
-		return withWorkspaceClient(func(client v1s.WorkspaceServiceClient, ctx context.Context) error {
+		return withWorkspaceClient(func(client sdlv1connect.WorkspaceServiceClient, ctx context.Context) error {
 			// First, evaluate flows with the specified strategy
 			evalResp, err := client.EvaluateFlows(context.Background(), &protos.EvaluateFlowsRequest{
 				WorkspaceId: workspaceID,
-				Strategy: strategy,
+				Strategy:    strategy,
 			})
 			if err != nil {
 				return fmt.Errorf("failed to evaluate flows: %w", err)
@@ -221,7 +221,7 @@ updating all component arrival rates based on the analysis.`,
 			// Apply the rates using batch set
 			batchResp, err := client.BatchSetParameters(ctx, &protos.BatchSetParametersRequest{
 				WorkspaceId: workspaceID,
-				Updates:  updates,
+				Updates:     updates,
 			})
 			if err != nil {
 				return fmt.Errorf("failed to apply flow rates: %w", err)
@@ -266,7 +266,7 @@ var showFlowCmd = &cobra.Command{
 	Short: "Show current flow state and rates",
 	Long:  `Displays the active flow strategy and the arrival rate at each component method.`,
 	RunE: func(cmd *cobra.Command, args []string) error {
-		return withWorkspaceClient(func(client v1s.WorkspaceServiceClient, ctx context.Context) error {
+		return withWorkspaceClient(func(client sdlv1connect.WorkspaceServiceClient, ctx context.Context) error {
 			resp, err := client.GetFlowState(ctx, &protos.GetFlowStateRequest{WorkspaceId: workspaceID})
 			if err != nil {
 				return fmt.Errorf("failed to get current flow state: %w", err)

@@ -58,14 +58,12 @@ type ViteManifestEntry struct {
 // It holds all app-specific state without knowing about goapplib.
 // Views access this via app.Context in goal.App[*SdlApp].
 type SdlApp struct {
-	// Services
-	ClientMgr *services.ClientMgr
-
 	// Workspace group (routes at /workspaces, backed by Canvas proto)
 	WorkspacesGroup *WorkspacesGroup
 
-	// Legacy handlers
-	api *SDLApi
+	// RPCRoutes maps each Connect service path ("/sdl.v1.WorkspaceService/")
+	// to its handler. serve fills it before calling Handler.
+	RPCRoutes map[string]http.Handler
 
 	// Workspace service — manages workspace protos and design content
 	WorkspaceSvc services.WorkspaceCRUD
@@ -99,14 +97,8 @@ func (a *SdlApp) LoadViteManifest(distDir string) {
 
 // NewSdlApp creates a new SdlApp and its associated goal.App.
 // Returns the SdlApp and the goal.App wrapper.
-func NewSdlApp(grpcAddress string) (sdlApp *SdlApp, goalApp *goal.App[*SdlApp], err error) {
-	// Create client manager for gRPC calls
-	clientMgr := services.NewClientMgr(grpcAddress)
-
-	// Create SdlApp (pure app context)
-	sdlApp = &SdlApp{
-		ClientMgr: clientMgr,
-	}
+func NewSdlApp() (sdlApp *SdlApp, goalApp *goal.App[*SdlApp], err error) {
+	sdlApp = &SdlApp{}
 
 	// Setup templates with SourceLoader for @goapplib/ vendored dependencies
 	templates := tmplr.NewTemplateGroup()
@@ -148,9 +140,6 @@ func NewSdlApp(grpcAddress string) (sdlApp *SdlApp, goalApp *goal.App[*SdlApp], 
 	goalApp = goal.NewApp(sdlApp, templates)
 
 	// Initialize API (canvasService is nil - Connect handler will be skipped)
-	api := NewSDLApi(grpcAddress)
-	sdlApp.api = api
-
 	// Initialize workspace service (in-memory, seeded from examples/)
 	wsStorage := inmem.NewWorkspaceStorage()
 	wsStorage.SeedFromExamples("examples")
@@ -169,8 +158,9 @@ func NewSdlApp(grpcAddress string) (sdlApp *SdlApp, goalApp *goal.App[*SdlApp], 
 func (a *SdlApp) Handler() http.Handler {
 	r := http.NewServeMux()
 
-	// API routes
-	r.Handle("/api/", http.StripPrefix("/api", a.api.Handler()))
+	for path, h := range a.RPCRoutes {
+		r.Handle(path, h)
+	}
 
 	// Serve examples directory for WASM demos
 	r.Handle("/examples/", http.StripPrefix("/examples", http.FileServer(http.Dir("./examples/"))))

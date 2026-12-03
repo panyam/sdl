@@ -9,7 +9,7 @@ import (
 // WorkspaceCRUD defines the CRUD subset of WorkspaceService.
 // Used by implementations that only handle metadata (BackendWorkspaceService, inmem).
 // The full WorkspaceService interface is generated from the proto definition
-// at gen/go/sdl/v1/services/workspace_grpc.pb.go (WorkspaceServiceServer).
+// at gen/go/sdl/v1/services/sdlv1connect/workspace.connect.go (WorkspaceServiceHandler).
 type WorkspaceCRUD interface {
 	CreateWorkspace(context.Context, *protos.CreateWorkspaceRequest) (*protos.CreateWorkspaceResponse, error)
 	GetWorkspace(context.Context, *protos.GetWorkspaceRequest) (*protos.GetWorkspaceResponse, error)
