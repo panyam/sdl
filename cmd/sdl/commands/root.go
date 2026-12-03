@@ -18,9 +18,7 @@ var (
 // var cfgFile string
 var dslFilePath string
 
-// Imported from api.go - these need to be accessible for flag binding
 var (
-	serverURL      string
 	grpcAddress    string
 	gatewayAddress string
 	workspaceID       string
@@ -45,7 +43,6 @@ func Execute() {
 func init() {
 	// Global persistent flags
 	rootCmd.PersistentFlags().StringVarP(&dslFilePath, "file", "f", "", "Path to the DSL file (required by many commands)")
-	rootCmd.PersistentFlags().StringVar(&serverURL, "server", "", "SDL server URL (default: CANVAS_SERVER_URL env var or http://localhost:6060)")
 
 	// Workspace ID defaults to SDL_WORKSPACE_ID env var, then "default"
 	defaultCanvasID := os.Getenv("SDL_WORKSPACE_ID")

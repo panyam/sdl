@@ -15,19 +15,8 @@ Welcome to the SDL (System Design Language) documentation. This guide will help 
 6. **[System Design Guide](SDL_SYSTEM_DESIGN_GUIDE.md)** - Using SDL for architecture and interviews
 
 ### Using SDL Tools
-7. **[Console Guide](console/)** - Interactive SDL console documentation
-   - [Overview](console/01-OVERVIEW.md)
-   - [Getting Started](console/02-GETTING-STARTED.md)
-   - [Basic Commands](console/03-BASIC-COMMANDS.md)
-   - [Traffic Generation](console/04-TRAFFIC-GENERATION.md)
-   - [Measurements](console/05-MEASUREMENTS.md)
-   - [Web Dashboard](console/06-WEB-DASHBOARD.md)
-   - [Advanced Features](console/07-ADVANCED-FEATURES.md)
-   - [Remote Access](console/08-REMOTE-ACCESS.md)
-   - [Troubleshooting](console/09-TROUBLESHOOTING.md)
-
-8. **[Web Dashboard Guide](WEB_DASHBOARD_GUIDE.md)** - Using the interactive dashboard
-9. **[Measurement Viewing Guide](MEASUREMENT_VIEWING_GUIDE.md)** - Analyzing simulation results
+7. **[Web Dashboard Guide](WEB_DASHBOARD_GUIDE.md)** - Using the interactive dashboard
+8. **[Measurement Viewing Guide](MEASUREMENT_VIEWING_GUIDE.md)** - Analyzing simulation results
 
 ## 🎯 Learning Path
 
@@ -35,7 +24,7 @@ Welcome to the SDL (System Design Language) documentation. This guide will help 
 1. Start with [Core Concepts](SDL_CORE_CONCEPTS.md) to understand SDL's philosophy
 2. Read [SDL vs Programming](SDL_VS_PROGRAMMING.md) to avoid common misconceptions
 3. Work through the [Language Reference](SDL_LANGUAGE_REFERENCE.md) with examples
-4. Try the [Console Getting Started](console/02-GETTING-STARTED.md) guide
+4. Try the [Web Dashboard Guide](WEB_DASHBOARD_GUIDE.md)
 
 ### For System Designers
 1. Jump to the [System Design Guide](SDL_SYSTEM_DESIGN_GUIDE.md)

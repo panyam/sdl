@@ -82,3 +82,42 @@ func shorterPath(a, b string) bool {
 	}
 	return a < b
 }
+
+// ComponentPaths maps every component instance in the system to its dotted
+// path from the system (e.g. "arch.database"). A shared instance reached by
+// several paths gets its shortest one, as in GetSystemUtilization.
+func (s *SystemInstance) ComponentPaths() map[*ComponentInstance]string {
+	out := map[*ComponentInstance]string{}
+	if s == nil || s.Env == nil {
+		return out
+	}
+	var walk func(ci *ComponentInstance, path string)
+	walk = func(ci *ComponentInstance, path string) {
+		if prev, seen := out[ci]; seen && !shorterPath(path, prev) {
+			return
+		}
+		out[ci] = path
+		if ci.IsNative || ci.ComponentDecl == nil {
+			return
+		}
+		deps, _ := ci.ComponentDecl.Dependencies()
+		for _, dep := range deps {
+			binding, ok := ci.Env.Get(dep.Name.Value)
+			if !ok {
+				continue
+			}
+			if child, ok := binding.Value.(*ComponentInstance); ok && child != nil {
+				walk(child, path+"."+dep.Name.Value)
+			}
+		}
+	}
+	for varName, value := range s.Env.All() {
+		if varName == "self" {
+			continue
+		}
+		if ci, ok := value.Value.(*ComponentInstance); ok && ci != nil {
+			walk(ci, varName)
+		}
+	}
+	return out
+}

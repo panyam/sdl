@@ -33,11 +33,7 @@ Fast, isolated tests for individual components.
 
 ### 3. API Tests (`console/canvas_web_test.go`)
 Test HTTP endpoints:
-- GET /api/flows/strategies
-- GET /api/flows/{strategy}/eval
-- POST /api/flows/{strategy}/apply
-- GET /api/flows/current
-- PUT /api/components/{component}/methods/{method}/arrival-rate
+- `EvaluateFlows`, `BatchSetParameters` and `GetFlowState` on the workspace service (gRPC, and REST under `/api/v1/`)
 
 ### 4. CLI Tests (`cmd/sdl/commands/flows_test.go`)
 Test command execution:
@@ -45,7 +41,6 @@ Test command execution:
 - `sdl flows eval [strategy]`
 - `sdl flows apply [strategy]`
 - `sdl flows show`
-- `sdl flows set-rate component.method rate`
 
 ### 5. End-to-End Tests (`test/e2e/flows_test.go`)
 Full workflow tests using real SDL files:

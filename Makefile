@@ -32,8 +32,11 @@ recipes:
 	./scripts/check-recipes.sh
 
 # Build targets
-binary:
-	go build -ldflags "$(LDFLAGS)" -o ${GOBIN}/sdl ./cmd/sdl/main.go
+binary: install
+
+# Install the sdl CLI into GOBIN (or GOPATH/bin when GOBIN is unset)
+install:
+	go install -ldflags "$(LDFLAGS)" ./cmd/sdl
 
 parserbin:
 	cd lib/parser && make
@@ -42,7 +45,7 @@ wasmbin:
 	cd cmd/wasm && make
 
 # Installation targets
-.PHONY: deps check-deps install-tools install
+.PHONY: deps check-deps install-tools install setup
 
 # Check prerequisites
 check-deps:
@@ -73,9 +76,9 @@ install-npm:
 deps: check-deps install-tools install-npm
 	@echo "✓ All dependencies installed successfully!"
 
-# Full installation (deps + build)
-install: deps all
-	@echo "✓ SDL installed successfully!"
+# First-time setup: deps, full build, then start the server
+setup: deps all
+	@echo "✓ SDL set up successfully!"
 	@echo "Run 'sdl --help' to get started"
 
 # Display version

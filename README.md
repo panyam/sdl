@@ -33,7 +33,10 @@ Before installing SDL, ensure you have the following installed:
 git clone <repository-url>
 cd sdl
 
-# Install all dependencies and build SDL (one command)
+# Install all dependencies, build everything and start the server
+make setup
+
+# Or install only the sdl CLI into GOBIN
 make install
 
 # This will:
@@ -74,7 +77,7 @@ If you encounter issues:
 1. **"Go is not installed"** - Install Go 1.24+ from https://golang.org/dl/
 2. **"goyacc: command not found"** - Run `make install-tools` or `go install golang.org/x/tools/cmd/goyacc@latest`
 3. **"$HOME/go/bin is not in PATH"** - Add to your shell profile: `export PATH="$HOME/go/bin:$PATH"`
-4. **Build errors** - Run `make clean` then `make install` again
+4. **Build errors** - Run `make clean` then `make setup` again
 
 ### Your First SDL Model
 
@@ -110,7 +113,7 @@ system MySystem {
 sdl validate mydisk.sdl
 
 # Run 1000 simulations and analyze latency
-sdl run mydisk.sdl MySystem disk.Read --count 1000 --output results.json
+sdl run -f mydisk.sdl MySystem disk Read --runs 1000 -o results.json
 
 # Generate latency distribution plot
 sdl plot results.json --type latency --output latency.png
@@ -216,69 +219,21 @@ Navigate to `http://localhost:8080` for the **"Incredible Machine"** experience:
 - **Live Performance Feedback:** WebSocket-powered real-time updates
 - **Proper Panel Clipping:** All content contained within panel boundaries
 
-### Canvas API for Advanced Analysis
+### Driving a Simulation from the CLI
 
-SDL's Canvas API provides stateful, RESTful session management for complex analysis workflows:
+With `sdl serve` running, the CLI talks to it over gRPC (`:7070` by default):
 
-#### RESTful Traffic Generation API
 ```bash
-# Add traffic generators
-curl -X POST http://localhost:8080/api/canvas/generators \
-  -d '{"id":"load1", "name":"Peak Traffic", "target":"app.HandleRequest", "rate":100, "enabled":true}'
-
-# Control generators  
-curl -X POST http://localhost:8080/api/canvas/generators/start
-curl -X POST http://localhost:8080/api/canvas/generators/load1/pause
-
-# Get current state
-curl http://localhost:8080/api/canvas/generators
+sdl load examples/uber/mvp.sdl
+sdl use UberMVP
+sdl gen start                    # generators declared in the system block
+sdl gen update baseline 20       # change a rate
+sdl metrics list
+sdl utilization
+sdl flows show                   # arrival rate at each component method
 ```
 
-#### Measurement Management
-```bash
-# Add measurements
-curl -X POST http://localhost:8080/api/canvas/measurements \
-  -d '{"id":"latency1", "name":"Response Latency", "metricType":"latency", "target":"app", "interval":1000, "enabled":true}'
-
-# View measurements
-curl http://localhost:8080/api/canvas/measurements
-```
-
-#### Canvas State Management
-```bash
-# Save current Canvas state
-curl -X POST http://localhost:8080/api/canvas/state
-
-# Restore previous state  
-curl -X POST http://localhost:8080/api/canvas/state/restore \
-  -d '{"loadedFiles":["app.sdl"], "activeSystem":"WebApp", "generators":{...}}'
-```
-
-#### CLI Integration
-```bash
-# Load and modify systems interactively
-sdl execute analysis.recipe
-```
-
-Example recipe file (`analysis.recipe`):
-```
-load mydisk.sdl
-use MySystem
-
-# Test normal load
-set disk.ReadLatency dist { 90 => 5ms, 10 => 20ms }
-run normal_load disk.Read --count 1000
-plot normal_load --type latency
-
-# Test under high contention  
-set disk.pool.ArrivalRate 50  # requests/second
-set disk.pool.AvgHoldTime 20ms
-run high_load disk.Read --count 1000
-plot high_load --type latency
-
-# Compare results
-plot normal_load,high_load --type comparison
-```
+Recipes in `examples/*/*.recipe` are bash scripts that chain these commands for demos.
 
 ## 🔧 CLI Commands
 
@@ -289,10 +244,10 @@ plot normal_load,high_load --type comparison
 sdl validate <file.sdl>
 
 # Run simulations
-sdl run <file.sdl> <SystemName> <method> [options]
-  --count <n>        # Number of simulation runs
-  --output <file>    # Save results to file
-  --format json|csv  # Output format
+sdl run -f <file.sdl> <SystemName> <instance> <method> [options]
+  --runs <n>         # Number of simulation runs (default 1000)
+  --workers <n>      # Concurrent workers (default 50)
+  -o, --out <file>   # JSON results file (required)
 
 # Generate plots from simulation results  
 sdl plot <results.json> [options]
@@ -305,9 +260,6 @@ sdl diagram <file.sdl> <SystemName> [options]
   --type static|dynamic
   --format svg|png|excalidraw
   --output <file>
-
-# Interactive analysis
-sdl execute <recipe.file>
 
 # Single execution trace (for debugging)
 sdl trace <file.sdl> <SystemName> <method>
@@ -481,18 +433,12 @@ See `SUMMARY.md` files in each package for detailed technical documentation:
 
 ## Technical Architecture
 
-### Canvas API Design
+### Server API
 
-SDL's Canvas API follows RESTful principles with WebSocket integration for optimal performance:
+`sdl serve` exposes the workspace service two ways:
 
-- **Control Plane (HTTP)**: All configuration operations use RESTful endpoints
-  - Traffic generator management: `POST /api/canvas/generators`
-  - Measurement configuration: `POST /api/canvas/measurements`  
-  - Canvas state operations: `GET/POST /api/canvas/state`
-- **Data Plane (WebSocket)**: Real-time updates only
-  - Live metrics broadcasting
-  - Parameter change notifications
-  - Generator status updates
+- **gRPC** on `:7070`, used by the CLI
+- **REST** through grpc-gateway under `/api/v1/` on `:6060`, e.g. `GET /api/v1/workspaces/{id}`
 
 ### Web Server Architecture
 

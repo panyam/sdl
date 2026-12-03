@@ -120,6 +120,10 @@ sleep "$WAIT"
 
 step "4. Metrics and utilization at the baseline rate"
 report
+run flows show
+reject '❌|[Ee]rror' "flows show failed (#64)"
+echo "$OUT" | grep -qE '^[A-Za-z_][A-Za-z0-9_]*(\.[A-Za-z_][A-Za-z0-9_]*)+ +[0-9]+\.[0-9]+' \
+  || fail "flows show listed no rates under component paths"
 
 BEFORE_UTIL="$(max_utilization)"
 

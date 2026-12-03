@@ -71,6 +71,7 @@ system Twitter(arch TwitterArch) {
 - `make` or `make all` - Build everything (order: parser -> WASM -> dash -> binary -> run)
 - `make dash` - To rebuild the web dashboard
 - `make run` - To start the server (go run cmd/sdl/main.go serve)
+- `make install` - Install the `sdl` CLI into GOBIN (or GOPATH/bin); `make setup` is the first-time deps + full build
 - `make webtest` - Run web unit tests (vitest)
 - `make exercise` - End-to-end check of the simulation loop (`scripts/exercise.sh`: serve, load Uber MVP, drive traffic, check metrics and that utilization rises)
 - `make recipes` - Run every demo recipe non-interactively against a fresh server (`scripts/check-recipes.sh`)

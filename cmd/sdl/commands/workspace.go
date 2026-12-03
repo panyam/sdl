@@ -3,7 +3,6 @@ package commands
 import (
 	"context"
 	"fmt"
-	"strconv"
 
 	v1 "github.com/panyam/sdl/gen/go/sdl/v1/models"
 	v1s "github.com/panyam/sdl/gen/go/sdl/v1/services"
@@ -133,28 +132,6 @@ var getCmd = &cobra.Command{
 	},
 }
 
-var runCanvasCmd = &cobra.Command{
-	Use:   "run [name] [method] [calls]",
-	Short: "Run a simulation",
-	Args:  cobra.ExactArgs(3),
-	Run: func(cmd *cobra.Command, args []string) {
-		calls, err := strconv.Atoi(args[2])
-		if err != nil {
-			fmt.Printf("❌ Invalid call count '%s': must be a number\n", args[2])
-			return
-		}
-
-		_, err = makeAPICall[any]("POST", "/api/console/run", map[string]any{
-			"name":   args[0],
-			"method": args[1],
-			"calls":  calls,
-		})
-		if err == nil {
-			fmt.Printf("✅ Running %s: %s (%d calls)\n", args[0], args[1], calls)
-		}
-	},
-}
-
 var infoCmd = &cobra.Command{
 	Use:   "info",
 	Short: "Show current canvas state",
@@ -192,27 +169,11 @@ var infoCmd = &cobra.Command{
 	},
 }
 
-var executeCmd = &cobra.Command{
-	Use:   "execute [recipe-file]",
-	Short: "Execute a recipe file",
-	Args:  cobra.ExactArgs(1),
-	Run: func(cmd *cobra.Command, args []string) {
-		_, err := makeAPICall[any]("POST", "/api/console/execute", map[string]any{"filePath": args[0]})
-		if err == nil {
-			fmt.Printf("✅ Executed recipe: %s\n", args[0])
-		}
-	},
-}
-
-// HTTP client is provided by api.go
-
 func init() {
 	// Add commands to root (server flag is now persistent on root command)
 	rootCmd.AddCommand(loadCmd)
 	rootCmd.AddCommand(useCmd)
 	rootCmd.AddCommand(setCmd)
 	rootCmd.AddCommand(getCmd)
-	rootCmd.AddCommand(runCanvasCmd)
 	rootCmd.AddCommand(infoCmd)
-	rootCmd.AddCommand(executeCmd)
 }
