@@ -29,15 +29,10 @@ var serveCmd = &cobra.Command{
 	Long: `Start the SDL server that hosts the simulation engine, web dashboard, and API endpoints.
 
 The server provides:
-- Workspace simulation engine for SDL system execution
-- REST API for all workspace operations
-- RESTful API for traffic generation and measurement management
-- WebSocket connection for real-time updates
-- Web dashboard for visualization and control
-- Traffic generator and measurement logging
+- The workspace service over gRPC (default :7070), which the CLI uses
+- The same service as REST under /api/v1/ on the web port (default :6060)
+- The web dashboard on the web port
 - Server statistics and health monitoring
-
-Use the server with direct CLI commands for a clean shell experience.
 
 Example:
   # Terminal 1: Start server
@@ -46,8 +41,8 @@ Example:
   # Terminal 2: Use CLI commands
   sdl load examples/contacts/contacts.sdl
   sdl use ContactsSystem
-  sdl gen add load1 server.HandleLookup 10
-  sdl gen start load1
+  sdl gen start
+  sdl gen update lookups 50 --apply-flows
 `,
 	Run: func(cmd *cobra.Command, args []string) {
 		// The loader resolves @stdlib/ itself; everything else comes from the local filesystem

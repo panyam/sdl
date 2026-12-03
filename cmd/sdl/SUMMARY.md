@@ -2,75 +2,44 @@
 
 **Purpose:**
 
-This package implements the main command-line interface (CLI) tool for the System Design Language (SDL) project, with a primary focus on **workshop demonstrations and system design interview coaching**. The CLI enables seamless conference presentations through interactive simulations, real-time parameter modification, and immediate visualization updates that make distributed systems concepts tangible for audiences.
+This package implements the `sdl` command-line tool. Some commands work on a local `.sdl` file. The rest talk to a running `sdl serve` over gRPC and drive its workspace: load a design, pick a system, start generators, change parameters.
 
 **Core Structure & Files:**
 
-*   **`main.go`**: The entry point for the CLI application. It simply calls `commands.Execute()` to run the root Cobra command.
-*   **`commands/` (sub-package):** Contains the definitions for all CLI commands and their logic.
-    *   **`root.go`**: Defines the root command (`sdl`) using `github.com/spf13/cobra`. Sets up persistent flags for the server addresses (`--grpcaddr`, `--gwaddr`) and workspace (`--workspace`) with environment variable support.
-    *   **`validate.go`**: Implements `sdl validate <dsl_file_path...>` for parsing and semantic checks using `loader.Loader`.
-    *   **`list.go`**: Implements `sdl list <entity_type>` to list defined entities from a DSL file.
-    *   **`describe.go`**: Implements `sdl describe <entity_type> <entity_name>` to show detailed information about a specific entity.
-    *   **`run.go`**: Implements `sdl run ...` to perform large-scale simulations. It produces a detailed JSON file containing the results (latency, return value, etc.) for each run.
-    *   **`trace.go`**: Implements `sdl trace ...` to perform a single-run execution of a method and save the detailed event trace to a JSON file.
-    *   **`plot.go`**: A versatile plotting command that generates immediate visualizations for workshop demonstrations. Creates comparison plots showing before/after performance that generate "aha moments" for audiences.
-    *   **`diagram.go`**: A command that generates system architecture diagrams essential for workshop presentations. Creates static diagrams from SDL source and dynamic sequence diagrams from execution traces.
-    *   **`serve.go`**: Starts the SDL Canvas server hosting simulation engine, web dashboard, and REST API endpoints. Supports graceful shutdown and statistics display.
-    *   **`grpc_client.go`**: gRPC client for the workspace service. Every server-backed command goes through `withWorkspaceClient`.
-    *   **`canvas.go`**: Direct Canvas management commands (`load`, `use`, `set`, `get`, `info`) over gRPC instead of local Canvas instance.
-    *   **`generators.go`**: Traffic generator management commands (`gen add/list/start/stop/pause/resume/remove`) as direct CLI operations using REST API.
-    *   **`measurements.go`**: Measurement system commands (`measure add/list/start/stop/remove/data/stats/sql/clear`) as direct CLI operations using REST API.
-    *   **`shared_types.go`**: Defines shared data structures, like `RunResult`, used for serialization between commands.
+*   **`main.go`**: The entry point. It calls `commands.Execute()`.
+*   **`commands/` (sub-package):** The Cobra commands.
+    *   **`root.go`**: The root `sdl` command. It sets the persistent flags `--grpcaddr`, `--gwaddr`, `--workspace` and `-f/--file`. The address flags default to `CANVAS_GRPC_SERVER_ADDRESS` and `CANVAS_GATEWAY_SERVER_ADDRESS`.
+    *   **`serve.go`**: `sdl serve`. It starts the gRPC server on `:7070` and the web server on `:6060`. The web server hosts the dashboard and the grpc-gateway REST routes under `/api/v1/`. `--load` loads files at startup.
+    *   **`grpc_client.go`**: The gRPC client for the workspace service. Every server-backed command goes through `withWorkspaceClient`.
+    *   **`workspace.go`**, **`workspace_parent.go`**, **`workspace_create.go`**, **`workspace_list.go`**: `load`, `use`, `set`, `get`, `info`, and `workspace create/list`.
+    *   **`generators.go`**: `gen add/list/start/stop/status/update/remove`.
+    *   **`metrics.go`**: `metrics add/remove/list/query`.
+    *   **`flows.go`**: `flows list/eval/apply/show`. `show` reads `GetFlowState`.
+    *   **`utilization.go`**, **`paths.go`**, **`trace.go`**, **`workspace_diagram.go`**: server-backed `utilization`, `paths`, `trace` and `diagram` for the active system.
+    *   **`validate.go`**, **`list.go`**, **`describe.go`**: local commands. They parse and check `.sdl` files with `loader.Loader`.
+    *   **`run.go`**, **`plot.go`**, **`diagram.go`**, **`diagram_common.go`**: local simulation runs, plots and static diagrams.
+    *   **`shared_types.go`**: Shared data structures, such as `RunResult`.
+    *   **`version.go`**: `sdl version`.
 
-**🎪 Upcoming Workshop Commands:**
-    *   **`execute.go`** (Planned): Recipe runner for scripted workshop demonstrations, enabling smooth progression through demo scenarios with automatic parameter changes and visualization updates.
-    *   **`dashboard.go`** (Planned): Multi-panel real-time visualization interface showing latency plots, architecture diagrams, and system metrics simultaneously during live demos.
-    *   **`workshop.go`** (Planned): Specialized workshop management commands for scenario loading, guided progression, and audience interaction features.
+**Server/Client Split:**
 
-**Key Functionality & Features:**
+*   `sdl serve` holds the workspace state. Server-backed commands are thin gRPC calls, so shell scripts and recipes can drive a demo.
+*   Many commands print `❌ Error` and still exit 0. Scripts must check output, not just exit codes (#58).
 
-*   **Direct CLI Architecture:** Shell-native commands (`sdl load`, `sdl gen add`, `sdl measure start`) provide clean, scriptable interface leveraging native shell features (history, completion, piping).
-*   **Server/Client Separation:** Clear separation between server (`sdl serve`) hosting Canvas engine and client commands using REST API for distributed usage and scripting.
-*   **Workshop-Optimized Commands:** Cobra-based command system designed for smooth conference presentations and live demonstrations.
-*   **Canvas Integration:** CLI commands orchestrate the `console.Canvas` API via REST endpoints for real-time parameter modification and immediate simulation execution.
-*   **Live Visualization Pipeline:** Seamless integration between simulation execution and visualization generation, enabling instant before/after comparisons that create educational moments.
-*   **Educational Workflows:** Commands designed specifically for system design interview coaching:
-    1.  **Interactive Analysis:** Real-time parameter changes with immediate performance impact visualization.
-    2.  **Scenario Progression:** Scripted workshop flows from baseline → traffic spike → optimization → scaling.
-    3.  **Visual Storytelling:** Architecture diagrams, latency plots, and comparison charts that make abstract concepts concrete.
+**Workflows:**
 
-**Workshop Workflows:**
+1.  **Server/Client Demo:**
+    *   Terminal 1: `sdl serve`
+    *   Terminal 2: `sdl load examples/contacts/contacts.sdl`
+    *   Terminal 2: `sdl use ContactsSystem`
+    *   Terminal 2: `sdl gen start` starts the generators the system declares.
+    *   Terminal 2: `sdl gen update lookups 50 --apply-flows`
+    *   The dashboard at http://localhost:6060 updates as the generators run.
 
-1.  **Server/Client Demo (Current):**
-    *   Terminal 1: `sdl serve --port 8080`
-    *   Terminal 2: `sdl load examples/netflix/netflix.sdl`
-    *   Terminal 2: `sdl use NetflixSystem`
-    *   Terminal 2: `sdl gen add load1 videoService.StreamVideo 10`
-    *   Terminal 2: `sdl gen start load1`
-    *   Real-time dashboard updates at http://localhost:8080
+2.  **Local Analysis:**
+    *   `sdl run ...` runs a method many times and writes the results to JSON.
+    *   `sdl plot ...` and `sdl diagram ...` turn the results and the design into images.
 
-2.  **Traditional CLI Demo (Current):**
-    *   `sdl run -f examples/netflix/netflix.sdl NetflixSystem videoService StreamVideo --runs=1000 -o results.json`
-    *   `sdl plot baseline,traffic_spike --type=comparison --title="Before vs After Traffic Spike"`
-    *   `sdl diagram examples/netflix/netflix.sdl NetflixSystem --type=static`
-
-3.  **Scripted Demo (Current):**
-    *   `sdl serve --port 8080 &`
+3.  **Scripted Demo:**
+    *   `sdl serve &`
     *   `bash examples/uber/mvp.recipe` (recipes are bash scripts that call `sdl`)
-    *   Shell scripting: `for rate in 10 50 100; do sdl set arrival_rate $rate; done`
-
-4.  **Legacy Analysis Workflows:**
-    *   `sdl run -f twitter.sdl Twitter tls GetTimeline --runs=50000 --out=timeline_results.json`
-    *   `sdl trace Twitter tls.GetTimeline --out=timeline_trace.json`
-
-**Current Status:**
-
-*   **Workshop Foundation Ready:** Core CLI framework supports all essential workshop operations with existing `run`, `plot`, and `diagram` commands fully functional.
-*   **Netflix Demo Validated:** Complete command workflows tested with Netflix streaming service demo, ready for conference presentation.
-*   **Canvas Integration Complete:** CLI commands successfully orchestrate the `console.Canvas` API for interactive demonstrations.
-*   **Visualization Pipeline Mature:** The `viz` package integration provides immediate, high-quality plots and diagrams essential for workshop impact.
-
-**Conference Preparation Priority:**
-*   **Critical Path:** Implement the `sdl dashboard` command to enable scripted demos and multi-panel live visualization.
-*   **Success Criteria:** Seamless workshop presentation with real-time parameter modification, immediate visual feedback, and compelling audience "aha moments" about distributed systems performance and capacity modeling.

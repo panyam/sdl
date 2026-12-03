@@ -16,7 +16,6 @@ Welcome to the SDL (System Design Language) documentation. This guide will help 
 
 ### Using SDL Tools
 7. **[Web Dashboard Guide](WEB_DASHBOARD_GUIDE.md)** - Using the interactive dashboard
-8. **[Measurement Viewing Guide](MEASUREMENT_VIEWING_GUIDE.md)** - Analyzing simulation results
 
 ## 🎯 Learning Path
 
@@ -34,9 +33,8 @@ Welcome to the SDL (System Design Language) documentation. This guide will help 
 
 ### For Performance Engineers
 1. Deep dive into [Queueing Theory](SDL_QUEUEING_THEORY.md)
-2. Master [Traffic Generation](console/04-TRAFFIC-GENERATION.md)
-3. Learn [Measurements](console/05-MEASUREMENTS.md) and analysis
-4. Explore [Advanced Features](console/07-ADVANCED-FEATURES.md)
+2. Read the `generator(...)` and `metric(...)` declarations in [the Uber examples](../examples/uber/)
+3. Drive traffic and read metrics from the CLI with `sdl gen` and `sdl metrics` (see [cmd/sdl/SUMMARY.md](../cmd/sdl/SUMMARY.md))
 
 ## 🔑 Key Concepts
 

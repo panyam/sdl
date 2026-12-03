@@ -2,7 +2,7 @@
 
 ## Overview
 
-This document describes the unified Tailwind CSS setup used across both server-rendered pages and client-side components in the SDL Canvas project.
+This document describes the unified Tailwind CSS setup used across both server-rendered pages and client-side components in the SDL project.
 
 ## Configuration
 
@@ -13,8 +13,7 @@ export default {
   content: [
     "./index.html",
     "./src/**/*.{js,ts,jsx,tsx}",
-    "../console/templates/**/*.html",
-    "../console/templates/*.html"
+    "./templates/**/*.html",
   ],
   darkMode: 'class',
   theme: {
@@ -37,7 +36,7 @@ export default {
 ### Key Points
 
 1. **Unified Build**: Single CSS build serves both server and client pages
-2. **Content Paths**: Includes both web components and console templates
+2. **Content Paths**: Includes both web components and the Go templates in `web/templates/`. The paths are relative to `web/`; `../templates/` would purge every utility class the templates use
 3. **Dark Mode**: Class-based dark mode with `.dark` class on root element
 4. **Custom Colors**: Extended gray palette for better dark mode support
 5. **Monospace Font**: Consistent font stack for technical content
