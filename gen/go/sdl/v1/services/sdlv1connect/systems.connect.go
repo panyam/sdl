@@ -49,11 +49,11 @@ const (
 // SystemsServiceClient is a client for the sdl.v1.SystemsService service.
 type SystemsServiceClient interface {
 	// ListSystems returns all available systems
-	ListSystems(context.Context, *connect.Request[models.ListSystemsRequest]) (*connect.Response[models.ListSystemsResponse], error)
+	ListSystems(context.Context, *models.ListSystemsRequest) (*models.ListSystemsResponse, error)
 	// GetSystem returns a specific system with metadata
-	GetSystem(context.Context, *connect.Request[models.GetSystemRequest]) (*connect.Response[models.GetSystemResponse], error)
+	GetSystem(context.Context, *models.GetSystemRequest) (*models.GetSystemResponse, error)
 	// GetSystemContent returns the SDL and recipe content for a system
-	GetSystemContent(context.Context, *connect.Request[models.GetSystemContentRequest]) (*connect.Response[models.GetSystemContentResponse], error)
+	GetSystemContent(context.Context, *models.GetSystemContentRequest) (*models.GetSystemContentResponse, error)
 }
 
 // NewSystemsServiceClient constructs a client for the sdl.v1.SystemsService service. By default, it
@@ -96,28 +96,40 @@ type systemsServiceClient struct {
 }
 
 // ListSystems calls sdl.v1.SystemsService.ListSystems.
-func (c *systemsServiceClient) ListSystems(ctx context.Context, req *connect.Request[models.ListSystemsRequest]) (*connect.Response[models.ListSystemsResponse], error) {
-	return c.listSystems.CallUnary(ctx, req)
+func (c *systemsServiceClient) ListSystems(ctx context.Context, req *models.ListSystemsRequest) (*models.ListSystemsResponse, error) {
+	response, err := c.listSystems.CallUnary(ctx, connect.NewRequest(req))
+	if response != nil {
+		return response.Msg, err
+	}
+	return nil, err
 }
 
 // GetSystem calls sdl.v1.SystemsService.GetSystem.
-func (c *systemsServiceClient) GetSystem(ctx context.Context, req *connect.Request[models.GetSystemRequest]) (*connect.Response[models.GetSystemResponse], error) {
-	return c.getSystem.CallUnary(ctx, req)
+func (c *systemsServiceClient) GetSystem(ctx context.Context, req *models.GetSystemRequest) (*models.GetSystemResponse, error) {
+	response, err := c.getSystem.CallUnary(ctx, connect.NewRequest(req))
+	if response != nil {
+		return response.Msg, err
+	}
+	return nil, err
 }
 
 // GetSystemContent calls sdl.v1.SystemsService.GetSystemContent.
-func (c *systemsServiceClient) GetSystemContent(ctx context.Context, req *connect.Request[models.GetSystemContentRequest]) (*connect.Response[models.GetSystemContentResponse], error) {
-	return c.getSystemContent.CallUnary(ctx, req)
+func (c *systemsServiceClient) GetSystemContent(ctx context.Context, req *models.GetSystemContentRequest) (*models.GetSystemContentResponse, error) {
+	response, err := c.getSystemContent.CallUnary(ctx, connect.NewRequest(req))
+	if response != nil {
+		return response.Msg, err
+	}
+	return nil, err
 }
 
 // SystemsServiceHandler is an implementation of the sdl.v1.SystemsService service.
 type SystemsServiceHandler interface {
 	// ListSystems returns all available systems
-	ListSystems(context.Context, *connect.Request[models.ListSystemsRequest]) (*connect.Response[models.ListSystemsResponse], error)
+	ListSystems(context.Context, *models.ListSystemsRequest) (*models.ListSystemsResponse, error)
 	// GetSystem returns a specific system with metadata
-	GetSystem(context.Context, *connect.Request[models.GetSystemRequest]) (*connect.Response[models.GetSystemResponse], error)
+	GetSystem(context.Context, *models.GetSystemRequest) (*models.GetSystemResponse, error)
 	// GetSystemContent returns the SDL and recipe content for a system
-	GetSystemContent(context.Context, *connect.Request[models.GetSystemContentRequest]) (*connect.Response[models.GetSystemContentResponse], error)
+	GetSystemContent(context.Context, *models.GetSystemContentRequest) (*models.GetSystemContentResponse, error)
 }
 
 // NewSystemsServiceHandler builds an HTTP handler from the service implementation. It returns the
@@ -127,19 +139,19 @@ type SystemsServiceHandler interface {
 // and JSON codecs. They also support gzip compression.
 func NewSystemsServiceHandler(svc SystemsServiceHandler, opts ...connect.HandlerOption) (string, http.Handler) {
 	systemsServiceMethods := services.File_sdl_v1_services_systems_proto.Services().ByName("SystemsService").Methods()
-	systemsServiceListSystemsHandler := connect.NewUnaryHandler(
+	systemsServiceListSystemsHandler := connect.NewUnaryHandlerSimple(
 		SystemsServiceListSystemsProcedure,
 		svc.ListSystems,
 		connect.WithSchema(systemsServiceMethods.ByName("ListSystems")),
 		connect.WithHandlerOptions(opts...),
 	)
-	systemsServiceGetSystemHandler := connect.NewUnaryHandler(
+	systemsServiceGetSystemHandler := connect.NewUnaryHandlerSimple(
 		SystemsServiceGetSystemProcedure,
 		svc.GetSystem,
 		connect.WithSchema(systemsServiceMethods.ByName("GetSystem")),
 		connect.WithHandlerOptions(opts...),
 	)
-	systemsServiceGetSystemContentHandler := connect.NewUnaryHandler(
+	systemsServiceGetSystemContentHandler := connect.NewUnaryHandlerSimple(
 		SystemsServiceGetSystemContentProcedure,
 		svc.GetSystemContent,
 		connect.WithSchema(systemsServiceMethods.ByName("GetSystemContent")),
@@ -162,14 +174,14 @@ func NewSystemsServiceHandler(svc SystemsServiceHandler, opts ...connect.Handler
 // UnimplementedSystemsServiceHandler returns CodeUnimplemented from all methods.
 type UnimplementedSystemsServiceHandler struct{}
 
-func (UnimplementedSystemsServiceHandler) ListSystems(context.Context, *connect.Request[models.ListSystemsRequest]) (*connect.Response[models.ListSystemsResponse], error) {
+func (UnimplementedSystemsServiceHandler) ListSystems(context.Context, *models.ListSystemsRequest) (*models.ListSystemsResponse, error) {
 	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("sdl.v1.SystemsService.ListSystems is not implemented"))
 }
 
-func (UnimplementedSystemsServiceHandler) GetSystem(context.Context, *connect.Request[models.GetSystemRequest]) (*connect.Response[models.GetSystemResponse], error) {
+func (UnimplementedSystemsServiceHandler) GetSystem(context.Context, *models.GetSystemRequest) (*models.GetSystemResponse, error) {
 	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("sdl.v1.SystemsService.GetSystem is not implemented"))
 }
 
-func (UnimplementedSystemsServiceHandler) GetSystemContent(context.Context, *connect.Request[models.GetSystemContentRequest]) (*connect.Response[models.GetSystemContentResponse], error) {
+func (UnimplementedSystemsServiceHandler) GetSystemContent(context.Context, *models.GetSystemContentRequest) (*models.GetSystemContentResponse, error) {
 	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("sdl.v1.SystemsService.GetSystemContent is not implemented"))
 }

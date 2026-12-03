@@ -50,10 +50,10 @@ Pages that include BasePage.html must define: `BodySection`, `PostBodySection`, 
 - Don't hardcode `editor.background` in custom themes — inherit from `vs`/`vs-dark` base
 - Known issue: theme toggle doesn't update Monaco editors (needs investigation)
 
-## ScriptTagFS (SDL embedding in pages)
+## Simulation worker (#53)
 
-- Server embeds SDL files in hidden `<textarea class="sdl-design-source">` elements
-- WASM `ScriptTagFS` (cmd/wasm/filesystem.go) reads from DOM via `querySelector`
-- Mounted at `/designs/` in WASM CompositeFS
-- Uses textareas not script tags — Go templates HTML-escape script tag content
-- Flow: page load → discover textareas → `fileSelected("/designs/X.sdl")` → ScriptTagFS reads DOM → parser runs
+- The simulation runs in a goapplib `wasmhost` Web Worker (`cmd/wasm/main.go`, `services/presenterhost`). The page starts it with tsappkit's `startWorker` and calls the presenter over Connect through `workerFetch`.
+- Presenter updates arrive on the `WatchWorkspace` stream; `WorkspaceViewerPageBase.applyEvent` applies them.
+- `SimulationWorker` owns the worker. Start all after an earlier run replaces it, so the browser gets that run's memory back, and the page pushes its designs and generator rates into the new one (#89). Its Connect client stays the same object across restarts.
+- The build serves three files: `dist/wasm/sdl.wasm`, `dist/wasm_exec.js` (from `make wasmbin`) and `dist/wasmhost/worker.js` (copied from tsappkit by `vite.config.ts`). The worker script must come from the same tsappkit version as the page.
+- The server embeds designs in hidden `<textarea class="sdl-design-source">` elements (textareas, since Go templates escape script tag content). The page pushes each into the worker's `designs` mount with `addFiles` before it calls `fileSelected("/designs/X.sdl")`. A worker has no DOM, and `fs.FS` reads can't wait on the page.

@@ -1,7 +1,10 @@
-import { Metric, MetricPoint } from '../../gen/wasmjs/sdl/v1/models/interfaces';
+import type { Metric, MetricPoint } from '../../gen/sdl/v1/models/models_pb';
 
 /** Returns a metric's points newer than `after` (Unix seconds), oldest first. */
-export type MetricPointsFetcher = (metricName: string, after: number) => MetricPoint[] | Promise<MetricPoint[]>;
+/** The fields of a MetricPoint the panel charts. */
+export type ChartPoint = Pick<MetricPoint, 'timestamp' | 'value'>;
+
+export type MetricPointsFetcher = (metricName: string, after: number) => ChartPoint[] | Promise<ChartPoint[]>;
 
 /** A line chart for one metric. x is seconds since the metric's first point. */
 export interface MetricChart {
@@ -14,7 +17,7 @@ export type MetricChartFactory = (canvas: HTMLCanvasElement, label: string, unit
 interface Series {
     metric: Metric;
     cursor: number;
-    points: MetricPoint[];
+    points: ChartPoint[];
     chart: MetricChart;
     card: HTMLElement;
     latest: HTMLElement;
@@ -81,7 +84,7 @@ export class MetricsPanel {
         this.polling = true;
         try {
             for (const [name, s] of this.series) {
-                let fresh: MetricPoint[];
+                let fresh: ChartPoint[];
                 try {
                     fresh = await this.fetchPoints(name, s.cursor);
                 } catch (err) {

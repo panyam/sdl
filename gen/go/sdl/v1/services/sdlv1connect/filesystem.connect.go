@@ -61,19 +61,19 @@ const (
 // FilesystemServiceClient is a client for the sdl.v1.FilesystemService service.
 type FilesystemServiceClient interface {
 	// List all available filesystems
-	ListFilesystems(context.Context, *connect.Request[models.ListFilesystemsRequest]) (*connect.Response[models.ListFilesystemsResponse], error)
+	ListFilesystems(context.Context, *models.ListFilesystemsRequest) (*models.ListFilesystemsResponse, error)
 	// List files in a directory
-	ListFiles(context.Context, *connect.Request[models.ListFilesRequest]) (*connect.Response[models.ListFilesResponse], error)
+	ListFiles(context.Context, *models.ListFilesRequest) (*models.ListFilesResponse, error)
 	// Get file info
-	GetFileInfo(context.Context, *connect.Request[models.GetFileInfoRequest]) (*connect.Response[models.GetFileInfoResponse], error)
+	GetFileInfo(context.Context, *models.GetFileInfoRequest) (*models.GetFileInfoResponse, error)
 	// Read file content
-	ReadFile(context.Context, *connect.Request[models.ReadFileRequest]) (*connect.Response[models.ReadFileResponse], error)
+	ReadFile(context.Context, *models.ReadFileRequest) (*models.ReadFileResponse, error)
 	// Write file content
-	WriteFile(context.Context, *connect.Request[models.WriteFileRequest]) (*connect.Response[models.WriteFileResponse], error)
+	WriteFile(context.Context, *models.WriteFileRequest) (*models.WriteFileResponse, error)
 	// Delete a file
-	DeleteFile(context.Context, *connect.Request[models.DeleteFileRequest]) (*connect.Response[models.DeleteFileResponse], error)
+	DeleteFile(context.Context, *models.DeleteFileRequest) (*models.DeleteFileResponse, error)
 	// Create a directory
-	CreateDirectory(context.Context, *connect.Request[models.CreateDirectoryRequest]) (*connect.Response[models.CreateDirectoryResponse], error)
+	CreateDirectory(context.Context, *models.CreateDirectoryRequest) (*models.CreateDirectoryResponse, error)
 }
 
 // NewFilesystemServiceClient constructs a client for the sdl.v1.FilesystemService service. By
@@ -144,56 +144,84 @@ type filesystemServiceClient struct {
 }
 
 // ListFilesystems calls sdl.v1.FilesystemService.ListFilesystems.
-func (c *filesystemServiceClient) ListFilesystems(ctx context.Context, req *connect.Request[models.ListFilesystemsRequest]) (*connect.Response[models.ListFilesystemsResponse], error) {
-	return c.listFilesystems.CallUnary(ctx, req)
+func (c *filesystemServiceClient) ListFilesystems(ctx context.Context, req *models.ListFilesystemsRequest) (*models.ListFilesystemsResponse, error) {
+	response, err := c.listFilesystems.CallUnary(ctx, connect.NewRequest(req))
+	if response != nil {
+		return response.Msg, err
+	}
+	return nil, err
 }
 
 // ListFiles calls sdl.v1.FilesystemService.ListFiles.
-func (c *filesystemServiceClient) ListFiles(ctx context.Context, req *connect.Request[models.ListFilesRequest]) (*connect.Response[models.ListFilesResponse], error) {
-	return c.listFiles.CallUnary(ctx, req)
+func (c *filesystemServiceClient) ListFiles(ctx context.Context, req *models.ListFilesRequest) (*models.ListFilesResponse, error) {
+	response, err := c.listFiles.CallUnary(ctx, connect.NewRequest(req))
+	if response != nil {
+		return response.Msg, err
+	}
+	return nil, err
 }
 
 // GetFileInfo calls sdl.v1.FilesystemService.GetFileInfo.
-func (c *filesystemServiceClient) GetFileInfo(ctx context.Context, req *connect.Request[models.GetFileInfoRequest]) (*connect.Response[models.GetFileInfoResponse], error) {
-	return c.getFileInfo.CallUnary(ctx, req)
+func (c *filesystemServiceClient) GetFileInfo(ctx context.Context, req *models.GetFileInfoRequest) (*models.GetFileInfoResponse, error) {
+	response, err := c.getFileInfo.CallUnary(ctx, connect.NewRequest(req))
+	if response != nil {
+		return response.Msg, err
+	}
+	return nil, err
 }
 
 // ReadFile calls sdl.v1.FilesystemService.ReadFile.
-func (c *filesystemServiceClient) ReadFile(ctx context.Context, req *connect.Request[models.ReadFileRequest]) (*connect.Response[models.ReadFileResponse], error) {
-	return c.readFile.CallUnary(ctx, req)
+func (c *filesystemServiceClient) ReadFile(ctx context.Context, req *models.ReadFileRequest) (*models.ReadFileResponse, error) {
+	response, err := c.readFile.CallUnary(ctx, connect.NewRequest(req))
+	if response != nil {
+		return response.Msg, err
+	}
+	return nil, err
 }
 
 // WriteFile calls sdl.v1.FilesystemService.WriteFile.
-func (c *filesystemServiceClient) WriteFile(ctx context.Context, req *connect.Request[models.WriteFileRequest]) (*connect.Response[models.WriteFileResponse], error) {
-	return c.writeFile.CallUnary(ctx, req)
+func (c *filesystemServiceClient) WriteFile(ctx context.Context, req *models.WriteFileRequest) (*models.WriteFileResponse, error) {
+	response, err := c.writeFile.CallUnary(ctx, connect.NewRequest(req))
+	if response != nil {
+		return response.Msg, err
+	}
+	return nil, err
 }
 
 // DeleteFile calls sdl.v1.FilesystemService.DeleteFile.
-func (c *filesystemServiceClient) DeleteFile(ctx context.Context, req *connect.Request[models.DeleteFileRequest]) (*connect.Response[models.DeleteFileResponse], error) {
-	return c.deleteFile.CallUnary(ctx, req)
+func (c *filesystemServiceClient) DeleteFile(ctx context.Context, req *models.DeleteFileRequest) (*models.DeleteFileResponse, error) {
+	response, err := c.deleteFile.CallUnary(ctx, connect.NewRequest(req))
+	if response != nil {
+		return response.Msg, err
+	}
+	return nil, err
 }
 
 // CreateDirectory calls sdl.v1.FilesystemService.CreateDirectory.
-func (c *filesystemServiceClient) CreateDirectory(ctx context.Context, req *connect.Request[models.CreateDirectoryRequest]) (*connect.Response[models.CreateDirectoryResponse], error) {
-	return c.createDirectory.CallUnary(ctx, req)
+func (c *filesystemServiceClient) CreateDirectory(ctx context.Context, req *models.CreateDirectoryRequest) (*models.CreateDirectoryResponse, error) {
+	response, err := c.createDirectory.CallUnary(ctx, connect.NewRequest(req))
+	if response != nil {
+		return response.Msg, err
+	}
+	return nil, err
 }
 
 // FilesystemServiceHandler is an implementation of the sdl.v1.FilesystemService service.
 type FilesystemServiceHandler interface {
 	// List all available filesystems
-	ListFilesystems(context.Context, *connect.Request[models.ListFilesystemsRequest]) (*connect.Response[models.ListFilesystemsResponse], error)
+	ListFilesystems(context.Context, *models.ListFilesystemsRequest) (*models.ListFilesystemsResponse, error)
 	// List files in a directory
-	ListFiles(context.Context, *connect.Request[models.ListFilesRequest]) (*connect.Response[models.ListFilesResponse], error)
+	ListFiles(context.Context, *models.ListFilesRequest) (*models.ListFilesResponse, error)
 	// Get file info
-	GetFileInfo(context.Context, *connect.Request[models.GetFileInfoRequest]) (*connect.Response[models.GetFileInfoResponse], error)
+	GetFileInfo(context.Context, *models.GetFileInfoRequest) (*models.GetFileInfoResponse, error)
 	// Read file content
-	ReadFile(context.Context, *connect.Request[models.ReadFileRequest]) (*connect.Response[models.ReadFileResponse], error)
+	ReadFile(context.Context, *models.ReadFileRequest) (*models.ReadFileResponse, error)
 	// Write file content
-	WriteFile(context.Context, *connect.Request[models.WriteFileRequest]) (*connect.Response[models.WriteFileResponse], error)
+	WriteFile(context.Context, *models.WriteFileRequest) (*models.WriteFileResponse, error)
 	// Delete a file
-	DeleteFile(context.Context, *connect.Request[models.DeleteFileRequest]) (*connect.Response[models.DeleteFileResponse], error)
+	DeleteFile(context.Context, *models.DeleteFileRequest) (*models.DeleteFileResponse, error)
 	// Create a directory
-	CreateDirectory(context.Context, *connect.Request[models.CreateDirectoryRequest]) (*connect.Response[models.CreateDirectoryResponse], error)
+	CreateDirectory(context.Context, *models.CreateDirectoryRequest) (*models.CreateDirectoryResponse, error)
 }
 
 // NewFilesystemServiceHandler builds an HTTP handler from the service implementation. It returns
@@ -203,43 +231,43 @@ type FilesystemServiceHandler interface {
 // and JSON codecs. They also support gzip compression.
 func NewFilesystemServiceHandler(svc FilesystemServiceHandler, opts ...connect.HandlerOption) (string, http.Handler) {
 	filesystemServiceMethods := services.File_sdl_v1_services_filesystem_proto.Services().ByName("FilesystemService").Methods()
-	filesystemServiceListFilesystemsHandler := connect.NewUnaryHandler(
+	filesystemServiceListFilesystemsHandler := connect.NewUnaryHandlerSimple(
 		FilesystemServiceListFilesystemsProcedure,
 		svc.ListFilesystems,
 		connect.WithSchema(filesystemServiceMethods.ByName("ListFilesystems")),
 		connect.WithHandlerOptions(opts...),
 	)
-	filesystemServiceListFilesHandler := connect.NewUnaryHandler(
+	filesystemServiceListFilesHandler := connect.NewUnaryHandlerSimple(
 		FilesystemServiceListFilesProcedure,
 		svc.ListFiles,
 		connect.WithSchema(filesystemServiceMethods.ByName("ListFiles")),
 		connect.WithHandlerOptions(opts...),
 	)
-	filesystemServiceGetFileInfoHandler := connect.NewUnaryHandler(
+	filesystemServiceGetFileInfoHandler := connect.NewUnaryHandlerSimple(
 		FilesystemServiceGetFileInfoProcedure,
 		svc.GetFileInfo,
 		connect.WithSchema(filesystemServiceMethods.ByName("GetFileInfo")),
 		connect.WithHandlerOptions(opts...),
 	)
-	filesystemServiceReadFileHandler := connect.NewUnaryHandler(
+	filesystemServiceReadFileHandler := connect.NewUnaryHandlerSimple(
 		FilesystemServiceReadFileProcedure,
 		svc.ReadFile,
 		connect.WithSchema(filesystemServiceMethods.ByName("ReadFile")),
 		connect.WithHandlerOptions(opts...),
 	)
-	filesystemServiceWriteFileHandler := connect.NewUnaryHandler(
+	filesystemServiceWriteFileHandler := connect.NewUnaryHandlerSimple(
 		FilesystemServiceWriteFileProcedure,
 		svc.WriteFile,
 		connect.WithSchema(filesystemServiceMethods.ByName("WriteFile")),
 		connect.WithHandlerOptions(opts...),
 	)
-	filesystemServiceDeleteFileHandler := connect.NewUnaryHandler(
+	filesystemServiceDeleteFileHandler := connect.NewUnaryHandlerSimple(
 		FilesystemServiceDeleteFileProcedure,
 		svc.DeleteFile,
 		connect.WithSchema(filesystemServiceMethods.ByName("DeleteFile")),
 		connect.WithHandlerOptions(opts...),
 	)
-	filesystemServiceCreateDirectoryHandler := connect.NewUnaryHandler(
+	filesystemServiceCreateDirectoryHandler := connect.NewUnaryHandlerSimple(
 		FilesystemServiceCreateDirectoryProcedure,
 		svc.CreateDirectory,
 		connect.WithSchema(filesystemServiceMethods.ByName("CreateDirectory")),
@@ -270,30 +298,30 @@ func NewFilesystemServiceHandler(svc FilesystemServiceHandler, opts ...connect.H
 // UnimplementedFilesystemServiceHandler returns CodeUnimplemented from all methods.
 type UnimplementedFilesystemServiceHandler struct{}
 
-func (UnimplementedFilesystemServiceHandler) ListFilesystems(context.Context, *connect.Request[models.ListFilesystemsRequest]) (*connect.Response[models.ListFilesystemsResponse], error) {
+func (UnimplementedFilesystemServiceHandler) ListFilesystems(context.Context, *models.ListFilesystemsRequest) (*models.ListFilesystemsResponse, error) {
 	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("sdl.v1.FilesystemService.ListFilesystems is not implemented"))
 }
 
-func (UnimplementedFilesystemServiceHandler) ListFiles(context.Context, *connect.Request[models.ListFilesRequest]) (*connect.Response[models.ListFilesResponse], error) {
+func (UnimplementedFilesystemServiceHandler) ListFiles(context.Context, *models.ListFilesRequest) (*models.ListFilesResponse, error) {
 	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("sdl.v1.FilesystemService.ListFiles is not implemented"))
 }
 
-func (UnimplementedFilesystemServiceHandler) GetFileInfo(context.Context, *connect.Request[models.GetFileInfoRequest]) (*connect.Response[models.GetFileInfoResponse], error) {
+func (UnimplementedFilesystemServiceHandler) GetFileInfo(context.Context, *models.GetFileInfoRequest) (*models.GetFileInfoResponse, error) {
 	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("sdl.v1.FilesystemService.GetFileInfo is not implemented"))
 }
 
-func (UnimplementedFilesystemServiceHandler) ReadFile(context.Context, *connect.Request[models.ReadFileRequest]) (*connect.Response[models.ReadFileResponse], error) {
+func (UnimplementedFilesystemServiceHandler) ReadFile(context.Context, *models.ReadFileRequest) (*models.ReadFileResponse, error) {
 	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("sdl.v1.FilesystemService.ReadFile is not implemented"))
 }
 
-func (UnimplementedFilesystemServiceHandler) WriteFile(context.Context, *connect.Request[models.WriteFileRequest]) (*connect.Response[models.WriteFileResponse], error) {
+func (UnimplementedFilesystemServiceHandler) WriteFile(context.Context, *models.WriteFileRequest) (*models.WriteFileResponse, error) {
 	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("sdl.v1.FilesystemService.WriteFile is not implemented"))
 }
 
-func (UnimplementedFilesystemServiceHandler) DeleteFile(context.Context, *connect.Request[models.DeleteFileRequest]) (*connect.Response[models.DeleteFileResponse], error) {
+func (UnimplementedFilesystemServiceHandler) DeleteFile(context.Context, *models.DeleteFileRequest) (*models.DeleteFileResponse, error) {
 	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("sdl.v1.FilesystemService.DeleteFile is not implemented"))
 }
 
-func (UnimplementedFilesystemServiceHandler) CreateDirectory(context.Context, *connect.Request[models.CreateDirectoryRequest]) (*connect.Response[models.CreateDirectoryResponse], error) {
+func (UnimplementedFilesystemServiceHandler) CreateDirectory(context.Context, *models.CreateDirectoryRequest) (*models.CreateDirectoryResponse, error) {
 	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("sdl.v1.FilesystemService.CreateDirectory is not implemented"))
 }

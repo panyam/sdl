@@ -1,6 +1,8 @@
 import { LCMComponent } from '@panyam/tsappkit';
 import { WorkspaceViewerPageBase, PanelId } from '../../pages/WorkspaceViewerPage/WorkspaceViewerPageBase';
-import { SystemDiagram, Generator, Metric } from '../../../gen/wasmjs/sdl/v1/models/interfaces';
+import { create } from '@bufbuild/protobuf';
+import { GeneratorSchema, MetricSchema, type SystemDiagram, type Generator, type Metric } from '../../../gen/sdl/v1/models/models_pb';
+import { WorkspaceEventSchema, type WorkspaceEvent } from '../../../gen/sdl/v1/models/presenter_pb';
 
 class RecordingPage extends WorkspaceViewerPageBase {
   generators: string[][] = [];
@@ -18,12 +20,12 @@ class RecordingPage extends WorkspaceViewerPageBase {
   protected clearDiagramHighlights(): void {}
   protected logToConsole(_level: string, _message: string): void {}
   protected clearConsolePanel(): void {}
+  apply(event: WorkspaceEvent['event']): void { this.applyEvent(create(WorkspaceEventSchema, { event })); }
 }
 
-const gen = (name: string): Generator => ({ name, component: 'c', method: 'm', rate: 1, duration: 0, enabled: false });
-const metric = (name: string): Metric => ({
-  name, component: 'c', methods: [], enabled: true, metricType: 'latency', aggregation: 'p90',
-  aggregationWindow: 1, matchResult: '', matchResultType: '', oldestTimestamp: 0, newestTimestamp: 0, numDataPoints: 0,
+const gen = (name: string): Generator => create(GeneratorSchema, { name, component: 'c', method: 'm', rate: 1 });
+const metric = (name: string): Metric => create(MetricSchema, {
+  name, component: 'c', enabled: true, metricType: 'latency', aggregation: 'p90', aggregationWindow: 1,
 });
 
 // DevEnv.Use pushes OnSystemChanged and then the new system's generators and
@@ -32,12 +34,12 @@ const metric = (name: string): Metric => ({
 describe('WorkspaceViewerPageBase system switch (#65)', () => {
   it('drops the previous system generators and metrics', () => {
     const page = new RecordingPage('test-page');
-    page.updateGenerator({ name: 'old_gen', generator: gen('old_gen') });
-    page.updateMetric({ name: 'driver_query', metric: metric('driver_query') });
+    page.apply({ case: 'updateGenerator', value: { $typeName: 'sdl.v1.DevEnvUpdateGeneratorRequest', name: 'old_gen', generator: gen('old_gen') } });
+    page.apply({ case: 'updateMetric', value: { $typeName: 'sdl.v1.DevEnvUpdateMetricRequest', name: 'driver_query', metric: metric('driver_query') } });
 
-    page.onSystemChanged({ systemName: 'UberMVP', availableSystems: [] });
-    page.updateGenerator({ name: 'baseline', generator: gen('baseline') });
-    page.updateMetric({ name: 'request_latency', metric: metric('request_latency') });
+    page.apply({ case: 'systemChanged', value: { $typeName: 'sdl.v1.DevEnvSystemChangedRequest', systemName: 'UberMVP', availableSystems: [] } });
+    page.apply({ case: 'updateGenerator', value: { $typeName: 'sdl.v1.DevEnvUpdateGeneratorRequest', name: 'baseline', generator: gen('baseline') } });
+    page.apply({ case: 'updateMetric', value: { $typeName: 'sdl.v1.DevEnvUpdateMetricRequest', name: 'request_latency', metric: metric('request_latency') } });
 
     expect(page.generators[page.generators.length - 1]).toEqual(['baseline']);
     expect(page.metrics[page.metrics.length - 1]).toEqual(['request_latency']);

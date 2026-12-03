@@ -1,8 +1,9 @@
 import { GeneratorsPanel, GeneratorControls } from '../../components/generators-panel';
-import { Generator } from '../../../gen/wasmjs/sdl/v1/models/interfaces';
+import { create } from '@bufbuild/protobuf';
+import { GeneratorSchema, type Generator } from '../../../gen/sdl/v1/models/models_pb';
 
 function gen(name: string, rate: number, enabled: boolean): Generator {
-  return { name, component: 'arch.webserver', method: 'RequestRide', rate, duration: 0, enabled };
+  return create(GeneratorSchema, { name, component: 'arch.webserver', method: 'RequestRide', rate, duration: 0, enabled });
 }
 
 function setup() {

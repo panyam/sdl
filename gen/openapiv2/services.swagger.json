@@ -6,16 +6,7 @@
   },
   "tags": [
     {
-      "name": "CanvasDashboardPage"
-    },
-    {
-      "name": "WorkspacePage"
-    },
-    {
       "name": "FilesystemService"
-    },
-    {
-      "name": "SingletonInitializerService"
     },
     {
       "name": "WorkspacePresenter"
@@ -1711,18 +1702,6 @@
         }
       }
     },
-    "v1ClearConsoleResponse": {
-      "type": "object"
-    },
-    "v1ClearFlowPathsResponse": {
-      "type": "object"
-    },
-    "v1ClearHighlightsResponse": {
-      "type": "object"
-    },
-    "v1ClearMetricsResponse": {
-      "type": "object"
-    },
     "v1ClientReadyResponse": {
       "type": "object",
       "properties": {
@@ -1775,23 +1754,69 @@
     "v1DeleteWorkspaceResponse": {
       "type": "object"
     },
-    "v1DevEnvAvailableSystemsResponse": {
-      "type": "object"
+    "v1DevEnvAvailableSystemsRequest": {
+      "type": "object",
+      "properties": {
+        "systemNames": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      }
     },
-    "v1DevEnvRemoveGeneratorResponse": {
-      "type": "object"
+    "v1DevEnvRemoveGeneratorRequest": {
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string"
+        }
+      }
     },
-    "v1DevEnvRemoveMetricResponse": {
-      "type": "object"
+    "v1DevEnvRemoveMetricRequest": {
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string"
+        }
+      }
     },
-    "v1DevEnvSystemChangedResponse": {
-      "type": "object"
+    "v1DevEnvSystemChangedRequest": {
+      "type": "object",
+      "properties": {
+        "systemName": {
+          "type": "string"
+        },
+        "availableSystems": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "title": "Full list of available systems after the change"
+        }
+      }
     },
-    "v1DevEnvUpdateGeneratorResponse": {
-      "type": "object"
+    "v1DevEnvUpdateGeneratorRequest": {
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string"
+        },
+        "generator": {
+          "$ref": "#/definitions/v1Generator"
+        }
+      }
     },
-    "v1DevEnvUpdateMetricResponse": {
-      "type": "object"
+    "v1DevEnvUpdateMetricRequest": {
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string"
+        },
+        "metric": {
+          "$ref": "#/definitions/v1Metric"
+        }
+      }
     },
     "v1DiagramComponentClickedResponse": {
       "type": "object",
@@ -2077,27 +2102,6 @@
       },
       "title": "Represents a flow edge between components"
     },
-    "v1FlowPathSegment": {
-      "type": "object",
-      "properties": {
-        "fromComponent": {
-          "type": "string"
-        },
-        "fromMethod": {
-          "type": "string"
-        },
-        "toComponent": {
-          "type": "string"
-        },
-        "toMethod": {
-          "type": "string"
-        },
-        "rate": {
-          "type": "number",
-          "format": "double"
-        }
-      }
-    },
     "v1FlowState": {
       "type": "object",
       "properties": {
@@ -2292,9 +2296,6 @@
       },
       "title": "GroupInfo allows flexible grouping of edges with labels"
     },
-    "v1HighlightComponentsResponse": {
-      "type": "object"
-    },
     "v1ImportSource": {
       "type": "object",
       "properties": {
@@ -2357,27 +2358,6 @@
           "items": {
             "type": "object",
             "$ref": "#/definitions/v1Metric"
-          }
-        }
-      }
-    },
-    "v1InitializeSingletonResponse": {
-      "type": "object",
-      "properties": {
-        "success": {
-          "type": "boolean"
-        },
-        "error": {
-          "type": "string"
-        },
-        "workspaceId": {
-          "type": "string"
-        },
-        "availableSystems": {
-          "type": "array",
-          "items": {
-            "type": "object",
-            "$ref": "#/definitions/v1SystemInfo"
           }
         }
       }
@@ -2457,8 +2437,26 @@
     "v1LoadFileResponse": {
       "type": "object"
     },
-    "v1LogMessageResponse": {
-      "type": "object"
+    "v1LogMessageRequest": {
+      "type": "object",
+      "properties": {
+        "level": {
+          "type": "string",
+          "title": "\"info\", \"warn\", \"error\", \"debug\""
+        },
+        "message": {
+          "type": "string"
+        },
+        "source": {
+          "type": "string",
+          "title": "Optional source identifier"
+        },
+        "timestamp": {
+          "type": "number",
+          "format": "double",
+          "title": "Unix timestamp"
+        }
+      }
     },
     "v1MethodInfo": {
       "type": "object",
@@ -2613,12 +2611,6 @@
         }
       }
     },
-    "v1SetGeneratorListResponse": {
-      "type": "object"
-    },
-    "v1SetMetricsListResponse": {
-      "type": "object"
-    },
     "v1SetParameterResponse": {
       "type": "object",
       "properties": {
@@ -2635,9 +2627,6 @@
           "type": "string"
         }
       }
-    },
-    "v1ShowFlowPathResponse": {
-      "type": "object"
     },
     "v1StartAllGeneratorsResponse": {
       "type": "object",
@@ -2911,11 +2900,29 @@
       },
       "title": "TraceNode represents a single node in the execution tree"
     },
-    "v1UpdateDiagramResponse": {
-      "type": "object"
+    "v1UpdateDiagramRequest": {
+      "type": "object",
+      "properties": {
+        "diagram": {
+          "$ref": "#/definitions/v1SystemDiagram"
+        }
+      }
     },
-    "v1UpdateFlowRatesResponse": {
-      "type": "object"
+    "v1UpdateFlowRatesRequest": {
+      "type": "object",
+      "properties": {
+        "rates": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "number",
+            "format": "double"
+          },
+          "title": "component.method -\u003e rate"
+        },
+        "strategy": {
+          "type": "string"
+        }
+      }
     },
     "v1UpdateGeneratorResponse": {
       "type": "object",
@@ -2924,15 +2931,6 @@
           "$ref": "#/definitions/v1Generator"
         }
       }
-    },
-    "v1UpdateGeneratorStateResponse": {
-      "type": "object"
-    },
-    "v1UpdateMetricResponse": {
-      "type": "object"
-    },
-    "v1UpdateUtilizationResponse": {
-      "type": "object"
     },
     "v1UpdateWorkspaceResponse": {
       "type": "object",
@@ -3082,6 +3080,39 @@
         }
       },
       "description": "WorkspaceDesign represents one system architecture within a workspace.\nMaps to a `system` block in an SDL file, backed by a Canvas for runtime."
+    },
+    "v1WorkspaceEvent": {
+      "type": "object",
+      "properties": {
+        "systemChanged": {
+          "$ref": "#/definitions/v1DevEnvSystemChangedRequest"
+        },
+        "availableSystemsChanged": {
+          "$ref": "#/definitions/v1DevEnvAvailableSystemsRequest"
+        },
+        "updateDiagram": {
+          "$ref": "#/definitions/v1UpdateDiagramRequest"
+        },
+        "updateGenerator": {
+          "$ref": "#/definitions/v1DevEnvUpdateGeneratorRequest"
+        },
+        "removeGenerator": {
+          "$ref": "#/definitions/v1DevEnvRemoveGeneratorRequest"
+        },
+        "updateMetric": {
+          "$ref": "#/definitions/v1DevEnvUpdateMetricRequest"
+        },
+        "removeMetric": {
+          "$ref": "#/definitions/v1DevEnvRemoveMetricRequest"
+        },
+        "updateFlowRates": {
+          "$ref": "#/definitions/v1UpdateFlowRatesRequest"
+        },
+        "logMessage": {
+          "$ref": "#/definitions/v1LogMessageRequest"
+        }
+      },
+      "description": "One update for the page, as the presenter pushes it. The page applies each\nevent in order."
     },
     "v1WriteFileResponse": {
       "type": "object",

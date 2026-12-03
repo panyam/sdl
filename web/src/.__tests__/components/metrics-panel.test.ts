@@ -1,12 +1,13 @@
-import { MetricsPanel, MetricChart } from '../../components/metrics-panel';
-import { Metric, MetricPoint } from '../../../gen/wasmjs/sdl/v1/models/interfaces';
+import { MetricsPanel, MetricChart, ChartPoint } from '../../components/metrics-panel';
+import { create } from '@bufbuild/protobuf';
+import { MetricSchema, type Metric } from '../../../gen/sdl/v1/models/models_pb';
 
 function metric(name: string, metricType = 'latency'): Metric {
-  return {
+  return create(MetricSchema, {
     name, component: 'arch.webserver', methods: ['RequestRide'], enabled: true, metricType,
     aggregation: 'p90', aggregationWindow: 1, matchResult: '', matchResultType: '',
     oldestTimestamp: 0, newestTimestamp: 0, numDataPoints: 0,
-  };
+  });
 }
 
 class FakeChart implements MetricChart {
@@ -18,7 +19,7 @@ class FakeChart implements MetricChart {
   destroy() { this.destroyed = true; }
 }
 
-function setup(store: Record<string, MetricPoint[]>) {
+function setup(store: Record<string, ChartPoint[]>) {
   const container = document.createElement('div');
   const charts: FakeChart[] = [];
   const calls: Array<[string, number]> = [];
@@ -44,7 +45,7 @@ describe('MetricsPanel (#65)', () => {
   });
 
   it('fetches only points newer than the last one it has', async () => {
-    const store: Record<string, MetricPoint[]> = {
+    const store: Record<string, ChartPoint[]> = {
       request_latency: [{ timestamp: 100, value: 0.2 }, { timestamp: 101, value: 0.25 }],
     };
     const { charts, calls, panel } = setup(store);

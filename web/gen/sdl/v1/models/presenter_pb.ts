@@ -8,90 +8,17 @@ import type { Generator, Metric, MetricPoint, SystemDiagram, Workspace } from ".
 import { file_sdl_v1_models_models } from "./models_pb";
 import type { SystemInfo } from "./systems_pb";
 import { file_sdl_v1_models_systems } from "./systems_pb";
+import type { DevEnvAvailableSystemsRequest, DevEnvRemoveGeneratorRequest, DevEnvRemoveMetricRequest, DevEnvSystemChangedRequest, DevEnvUpdateGeneratorRequest, DevEnvUpdateMetricRequest } from "./devenvpage_pb";
+import { file_sdl_v1_models_devenvpage } from "./devenvpage_pb";
+import type { LogMessageRequest, UpdateDiagramRequest, UpdateFlowRatesRequest } from "./dashboardpage_pb";
+import { file_sdl_v1_models_dashboardpage } from "./dashboardpage_pb";
 import type { Message } from "@bufbuild/protobuf";
 
 /**
  * Describes the file sdl/v1/models/presenter.proto.
  */
 export const file_sdl_v1_models_presenter: GenFile = /*@__PURE__*/
-  fileDesc("Ch1zZGwvdjEvbW9kZWxzL3ByZXNlbnRlci5wcm90bxIGc2RsLnYxIosBChpJbml0aWFsaXplU2luZ2xldG9uUmVxdWVzdBIUCgx3b3Jrc3BhY2VfaWQYASABKAkSEwoLc2RsX2NvbnRlbnQYAiABKAkSEwoLc3lzdGVtX25hbWUYAyABKAkSFwoPZ2VuZXJhdG9yc19kYXRhGAQgASgJEhQKDG1ldHJpY3NfZGF0YRgFIAEoCSKCAQobSW5pdGlhbGl6ZVNpbmdsZXRvblJlc3BvbnNlEg8KB3N1Y2Nlc3MYASABKAgSDQoFZXJyb3IYAiABKAkSFAoMd29ya3NwYWNlX2lkGAMgASgJEi0KEWF2YWlsYWJsZV9zeXN0ZW1zGAQgAygLMhIuc2RsLnYxLlN5c3RlbUluZm8iMgoaSW5pdGlhbGl6ZVByZXNlbnRlclJlcXVlc3QSFAoMd29ya3NwYWNlX2lkGAEgASgJIvIBChtJbml0aWFsaXplUHJlc2VudGVyUmVzcG9uc2USDwoHc3VjY2VzcxgBIAEoCBINCgVlcnJvchgCIAEoCRIUCgx3b3Jrc3BhY2VfaWQYAyABKAkSLQoRYXZhaWxhYmxlX3N5c3RlbXMYBCADKAsyEi5zZGwudjEuU3lzdGVtSW5mbxImCgdkaWFncmFtGAUgASgLMhUuc2RsLnYxLlN5c3RlbURpYWdyYW0SJQoKZ2VuZXJhdG9ycxgGIAMoCzIRLnNkbC52MS5HZW5lcmF0b3ISHwoHbWV0cmljcxgHIAMoCzIOLnNkbC52MS5NZXRyaWMiKgoSQ2xpZW50UmVhZHlSZXF1ZXN0EhQKDHdvcmtzcGFjZV9pZBgBIAEoCSJMChNDbGllbnRSZWFkeVJlc3BvbnNlEg8KB3N1Y2Nlc3MYASABKAgSJAoJd29ya3NwYWNlGAIgASgLMhEuc2RsLnYxLldvcmtzcGFjZSI+ChNGaWxlU2VsZWN0ZWRSZXF1ZXN0EhQKDHdvcmtzcGFjZV9pZBgBIAEoCRIRCglmaWxlX3BhdGgYAiABKAkiRwoURmlsZVNlbGVjdGVkUmVzcG9uc2USDwoHc3VjY2VzcxgBIAEoCBIPCgdjb250ZW50GAIgASgJEg0KBWVycm9yGAMgASgJIkwKEEZpbGVTYXZlZFJlcXVlc3QSFAoMd29ya3NwYWNlX2lkGAEgASgJEhEKCWZpbGVfcGF0aBgCIAEoCRIPCgdjb250ZW50GAMgASgJIjMKEUZpbGVTYXZlZFJlc3BvbnNlEg8KB3N1Y2Nlc3MYASABKAgSDQoFZXJyb3IYAiABKAkiYwoeRGlhZ3JhbUNvbXBvbmVudENsaWNrZWRSZXF1ZXN0EhQKDHdvcmtzcGFjZV9pZBgBIAEoCRIWCg5jb21wb25lbnRfbmFtZRgCIAEoCRITCgttZXRob2RfbmFtZRgDIAEoCSIyCh9EaWFncmFtQ29tcG9uZW50Q2xpY2tlZFJlc3BvbnNlEg8KB3N1Y2Nlc3MYASABKAgiYwoeRGlhZ3JhbUNvbXBvbmVudEhvdmVyZWRSZXF1ZXN0EhQKDHdvcmtzcGFjZV9pZBgBIAEoCRIWCg5jb21wb25lbnRfbmFtZRgCIAEoCRITCgttZXRob2RfbmFtZRgDIAEoCSIyCh9EaWFncmFtQ29tcG9uZW50SG92ZXJlZFJlc3BvbnNlEg8KB3N1Y2Nlc3MYASABKAgiYQoWR2V0TWV0cmljUG9pbnRzUmVxdWVzdBIUCgx3b3Jrc3BhY2VfaWQYASABKAkSEwoLbWV0cmljX25hbWUYAiABKAkSDQoFYWZ0ZXIYAyABKAESDQoFbGltaXQYBCABKAUiPgoXR2V0TWV0cmljUG9pbnRzUmVzcG9uc2USIwoGcG9pbnRzGAEgAygLMhMuc2RsLnYxLk1ldHJpY1BvaW50QocBCgpjb20uc2RsLnYxQg5QcmVzZW50ZXJQcm90b1ABWjBnaXRodWIuY29tL3BhbnlhbS9zZGwvZ2VuL2dvL3NkbC92MS9tb2RlbHM7c2RsdjGiAgNTWFiqAgZTZGwuVjHKAgZTZGxcVjHiAhJTZGxcVjFcR1BCTWV0YWRhdGHqAgdTZGw6OlYxYgZwcm90bzM", [file_sdl_v1_models_models, file_sdl_v1_models_systems]);
-
-/**
- * @generated from message sdl.v1.InitializeSingletonRequest
- */
-export type InitializeSingletonRequest = Message<"sdl.v1.InitializeSingletonRequest"> & {
-  /**
-   * @generated from field: string workspace_id = 1;
-   */
-  workspaceId: string;
-
-  /**
-   * SDL content to load initially
-   *
-   * @generated from field: string sdl_content = 2;
-   */
-  sdlContent: string;
-
-  /**
-   * System name to use after loading
-   *
-   * @generated from field: string system_name = 3;
-   */
-  systemName: string;
-
-  /**
-   * JSON-encoded generator configs
-   *
-   * @generated from field: string generators_data = 4;
-   */
-  generatorsData: string;
-
-  /**
-   * JSON-encoded metric configs
-   *
-   * @generated from field: string metrics_data = 5;
-   */
-  metricsData: string;
-};
-
-/**
- * Describes the message sdl.v1.InitializeSingletonRequest.
- * Use `create(InitializeSingletonRequestSchema)` to create a new message.
- */
-export const InitializeSingletonRequestSchema: GenMessage<InitializeSingletonRequest> = /*@__PURE__*/
-  messageDesc(file_sdl_v1_models_presenter, 0);
-
-/**
- * @generated from message sdl.v1.InitializeSingletonResponse
- */
-export type InitializeSingletonResponse = Message<"sdl.v1.InitializeSingletonResponse"> & {
-  /**
-   * @generated from field: bool success = 1;
-   */
-  success: boolean;
-
-  /**
-   * @generated from field: string error = 2;
-   */
-  error: string;
-
-  /**
-   * @generated from field: string workspace_id = 3;
-   */
-  workspaceId: string;
-
-  /**
-   * @generated from field: repeated sdl.v1.SystemInfo available_systems = 4;
-   */
-  availableSystems: SystemInfo[];
-};
-
-/**
- * Describes the message sdl.v1.InitializeSingletonResponse.
- * Use `create(InitializeSingletonResponseSchema)` to create a new message.
- */
-export const InitializeSingletonResponseSchema: GenMessage<InitializeSingletonResponse> = /*@__PURE__*/
-  messageDesc(file_sdl_v1_models_presenter, 1);
+  fileDesc("Ch1zZGwvdjEvbW9kZWxzL3ByZXNlbnRlci5wcm90bxIGc2RsLnYxIjIKGkluaXRpYWxpemVQcmVzZW50ZXJSZXF1ZXN0EhQKDHdvcmtzcGFjZV9pZBgBIAEoCSLyAQobSW5pdGlhbGl6ZVByZXNlbnRlclJlc3BvbnNlEg8KB3N1Y2Nlc3MYASABKAgSDQoFZXJyb3IYAiABKAkSFAoMd29ya3NwYWNlX2lkGAMgASgJEi0KEWF2YWlsYWJsZV9zeXN0ZW1zGAQgAygLMhIuc2RsLnYxLlN5c3RlbUluZm8SJgoHZGlhZ3JhbRgFIAEoCzIVLnNkbC52MS5TeXN0ZW1EaWFncmFtEiUKCmdlbmVyYXRvcnMYBiADKAsyES5zZGwudjEuR2VuZXJhdG9yEh8KB21ldHJpY3MYByADKAsyDi5zZGwudjEuTWV0cmljIioKEkNsaWVudFJlYWR5UmVxdWVzdBIUCgx3b3Jrc3BhY2VfaWQYASABKAkiTAoTQ2xpZW50UmVhZHlSZXNwb25zZRIPCgdzdWNjZXNzGAEgASgIEiQKCXdvcmtzcGFjZRgCIAEoCzIRLnNkbC52MS5Xb3Jrc3BhY2UiPgoTRmlsZVNlbGVjdGVkUmVxdWVzdBIUCgx3b3Jrc3BhY2VfaWQYASABKAkSEQoJZmlsZV9wYXRoGAIgASgJIkcKFEZpbGVTZWxlY3RlZFJlc3BvbnNlEg8KB3N1Y2Nlc3MYASABKAgSDwoHY29udGVudBgCIAEoCRINCgVlcnJvchgDIAEoCSJMChBGaWxlU2F2ZWRSZXF1ZXN0EhQKDHdvcmtzcGFjZV9pZBgBIAEoCRIRCglmaWxlX3BhdGgYAiABKAkSDwoHY29udGVudBgDIAEoCSIzChFGaWxlU2F2ZWRSZXNwb25zZRIPCgdzdWNjZXNzGAEgASgIEg0KBWVycm9yGAIgASgJImMKHkRpYWdyYW1Db21wb25lbnRDbGlja2VkUmVxdWVzdBIUCgx3b3Jrc3BhY2VfaWQYASABKAkSFgoOY29tcG9uZW50X25hbWUYAiABKAkSEwoLbWV0aG9kX25hbWUYAyABKAkiMgofRGlhZ3JhbUNvbXBvbmVudENsaWNrZWRSZXNwb25zZRIPCgdzdWNjZXNzGAEgASgIImMKHkRpYWdyYW1Db21wb25lbnRIb3ZlcmVkUmVxdWVzdBIUCgx3b3Jrc3BhY2VfaWQYASABKAkSFgoOY29tcG9uZW50X25hbWUYAiABKAkSEwoLbWV0aG9kX25hbWUYAyABKAkiMgofRGlhZ3JhbUNvbXBvbmVudEhvdmVyZWRSZXNwb25zZRIPCgdzdWNjZXNzGAEgASgIImEKFkdldE1ldHJpY1BvaW50c1JlcXVlc3QSFAoMd29ya3NwYWNlX2lkGAEgASgJEhMKC21ldHJpY19uYW1lGAIgASgJEg0KBWFmdGVyGAMgASgBEg0KBWxpbWl0GAQgASgFIj4KF0dldE1ldHJpY1BvaW50c1Jlc3BvbnNlEiMKBnBvaW50cxgBIAMoCzITLnNkbC52MS5NZXRyaWNQb2ludCItChVXYXRjaFdvcmtzcGFjZVJlcXVlc3QSFAoMd29ya3NwYWNlX2lkGAEgASgJIsYECg5Xb3Jrc3BhY2VFdmVudBI8Cg5zeXN0ZW1fY2hhbmdlZBgBIAEoCzIiLnNkbC52MS5EZXZFbnZTeXN0ZW1DaGFuZ2VkUmVxdWVzdEgAEkoKGWF2YWlsYWJsZV9zeXN0ZW1zX2NoYW5nZWQYAiABKAsyJS5zZGwudjEuRGV2RW52QXZhaWxhYmxlU3lzdGVtc1JlcXVlc3RIABI2Cg51cGRhdGVfZGlhZ3JhbRgDIAEoCzIcLnNkbC52MS5VcGRhdGVEaWFncmFtUmVxdWVzdEgAEkAKEHVwZGF0ZV9nZW5lcmF0b3IYBCABKAsyJC5zZGwudjEuRGV2RW52VXBkYXRlR2VuZXJhdG9yUmVxdWVzdEgAEkAKEHJlbW92ZV9nZW5lcmF0b3IYBSABKAsyJC5zZGwudjEuRGV2RW52UmVtb3ZlR2VuZXJhdG9yUmVxdWVzdEgAEjoKDXVwZGF0ZV9tZXRyaWMYBiABKAsyIS5zZGwudjEuRGV2RW52VXBkYXRlTWV0cmljUmVxdWVzdEgAEjoKDXJlbW92ZV9tZXRyaWMYByABKAsyIS5zZGwudjEuRGV2RW52UmVtb3ZlTWV0cmljUmVxdWVzdEgAEjsKEXVwZGF0ZV9mbG93X3JhdGVzGAggASgLMh4uc2RsLnYxLlVwZGF0ZUZsb3dSYXRlc1JlcXVlc3RIABIwCgtsb2dfbWVzc2FnZRgJIAEoCzIZLnNkbC52MS5Mb2dNZXNzYWdlUmVxdWVzdEgAQgcKBWV2ZW50QocBCgpjb20uc2RsLnYxQg5QcmVzZW50ZXJQcm90b1ABWjBnaXRodWIuY29tL3BhbnlhbS9zZGwvZ2VuL2dvL3NkbC92MS9tb2RlbHM7c2RsdjGiAgNTWFiqAgZTZGwuVjHKAgZTZGxcVjHiAhJTZGxcVjFcR1BCTWV0YWRhdGHqAgdTZGw6OlYxYgZwcm90bzM", [file_sdl_v1_models_models, file_sdl_v1_models_systems, file_sdl_v1_models_devenvpage, file_sdl_v1_models_dashboardpage]);
 
 /**
  * @generated from message sdl.v1.InitializePresenterRequest
@@ -108,7 +35,7 @@ export type InitializePresenterRequest = Message<"sdl.v1.InitializePresenterRequ
  * Use `create(InitializePresenterRequestSchema)` to create a new message.
  */
 export const InitializePresenterRequestSchema: GenMessage<InitializePresenterRequest> = /*@__PURE__*/
-  messageDesc(file_sdl_v1_models_presenter, 2);
+  messageDesc(file_sdl_v1_models_presenter, 0);
 
 /**
  * @generated from message sdl.v1.InitializePresenterResponse
@@ -159,7 +86,7 @@ export type InitializePresenterResponse = Message<"sdl.v1.InitializePresenterRes
  * Use `create(InitializePresenterResponseSchema)` to create a new message.
  */
 export const InitializePresenterResponseSchema: GenMessage<InitializePresenterResponse> = /*@__PURE__*/
-  messageDesc(file_sdl_v1_models_presenter, 3);
+  messageDesc(file_sdl_v1_models_presenter, 1);
 
 /**
  * @generated from message sdl.v1.ClientReadyRequest
@@ -176,7 +103,7 @@ export type ClientReadyRequest = Message<"sdl.v1.ClientReadyRequest"> & {
  * Use `create(ClientReadyRequestSchema)` to create a new message.
  */
 export const ClientReadyRequestSchema: GenMessage<ClientReadyRequest> = /*@__PURE__*/
-  messageDesc(file_sdl_v1_models_presenter, 4);
+  messageDesc(file_sdl_v1_models_presenter, 2);
 
 /**
  * @generated from message sdl.v1.ClientReadyResponse
@@ -198,7 +125,7 @@ export type ClientReadyResponse = Message<"sdl.v1.ClientReadyResponse"> & {
  * Use `create(ClientReadyResponseSchema)` to create a new message.
  */
 export const ClientReadyResponseSchema: GenMessage<ClientReadyResponse> = /*@__PURE__*/
-  messageDesc(file_sdl_v1_models_presenter, 5);
+  messageDesc(file_sdl_v1_models_presenter, 3);
 
 /**
  * @generated from message sdl.v1.FileSelectedRequest
@@ -220,7 +147,7 @@ export type FileSelectedRequest = Message<"sdl.v1.FileSelectedRequest"> & {
  * Use `create(FileSelectedRequestSchema)` to create a new message.
  */
 export const FileSelectedRequestSchema: GenMessage<FileSelectedRequest> = /*@__PURE__*/
-  messageDesc(file_sdl_v1_models_presenter, 6);
+  messageDesc(file_sdl_v1_models_presenter, 4);
 
 /**
  * @generated from message sdl.v1.FileSelectedResponse
@@ -247,7 +174,7 @@ export type FileSelectedResponse = Message<"sdl.v1.FileSelectedResponse"> & {
  * Use `create(FileSelectedResponseSchema)` to create a new message.
  */
 export const FileSelectedResponseSchema: GenMessage<FileSelectedResponse> = /*@__PURE__*/
-  messageDesc(file_sdl_v1_models_presenter, 7);
+  messageDesc(file_sdl_v1_models_presenter, 5);
 
 /**
  * @generated from message sdl.v1.FileSavedRequest
@@ -274,7 +201,7 @@ export type FileSavedRequest = Message<"sdl.v1.FileSavedRequest"> & {
  * Use `create(FileSavedRequestSchema)` to create a new message.
  */
 export const FileSavedRequestSchema: GenMessage<FileSavedRequest> = /*@__PURE__*/
-  messageDesc(file_sdl_v1_models_presenter, 8);
+  messageDesc(file_sdl_v1_models_presenter, 6);
 
 /**
  * @generated from message sdl.v1.FileSavedResponse
@@ -296,7 +223,7 @@ export type FileSavedResponse = Message<"sdl.v1.FileSavedResponse"> & {
  * Use `create(FileSavedResponseSchema)` to create a new message.
  */
 export const FileSavedResponseSchema: GenMessage<FileSavedResponse> = /*@__PURE__*/
-  messageDesc(file_sdl_v1_models_presenter, 9);
+  messageDesc(file_sdl_v1_models_presenter, 7);
 
 /**
  * @generated from message sdl.v1.DiagramComponentClickedRequest
@@ -325,7 +252,7 @@ export type DiagramComponentClickedRequest = Message<"sdl.v1.DiagramComponentCli
  * Use `create(DiagramComponentClickedRequestSchema)` to create a new message.
  */
 export const DiagramComponentClickedRequestSchema: GenMessage<DiagramComponentClickedRequest> = /*@__PURE__*/
-  messageDesc(file_sdl_v1_models_presenter, 10);
+  messageDesc(file_sdl_v1_models_presenter, 8);
 
 /**
  * @generated from message sdl.v1.DiagramComponentClickedResponse
@@ -342,7 +269,7 @@ export type DiagramComponentClickedResponse = Message<"sdl.v1.DiagramComponentCl
  * Use `create(DiagramComponentClickedResponseSchema)` to create a new message.
  */
 export const DiagramComponentClickedResponseSchema: GenMessage<DiagramComponentClickedResponse> = /*@__PURE__*/
-  messageDesc(file_sdl_v1_models_presenter, 11);
+  messageDesc(file_sdl_v1_models_presenter, 9);
 
 /**
  * @generated from message sdl.v1.DiagramComponentHoveredRequest
@@ -369,7 +296,7 @@ export type DiagramComponentHoveredRequest = Message<"sdl.v1.DiagramComponentHov
  * Use `create(DiagramComponentHoveredRequestSchema)` to create a new message.
  */
 export const DiagramComponentHoveredRequestSchema: GenMessage<DiagramComponentHoveredRequest> = /*@__PURE__*/
-  messageDesc(file_sdl_v1_models_presenter, 12);
+  messageDesc(file_sdl_v1_models_presenter, 10);
 
 /**
  * @generated from message sdl.v1.DiagramComponentHoveredResponse
@@ -386,7 +313,7 @@ export type DiagramComponentHoveredResponse = Message<"sdl.v1.DiagramComponentHo
  * Use `create(DiagramComponentHoveredResponseSchema)` to create a new message.
  */
 export const DiagramComponentHoveredResponseSchema: GenMessage<DiagramComponentHoveredResponse> = /*@__PURE__*/
-  messageDesc(file_sdl_v1_models_presenter, 13);
+  messageDesc(file_sdl_v1_models_presenter, 11);
 
 /**
  * GetMetricPointsRequest asks for a metric's aggregated points newer than a cursor.
@@ -426,7 +353,7 @@ export type GetMetricPointsRequest = Message<"sdl.v1.GetMetricPointsRequest"> & 
  * Use `create(GetMetricPointsRequestSchema)` to create a new message.
  */
 export const GetMetricPointsRequestSchema: GenMessage<GetMetricPointsRequest> = /*@__PURE__*/
-  messageDesc(file_sdl_v1_models_presenter, 14);
+  messageDesc(file_sdl_v1_models_presenter, 12);
 
 /**
  * @generated from message sdl.v1.GetMetricPointsResponse
@@ -445,5 +372,96 @@ export type GetMetricPointsResponse = Message<"sdl.v1.GetMetricPointsResponse"> 
  * Use `create(GetMetricPointsResponseSchema)` to create a new message.
  */
 export const GetMetricPointsResponseSchema: GenMessage<GetMetricPointsResponse> = /*@__PURE__*/
+  messageDesc(file_sdl_v1_models_presenter, 13);
+
+/**
+ * @generated from message sdl.v1.WatchWorkspaceRequest
+ */
+export type WatchWorkspaceRequest = Message<"sdl.v1.WatchWorkspaceRequest"> & {
+  /**
+   * @generated from field: string workspace_id = 1;
+   */
+  workspaceId: string;
+};
+
+/**
+ * Describes the message sdl.v1.WatchWorkspaceRequest.
+ * Use `create(WatchWorkspaceRequestSchema)` to create a new message.
+ */
+export const WatchWorkspaceRequestSchema: GenMessage<WatchWorkspaceRequest> = /*@__PURE__*/
+  messageDesc(file_sdl_v1_models_presenter, 14);
+
+/**
+ * One update for the page, as the presenter pushes it. The page applies each
+ * event in order.
+ *
+ * @generated from message sdl.v1.WorkspaceEvent
+ */
+export type WorkspaceEvent = Message<"sdl.v1.WorkspaceEvent"> & {
+  /**
+   * @generated from oneof sdl.v1.WorkspaceEvent.event
+   */
+  event: {
+    /**
+     * @generated from field: sdl.v1.DevEnvSystemChangedRequest system_changed = 1;
+     */
+    value: DevEnvSystemChangedRequest;
+    case: "systemChanged";
+  } | {
+    /**
+     * @generated from field: sdl.v1.DevEnvAvailableSystemsRequest available_systems_changed = 2;
+     */
+    value: DevEnvAvailableSystemsRequest;
+    case: "availableSystemsChanged";
+  } | {
+    /**
+     * @generated from field: sdl.v1.UpdateDiagramRequest update_diagram = 3;
+     */
+    value: UpdateDiagramRequest;
+    case: "updateDiagram";
+  } | {
+    /**
+     * @generated from field: sdl.v1.DevEnvUpdateGeneratorRequest update_generator = 4;
+     */
+    value: DevEnvUpdateGeneratorRequest;
+    case: "updateGenerator";
+  } | {
+    /**
+     * @generated from field: sdl.v1.DevEnvRemoveGeneratorRequest remove_generator = 5;
+     */
+    value: DevEnvRemoveGeneratorRequest;
+    case: "removeGenerator";
+  } | {
+    /**
+     * @generated from field: sdl.v1.DevEnvUpdateMetricRequest update_metric = 6;
+     */
+    value: DevEnvUpdateMetricRequest;
+    case: "updateMetric";
+  } | {
+    /**
+     * @generated from field: sdl.v1.DevEnvRemoveMetricRequest remove_metric = 7;
+     */
+    value: DevEnvRemoveMetricRequest;
+    case: "removeMetric";
+  } | {
+    /**
+     * @generated from field: sdl.v1.UpdateFlowRatesRequest update_flow_rates = 8;
+     */
+    value: UpdateFlowRatesRequest;
+    case: "updateFlowRates";
+  } | {
+    /**
+     * @generated from field: sdl.v1.LogMessageRequest log_message = 9;
+     */
+    value: LogMessageRequest;
+    case: "logMessage";
+  } | { case: undefined; value?: undefined };
+};
+
+/**
+ * Describes the message sdl.v1.WorkspaceEvent.
+ * Use `create(WorkspaceEventSchema)` to create a new message.
+ */
+export const WorkspaceEventSchema: GenMessage<WorkspaceEvent> = /*@__PURE__*/
   messageDesc(file_sdl_v1_models_presenter, 15);
 

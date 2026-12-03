@@ -4,31 +4,10 @@ package sdl.v1;
 
 import "sdl/v1/models/models.proto";
 import "sdl/v1/models/systems.proto";
+import "sdl/v1/models/devenvpage.proto";
+import "sdl/v1/models/dashboardpage.proto";
 
 option go_package = "github.com/panyam/sdl/gen/go/sdl/v1/models";
-
-// ============================================================================
-// Singleton Initialization Messages
-// ============================================================================
-
-message InitializeSingletonRequest {
-  string workspace_id = 1;
-  // SDL content to load initially
-  string sdl_content = 2;
-  // System name to use after loading
-  string system_name = 3;
-  // JSON-encoded generator configs
-  string generators_data = 4;
-  // JSON-encoded metric configs
-  string metrics_data = 5;
-}
-
-message InitializeSingletonResponse {
-  bool success = 1;
-  string error = 2;
-  string workspace_id = 3;
-  repeated SystemInfo available_systems = 4;
-}
 
 // ============================================================================
 // Presenter Initialization Messages
@@ -129,4 +108,28 @@ message GetMetricPointsRequest {
 message GetMetricPointsResponse {
   // Oldest first.
   repeated MetricPoint points = 1;
+}
+
+// ============================================================================
+// Workspace event stream
+// ============================================================================
+
+message WatchWorkspaceRequest {
+  string workspace_id = 1;
+}
+
+// One update for the page, as the presenter pushes it. The page applies each
+// event in order.
+message WorkspaceEvent {
+  oneof event {
+    DevEnvSystemChangedRequest system_changed = 1;
+    DevEnvAvailableSystemsRequest available_systems_changed = 2;
+    UpdateDiagramRequest update_diagram = 3;
+    DevEnvUpdateGeneratorRequest update_generator = 4;
+    DevEnvRemoveGeneratorRequest remove_generator = 5;
+    DevEnvUpdateMetricRequest update_metric = 6;
+    DevEnvRemoveMetricRequest remove_metric = 7;
+    UpdateFlowRatesRequest update_flow_rates = 8;
+    LogMessageRequest log_message = 9;
+  }
 }

@@ -141,6 +141,86 @@ test('header nav is centred in the header', async ({ page }) => {
   expect(Math.abs((tab.y + tab.height / 2) - (header.y + header.height / 2))).toBeLessThanOrEqual(1);
 });
 
+// A design that imports another by URL loads, and the simulation runs off the page's main
+// thread. Before #53 the import's fetch waited inside a synchronous wasm export and hung the page.
+test('a design importing by URL loads in the worker', async ({ page }) => {
+  const errors = collectErrors(page);
+  await useTheme(page, 'light');
+  await page.route('**/workspaces/uber/view', async (route) => {
+    const res = await route.fetch();
+    const origin = new URL(route.request().url()).origin;
+    const design = [
+      `import UberMVPArch from "${origin}/examples/uber/mvp.sdl"`,
+      'system UberMVP(arch UberMVPArch) {',
+      '    generator("url_import", arch.webserver.RequestRide, rate(5))',
+      '}',
+    ].join('\n').replace(/"/g, '&#34;');
+    const html = (await res.text()).replace(
+      /(<textarea class="sdl-design-source" data-design="UberMVP"[^>]*>)[\s\S]*?(<\/textarea>)/,
+      (_m, open, close) => open + design + close);
+    await route.fulfill({ response: res, body: html });
+  });
+  await page.goto('/workspaces/uber/view');
+  await waitForWorkspace(page);
+  await page.locator('#workspace-toolbar select').selectOption('UberMVP');
+  await expect(page.locator('button[data-name="url_import"]')).toHaveCount(1, { timeout: 15_000 });
+  await expect(page.locator('button[data-name="drivers"]')).toHaveCount(0);
+  expect(await page.evaluate(() => 'sdl' in window)).toBe(false);
+  expect(unexpected(errors)).toEqual([]);
+});
+
+async function startUberMVP(page: Page, rate: string): Promise<void> {
+  await page.goto('/workspaces/uber/view');
+  await waitForWorkspace(page);
+  await page.locator('#workspace-toolbar select').selectOption('UberMVP');
+  await expect(page.locator('[data-metric="request_latency"]')).toBeVisible({ timeout: 15_000 });
+  await page.locator('.dv-default-tab-content', { hasText: /^Generators$/ }).click();
+  const input = page.locator('input[data-name="baseline"]');
+  await input.fill(rate);
+  await input.dispatchEvent('change');
+  await page.locator('[data-action="start-all"]').click();
+}
+
+// Each run gets a fresh worker, so the browser gets the last run's memory back. The last run's
+// charts stay up after Stop all, and the next Start all replaces the worker, keeping the page's
+// generator rates (#89).
+test('a new run starts on a fresh worker', async ({ page }) => {
+  const errors = collectErrors(page);
+  await useTheme(page, 'light');
+  await startUberMVP(page, '50');
+  const latest = page.locator('[data-metric="request_latency"] [data-latest]');
+  await expect(latest).toHaveText(/\d+(\.\d+)? ms/, { timeout: 30_000 });
+
+  await page.locator('[data-action="stop-all"]').click();
+  await page.waitForTimeout(1500);
+  await expect(latest).toHaveText(/\d+(\.\d+)? ms/);
+  await page.evaluate("window.firstWorker = window.workspaceViewerPage.simulation.worker");
+
+  await page.locator('[data-action="start-all"]').click();
+  await expect.poll(() => page.evaluate("window.workspaceViewerPage.simulation.worker !== window.firstWorker")).toBe(true);
+  await expect(page.locator('input[data-name="baseline"]')).toHaveValue('50');
+  await expect(latest).toHaveText(/\d+(\.\d+)? ms/, { timeout: 30_000 });
+  await page.locator('[data-action="stop-all"]').click();
+  expect(unexpected(errors)).toEqual([]);
+});
+
+// The simulation runs in a worker, so heavy traffic leaves the page's main thread mostly idle.
+// With the simulation on the main thread, 2000 req/s kept it busy 31% of the time (#89).
+test('heavy traffic leaves the main thread idle', async ({ page }) => {
+  const errors = collectErrors(page);
+  await useTheme(page, 'light');
+  await startUberMVP(page, '2000');
+  const cdp = await page.context().newCDPSession(page);
+  await cdp.send('Performance.enable');
+  const busy = async () => (await cdp.send('Performance.getMetrics')).metrics.find((m) => m.name === 'TaskDuration')!.value;
+  await page.waitForTimeout(2000);
+  const before = await busy();
+  await page.waitForTimeout(10_000);
+  expect(await busy() - before).toBeLessThan(1.5);
+  await page.locator('[data-action="stop-all"]').click();
+  expect(unexpected(errors)).toEqual([]);
+});
+
 // The dock saves its layout: a panel closed before a reload stays closed (#85).
 test('dock layout survives a reload', async ({ page }) => {
   const errors = collectErrors(page);

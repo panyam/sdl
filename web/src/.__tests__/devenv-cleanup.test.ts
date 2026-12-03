@@ -34,16 +34,16 @@ describe('DevEnv Cleanup: No CanvasDashboardPage in active code', () => {
   });
 
   /**
-   * Verifies that WorkspaceViewerPageBase implements WorkspacePageMethods (not
-   * CanvasDashboardPageMethods). This ensures the browser receives push
-   * updates through the new typed panel interface.
+   * Verifies that WorkspaceViewerPageBase gets the presenter's updates from the
+   * WatchWorkspace stream, through a Connect client over the worker (#53, #89).
    */
-  it('should implement WorkspacePageMethods in WorkspaceViewerPageBase', () => {
+  it('should apply WatchWorkspace events in WorkspaceViewerPageBase', () => {
     const basePath = path.join(SRC_DIR, 'pages/WorkspaceViewerPage/WorkspaceViewerPageBase.ts');
-    const content = fs.readFileSync(basePath, 'utf-8');
+    const workerPath = path.join(SRC_DIR, 'pages/WorkspaceViewerPage/SimulationWorker.ts');
 
-    expect(content).toContain('WorkspacePageMethods');
-    expect(content).toContain("registerBrowserService('WorkspacePage'");
+    expect(fs.readFileSync(basePath, 'utf-8')).toContain('(event) => this.applyEvent(event)');
+    expect(fs.readFileSync(workerPath, 'utf-8')).toContain('watchWorkspace(');
+    expect(fs.readFileSync(workerPath, 'utf-8')).toContain('workerFetch(worker)');
   });
 
   /**
@@ -81,14 +81,14 @@ describe('DevEnv Cleanup: No CanvasDashboardPage in active code', () => {
   });
 
   /**
-   * Verifies that cmd/wasm/browser.go uses the BrowserDevEnvPage naming convention
-   * (matching lilbattle's Browser*Panel pattern) rather than the old Forwarder name.
+   * Verifies that the WASM main serves the presenter through goapplib's wasmhost,
+   * and that the go-wasmjs browser forwarder is gone (#53).
    */
-  it('should use BrowserDevEnvPage naming in browser.go', () => {
-    const browserPath = path.join(CMD_WASM_DIR, 'browser.go');
-    const content = fs.readFileSync(browserPath, 'utf-8');
+  it('should serve the presenter through wasmhost in main.go', () => {
+    const content = fs.readFileSync(path.join(CMD_WASM_DIR, 'main.go'), 'utf-8');
 
-    expect(content).toContain('BrowserWorkspacePage');
-    expect(content).not.toContain('DevEnvPageForwarder');
+    expect(content).toContain('wasmhost.New("sdl")');
+    expect(content).toContain('presenterhost.Handler(h)');
+    expect(fs.existsSync(path.join(CMD_WASM_DIR, 'browser.go'))).toBe(false);
   });
 });

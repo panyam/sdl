@@ -12,7 +12,6 @@
 | goutils | github.com/panyam/goutils | v0.1.16 | 2026-12-02 |
 | servicekit | github.com/panyam/servicekit | v0.0.11 | 2026-12-02 |
 | tsappkit | npm @panyam/tsappkit | 0.7.51 | 2026-12-02 |
-| protoc-gen-go-wasmjs | github.com/panyam/protoc-gen-go-wasmjs | v0.0.33 | 2026-03-21 |
 
 ## Project Conventions
 

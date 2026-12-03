@@ -1,23 +1,16 @@
 import { BasePage, LCMComponent } from '@panyam/tsappkit';
 import { WorkspaceConfig } from '../../boot';
-import SdlBundle from '../../../gen/wasmjs';
-import { WorkspacePageMethods } from '../../../gen/wasmjs/sdl/v1/services/workspacePageClient';
-import { WorkspacePresenterClient } from '../../../gen/wasmjs/sdl/v1/services/workspacePresenterClient';
-import { SingletonInitializerServiceClient } from '../../../gen/wasmjs/sdl/v1/services/singletonInitializerServiceClient';
-import {
-    UpdateDiagramRequest, UpdateDiagramResponse,
-    LogMessageRequest, LogMessageResponse,
-    UpdateFlowRatesRequest, UpdateFlowRatesResponse,
-    DevEnvSystemChangedRequest, DevEnvSystemChangedResponse,
-    DevEnvAvailableSystemsRequest, DevEnvAvailableSystemsResponse,
-    DevEnvUpdateGeneratorRequest, DevEnvUpdateGeneratorResponse,
-    DevEnvRemoveGeneratorRequest, DevEnvRemoveGeneratorResponse,
-    DevEnvUpdateMetricRequest, DevEnvUpdateMetricResponse,
-    DevEnvRemoveMetricRequest, DevEnvRemoveMetricResponse,
-    SystemDiagram,
-    Generator,
-    Metric,
-} from '../../../gen/wasmjs/sdl/v1/models/interfaces';
+import type { WorkspaceEvent } from '../../../gen/sdl/v1/models/presenter_pb';
+import type { SystemDiagram, Generator, Metric } from '../../../gen/sdl/v1/models/models_pb';
+import { SimulationWorker, type PresenterClient, type WorkerAssets } from './SimulationWorker';
+
+export type { PresenterClient };
+
+/** The worker's files: goapplib's worker script, Go's loader, and sdl's wasm build. */
+export const WORKER_ASSETS: WorkerAssets = { worker: '/wasmhost/worker.js', exec: '/wasm_exec.js', wasm: '/wasm/sdl.wasm', ns: 'sdl' };
+
+/** The wasmhost mount that holds design sources, read by the presenter as /designs/<file>. */
+export const DESIGNS_MOUNT = 'designs';
 
 /**
  * Panel type identifiers for the workspace dashboard
@@ -30,16 +23,18 @@ export type PanelId = 'diagram' | 'editor' | 'console' | 'generators' | 'metrics
  * This class contains all the core workspace/SDL logic (WASM, presenter, panels, events)
  * but delegates layout-specific concerns to child classes.
  *
- * Implements WorkspacePageMethods to receive push updates from the DevEnv via
- * the BrowserDevEnvPage forwarder in cmd/wasm/browser.go.
+ * The simulation runs in a goapplib wasmhost Web Worker. The page calls the
+ * presenter over Connect and applies the updates it streams back from
+ * WatchWorkspace (#53).
  */
-export abstract class WorkspaceViewerPageBase extends BasePage implements LCMComponent, WorkspacePageMethods {
+export abstract class WorkspaceViewerPageBase extends BasePage implements LCMComponent {
     // =========================================================================
     // Protected Fields - Available to child classes
     // =========================================================================
-    protected wasmBundle: SdlBundle;
-    protected workspacePresenterClient: WorkspacePresenterClient;
-    protected singletonInitializerClient: SingletonInitializerServiceClient;
+    protected simulation: SimulationWorker;
+    protected workspacePresenterClient: PresenterClient;
+    /** Each design's latest source, by file name, pushed into every worker the page starts. */
+    protected designSources = new Map<string, string>();
     protected readonly: boolean = false;
     protected currentWorkspaceId: string | null;
 
@@ -167,9 +162,6 @@ export abstract class WorkspaceViewerPageBase extends BasePage implements LCMCom
     async activate(): Promise<void> {
         this.bindWorkspaceEvents();
 
-        // Register this page as browser service for WASM callbacks
-        this.wasmBundle.registerBrowserService('WorkspacePage', this);
-
         // Initialize the presenter
         await this.initializePresenter();
 
@@ -181,18 +173,47 @@ export abstract class WorkspaceViewerPageBase extends BasePage implements LCMCom
     // =========================================================================
 
     /**
-     * Load WASM bundle and initialize clients
+     * Start the simulation's worker and the presenter client that talks to it.
      */
     protected async loadWASM(): Promise<void> {
-        this.wasmBundle = new SdlBundle();
-        this.workspacePresenterClient = new WorkspacePresenterClient(this.wasmBundle);
-        this.singletonInitializerClient = new SingletonInitializerServiceClient(this.wasmBundle);
+        this.simulation = new SimulationWorker(
+            WORKER_ASSETS,
+            this.currentWorkspaceId || '',
+            (event) => this.applyEvent(event),
+            (err) => {
+                console.error('[WorkspaceViewerPage] Workspace updates stopped:', err);
+                this.logToConsole('error', `Workspace updates stopped: ${err}`);
+            },
+        );
+        this.workspacePresenterClient = this.simulation.client;
+        await this.simulation.start();
+        console.log('[WorkspaceViewerPage] Simulation worker started');
+    }
 
-        const wasmPath = (document.getElementById("wasmBundlePathField") as HTMLInputElement)?.value || '/wasm/sdl.wasm';
-        await this.wasmBundle.loadWasm(wasmPath);
-        await this.wasmBundle.waitUntilReady();
+    /** Applies one streamed update to the page. */
+    protected applyEvent(event: WorkspaceEvent): void {
+        const e = event.event;
+        switch (e.case) {
+            case 'systemChanged': return this.onSystemChanged(e.value.systemName);
+            case 'availableSystemsChanged': return console.log('[WorkspaceViewerPage] available systems:', e.value.systemNames);
+            case 'updateDiagram': return this.updateDiagram(e.value.diagram);
+            case 'updateGenerator': return this.updateGenerator(e.value.name, e.value.generator);
+            case 'removeGenerator': return this.removeGenerator(e.value.name);
+            case 'updateMetric': return this.updateMetric(e.value.name, e.value.metric);
+            case 'removeMetric': return this.removeMetric(e.value.name);
+            case 'updateFlowRates': return this.updateFlowRates(e.value.rates);
+            case 'logMessage': return this.logToConsole(e.value.level || 'info', e.value.message);
+        }
+    }
 
-        console.log('[WorkspaceViewerPage] WASM bundle loaded');
+    /**
+     * Push a design's source into the worker, which reads it as /designs/<file>.
+     * Files go in before the presenter is asked to load them (#53).
+     */
+    protected async putDesign(file: string, content: string): Promise<string> {
+        this.designSources.set(file, content);
+        await this.simulation.addFiles(DESIGNS_MOUNT, { [file]: new TextEncoder().encode(content) });
+        return `/${DESIGNS_MOUNT}/${file}`;
     }
 
     /**
@@ -254,10 +275,10 @@ export abstract class WorkspaceViewerPageBase extends BasePage implements LCMCom
     /**
      * Notify presenter that a file was saved
      */
-    protected async onFileSaved(filePath: string, content: string): Promise<void> {
+    protected async onFileSaved(file: string, content: string): Promise<void> {
         await this.workspacePresenterClient.fileSaved({
             workspaceId: this.currentWorkspaceId || '',
-            filePath,
+            filePath: await this.putDesign(file, content),
             content,
         });
     }
@@ -274,86 +295,59 @@ export abstract class WorkspaceViewerPageBase extends BasePage implements LCMCom
     }
 
     // =========================================================================
-    // WorkspacePageMethods Interface - Browser RPC Methods
-    // Called by DevEnv (via BrowserDevEnvPage) to push state updates
+    // Streamed updates from the presenter (see applyEvent)
     // =========================================================================
 
-    onSystemChanged(request: DevEnvSystemChangedRequest): DevEnvSystemChangedResponse {
-        console.log('[WorkspaceViewerPage] onSystemChanged:', request.systemName);
+    protected onSystemChanged(systemName: string): void {
+        console.log('[WorkspaceViewerPage] onSystemChanged:', systemName);
         // The new system's generators and metrics are pushed right after this.
         this.currentGenerators = [];
         this.currentMetrics = [];
         this.renderGenerators(this.currentGenerators);
         this.renderMetrics(this.currentMetrics);
-        return {};
     }
 
-    onAvailableSystemsChanged(request: DevEnvAvailableSystemsRequest): DevEnvAvailableSystemsResponse {
-        console.log('[WorkspaceViewerPage] onAvailableSystemsChanged:', request.systemNames);
-        return {};
-    }
-
-    updateDiagram(request: UpdateDiagramRequest): UpdateDiagramResponse {
-        console.log('[WorkspaceViewerPage] updateDiagram');
-        if (request.diagram) {
-            this.currentDiagram = request.diagram;
-            this.renderDiagram(request.diagram);
+    protected updateDiagram(diagram: SystemDiagram | undefined): void {
+        if (diagram) {
+            this.currentDiagram = diagram;
+            this.renderDiagram(diagram);
         }
-        return {};
     }
 
-    updateGenerator(request: DevEnvUpdateGeneratorRequest): DevEnvUpdateGeneratorResponse {
-        console.log('[WorkspaceViewerPage] updateGenerator:', request.name);
-        if (request.generator) {
-            const idx = this.currentGenerators.findIndex(g => g.name === request.name);
-            if (idx >= 0) {
-                this.currentGenerators[idx] = request.generator;
-            } else {
-                this.currentGenerators.push(request.generator);
-            }
-            this.renderGenerators(this.currentGenerators);
+    protected updateGenerator(name: string, generator: Generator | undefined): void {
+        if (!generator) return;
+        const idx = this.currentGenerators.findIndex(g => g.name === name);
+        if (idx >= 0) {
+            this.currentGenerators[idx] = generator;
+        } else {
+            this.currentGenerators.push(generator);
         }
-        return {};
-    }
-
-    removeGenerator(request: DevEnvRemoveGeneratorRequest): DevEnvRemoveGeneratorResponse {
-        console.log('[WorkspaceViewerPage] removeGenerator:', request.name);
-        this.currentGenerators = this.currentGenerators.filter(g => g.name !== request.name);
         this.renderGenerators(this.currentGenerators);
-        return {};
     }
 
-    updateMetric(request: DevEnvUpdateMetricRequest): DevEnvUpdateMetricResponse {
-        console.log('[WorkspaceViewerPage] updateMetric:', request.name);
-        if (request.metric) {
-            const idx = this.currentMetrics.findIndex(m => m.name === request.name);
-            if (idx >= 0) {
-                this.currentMetrics[idx] = request.metric;
-            } else {
-                this.currentMetrics.push(request.metric);
-            }
-            this.renderMetrics(this.currentMetrics);
+    protected removeGenerator(name: string): void {
+        this.currentGenerators = this.currentGenerators.filter(g => g.name !== name);
+        this.renderGenerators(this.currentGenerators);
+    }
+
+    protected updateMetric(name: string, metric: Metric | undefined): void {
+        if (!metric) return;
+        const idx = this.currentMetrics.findIndex(m => m.name === name);
+        if (idx >= 0) {
+            this.currentMetrics[idx] = metric;
+        } else {
+            this.currentMetrics.push(metric);
         }
-        return {};
-    }
-
-    removeMetric(request: DevEnvRemoveMetricRequest): DevEnvRemoveMetricResponse {
-        console.log('[WorkspaceViewerPage] removeMetric:', request.name);
-        this.currentMetrics = this.currentMetrics.filter(m => m.name !== request.name);
         this.renderMetrics(this.currentMetrics);
-        return {};
     }
 
-    updateFlowRates(request: UpdateFlowRatesRequest): UpdateFlowRatesResponse {
-        console.log('[WorkspaceViewerPage] updateFlowRates:', request.strategy);
-        this.flowRates = request.rates || {};
+    protected removeMetric(name: string): void {
+        this.currentMetrics = this.currentMetrics.filter(m => m.name !== name);
+        this.renderMetrics(this.currentMetrics);
+    }
+
+    protected updateFlowRates(rates: Record<string, number>): void {
+        this.flowRates = rates;
         this.renderFlowRates(this.flowRates);
-        return {};
-    }
-
-    logMessage(request: LogMessageRequest): LogMessageResponse {
-        console.log('[WorkspaceViewerPage] logMessage:', request.level, request.message);
-        this.logToConsole(request.level || 'info', request.message || '');
-        return {};
     }
 }
