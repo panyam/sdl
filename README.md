@@ -104,7 +104,7 @@ component SimpleDisk {
 }
 
 component MySystemArch {
-    uses disk SimpleDisk()
+    uses disk = SimpleDisk()
 }
 
 system MySystem(arch MySystemArch) {
@@ -156,8 +156,8 @@ component Database {
 
 // Compose into systems
 component WebServiceArch {
-    uses db Database()
-    uses loadBalancer LoadBalancer()
+    uses db = Database()
+    uses loadBalancer = LoadBalancer()
 }
 
 system WebService(arch WebServiceArch) {
@@ -190,7 +190,7 @@ import ResourcePool from "./common.sdl"
 
 component DiskWithCapacity {
     // Model disk IOPS capacity
-    uses pool ResourcePool(Size = 100)  // 100 IOPS capacity
+    uses pool = ResourcePool(Size = 100)  // 100 IOPS capacity
     
     param ServiceTime = 10ms  // Time per I/O operation
     
@@ -289,7 +289,7 @@ Analyze how system performance degrades under increasing load:
 ```sdl
 // High-capacity web server
 component WebServer {
-    uses pool ResourcePool(Size = 50)  // 50 concurrent requests
+    uses pool = ResourcePool(Size = 50)  // 50 concurrent requests
     param ProcessingTime = 100ms
     
     method HandleRequest() Bool {

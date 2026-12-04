@@ -186,7 +186,7 @@ func TestSavedDesignReloads(t *testing.T) {
 // importer no longer type-checks. The importer's active system stops, and
 // the page gets a warning naming it (#181).
 func TestSavingAnImportedDesignStopsItsImporter(t *testing.T) {
-	a := []byte("import Store from \"./b.sdl\"\ncomponent App {\n  uses s Store()\n  method Run() Int { return s.Get() }\n}\nsystem A(app App) {}\n")
+	a := []byte("import Store from \"./b.sdl\"\ncomponent App {\n  uses s = Store()\n  method Run() Int { return s.Get() }\n}\nsystem A(app App) {}\n")
 	b := []byte("component Store {\n  method Get() Int { return 1 }\n}\n")
 	client, h := startHostWithFiles(t, map[string][]byte{"a.sdl": a, "b.sdl": b})
 	ctx := context.Background()

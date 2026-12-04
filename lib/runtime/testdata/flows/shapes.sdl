@@ -2,7 +2,7 @@
 import HashIndex, delay from "@stdlib/common.sdl"
 
 component Leaf {
-  uses idx HashIndex()
+  uses idx = HashIndex()
   method A() Bool { return true }
   method B() Bool { return true }
   method C() Bool { return true }
@@ -14,7 +14,7 @@ component Leaf {
 
 component Mid {
   uses leaf Leaf
-  uses idx HashIndex()
+  uses idx = HashIndex()
   method Helper() Bool { return self.leaf.F() }
   method Run() Bool {
     leaf.A()
@@ -38,8 +38,8 @@ component Mid {
 }
 
 component Top {
-  uses mid Mid(leaf = leaf)
-  uses leaf Leaf()
+  uses mid = Mid(leaf = leaf)
+  uses leaf = Leaf()
 }
 
 system Shapes(top Top) {

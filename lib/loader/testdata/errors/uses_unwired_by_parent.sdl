@@ -9,8 +9,8 @@ component Service {
 }
 
 component Arch {
-    uses store Store()
-    uses service Service(store = store)
+    uses store = Store()
+    uses service = Service(store = store)
 }
 
 system S(arch Arch) {

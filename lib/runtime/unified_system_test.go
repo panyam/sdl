@@ -33,7 +33,7 @@ func TestUnifiedSystemParameterInstantiation(t *testing.T) {
 
 // TestUnifiedSystemNestedComponentAccess verifies that component composition
 // via 'uses' creates accessible nested instances. When a component has
-// 'uses server SimpleServer()', the server should be accessible as a
+// 'uses server = SimpleServer()', the server should be accessible as a
 // sub-component of the top-level parameter.
 func TestUnifiedSystemNestedComponentAccess(t *testing.T) {
 	sys, _ := loadSystem(t, "../../test/fixtures/unified_system.sdl", "SimpleAppTest")

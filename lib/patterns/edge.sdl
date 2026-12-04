@@ -26,7 +26,7 @@ component CDN {
   param ObjectSize Float = 100000.0
   param EgressRate Float = 10000000.0
 
-  uses edge Cache(HitRate = self.HitRate)
+  uses edge = Cache(HitRate = self.HitRate)
 
   method Get() Bool {
     delay(self.EdgeLatency)
@@ -48,8 +48,8 @@ component ApiGateway {
   param LimitPerWindow Int = 10000
   param Window Float = 1s
 
-  uses limiter RateLimiter(LimitPerWindow = self.LimitPerWindow, Window = self.Window)
-  uses servers ResourcePool(Size = self.Instances * self.Concurrency, AvgHoldTime = self.AddedLatency)
+  uses limiter = RateLimiter(LimitPerWindow = self.LimitPerWindow, Window = self.Window)
+  uses servers = ResourcePool(Size = self.Instances * self.Concurrency, AvgHoldTime = self.AddedLatency)
 
   method Handle() Bool {
     let allowed = self.limiter.Allow()
@@ -74,8 +74,8 @@ component ConnectionGateway {
   param PushersPerServer Int = 64
   param PushLatency Float = 5ms
 
-  uses connections ResourcePool(Size = self.Servers * self.ConnectionsPerServer, AvgHoldTime = self.ConnectionTime)
-  uses pushers ResourcePool(Size = self.Servers * self.PushersPerServer, AvgHoldTime = self.PushLatency)
+  uses connections = ResourcePool(Size = self.Servers * self.ConnectionsPerServer, AvgHoldTime = self.ConnectionTime)
+  uses pushers = ResourcePool(Size = self.Servers * self.PushersPerServer, AvgHoldTime = self.PushLatency)
 
   method Connect() Bool {
     return self.connections.Acquire()
@@ -101,7 +101,7 @@ component RateLimiter {
   param Window Float = 1s
   param CheckLatency Float = 1ms
 
-  uses tokens ResourcePool(Size = self.LimitPerWindow, AvgHoldTime = self.Window, AcquireTimeout = self.CheckLatency)
+  uses tokens = ResourcePool(Size = self.LimitPerWindow, AvgHoldTime = self.Window, AcquireTimeout = self.CheckLatency)
 
   method Allow() Bool {
     delay(self.CheckLatency)
@@ -116,7 +116,7 @@ component DnsServer {
   param Concurrency Int = 1000
   param AnswerLatency Float = 1ms
 
-  uses servers ResourcePool(Size = self.ServersPerSite * self.Concurrency, AvgHoldTime = self.AnswerLatency)
+  uses servers = ResourcePool(Size = self.ServersPerSite * self.Concurrency, AvgHoldTime = self.AnswerLatency)
 
   method Resolve() Bool {
     let ok = self.servers.Acquire()
@@ -135,7 +135,7 @@ component MediaForwarder {
   param ForwardersPerServer Int = 256
   param ForwardingDelay Float = 2ms
 
-  uses forwarders ResourcePool(Size = self.Servers * self.ForwardersPerServer, AvgHoldTime = self.ForwardingDelay)
+  uses forwarders = ResourcePool(Size = self.Servers * self.ForwardersPerServer, AvgHoldTime = self.ForwardingDelay)
 
   method Forward() Bool {
     let ok = self.forwarders.Acquire()
@@ -162,7 +162,7 @@ component ShardRouter {
   param AddedLatency Float = 1ms
   param ShardLatency Float = 5ms
 
-  uses copies ResourcePool(Size = self.Shards * self.Replicas * self.ConcurrencyPerShard, AvgHoldTime = self.ShardLatency)
+  uses copies = ResourcePool(Size = self.Shards * self.Replicas * self.ConcurrencyPerShard, AvgHoldTime = self.ShardLatency)
 
   method Route() Bool {
     delay(self.AddedLatency)

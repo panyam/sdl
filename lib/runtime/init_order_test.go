@@ -12,13 +12,17 @@ component AppServer {
   param Instances Int = 4
   param Concurrency Int = 8
   param Headroom Int = self.Instances
-  uses pool ResourcePool(Size = self.Instances * self.Concurrency)
+  uses pool = ResourcePool(Size = self.Instances * self.Concurrency)
+  method Handle() Bool { return self.pool.Acquire() }
+}
+component Worker {
+  uses pool ResourcePool
   method Handle() Bool { return self.pool.Acquire() }
 }
 component Arch {
-  uses shared ResourcePool(Size = 3)
-  uses sized AppServer(Instances = 10)
-  uses wired AppServer(pool = shared)
+  uses shared = ResourcePool(Size = 3)
+  uses sized = AppServer(Instances = 10)
+  uses wired = Worker(pool = shared)
 }
 system S(arch Arch) {
   generator("a", arch.sized.Handle, rate(1))

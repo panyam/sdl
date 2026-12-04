@@ -5,7 +5,7 @@
 component SimplifiedCache {
     param hit_rate Float = 0.8
 
-    uses db Database()
+    uses db = Database()
 
     method Get() Bool {
         // Early return pattern that confuses FlowEval
@@ -25,8 +25,8 @@ component Database {
 }
 
 component CacheHitBugArch {
-    uses cache SimplifiedCache(hit_rate = 0.8)
-    uses database Database()
+    uses cache = SimplifiedCache(hit_rate = 0.8)
+    uses database = Database()
 }
 
 system CacheHitBugTest(arch CacheHitBugArch) {

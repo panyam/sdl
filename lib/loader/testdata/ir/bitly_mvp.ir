@@ -54,7 +54,7 @@ component AppServer @7:1-41:1
       return @39:5-39:40
         enum @stdlib/common.sdl:HttpStatusCode.InternalError (6) : enum @stdlib/common.sdl:HttpStatusCode @39:12-39:40
 component Database @43:1-53:1
-  field 0 itemsById uses @stdlib/common.sdl:HashIndex constructed @44:5-44:30
+  field 0 itemsById uses @stdlib/common.sdl:HashIndex constructed @44:5-44:32
   method Select() bool @46:12-48:5
     block @46:26-48:5
       return @47:7-47:29
@@ -70,11 +70,11 @@ component Database @43:1-53:1
             field 0 itemsById : @stdlib/common.sdl:HashIndex @51:15-51:24
               self (implicit) : Database @51:15-51:24
 component BitlyArch @55:1-60:1
-  field 0 app uses AppServer constructed @58:5-58:34
-    override field 0 db @58:26-58:33
-      field 1 db : Database @58:31-58:33
-        self (implicit) : BitlyArch @58:31-58:33
-  field 1 db uses Database constructed @59:5-59:22
+  field 0 app uses AppServer constructed @58:5-58:35
+    override field 0 db @58:27-58:34
+      field 1 db : Database @58:32-58:34
+        self (implicit) : BitlyArch @58:32-58:34
+  field 1 db uses Database constructed @59:5-59:24
 system Bitly @62:1-66:1
   param 0 arch BitlyArch @62:14-62:28
   generator "baseline" param 0 arch / field 0 app / method AppServer.Shorten rate=5/1s duration=0s @63:5-63:51

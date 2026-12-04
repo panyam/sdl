@@ -1,6 +1,6 @@
 # Owned and reference fields
 
-Design for #130. Phase 1 is decided. Phase 2 (moves) has leanings only.
+Design for #130. #187 implements Phase 1, except interfaces (#188). Phase 2 (moves) has leanings only. The examples under Problem use the syntax from before #187.
 
 ## Problem
 
@@ -107,5 +107,5 @@ The repo has 48 `.sdl` files, with 244 `uses` lines and 212 `param` lines. leetc
 - 35 `uses x Foo` lines stay as they are.
 - `param` lines don't change.
 - No file in the repo wires a field its child constructs, so the new error breaks nothing. A throwaway scan over every tracked `.sdl` file found none, and it flagged the `Server`/`Arch` example above.
-- The parser accepts both forms for one release, and `sdl validate` warns on the old one. Then the old form becomes a syntax error.
+- The old form became a syntax error right away, with no deprecation release, since SDL has no outside users yet.
 - The proto field `FlowState.manual_overrides` (`protos/sdl/v1/models/models.proto`) is never set. It goes when this work regenerates the protos.

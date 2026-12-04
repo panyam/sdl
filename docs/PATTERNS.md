@@ -36,7 +36,7 @@ component AppServer {
   param Concurrency Int = 8
   param ServiceTime Float = 20ms
 
-  uses pool ResourcePool(Size = self.Instances * self.Concurrency, AvgHoldTime = self.ServiceTime)
+  uses pool = ResourcePool(Size = self.Instances * self.Concurrency, AvgHoldTime = self.ServiceTime)
 
   method Handle() Bool {
     let ok = self.pool.Acquire()
@@ -59,7 +59,7 @@ component CDN {
   param EdgeLatency Float = 5ms
   param OriginLatency Float = 80ms
 
-  uses edge Cache(HitRate = self.HitRate)
+  uses edge = Cache(HitRate = self.HitRate)
 
   method Get() Bool {
     delay(self.EdgeLatency)
@@ -82,9 +82,9 @@ component KVStore {
   param ReadLatency Float = 2ms
   param HotKeyShare Float = 0.05
 
-  uses shards ResourcePool(Size = self.Shards * self.ConcurrencyPerShard, AvgHoldTime = self.ReadLatency)
-  uses hot ResourcePool(Size = self.ConcurrencyPerShard, AvgHoldTime = self.ReadLatency)
-  uses index HashIndex()
+  uses shards = ResourcePool(Size = self.Shards * self.ConcurrencyPerShard, AvgHoldTime = self.ReadLatency)
+  uses hot = ResourcePool(Size = self.ConcurrencyPerShard, AvgHoldTime = self.ReadLatency)
+  uses index = HashIndex()
 
   method Get() Bool {
     let isHot = sample dist {
@@ -117,7 +117,7 @@ component WorkerPool {
   param ServiceTime Float = 50ms
   param QueueCapacity Int = 0
 
-  uses queue MMCKQueue(Servers = self.Workers, AvgServiceTime = self.ServiceTime, Capacity = self.QueueCapacity)
+  uses queue = MMCKQueue(Servers = self.Workers, AvgServiceTime = self.ServiceTime, Capacity = self.QueueCapacity)
 
   method Submit() Bool {
     let queued = self.queue.Enqueue()
@@ -139,10 +139,10 @@ A problem wires them by calling one after another. `examples/patterns/inference.
 
 ```
 component InferenceService {
-  uses lb LoadBalancer(AddedLatency = 1ms)
-  uses api AppServer(Instances = 4, Concurrency = 32, ServiceTime = 5ms)
-  uses model ModelServer(Devices = 8, ConcurrencyPerDevice = 4, RequestLatency = 400ms)
-  uses requests Log(Partitions = 6, AppendLatency = 3ms)
+  uses lb = LoadBalancer(AddedLatency = 1ms)
+  uses api = AppServer(Instances = 4, Concurrency = 32, ServiceTime = 5ms)
+  uses model = ModelServer(Devices = 8, ConcurrencyPerDevice = 4, RequestLatency = 400ms)
+  uses requests = Log(Partitions = 6, AppendLatency = 3ms)
 
   method Complete() Bool {
     self.lb.Route()

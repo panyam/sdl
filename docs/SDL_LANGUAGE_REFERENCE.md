@@ -149,7 +149,7 @@ A default can use the params declared above it, as in `param Shards Int = self.C
 
 ### Component Dependencies
 
-`uses x Foo` with no parentheses declares a dependency that the enclosing component must provide. `uses x Foo()` creates a default instance, and `uses x Foo(dep = y)` creates one and wires `dep` to the sibling `y`.
+`uses x Foo` with no parentheses declares a dependency that the enclosing component must provide. `uses x = Foo()` creates a default instance, and `uses x = Foo(dep = y)` creates one and wires `dep` to the sibling `y`.
 
 ```sdl
 component AppServer {
@@ -165,26 +165,24 @@ component AppServer {
 ### Parameterized Dependencies
 ```sdl
 component WebServer {
-    uses db Database(ConnectionPoolSize = 50)
-    uses cache Cache(Capacity = 10000, HitRate = 0.9)
+    uses db = Database(ConnectionPoolSize = 50)
+    uses cache = Cache(Capacity = 10000, HitRate = 0.9)
 }
 ```
 
-An argument is evaluated in the enclosing component, so it can use that component's params, as in `uses pool ResourcePool(Size = self.Instances * self.Concurrency)`. Its type must match the param's, and an Int is accepted for a Float. The child gets its arguments before its own defaults and `uses` run (#149).
+An argument is evaluated in the enclosing component, so it can use that component's params, as in `uses pool = ResourcePool(Size = self.Instances * self.Concurrency)`. Its type must match the param's, and an Int is accepted for a Float. The child gets its arguments before its own defaults and `uses` run (#149).
 
-A component wired into a dependency must be the type the dependency declares. If `Store` declares `uses d Disk`, then `Store(d = disk)` with `uses disk MyDisk()` is a compile error, even when `MyDisk` has the same methods (#130).
+A component wired into a dependency must be the type the dependency declares. If `Store` declares `uses d Disk`, then `Store(d = disk)` with `uses disk = MyDisk()` is a compile error, even when `MyDisk` has the same methods (#130).
 
-### Proposed: owned and reference fields
+### Owned and reference fields
 
-Not implemented yet. [designs/FIELDS.md](../designs/FIELDS.md) has the design (#130).
+A `uses` field either owns its instance or refers to one a parent wires. [designs/FIELDS.md](../designs/FIELDS.md) has the design (#130, #187).
 
 ```sdl
-interface Endpoint { method Send() Bool }
-
 component Cache {
     param Capacity Int = 1000          // value, copied
     uses disk = Disk(Profile = "SSD")  // owned: Cache constructs and configures it
-    uses otel Endpoint                 // reference: a parent wires it
+    uses otel OtelCollector            // reference: a parent wires it
 }
 
 component Arch {
@@ -193,10 +191,12 @@ component Arch {
 }
 ```
 
-- `uses x = Foo(...)` constructs an instance that the component owns. A parent can't replace it, so `Cache(disk = other)` is a compile error.
+- `uses x = Foo(...)` constructs an instance, and the component owns it. A parent can't replace it, so `Cache(disk = other)` is a compile error. To make a field shareable, declare it as a reference.
 - `uses x Foo` is a reference. Whoever creates the component wires it, and several components can share the instance.
-- A reference field's type can be an interface. Any component with the interface's methods satisfies it, and a call dispatches to the wired component's method.
+- Only a constructor call constructs. `uses d = otherDisk` is a compile error, because a component is never copied.
+- `uses x Foo(...)` without `=` is a syntax error. It was the owned form before #187.
 - Overrides name the component's own params and references only. `Cache(disk.Profile = "HDD")` stays a syntax error. A component exposes a knob as its own param instead.
+- Interfaces for reference fields come in #188. Until then, the wired component must be the declared one.
 
 ## Systems
 
@@ -205,8 +205,8 @@ A system names an architecture and the traffic and metrics to run against it. Co
 ### Basic System
 ```sdl
 component ShopArch {
-    uses web WebServer(db = database)
-    uses database Database()
+    uses web = WebServer(db = database)
+    uses database = Database()
 }
 
 system Shop(arch ShopArch) {
@@ -230,10 +230,10 @@ system Shop(arch ShopArch) {
 ### Configured Dependencies
 ```sdl
 component EcommerceArch {
-    uses frontend WebServer(MaxConnections = 1000, api = api)
-    uses api APIServer(db = database, cache = redis)
-    uses database Database(ConnectionPoolSize = 100)
-    uses redis Cache(Capacity = 50000)
+    uses frontend = WebServer(MaxConnections = 1000, api = api)
+    uses api = APIServer(db = database, cache = redis)
+    uses database = Database(ConnectionPoolSize = 100)
+    uses redis = Cache(Capacity = 50000)
 }
 
 system Ecommerce(arch EcommerceArch) {
@@ -663,8 +663,8 @@ import Cache as RedisCache from "./cache.sdl"
 ### Using Imported Components
 ```sdl
 component MySystemArch {
-    uses db DB(ConnectionPoolSize = 50)
-    uses cache RedisCache(Capacity = 10000)
+    uses db = DB(ConnectionPoolSize = 50)
+    uses cache = RedisCache(Capacity = 10000)
 }
 
 system MySystem(arch MySystemArch) {
@@ -711,7 +711,7 @@ component ServiceWithCache {
 
 // More sophisticated cache-aside pattern
 component CacheAsideService {
-    uses cache Cache(HitRate = 0.85)
+    uses cache = Cache(HitRate = 0.85)
     uses db Database
     uses metrics MetricsCollector
     
@@ -860,9 +860,9 @@ component APIService {
 
 // system.sdl - Complete system
 component ProductionArch {
-    uses api APIService(cache = cache, db = db)
-    uses cache Cache(HitRate = 0.85, Capacity = 50000)
-    uses db Database(ConnectionPoolSize = 100)
+    uses api = APIService(cache = cache, db = db)
+    uses cache = Cache(HitRate = 0.85, Capacity = 50000)
+    uses db = Database(ConnectionPoolSize = 100)
 }
 
 system Production(arch ProductionArch) {

@@ -386,21 +386,28 @@ TypeDeclList:
     ;
 
 UsesDecl:
-    USES IDENTIFIER IDENTIFIER { // USES($1) ... 
+    USES IDENTIFIER IDENTIFIER {
         $$ = &UsesDecl{
             NodeInfo: NewNodeInfo($1.(Node).Pos(), $3.End()),
             Name: $2,
             ComponentName: $3,
          }
     }
-    // Optional: Add syntax for overrides within uses? Like `uses x: T { p1 = v1; }`
-    | USES IDENTIFIER IDENTIFIER LPAREN AssignListOpt RPAREN {
+    | USES IDENTIFIER ASSIGN IDENTIFIER LPAREN AssignListOpt RPAREN {
         $$ = &UsesDecl{
-             NodeInfo: NewNodeInfo($1.(Node).Pos(), $6.End()),
+             NodeInfo: NewNodeInfo($1.(Node).Pos(), $7.End()),
              Name: $2,
-             ComponentName: $3,
-             Overrides: $5,
+             ComponentName: $4,
+             Overrides: $6,
          }
+    }
+    | USES IDENTIFIER IDENTIFIER LPAREN AssignListOpt RPAREN {
+        SDLlex.(*Lexer).ErrorAt($1.(Node).Pos(), fmt.Sprintf("'uses %s %s(...)' is the old form of an owned field: write 'uses %s = %s(...)'", $2.Value, $3.Value, $2.Value, $3.Value))
+        return 1
+    }
+    | USES IDENTIFIER ASSIGN IDENTIFIER {
+        SDLlex.(*Lexer).ErrorAt($4.Pos(), fmt.Sprintf("'uses %s = %s': only a constructor call constructs. Write 'uses %s = Type(...)' to own a new instance, or 'uses %s Type' to take a reference", $2.Value, $4.Value, $2.Value, $2.Value))
+        return 1
     }
     ;
 

@@ -5,7 +5,7 @@ component App {
 }
 
 component Arch {
-    uses app App()
+    uses app = App()
 }
 
 system S(arch Arch) {

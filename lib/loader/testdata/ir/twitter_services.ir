@@ -2,23 +2,23 @@ module examples/twitter/services.sdl
   import @stdlib/common.sdl
   import examples/twitter/dbs.sdl
 component TwitterArch @6:1-14:1
-  field 0 tdb uses examples/twitter/dbs.sdl:Database constructed @7:3-7:21
-  field 1 ts uses TweetService constructed @8:3-8:38
-    override field 0 TweetsDB @8:24-8:38
-      field 0 tdb : examples/twitter/dbs.sdl:Database @8:35-8:38
-        self (implicit) : TwitterArch @8:35-8:38
-  field 2 fdb uses examples/twitter/dbs.sdl:Database constructed @10:3-10:21
-  field 3 fs uses FollowsService constructed @11:3-11:41
-    override field 0 FollowsDB @11:26-11:41
-      field 2 fdb : examples/twitter/dbs.sdl:Database @11:38-11:41
-        self (implicit) : TwitterArch @11:38-11:41
-  field 4 tls uses TimelineService constructed @13:3-13:59
-    override field 0 TweetsSvc @13:28-13:42
-      field 1 ts : TweetService @13:40-13:42
-        self (implicit) : TwitterArch @13:40-13:42
-    override field 1 FollowsSvc @13:44-13:59
-      field 3 fs : FollowsService @13:57-13:59
-        self (implicit) : TwitterArch @13:57-13:59
+  field 0 tdb uses examples/twitter/dbs.sdl:Database constructed @7:3-7:23
+  field 1 ts uses TweetService constructed @8:3-8:40
+    override field 0 TweetsDB @8:26-8:40
+      field 0 tdb : examples/twitter/dbs.sdl:Database @8:37-8:40
+        self (implicit) : TwitterArch @8:37-8:40
+  field 2 fdb uses examples/twitter/dbs.sdl:Database constructed @10:3-10:23
+  field 3 fs uses FollowsService constructed @11:3-11:43
+    override field 0 FollowsDB @11:28-11:43
+      field 2 fdb : examples/twitter/dbs.sdl:Database @11:40-11:43
+        self (implicit) : TwitterArch @11:40-11:43
+  field 4 tls uses TimelineService constructed @13:3-13:61
+    override field 0 TweetsSvc @13:30-13:44
+      field 1 ts : TweetService @13:42-13:44
+        self (implicit) : TwitterArch @13:42-13:44
+    override field 1 FollowsSvc @13:46-13:61
+      field 3 fs : FollowsService @13:59-13:61
+        self (implicit) : TwitterArch @13:59-13:61
 component TweetService @23:1-54:1
   field 0 TweetsDB uses examples/twitter/dbs.sdl:Database wired by parent @24:3-24:25
   method CreateTweet() enum @stdlib/common.sdl:HttpStatusCode @26:10-32:3

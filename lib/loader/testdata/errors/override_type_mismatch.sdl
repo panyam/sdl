@@ -1,7 +1,7 @@
 import ResourcePool from "@stdlib/common.sdl"
 
 component App {
-    uses pool ResourcePool(Size = 2.5)
+    uses pool = ResourcePool(Size = 2.5)
 
     method Get() Bool {
         return true

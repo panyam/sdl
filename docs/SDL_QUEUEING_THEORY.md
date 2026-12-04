@@ -77,7 +77,7 @@ Models thread pools, connection pools, and parallel processors.
 
 ```sdl
 component ConnectionPool {
-    uses pool ResourcePool(
+    uses pool = ResourcePool(
         Size = 20,              // 20 connections
         ArrivalRate = 100.0,    // 100 requests/second
         AvgHoldTime = 150ms     // 150ms per query
@@ -135,7 +135,7 @@ component BoundedQueue {
 
 ```sdl
 component DatabaseService {
-    uses pool ResourcePool(
+    uses pool = ResourcePool(
         Size = 30,               // 30 connections
         ArrivalRate = 200.0,     // 200 queries/second
         AvgHoldTime = 100ms      // 100ms average query
@@ -169,7 +169,7 @@ component DatabaseService {
 
 ```sdl
 component RateLimitedAPI {
-    uses limiter ResourcePool(
+    uses limiter = ResourcePool(
         Size = 100,              // 100 concurrent requests
         ArrivalRate = 500.0,     // 500 requests/second peak
         AvgHoldTime = 150ms      // 150ms average response
@@ -197,7 +197,7 @@ component RateLimitedAPI {
 
 ```sdl
 component AdaptiveService {
-    uses pool ResourcePool(Size = 10)
+    uses pool = ResourcePool(Size = 10)
     
     param BaseArrivalRate Float = 50.0
     param CurrentLoad Float = 1.0  // Load multiplier
@@ -236,7 +236,7 @@ As utilization increases, wait times increase non-linearly:
 
 ```sdl
 component PerformanceCliffDemo {
-    uses pool ResourcePool(Size = 10, AvgHoldTime = 100ms)
+    uses pool = ResourcePool(Size = 10, AvgHoldTime = 100ms)
     
     method DemoAt50PercentLoad() Bool {
         self.pool.ArrivalRate = 50.0  // 50% utilization
@@ -277,8 +277,8 @@ component PerformanceCliffDemo {
 
 ```sdl
 component TieredService {
-    uses fastPool ResourcePool(Size = 5, AvgHoldTime = 10ms)
-    uses slowPool ResourcePool(Size = 20, AvgHoldTime = 100ms)
+    uses fastPool = ResourcePool(Size = 5, AvgHoldTime = 10ms)
+    uses slowPool = ResourcePool(Size = 20, AvgHoldTime = 100ms)
     
     method Handle() Bool {
         // Try fast pool first
@@ -304,7 +304,7 @@ component TieredService {
 
 ```sdl
 component TimeoutQueue {
-    uses pool ResourcePool(Size = 10)
+    uses pool = ResourcePool(Size = 10)
     param Timeout Duration = 1s
     
     method HandleWithTimeout() Bool {
@@ -332,7 +332,7 @@ component TimeoutQueue {
 
 ```sdl
 component AutoScalingService {
-    uses pool ResourcePool(AvgHoldTime = 50ms)
+    uses pool = ResourcePool(AvgHoldTime = 50ms)
     
     method AdjustCapacity() {
         let util = self.pool.GetUtilization()
@@ -405,7 +405,7 @@ Failures increase effective service time:
 
 ```sdl
 component ServiceWithRetries {
-    uses pool ResourcePool(Size = 10)
+    uses pool = ResourcePool(Size = 10)
     param FailureRate Float = 0.05
     
     method Handle() Bool {

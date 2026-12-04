@@ -41,7 +41,7 @@ component AppServer {
 }
 
 component Database {
-    uses itemsById HashIndex()
+    uses itemsById = HashIndex()
 
     method Select() Bool {
       return itemsById.Find()
@@ -55,8 +55,8 @@ component Database {
 component BitlyArch {
     // Order of dependencies does not matter  They will be bound later
     // This allows cyclical links
-    uses app AppServer ( db = db )
-    uses db Database()
+    uses app = AppServer( db = db )
+    uses db = Database()
 }
 
 system Bitly(arch BitlyArch) {

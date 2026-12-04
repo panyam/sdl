@@ -28,7 +28,7 @@ component Ops {
   param ShortAnd = false && 1 / 0 == 1
   param ShortOr = true || 1 / 0 == 1
   param Precedence = 2 + 3 * 4
-  uses pool ResourcePool(Size = 4 * 8)
+  uses pool = ResourcePool(Size = 4 * 8)
   method M() Bool { return true }
 }
 system S(o Ops) { generator("g", o.M, rate(1)) }

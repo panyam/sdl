@@ -246,7 +246,18 @@ func (u *UsesDecl) componentBodyItemNode() {}
 func (u *UsesDecl) String() string         { return fmt.Sprintf("uses %s: %s;", u.Name, u.ComponentName) }
 
 func (u *UsesDecl) PrettyPrint(cp CodePrinter) {
-	cp.Printf("uses %s %s\n", u.Name.Value, u.ComponentName.Value)
+	if u.Overrides == nil {
+		cp.Printf("uses %s %s\n", u.Name.Value, u.ComponentName.Value)
+		return
+	}
+	cp.Printf("uses %s = %s(", u.Name.Value, u.ComponentName.Value)
+	for idx, o := range u.Overrides {
+		if idx > 0 {
+			cp.Print(", ")
+		}
+		o.PrettyPrint(cp)
+	}
+	cp.Print(")\n")
 }
 
 // MethodDecl represents `method name(params) [: returnType] { body }`

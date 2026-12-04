@@ -4,7 +4,7 @@
 import ResourcePool from "@stdlib/common.sdl"
 
 component DB {
-    uses pool ResourcePool(Size = 3, AvgHoldTime = 50ms)
+    uses pool = ResourcePool(Size = 3, AvgHoldTime = 50ms)
 
     method Query() Bool {
         let acquired = self.pool.Acquire()
@@ -21,8 +21,8 @@ component Server {
 }
 
 component Arch {
-    uses server Server(db = database)
-    uses database DB()
+    uses server = Server(db = database)
+    uses database = DB()
 }
 
 system SharedPoolTest(arch Arch) {

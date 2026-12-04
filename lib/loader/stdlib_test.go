@@ -16,7 +16,7 @@ func TestDefaultLoaderResolvesStdlib(t *testing.T) {
 	src := `import ResourcePool from "@stdlib/common.sdl"
 
 component App {
-    uses pool ResourcePool(Size = 2)
+    uses pool = ResourcePool(Size = 2)
 }
 `
 	require.NoError(t, os.WriteFile(path, []byte(src), 0o644))
@@ -31,7 +31,7 @@ func TestDefaultLoaderResolvesPatterns(t *testing.T) {
 	src := `import AppServer from "@patterns/compute.sdl"
 
 component Arch {
-    uses app AppServer(Instances = 2)
+    uses app = AppServer(Instances = 2)
 }
 `
 	require.NoError(t, os.WriteFile(path, []byte(src), 0o644))
