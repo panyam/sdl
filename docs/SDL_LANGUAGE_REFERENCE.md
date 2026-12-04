@@ -172,7 +172,38 @@ component WebServer {
 
 An argument is evaluated in the enclosing component, so it can use that component's params, as in `uses pool ResourcePool(Size = self.Instances * self.Concurrency)`. Its type must match the param's, and an Int is accepted for a Float. The child gets its arguments before its own defaults and `uses` run (#149).
 
-A component wired into a dependency must be the type the dependency declares. If `Store` declares `uses d Disk`, then `Store(d = disk)` with `uses disk MyDisk()` is a compile error, even when `MyDisk` has the same methods (#130).
+A component wired into a dependency must be the type the dependency declares. If `Store` declares `uses d Disk` and `Disk` is a component, then `Store(d = disk)` with `uses disk MyDisk()` is a compile error, even when `MyDisk` has the same methods (#130). To accept any component with the right methods, type the dependency with an interface or a native component.
+
+### Interfaces
+
+An interface lists method signatures. It types a dependency that a parent wires, and any component with each of its methods satisfies it. The methods must match on parameter and return types. No `implements` clause is needed.
+
+```sdl
+interface Disk {
+    method Read() Bool
+    method Write() Bool
+}
+
+component Store {
+    uses d Disk
+
+    method Get() Bool {
+        return self.d.Read()   // runs the wired component's Read
+    }
+}
+
+component Arch {
+    uses disk MyDisk()
+    uses store Store(d = disk)
+}
+```
+
+- A call through `self.d` runs the method of the component wired into `d`. The flow solver and generators follow the wired instance too.
+- A native component also serves as an interface for its own methods. `uses p ResourcePool` accepts any component with an `Acquire() Bool` method.
+- The check runs where the parent wires the field. `MyDisk` without `Write` gives `dependency 'store': 'd' needs Disk, but MyDisk has no method 'Write'`.
+- An interface can't be constructed. `uses d Disk()` and a system parameter typed `Disk` are compile errors.
+- Interfaces declare methods only, with no params and no bodies.
+- Path traces stop at the interface's method, such as `Disk.Read`, because they follow declared types (#193).
 
 ### Proposed: owned and reference fields
 
@@ -195,7 +226,7 @@ component Arch {
 
 - `uses x = Foo(...)` constructs an instance that the component owns. A parent can't replace it, so `Cache(disk = other)` is a compile error.
 - `uses x Foo` is a reference. Whoever creates the component wires it, and several components can share the instance.
-- A reference field's type can be an interface. Any component with the interface's methods satisfies it, and a call dispatches to the wired component's method.
+- A reference field's type can be an interface (see [Interfaces](#interfaces), #188).
 - Overrides name the component's own params and references only. `Cache(disk.Profile = "HDD")` stays a syntax error. A component exposes a knob as its own param instead.
 
 ## Systems

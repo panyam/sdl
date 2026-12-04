@@ -65,6 +65,8 @@ This also settles the question of a path through a reference. A parent can't rea
 
 ### Interfaces type reference fields (D3)
 
+Built in #188, except `&`, which waits on #192.
+
 ```
 interface Disk { method Read() Bool  method Write() Bool }
 interface Log  { method Append() Bool }
@@ -77,10 +79,10 @@ component Store {
 
 - Satisfaction is structural. A component satisfies an interface when it has each of the interface's methods with the same signature. An `implements` clause isn't needed.
 - A native component also serves as the interface for its own methods. `uses d NativeDisk` accepts any component with `NativeDisk`'s methods. The stdlib doesn't need `interface` plus `native component` pairs.
-- The check runs where a parent wires the field, and it reports the span of `d = disk`. Until interfaces exist, the wired component must be the declared one (this PR).
+- The check runs where a parent wires the field, and it reports the span of `d = disk`. A field typed by a plain SDL component still takes only that component, so a misspelled type can't match an unrelated component by its methods.
 - An owned field names a concrete component, since it constructs one. An interface applies to reference fields only.
 - Interfaces declare methods, not params. A parent configures what it owns, and it owns concrete components.
-- A call through an interface-typed field has to dispatch on the wired instance. Today `ir.Call.Method` names one method for every instance, so lowering has to emit a call by method name for these fields, and the runtime resolves it on the instance's component. The flow solver and path traversal already walk the wired instance (`receiverFields` in `lib/runtime/component.go`), so they need the same lookup and no new analysis.
+- A call through an interface-typed or native-typed field dispatches on the wired instance. Lowering sets `ir.Call.Dispatch`, and the runtime resolves the method by name on the instance's component. The flow solver and the neighbor walk already follow the wired instance (`receiverFields` in `lib/runtime/component.go`). Path traversal follows declared types, so its trace stops at the interface's method (#193).
 
 ### Copying a component (Q5)
 
