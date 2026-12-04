@@ -300,3 +300,126 @@ component MediaForwarder @133:1-148:1
             self : MediaForwarder @145:11-145:15
       return @146:5-146:16
         const RV(bool: true) : bool @146:12-146:16
+component ShardRouter @156:1-194:1
+  field 0 Shards param int @157:3-157:24
+    default
+      const RV(int: 16) : int @157:22-157:24
+  field 1 Replicas param int @158:3-158:25
+    default
+      const RV(int: 3) : int @158:24-158:25
+  field 2 Quorum param int @159:3-159:23
+    default
+      const RV(int: 2) : int @159:22-159:23
+  field 3 ShardsPerQuery param int @160:3-160:32
+    default
+      const RV(int: 16) : int @160:30-160:32
+  field 4 ConcurrencyPerShard param int @161:3-161:37
+    default
+      const RV(int: 32) : int @161:35-161:37
+  field 5 AddedLatency param float @162:3-162:33
+    default
+      const RV(float: 0.001) : float @162:30-162:33
+  field 6 ShardLatency param float @163:3-163:33
+    default
+      const RV(float: 0.005) : float @163:30-163:33
+  field 7 copies uses @stdlib/common.sdl:ResourcePool constructed @165:3-165:122
+    override field 0 Size @165:28-165:89
+      binary * : int @165:35-165:89
+        binary * : int @165:35-165:62
+          field 0 Shards : ref ShardRouter.int @165:35-165:46
+            self : ShardRouter @165:35-165:39
+          field 1 Replicas : ref ShardRouter.int @165:49-165:62
+            self : ShardRouter @165:49-165:53
+        field 4 ConcurrencyPerShard : ref ShardRouter.int @165:65-165:89
+          self : ShardRouter @165:65-165:69
+    override field 2 AvgHoldTime @165:91-165:122
+      field 6 ShardLatency : ref ShardRouter.float @165:105-165:122
+        self : ShardRouter @165:105-165:109
+  method Route() bool @167:10-179:3
+    local 0 ok bool @170:11-170:13
+    local 1 replies Future[enum @stdlib/common.sdl:HttpStatusCode x int] @169:9-169:16
+    local 2 done enum @stdlib/common.sdl:HttpStatusCode @177:9-177:13
+    block @167:23-179:3
+      expr @168:5-168:28
+        call @stdlib/common.sdl:delay : nil @168:5-168:28
+          field 5 AddedLatency : ref ShardRouter.float @168:11-168:28
+            self : ShardRouter @168:11-168:15
+      let 1 replies @169:5-176:5
+        go : Future[enum @stdlib/common.sdl:HttpStatusCode x int] @169:19-176:5
+          loop
+            field 1 Replicas : ref ShardRouter.int @169:27-169:40
+              self : ShardRouter @169:27-169:31
+          block @169:41-176:5
+            let 0 ok @170:7-170:36
+              call @stdlib/common.sdl:ResourcePool.Acquire : bool @170:16-170:36
+                on
+                  field 7 copies : ref ShardRouter.@stdlib/common.sdl:ResourcePool @170:16-170:27
+                    self : ShardRouter @170:16-170:20
+            if @171:7-173:7
+              unary not : bool @171:10-171:16
+                local 0 ok : bool @171:14-171:16
+              block @171:17-173:7
+                return @172:9-172:49
+                  enum @stdlib/common.sdl:HttpStatusCode.ServiceUnavailable (8) : enum @stdlib/common.sdl:HttpStatusCode @172:16-172:49
+            expr @174:7-174:30
+              call @stdlib/common.sdl:delay : nil @174:7-174:30
+                field 6 ShardLatency : ref ShardRouter.float @174:13-174:30
+                  self : ShardRouter @174:13-174:17
+            return @175:7-175:31
+              enum @stdlib/common.sdl:HttpStatusCode.Ok (0) : enum @stdlib/common.sdl:HttpStatusCode @175:14-175:31
+      let 2 done @177:5-177:28
+        wait using @stdlib/common.sdl:WaitQuorum : enum @stdlib/common.sdl:HttpStatusCode @177:16-177:28
+          local 1 replies : Future[enum @stdlib/common.sdl:HttpStatusCode x int] @177:21-177:28
+          arg 
+            field 2 Quorum : ref ShardRouter.int @177:46-177:57
+              self : ShardRouter @177:46-177:50
+          arg 
+            enum @stdlib/common.sdl:HttpStatusCode.Ok (0) : enum @stdlib/common.sdl:HttpStatusCode @177:59-177:76
+      return @178:5-178:37
+        binary == : bool @178:12-178:37
+          local 2 done : enum @stdlib/common.sdl:HttpStatusCode @178:12-178:16
+          enum @stdlib/common.sdl:HttpStatusCode.Ok (0) : enum @stdlib/common.sdl:HttpStatusCode @178:20-178:37
+  method Scatter() bool @181:10-193:3
+    local 0 ok bool @184:11-184:13
+    local 1 replies Future[enum @stdlib/common.sdl:HttpStatusCode x int] @183:9-183:16
+    local 2 done enum @stdlib/common.sdl:HttpStatusCode @191:9-191:13
+    block @181:25-193:3
+      expr @182:5-182:28
+        call @stdlib/common.sdl:delay : nil @182:5-182:28
+          field 5 AddedLatency : ref ShardRouter.float @182:11-182:28
+            self : ShardRouter @182:11-182:15
+      let 1 replies @183:5-190:5
+        go : Future[enum @stdlib/common.sdl:HttpStatusCode x int] @183:19-190:5
+          loop
+            field 3 ShardsPerQuery : ref ShardRouter.int @183:27-183:46
+              self : ShardRouter @183:27-183:31
+          block @183:47-190:5
+            let 0 ok @184:7-184:36
+              call @stdlib/common.sdl:ResourcePool.Acquire : bool @184:16-184:36
+                on
+                  field 7 copies : ref ShardRouter.@stdlib/common.sdl:ResourcePool @184:16-184:27
+                    self : ShardRouter @184:16-184:20
+            if @185:7-187:7
+              unary not : bool @185:10-185:16
+                local 0 ok : bool @185:14-185:16
+              block @185:17-187:7
+                return @186:9-186:49
+                  enum @stdlib/common.sdl:HttpStatusCode.ServiceUnavailable (8) : enum @stdlib/common.sdl:HttpStatusCode @186:16-186:49
+            expr @188:7-188:30
+              call @stdlib/common.sdl:delay : nil @188:7-188:30
+                field 6 ShardLatency : ref ShardRouter.float @188:13-188:30
+                  self : ShardRouter @188:13-188:17
+            return @189:7-189:31
+              enum @stdlib/common.sdl:HttpStatusCode.Ok (0) : enum @stdlib/common.sdl:HttpStatusCode @189:14-189:31
+      let 2 done @191:5-191:28
+        wait using @stdlib/common.sdl:WaitQuorum : enum @stdlib/common.sdl:HttpStatusCode @191:16-191:28
+          local 1 replies : Future[enum @stdlib/common.sdl:HttpStatusCode x int] @191:21-191:28
+          arg 
+            field 3 ShardsPerQuery : ref ShardRouter.int @191:46-191:65
+              self : ShardRouter @191:46-191:50
+          arg 
+            enum @stdlib/common.sdl:HttpStatusCode.Ok (0) : enum @stdlib/common.sdl:HttpStatusCode @191:67-191:84
+      return @192:5-192:37
+        binary == : bool @192:12-192:37
+          local 2 done : enum @stdlib/common.sdl:HttpStatusCode @192:12-192:16
+          enum @stdlib/common.sdl:HttpStatusCode.Ok (0) : enum @stdlib/common.sdl:HttpStatusCode @192:20-192:37

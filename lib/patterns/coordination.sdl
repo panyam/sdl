@@ -1,8 +1,7 @@
 // Coordination patterns (#159). Design and parameters: docs/PATTERNS.md.
-// Durations are seconds, written as 1ms. Coordinator waits for a quorum wait
-// (#152).
+// Durations are seconds, written as 1ms.
 
-import ResourcePool, delay from "@stdlib/common.sdl"
+import ResourcePool, HttpStatusCode, WaitQuorum, delay from "@stdlib/common.sdl"
 
 // IdAllocator hands out unique IDs from Instances servers. Each server
 // reserves a block at a time, so only one ID in BlockSize pays
@@ -84,6 +83,43 @@ component WorkflowEngine {
       }
       delay(self.CheckpointLatency)
     }
+    return true
+  }
+}
+
+// Coordinator is a small consensus store for leases, locks, leader election
+// and configuration. A write goes to all Replicas and commits when a
+// majority has it; the leader serves reads. It models latency and load only,
+// not whether consensus holds. A problem renews a lease with a generator at
+// its renewal rate.
+component Coordinator {
+  param Replicas Int = 5
+  param ConcurrencyPerReplica Int = 64
+  param WriteLatency Float = 10ms
+  param ReadLatency Float = 1ms
+
+  uses replicas ResourcePool(Size = self.Replicas * self.ConcurrencyPerReplica, AvgHoldTime = self.WriteLatency)
+  uses leader ResourcePool(Size = self.ConcurrencyPerReplica, AvgHoldTime = self.ReadLatency)
+
+  method Write() Bool {
+    let acks = gobatch self.Replicas {
+      let ok = self.replicas.Acquire()
+      if not ok {
+        return HttpStatusCode.ServiceUnavailable
+      }
+      delay(self.WriteLatency)
+      return HttpStatusCode.Ok
+    }
+    let done = wait acks using WaitQuorum(self.Replicas / 2 + 1, HttpStatusCode.Ok)
+    return done == HttpStatusCode.Ok
+  }
+
+  method Read() Bool {
+    let ok = self.leader.Acquire()
+    if not ok {
+      return false
+    }
+    delay(self.ReadLatency)
     return true
   }
 }

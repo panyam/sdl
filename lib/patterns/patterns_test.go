@@ -77,12 +77,12 @@ func TestPatternsUnderLightLoad(t *testing.T) {
 		{"p.limiter", "Allow", 0.001, "p.limiter.tokens", 50},
 		{"p.dns", "Resolve", 0.001, "p.dns.servers", 100},
 		{"p.media", "Forward", 0.002, "p.media.forwarders", 100},
-		{"p.kv", "Get", 0.002, "", 0},
+		{"p.kv", "Get", 0.002, "p.kv.shards", 350}, // 200 reads from 1 replica, 50 writes to 3
 		{"p.kv", "Put", 0.005, "", 0},
 		{"p.db", "Query", 0.005, "p.db.connections", 120},
 		{"p.db", "Transact", 0.020, "", 0},
 		{"p.blobs", "Get", 0.040, "p.blobs.requests", 10},
-		{"p.nodes", "Read", 0.001, "p.nodes.nodes", 200},
+		{"p.nodes", "Read", 0.001, "p.nodes.nodes", 500}, // 100 reads from 2 replicas, 100 writes to 3
 		{"p.nodes", "Write", 0.003, "", 0},
 		{"p.search", "Query", 0.020, "p.search.shards", 50},
 		{"p.search", "Index", 1, "", 0},
@@ -104,6 +104,10 @@ func TestPatternsUnderLightLoad(t *testing.T) {
 		{"p.pubsub", "Publish", 0.007, "p.pubsub.deliverers", 200},
 		{"p.relays", "Broadcast", 0.060, "p.relays.sends", 2000},
 		{"p.workflows", "Run", 0.275, "p.workflows.workers", 50},
+		{"p.router", "Route", 0.006, "p.router.copies", 460}, // 100 routes to 3 replicas, 10 scatters to 16 shards
+		{"p.router", "Scatter", 0.006, "", 0},
+		{"p.coord", "Write", 0.010, "p.coord.replicas", 100},
+		{"p.coord", "Read", 0.001, "p.coord.leader", 100},
 	} {
 		ok, latency := call(t, sys, tc.comp, tc.method)
 		if !ok {

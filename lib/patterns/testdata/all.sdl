@@ -1,8 +1,8 @@
 import AppServer, WorkerPool, ExternalService, StatefulShard, Placer, Hsm, Sandbox, ModelServer, Fanout from "@patterns/compute.sdl"
 import Log, BatchJob, StreamProcessor, DelayQueue, PubSub, RelayTree from "@patterns/messaging.sdl"
-import LoadBalancer, CDN, ApiGateway, ConnectionGateway, RateLimiter, DnsServer, MediaForwarder from "@patterns/edge.sdl"
+import LoadBalancer, CDN, ApiGateway, ConnectionGateway, RateLimiter, DnsServer, MediaForwarder, ShardRouter from "@patterns/edge.sdl"
 import KVStore, RelationalDB, ObjectStore, StorageNode, SearchIndex, GeoIndex, VectorIndex, TimeSeriesStore, OlapStore, SortedSet, PrefixIndex, GraphIndex from "@patterns/storage.sdl"
-import IdAllocator, Membership, WorkflowEngine from "@patterns/coordination.sdl"
+import IdAllocator, Membership, WorkflowEngine, Coordinator from "@patterns/coordination.sdl"
 
 component Patterns {
   uses lb LoadBalancer(AddedLatency = 2ms)
@@ -24,10 +24,10 @@ component Patterns {
   uses limiter RateLimiter(LimitPerWindow = 100, Window = 1s, CheckLatency = 1ms)
   uses dns DnsServer(ServersPerSite = 4, Concurrency = 1000, AnswerLatency = 1ms)
   uses media MediaForwarder(Servers = 4, ForwardersPerServer = 256, ForwardingDelay = 2ms)
-  uses kv KVStore(Shards = 8, ConcurrencyPerShard = 32, ReadLatency = 2ms, WriteLatency = 5ms, HotKeyShare = 0.0)
+  uses kv KVStore(Shards = 8, ConcurrencyPerShard = 32, ReadLatency = 2ms, WriteLatency = 5ms, HotKeyShare = 0.0, Replicas = 3, ReadQuorum = 1, WriteQuorum = 2)
   uses db RelationalDB(Shards = 2, ConnectionsPerShard = 100, ReadLatency = 5ms, TransactionLatency = 20ms)
   uses blobs ObjectStore(FirstByteLatency = 30ms, ObjectSize = 1000000.0, Throughput = 100000000.0)
-  uses nodes StorageNode(Nodes = 6, ConcurrencyPerNode = 64, ReadLatency = 1ms, WriteLatency = 3ms)
+  uses nodes StorageNode(Nodes = 6, ConcurrencyPerNode = 64, ReadLatency = 1ms, WriteLatency = 3ms, Replicas = 3, ReadQuorum = 2, WriteQuorum = 2)
   uses search SearchIndex(Shards = 8, ConcurrencyPerShard = 16, QueryLatency = 20ms)
   uses geo GeoIndex(QueryLatency = 10ms, UpdateLatency = 2ms)
   uses vectors VectorIndex(QueryLatency = 15ms, Recall = 1.0)
@@ -41,6 +41,8 @@ component Patterns {
   uses fanout Fanout(Writers = 64, WriteLatency = 5ms)
   uses pubsub PubSub(Topics = 16, SubscribersPerTopic = 10, Deliverers = 256, PublishLatency = 2ms, DeliveryLatency = 5ms)
   uses relays RelayTree(Regions = 2, Relays = 100, Children = 10, Depth = 3, ReceiversPerRegion = 1000, HopLatency = 20ms)
+  uses router ShardRouter(Shards = 16, Replicas = 3, Quorum = 2, ShardsPerQuery = 16, AddedLatency = 1ms, ShardLatency = 5ms)
+  uses coord Coordinator(Replicas = 5, WriteLatency = 10ms, ReadLatency = 1ms)
   uses workflows WorkflowEngine(Steps = 5, Workers = 32, StepLatency = 50ms, StepFailure = 0.0, CheckpointLatency = 5ms)
 }
 
@@ -94,4 +96,8 @@ system All(p Patterns) {
   generator("publish", p.pubsub.Publish, rate(20))
   generator("broadcast", p.relays.Broadcast, rate(1))
   generator("workflows", p.workflows.Run, rate(10))
+  generator("route", p.router.Route, rate(100))
+  generator("scatter", p.router.Scatter, rate(10))
+  generator("coordWrite", p.coord.Write, rate(20))
+  generator("coordRead", p.coord.Read, rate(100))
 }

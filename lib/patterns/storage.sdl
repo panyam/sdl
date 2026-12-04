@@ -1,40 +1,49 @@
 // Storage patterns (#156). Design and parameters: docs/PATTERNS.md.
 // Latency comes from each pattern's params; pools give capacity, so a busy
-// store queues. Durations are seconds, written as 2ms. Replicas wait for a
-// quorum wait (#152); these stores are single-replica for now.
+// store queues. Durations are seconds, written as 2ms. A replicated store
+// writes to every replica and waits for a quorum (#152).
 
-import ResourcePool, delay from "@stdlib/common.sdl"
+import ResourcePool, HttpStatusCode, WaitQuorum, delay from "@stdlib/common.sdl"
 
 // KVStore is a sharded key-value store. HotKeyShare of the traffic hits one
-// key, so its shard saturates first.
+// key, so its shard saturates first. Each shard has Replicas copies. A read
+// asks ReadQuorum of them and a write goes to all of them, and each waits
+// for its quorum to answer.
 component KVStore {
   param Shards Int = 8
   param ConcurrencyPerShard Int = 32
   param ReadLatency Float = 2ms
   param WriteLatency Float = 5ms
   param HotKeyShare Float = 0.01
+  param Replicas Int = 1
+  param ReadQuorum Int = 1
+  param WriteQuorum Int = 1
 
-  uses shards ResourcePool(Size = self.Shards * self.ConcurrencyPerShard, AvgHoldTime = self.ReadLatency)
-  uses hot ResourcePool(Size = self.ConcurrencyPerShard, AvgHoldTime = self.ReadLatency)
+  uses shards ResourcePool(Size = self.Shards * self.ConcurrencyPerShard * self.Replicas, AvgHoldTime = self.ReadLatency)
+  uses hot ResourcePool(Size = self.ConcurrencyPerShard * self.Replicas, AvgHoldTime = self.ReadLatency)
 
   method Get() Bool {
     let isHot = sample dist {
       self.HotKeyShare => true
       1.0 - self.HotKeyShare => false
     }
-    if isHot {
-      let ok = self.hot.Acquire()
-      if not ok {
-        return false
+    let replies = gobatch self.ReadQuorum {
+      if isHot {
+        let ok = self.hot.Acquire()
+        if not ok {
+          return HttpStatusCode.ServiceUnavailable
+        }
+      } else {
+        let ok = self.shards.Acquire()
+        if not ok {
+          return HttpStatusCode.ServiceUnavailable
+        }
       }
-    } else {
-      let ok = self.shards.Acquire()
-      if not ok {
-        return false
-      }
+      delay(self.ReadLatency)
+      return HttpStatusCode.Ok
     }
-    delay(self.ReadLatency)
-    return true
+    let done = wait replies using WaitQuorum(self.ReadQuorum, HttpStatusCode.Ok)
+    return done == HttpStatusCode.Ok
   }
 
   method Put() Bool {
@@ -42,19 +51,23 @@ component KVStore {
       self.HotKeyShare => true
       1.0 - self.HotKeyShare => false
     }
-    if isHot {
-      let ok = self.hot.Acquire()
-      if not ok {
-        return false
+    let acks = gobatch self.Replicas {
+      if isHot {
+        let ok = self.hot.Acquire()
+        if not ok {
+          return HttpStatusCode.ServiceUnavailable
+        }
+      } else {
+        let ok = self.shards.Acquire()
+        if not ok {
+          return HttpStatusCode.ServiceUnavailable
+        }
       }
-    } else {
-      let ok = self.shards.Acquire()
-      if not ok {
-        return false
-      }
+      delay(self.WriteLatency)
+      return HttpStatusCode.Ok
     }
-    delay(self.WriteLatency)
-    return true
+    let done = wait acks using WaitQuorum(self.WriteQuorum, HttpStatusCode.Ok)
+    return done == HttpStatusCode.Ok
   }
 }
 
@@ -117,31 +130,44 @@ component ObjectStore {
 }
 
 // StorageNode is one of Nodes storage servers behind a distributed store,
-// each running ConcurrencyPerNode operations at a time.
+// each running ConcurrencyPerNode operations at a time. Each key range has
+// Replicas copies on different nodes. A read asks ReadQuorum of them and a
+// write goes to all of them, and each waits for its quorum to answer.
 component StorageNode {
   param Nodes Int = 6
   param ConcurrencyPerNode Int = 64
   param ReadLatency Float = 1ms
   param WriteLatency Float = 3ms
+  param Replicas Int = 1
+  param ReadQuorum Int = 1
+  param WriteQuorum Int = 1
 
   uses nodes ResourcePool(Size = self.Nodes * self.ConcurrencyPerNode, AvgHoldTime = self.WriteLatency)
 
   method Read() Bool {
-    let ok = self.nodes.Acquire()
-    if not ok {
-      return false
+    let replies = gobatch self.ReadQuorum {
+      let ok = self.nodes.Acquire()
+      if not ok {
+        return HttpStatusCode.ServiceUnavailable
+      }
+      delay(self.ReadLatency)
+      return HttpStatusCode.Ok
     }
-    delay(self.ReadLatency)
-    return true
+    let done = wait replies using WaitQuorum(self.ReadQuorum, HttpStatusCode.Ok)
+    return done == HttpStatusCode.Ok
   }
 
   method Write() Bool {
-    let ok = self.nodes.Acquire()
-    if not ok {
-      return false
+    let acks = gobatch self.Replicas {
+      let ok = self.nodes.Acquire()
+      if not ok {
+        return HttpStatusCode.ServiceUnavailable
+      }
+      delay(self.WriteLatency)
+      return HttpStatusCode.Ok
     }
-    delay(self.WriteLatency)
-    return true
+    let done = wait acks using WaitQuorum(self.WriteQuorum, HttpStatusCode.Ok)
+    return done == HttpStatusCode.Ok
   }
 }
 
