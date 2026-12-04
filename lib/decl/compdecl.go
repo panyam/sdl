@@ -266,6 +266,10 @@ type MethodDecl struct {
 	// The componentDecl this is a method in if it is a component method
 	// can be nil if it is a global/top level method
 	BoundComponent *ComponentDecl
+
+	// ParentFileDecl is the file that declares a top-level method, set when
+	// the file registers it. It is nil for a component method.
+	ParentFileDecl *FileDecl
 }
 
 func (d *MethodDecl) Equals(another *MethodDecl) bool {

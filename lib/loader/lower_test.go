@@ -348,3 +348,21 @@ func TestLinkErrors(t *testing.T) {
 		t.Errorf("linking against a dep.sdl without Get: got %v, want an error at app.sdl line 7", err)
 	}
 }
+
+// Two imported modules may declare enums with the same name and variants.
+// A value of one of them in a file that imports neither by name lowers to
+// the module that declares it, not to a search across reachable interfaces
+// (#131).
+func TestLowerNamesTheDeclaringModule(t *testing.T) {
+	mods := lowerModules(t, "testdata/vendors/app.sdl")
+	app := mods[len(mods)-1]
+	local := app.Component("App").Method("Serve").Locals[0]
+	acme, _ := filepath.Abs("testdata/vendors/acme.sdl")
+	if got, want := local.Type.String(), "enum Status { Ok, Fail };"; got != want {
+		t.Fatalf("local s has type %s, want %s", got, want)
+	}
+	info, ok := local.Type.Info.(*ir.EnumTypeInfo)
+	if !ok || info.Enum != (ir.Ref{Module: acme, Name: "Status"}) {
+		t.Fatalf("local s's enum is %+v, want acme.sdl's Status", local.Type.Info)
+	}
+}

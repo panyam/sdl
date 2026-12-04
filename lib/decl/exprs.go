@@ -13,24 +13,13 @@ type Expr interface {
 	Stmt
 	exprNode() // Marker method for expressions
 	PrettyPrint(cp CodePrinter)
-	InferredType() *value.Type
 	DeclaredType() *value.Type
-	SetInferredType(*value.Type)
 	SetDeclaredType(*value.Type)
 }
 
 type ExprBase struct {
 	NodeInfo
 	declaredType *value.Type
-	inferredType *value.Type
-}
-
-func (e *ExprBase) SetInferredType(t *value.Type) {
-	e.inferredType = t
-}
-
-func (e *ExprBase) InferredType() *value.Type {
-	return e.inferredType
 }
 
 func (e *ExprBase) SetDeclaredType(t *value.Type) {

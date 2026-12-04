@@ -35,12 +35,16 @@ type Inference struct {
 
 	// Inference starts the root file
 	rootFile *FileDecl
+
+	// types receives the type of every node inference types.
+	types *Types
 }
 
-func NewInference(fp string, fd *FileDecl) *Inference {
+func NewInference(fp string, fd *FileDecl, types *Types) *Inference {
 	return &Inference{
 		filePath: fp,
 		rootFile: fd,
+		types:    types,
 	}
 }
 
@@ -58,7 +62,7 @@ func (i *Inference) Eval(rootEnv *Env[Node]) bool {
 		return false
 	}
 
-	rootScope := NewRootTypeScope(rootEnv)
+	rootScope := NewRootTypeScope(rootEnv, i.types)
 
 	components, _ := file.GetComponents()
 	systems, _ := file.GetSystems()
@@ -139,7 +143,7 @@ func (i *Inference) EvalForComponent(compDecl *ComponentDecl, rootScope *TypeSco
 		}
 		instanceType := ComponentType(compDefinition)
 		rootScope.env.Set(usesDecl.Name.Value, compDefinition)
-		usesDecl.Name.SetInferredType(instanceType)
+		i.types.Set(usesDecl.Name, instanceType)
 		usesDecl.ResolvedComponent = compDefinition
 
 		// An override sets a field the component declares, param or uses,
@@ -155,7 +159,7 @@ func (i *Inference) EvalForComponent(compDecl *ComponentDecl, rootScope *TypeSco
 			if param == nil {
 				continue
 			}
-			want := param.Name.InferredType()
+			want := i.types.Get(param.Name)
 			got, ok := i.EvalForExprType(o.Value, rootScope)
 			got = derefType(got)
 			if ok && want != nil && got != nil && !got.Equals(want) && !(got.Equals(IntType) && want.Equals(FloatType)) {
@@ -212,7 +216,7 @@ func (i *Inference) EvalForParamDecl(paramDecl *ParamDecl, compDecl *ComponentDe
 			// Even if unresolved, continue to check default value if present, but this param is problematic.
 		} else {
 			paramDecl.TypeDecl.SetResolvedType(resolvedParamType)
-			paramDecl.Name.SetInferredType(resolvedParamType)
+			i.types.Set(paramDecl.Name, resolvedParamType)
 		}
 	} else if paramDecl.DefaultValue != nil { // No explicit type, but has default value
 		// Infer type from default value
@@ -220,7 +224,7 @@ func (i *Inference) EvalForParamDecl(paramDecl *ParamDecl, compDecl *ComponentDe
 		resolvedParamType = derefType(resolvedParamType)
 		if success {
 			if resolvedParamType != nil {
-				paramDecl.Name.SetInferredType(resolvedParamType)
+				i.types.Set(paramDecl.Name, resolvedParamType)
 			} else {
 				// Default value's type could not be inferred.
 				i.Errorf(paramDecl.DefaultValue.Pos(), "could not infer type from default value for parameter '%s' in component '%s'", paramDecl.Name.Value, compDecl.Name.Value)
@@ -339,15 +343,15 @@ func (i *Inference) EvalForReturnStmt(s *ReturnStmt, scope *TypeScope) (*Type, b
 	return got, ok
 }
 
-// i.EvalForExprType recursively infers the type of an expression and sets its InferredType field.
+// i.EvalForExprType recursively infers the type of an expression and records it in i.types.
 func (i *Inference) EvalForExprType(expr Expr, scope *TypeScope) (inferred *Type, success bool) {
 	if expr == nil {
 		i.AddErrors(fmt.Errorf("cannot infer type for nil expression"))
 		return nil, false
 	}
 
-	if expr.InferredType() != nil {
-		return expr.InferredType(), true
+	if i.types.Get(expr) != nil {
+		return i.types.Get(expr), true
 	}
 
 	switch e := expr.(type) {
@@ -391,7 +395,7 @@ func (i *Inference) EvalForExprType(expr Expr, scope *TypeScope) (inferred *Type
 		return
 	}
 
-	expr.SetInferredType(inferred)
+	i.types.Set(expr, inferred)
 
 	if expr.DeclaredType() != nil && !expr.DeclaredType().Equals(inferred) {
 		isIntToFloatPromotion := expr.DeclaredType().Equals(FloatType) && inferred.Equals(IntType)
@@ -465,7 +469,7 @@ func (i *Inference) EvalForMemberAccessExpr(expr *MemberAccessExpr, scope *TypeS
 
 	decl := receiverType.Info.(*ComponentDecl)
 	if paramDecl, _ := decl.GetParam(memberName); paramDecl != nil {
-		paramType := paramDecl.Name.InferredType()
+		paramType := i.types.Get(paramDecl.Name)
 		if paramType == nil {
 			// Params are typed in declaration order, so this is a default that
 			// refers to its own param or a later one (#149).
@@ -801,7 +805,7 @@ func (i *Inference) EvalForGoExpr(expr *GoExpr, scope *TypeScope) (returnType *T
 	if bodyType == nil {
 		return nil, i.Errorf(expr.Pos(), "Go body must be a call expression or a block statment that returns a value")
 	}
-	expr.SetInferredType(bodyType)
+	i.types.Set(expr, bodyType)
 	return FutureType(bodyType, loopType), ok
 }
 
@@ -1070,7 +1074,7 @@ func (i *Inference) EvalForSystemDecl(systemDecl *SystemDecl, nodeScope *TypeSco
 		}
 		instanceType := ComponentType(compDefinition)
 		nodeScope.env.Set(param.Name.Value, compDefinition)
-		param.Name.SetInferredType(instanceType)
+		i.types.Set(param.Name, instanceType)
 	}
 
 	// Process body items — only ExprStmt (generator/metric calls) allowed

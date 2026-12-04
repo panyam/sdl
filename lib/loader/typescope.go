@@ -17,11 +17,14 @@ type TypeScope struct {
 	outer         *TypeScope
 	currComponent *ComponentDecl
 	currMethod    *MethodDecl
+
+	// types receives the types of names the scope declares.
+	types *Types
 }
 
 // NewRootTypeScope creates a top-level scope, using the provided Env.
 // The env should be pre-populated by the loader with global and imported declarations.
-func NewRootTypeScope(env *Env[Node]) *TypeScope {
+func NewRootTypeScope(env *Env[Node], types *Types) *TypeScope {
 	if env == nil {
 		env = value.NewEnv[Node](nil)
 		// panic("NewRootTypeScope requires a non-nil Env")
@@ -30,6 +33,7 @@ func NewRootTypeScope(env *Env[Node]) *TypeScope {
 		env:           env,
 		currComponent: nil,
 		currMethod:    nil,
+		types:         types,
 	}
 }
 
@@ -40,6 +44,7 @@ func (ts *TypeScope) Push() *TypeScope {
 		outer:         ts,
 		currComponent: nil,
 		currMethod:    nil,
+		types:         ts.types,
 	}
 }
 
@@ -112,11 +117,11 @@ func (ts *TypeScope) Get(name string) (*Type, bool) {
 		case *AggregatorDecl:
 			return AggregatorType(n), true
 		case *IdentifierExpr: // This is how 'let' bound variables are stored
-			if n.InferredType() == nil {
+			if ts.types.Get(n) == nil {
 				// log.Printf("Warning: Identifier '%s' (let variable) found in env but its type is not yet inferred.", name)
 				return nil, false
 			}
-			return n.InferredType(), true
+			return ts.types.Get(n), true
 		// InstanceDecl case removed: systems no longer use 'use' declarations.
 		// System parameters resolve via ComponentDecl directly.
 		case *MethodDecl:
@@ -165,7 +170,7 @@ func (ts *TypeScope) Set(name string, identNode *IdentifierExpr, t *Type) error 
 	if identNode == nil {
 		return fmt.Errorf("cannot set type for nil IdentifierExpr node (name: %s)", name)
 	}
-	identNode.SetInferredType(t)
+	ts.types.Set(identNode, t)
 	ts.env.Set(name, identNode) // Store the IdentifierExpr node itself.
 	return nil
 }

@@ -28,6 +28,9 @@ type FileStatus struct {
 
 	// Files imported from this file as an easy map
 	ImportedFiles map[string]bool
+
+	// Types holds the types inference gave this file's nodes.
+	Types *Types
 }
 
 func (f *FileStatus) AddImports(imported ...string) {
@@ -134,7 +137,7 @@ func (l *Loader) LoadFile(filePath string, importerPath string, depth int) (*Fil
 	if found {
 		return fileStatus, nil
 	}
-	fileStatus = &FileStatus{FullPath: canonicalPath}
+	fileStatus = &FileStatus{FullPath: canonicalPath, Types: newTypes(l.allTypes)}
 	l.fileStatuses[canonicalPath] = fileStatus
 
 	// 4. Check for circular dependency
@@ -316,7 +319,7 @@ func (l *Loader) validateFileDecl(fs *FileStatus, fileDecl *decl.FileDecl, visit
 	// Now, call InferTypesForFile with the populated scope
 	// Assuming decl.InferTypesForFile signature: func(file *decl.FileDecl, typeEnv *value.Env[decl.Node]) []error
 	// PP(fileDecl)
-	inf := NewInference(fs.FullPath, fileDecl)
+	inf := NewInference(fs.FullPath, fileDecl, fs.Types)
 	inf.MaxErrors = 1
 	inf.Eval(currentScope)
 	if inf.HasErrors() {
@@ -387,4 +390,13 @@ func (l *Loader) AddImportedAliasesToScope(fs *FileStatus, currentScope *value.E
 				fs.FullPath, importedItemOriginalName, aliasName, importPathStr))
 		}
 	}
+}
+
+// allTypes lists every loaded file's type table.
+func (l *Loader) allTypes() []*Types {
+	out := make([]*Types, 0, len(l.fileStatuses))
+	for _, fs := range l.fileStatuses {
+		out = append(out, fs.Types)
+	}
+	return out
 }
