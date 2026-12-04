@@ -1,0 +1,15 @@
+component Service {
+    param Latency Float = 50ms
+
+    method Send() Bool {
+        return true
+    }
+}
+
+component Arch {
+    uses push Service(Latency = 20ms, ErrorRate = 0.02)
+}
+
+system S(arch Arch) {
+    generator("load", arch.push.Send, rate(10))
+}

@@ -141,6 +141,18 @@ func (i *Inference) EvalForComponent(compDecl *ComponentDecl, rootScope *TypeSco
 		rootScope.env.Set(usesDecl.Name.Value, compDefinition)
 		usesDecl.Name.SetInferredType(instanceType)
 		usesDecl.ResolvedComponent = compDefinition
+
+		// An override sets a field the component declares, param or uses,
+		// native components included (#117).
+		for _, o := range usesDecl.Overrides {
+			param, _ := compDefinition.GetParam(o.Var.Value)
+			dep, _ := compDefinition.GetDependency(o.Var.Value)
+			if param == nil && dep == nil {
+				i.Errorf(o.Var.Pos(), "dependency '%s': component '%s' has no param or dependency '%s' to override",
+					usesDecl.Name.Value, compDefinition.Name.Value, o.Var.Value)
+				return false
+			}
+		}
 	}
 
 	// Method signatures
