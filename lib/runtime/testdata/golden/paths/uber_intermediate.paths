@@ -1,0 +1,7 @@
+system UberIntermediate
+
+paths arch.gateway.RequestRide
+error panic
+
+paths arch.gateway.UpdateDriverLocation
+error panic

@@ -1,0 +1,4 @@
+system QueueBuildupDemo
+
+paths arch.processor.Process
+  SlowProcessor.Process

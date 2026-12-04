@@ -1,0 +1,7 @@
+system Twitter
+
+paths arch.tls.GetTimeline
+error panic
+
+paths arch.ts.CreateTweet
+error panic

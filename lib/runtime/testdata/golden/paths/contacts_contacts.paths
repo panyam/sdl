@@ -1,0 +1,13 @@
+system ContactsSystem
+
+paths arch.server.Lookup
+error panic
+
+paths arch.server.Insert
+  ContactAppServer.Insert
+    edge edge_3 calls
+      ContactDatabase.Insert
+        edge edge_1 calls
+          ResourcePool.Acquire
+        edge edge_2 calls
+          HashIndex.Insert

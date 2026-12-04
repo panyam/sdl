@@ -1,0 +1,4 @@
+system TestCapacitySystem
+
+paths arch.MyDisk.Read
+error panic

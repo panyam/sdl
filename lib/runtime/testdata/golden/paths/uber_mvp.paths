@@ -1,0 +1,27 @@
+system UberMVP
+
+paths arch.webserver.RequestRide
+  UberWebServer.RequestRide
+    edge edge_3 calls
+      PostgresDatabase.FindNearestDriver
+        edge edge_1 calls
+          ResourcePool.Acquire
+        edge edge_2 calls
+          SortedFile.Scan
+    edge edge_5 calls
+      MapsAPI.CalculateRoute
+        edge edge_4 calls
+          ResourcePool.Acquire
+    edge edge_7 calls
+      PostgresDatabase.CreateRide
+        edge edge_6 calls
+          ResourcePool.Acquire
+
+paths arch.webserver.UpdateLocation
+  UberWebServer.UpdateLocation
+    edge edge_3 calls
+      PostgresDatabase.UpdateDriverLocation
+        edge edge_1 calls
+          ResourcePool.Acquire
+        edge edge_2 calls
+          SortedFile.Find

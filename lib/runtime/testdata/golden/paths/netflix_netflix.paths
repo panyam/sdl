@@ -1,0 +1,7 @@
+system NetflixSystem
+
+paths arch.videoService.StreamVideo
+error panic
+
+paths arch.videoService.UploadVideo
+error panic
