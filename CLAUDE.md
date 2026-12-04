@@ -111,7 +111,7 @@ system Twitter(arch TwitterArch) {
 - WASM simulation worker: `cmd/wasm/main.go`, `services/presenterhost/`, `web/src/pages/WorkspaceViewerPage/SimulationWorker.ts` (#53, #89)
 - Page/presenter: `services/workspace_presenter.go`, `services/panels.go`
 - Workspace manifests: `examples/*/sdl.json`
-- Subsystem notes: `web/CLAUDE.md` (templates, dockview, Monaco, simulation worker), `lib/CLAUDE.md` (value types, loader, runtime)
+- Subsystem notes: `web/CLAUDE.md` (templates, dockview, Monaco, simulation worker), `lib/CLAUDE.md` (value types, loader, runtime, benchmarks)
 
 ## Imports and @stdlib
 
