@@ -16,9 +16,6 @@
 - The web module automatically builds when files are changed - DO NOT run npm build or npm run build commands.
 - Proto files are automatically regenerated when changed - DO NOT run buf generate commands.
 
-## WASM Build Memory
-- You can build the wasm binary by simply doing `make wasmbin` in the top level directory but this is being built as files are changed.
-
 ## Continuous Builds
 
 Builds for frontend, wasm, backend are all running continuously and can be queried using the `devloop` cli tool.   You have the following devloop commands:
@@ -38,9 +35,6 @@ Builds for frontend, wasm, backend are all running continuously and can be queri
 - Recipe files (`.recipe`) are optional CLI demo scripts for dynamic scenarios (rate changes, failure injection, narration)
 - Recipes are NOT needed for the dashboard — users interact with generators/metrics directly in the UI
 - The CLI (`sdl gen update`, `sdl set`, etc.) remains useful for interactive/scripted control
-
-## Session Workflow Memories
-- When you checkpoint update all relevant .md files with our latest understanding, statuses and progress in the current session and then commit.
 
 ## SDL System Declaration Notes
 - Systems declare typed parameters referencing component types. Components handle all composition via `uses`. The `use` keyword has been removed from the language.
@@ -77,7 +71,7 @@ system Twitter(arch TwitterArch) {
 - `make exercise` - End-to-end check of the simulation loop (`scripts/exercise.sh`: serve, load Uber MVP, drive traffic, check metrics and that utilization rises)
 - `make recipes` - Run every demo recipe non-interactively against a fresh server (`scripts/check-recipes.sh`)
 - `make dashcheck` - Load the dashboard pages in Playwright, light and dark, and fail on console errors (`scripts/dashcheck.sh`). Needs `make wasmbin dash` and, once per Playwright version, `cd web && npx playwright install chromium` (#82)
-- `make wasmbin` - Build WASM binaries
+- `make wasmbin` - Build WASM binaries (devloop also rebuilds them on change)
 - `templar get` - Fetch vendored template dependencies (run from web/templates/)
 
 ## Build System Gotchas
@@ -105,6 +99,7 @@ system Twitter(arch TwitterArch) {
 - `~/.claude/skills/retriage/queue.sh` shows the active mission and what's next; conventions are in `~/.claude/skills/retriage/CONVENTIONS.md`.
 - A new issue gets a priority (P0–P3) and a `mission_<slug>` link, or `waiting` with its trigger.
 - Two missions are active, one per worktree: #107 (`mission_problems`) and #113 (`mission_engine_boundary`). Narrow the queue with `MISSION=mission_<slug> queue.sh`.
+- `mission_problems` content (problems, examples, write-ups) lives in the private panyam/leetcoach. Only engine work comes here: stdlib, `lib/patterns/` (`@patterns/`) and language primitives.
 
 ## Where to Find Things
 
@@ -126,5 +121,4 @@ system Twitter(arch TwitterArch) {
 ## Conference Demos
 
 - Uber architecture evolution: `examples/uber/{mvp,intermediate,modern}.{sdl,recipe}`
-- Recipes run from the repo root; side by side needs one `sdl serve` per stage (see `examples/uber/README.md`)
-- Three terminals + three browser tabs for side-by-side comparison
+- Recipes run from the repo root; side by side needs one `sdl serve` per stage (`examples/uber/README.md`)
