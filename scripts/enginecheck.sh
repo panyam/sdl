@@ -5,10 +5,10 @@ set -uo pipefail
 
 cd "$(dirname "$0")/.."
 
-# Gzipped wasm ceiling in KiB: the size after #127 took out connect and
-# net/http (3340) plus about 5%. Lower it when a cut lands; raise it only with
+# Gzipped wasm ceiling in KiB: the size after #140 took out the protobuf
+# runtime (2496) plus about 5%. Lower it when a cut lands; raise it only with
 # a reason in the PR.
-WASM_GZ_CEILING_KIB=3500
+WASM_GZ_CEILING_KIB=2620
 
 WORKDIR="$(mktemp -d)"
 trap 'rm -rf "$WORKDIR"' EXIT
@@ -53,14 +53,14 @@ HITS="$(matching "$DECL_BANNED" "$DEPS")"
 [ -z "$HITS" ]
 report "decl imports" $?
 
-echo "== 3. wasm worker imports no grpc, connect or net/http"
+echo "== 3. wasm worker imports no grpc, connect, net/http or protobuf runtime"
 DEPS="$(go list -deps ./lib/loader)"
 HITS="$(matching '^net/http$' "$DEPS")"
 [ -n "$HITS" ] && echo "$HITS"
 [ -z "$HITS" ]
 report "loader imports" $?
 
-WASM_BANNED='^google.golang.org/grpc(/|$)|^connectrpc.com/connect(/|$)|^net/http$'
+WASM_BANNED='^google.golang.org/grpc(/|$)|^connectrpc.com/connect(/|$)|^net/http$|^google.golang.org/protobuf(/|$)|^github.com/panyam/sdl/gen/go/sdl/v1/models$'
 DEPS="$(GOOS=js GOARCH=wasm go list -deps ./cmd/wasm)"
 HITS="$(matching "$WASM_BANNED" "$DEPS")"
 [ -n "$HITS" ] && echo "$HITS"

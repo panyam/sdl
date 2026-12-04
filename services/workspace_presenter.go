@@ -7,7 +7,7 @@ import (
 	"strconv"
 	"time"
 
-	protos "github.com/panyam/sdl/gen/go/sdl/v1/models"
+	"github.com/panyam/sdl/gen/go/sdl/v1/plain"
 	"github.com/panyam/sdl/lib/runtime"
 )
 
@@ -35,16 +35,16 @@ func NewWorkspacePresenter(devEnv *DevEnv) *WorkspacePresenter {
 // CanvasViewPresenterServer implementation — handle commands from browser
 // ============================================================================
 
-func (p *WorkspacePresenter) Initialize(ctx context.Context, req *protos.InitializePresenterRequest) (*protos.InitializePresenterResponse, error) {
+func (p *WorkspacePresenter) Initialize(ctx context.Context, req *plain.InitializePresenterRequest) (*plain.InitializePresenterResponse, error) {
 	p.initialized = true
-	return &protos.InitializePresenterResponse{
+	return &plain.InitializePresenterResponse{
 		Success:          true,
 		WorkspaceId:      "default",
 		AvailableSystems: systemNamesToInfos(p.DevEnv.AvailableSystems()),
 	}, nil
 }
 
-func (p *WorkspacePresenter) ClientReady(ctx context.Context, req *protos.ClientReadyRequest) (*protos.ClientReadyResponse, error) {
+func (p *WorkspacePresenter) ClientReady(ctx context.Context, req *plain.ClientReadyRequest) (*plain.ClientReadyResponse, error) {
 	// Auto-select first system if none active
 	systems := p.DevEnv.AvailableSystems()
 	if p.DevEnv.ActiveSystem() == nil && len(systems) > 0 {
@@ -53,16 +53,16 @@ func (p *WorkspacePresenter) ClientReady(ctx context.Context, req *protos.Client
 		}
 	}
 
-	return &protos.ClientReadyResponse{
+	return &plain.ClientReadyResponse{
 		Success: true,
-		Workspace: &protos.Workspace{
+		Workspace: &plain.Workspace{
 			Id:           "default",
 			ActiveDesign: p.DevEnv.GetActiveSystemName(),
 		},
 	}, nil
 }
 
-func (p *WorkspacePresenter) FileSelected(ctx context.Context, req *protos.FileSelectedRequest) (*protos.FileSelectedResponse, error) {
+func (p *WorkspacePresenter) FileSelected(ctx context.Context, req *plain.FileSelectedRequest) (*plain.FileSelectedResponse, error) {
 	if err := p.DevEnv.LoadFile(req.FilePath); err != nil {
 		return nil, fmt.Errorf("failed to load file: %w", err)
 	}
@@ -73,30 +73,30 @@ func (p *WorkspacePresenter) FileSelected(ctx context.Context, req *protos.FileS
 		p.DevEnv.Use(systems[0])
 	}
 
-	return &protos.FileSelectedResponse{}, nil
+	return &plain.FileSelectedResponse{}, nil
 }
 
-func (p *WorkspacePresenter) FileSaved(ctx context.Context, req *protos.FileSavedRequest) (*protos.FileSavedResponse, error) {
+func (p *WorkspacePresenter) FileSaved(ctx context.Context, req *plain.FileSavedRequest) (*plain.FileSavedResponse, error) {
 	if err := p.DevEnv.LoadFile(req.FilePath); err != nil {
 		return nil, fmt.Errorf("failed to reload file: %w", err)
 	}
-	return &protos.FileSavedResponse{}, nil
+	return &plain.FileSavedResponse{}, nil
 }
 
-func (p *WorkspacePresenter) UseSystem(ctx context.Context, req *protos.UseSystemRequest) (*protos.UseSystemResponse, error) {
+func (p *WorkspacePresenter) UseSystem(ctx context.Context, req *plain.UseSystemRequest) (*plain.UseSystemResponse, error) {
 	if err := p.DevEnv.Use(req.SystemName); err != nil {
 		return nil, err
 	}
-	return &protos.UseSystemResponse{}, nil
+	return &plain.UseSystemResponse{}, nil
 }
 
-func (p *WorkspacePresenter) AddGenerator(ctx context.Context, req *protos.AddGeneratorRequest) (*protos.AddGeneratorResponse, error) {
+func (p *WorkspacePresenter) AddGenerator(ctx context.Context, req *plain.AddGeneratorRequest) (*plain.AddGeneratorResponse, error) {
 	gen := req.Generator
 	if gen == nil {
 		return nil, fmt.Errorf("generator is required")
 	}
 
-	genInfo := &runtime.Generator{GeneratorConfig: FromProtoGenerator(gen)}
+	genInfo := &runtime.Generator{GeneratorConfig: FromPlainGenerator(gen)}
 	if err := p.DevEnv.AddGenerator(genInfo); err != nil {
 		return nil, err
 	}
@@ -105,10 +105,10 @@ func (p *WorkspacePresenter) AddGenerator(ctx context.Context, req *protos.AddGe
 		p.DevEnv.EvaluateFlows("runtime")
 	}
 
-	return &protos.AddGeneratorResponse{Generator: gen}, nil
+	return &plain.AddGeneratorResponse{Generator: gen}, nil
 }
 
-func (p *WorkspacePresenter) UpdateGenerator(ctx context.Context, req *protos.UpdateGeneratorRequest) (*protos.UpdateGeneratorResponse, error) {
+func (p *WorkspacePresenter) UpdateGenerator(ctx context.Context, req *plain.UpdateGeneratorRequest) (*plain.UpdateGeneratorResponse, error) {
 	gen := req.Generator
 	if gen == nil {
 		return nil, fmt.Errorf("generator is required")
@@ -122,10 +122,10 @@ func (p *WorkspacePresenter) UpdateGenerator(ctx context.Context, req *protos.Up
 		p.DevEnv.EvaluateFlows("runtime")
 	}
 
-	return &protos.UpdateGeneratorResponse{Generator: gen}, nil
+	return &plain.UpdateGeneratorResponse{Generator: gen}, nil
 }
 
-func (p *WorkspacePresenter) DeleteGenerator(ctx context.Context, req *protos.DeleteGeneratorRequest) (*protos.DeleteGeneratorResponse, error) {
+func (p *WorkspacePresenter) DeleteGenerator(ctx context.Context, req *plain.DeleteGeneratorRequest) (*plain.DeleteGeneratorResponse, error) {
 	if err := p.DevEnv.RemoveGenerator(req.GeneratorName); err != nil {
 		return nil, err
 	}
@@ -134,66 +134,66 @@ func (p *WorkspacePresenter) DeleteGenerator(ctx context.Context, req *protos.De
 		p.DevEnv.EvaluateFlows("runtime")
 	}
 
-	return &protos.DeleteGeneratorResponse{}, nil
+	return &plain.DeleteGeneratorResponse{}, nil
 }
 
-func (p *WorkspacePresenter) StartGenerator(ctx context.Context, req *protos.StartGeneratorRequest) (*protos.StartGeneratorResponse, error) {
+func (p *WorkspacePresenter) StartGenerator(ctx context.Context, req *plain.StartGeneratorRequest) (*plain.StartGeneratorResponse, error) {
 	if err := p.DevEnv.StartGenerator(req.GeneratorName); err != nil {
 		return nil, err
 	}
-	return &protos.StartGeneratorResponse{}, nil
+	return &plain.StartGeneratorResponse{}, nil
 }
 
-func (p *WorkspacePresenter) StopGenerator(ctx context.Context, req *protos.StopGeneratorRequest) (*protos.StopGeneratorResponse, error) {
+func (p *WorkspacePresenter) StopGenerator(ctx context.Context, req *plain.StopGeneratorRequest) (*plain.StopGeneratorResponse, error) {
 	if err := p.DevEnv.StopGenerator(req.GeneratorName); err != nil {
 		return nil, err
 	}
-	return &protos.StopGeneratorResponse{}, nil
+	return &plain.StopGeneratorResponse{}, nil
 }
 
-func (p *WorkspacePresenter) StartAllGenerators(ctx context.Context, req *protos.StartAllGeneratorsRequest) (*protos.StartAllGeneratorsResponse, error) {
+func (p *WorkspacePresenter) StartAllGenerators(ctx context.Context, req *plain.StartAllGeneratorsRequest) (*plain.StartAllGeneratorsResponse, error) {
 	total, started, alreadyRunning, err := p.DevEnv.StartAllGenerators()
 	if err != nil {
 		return nil, err
 	}
-	return &protos.StartAllGeneratorsResponse{
+	return &plain.StartAllGeneratorsResponse{
 		TotalGenerators:     int32(total),
 		StartedCount:        int32(started),
 		AlreadyRunningCount: int32(alreadyRunning),
 	}, nil
 }
 
-func (p *WorkspacePresenter) StopAllGenerators(ctx context.Context, req *protos.StopAllGeneratorsRequest) (*protos.StopAllGeneratorsResponse, error) {
+func (p *WorkspacePresenter) StopAllGenerators(ctx context.Context, req *plain.StopAllGeneratorsRequest) (*plain.StopAllGeneratorsResponse, error) {
 	total, stopped, alreadyStopped, err := p.DevEnv.StopAllGenerators()
 	if err != nil {
 		return nil, err
 	}
-	return &protos.StopAllGeneratorsResponse{
+	return &plain.StopAllGeneratorsResponse{
 		TotalGenerators:     int32(total),
 		StoppedCount:        int32(stopped),
 		AlreadyStoppedCount: int32(alreadyStopped),
 	}, nil
 }
 
-func (p *WorkspacePresenter) AddMetric(ctx context.Context, req *protos.AddMetricRequest) (*protos.AddMetricResponse, error) {
+func (p *WorkspacePresenter) AddMetric(ctx context.Context, req *plain.AddMetricRequest) (*plain.AddMetricResponse, error) {
 	m := req.Metric
 	if m == nil {
 		return nil, fmt.Errorf("metric is required")
 	}
 
-	spec := &runtime.Metric{MetricConfig: FromProtoMetric(m)}
+	spec := &runtime.Metric{MetricConfig: FromPlainMetric(m)}
 	if err := p.DevEnv.AddMetric(spec); err != nil {
 		return nil, err
 	}
 
-	return &protos.AddMetricResponse{Metric: m}, nil
+	return &plain.AddMetricResponse{Metric: m}, nil
 }
 
-func (p *WorkspacePresenter) DeleteMetric(ctx context.Context, req *protos.DeleteMetricRequest) (*protos.DeleteMetricResponse, error) {
+func (p *WorkspacePresenter) DeleteMetric(ctx context.Context, req *plain.DeleteMetricRequest) (*plain.DeleteMetricResponse, error) {
 	if err := p.DevEnv.RemoveMetric(req.MetricName); err != nil {
 		return nil, err
 	}
-	return &protos.DeleteMetricResponse{}, nil
+	return &plain.DeleteMetricResponse{}, nil
 }
 
 // defaultMetricPointsLimit caps a GetMetricPoints reply when the request sets no limit.
@@ -203,7 +203,7 @@ const defaultMetricPointsLimit = 300
 // Timestamps go out and come back as Unix seconds rounded to the millisecond, so a
 // page that passes back the last timestamp it received never gets that point again.
 // With more points than the limit, the newest are kept.
-func (p *WorkspacePresenter) GetMetricPoints(ctx context.Context, req *protos.GetMetricPointsRequest) (*protos.GetMetricPointsResponse, error) {
+func (p *WorkspacePresenter) GetMetricPoints(ctx context.Context, req *plain.GetMetricPointsRequest) (*plain.GetMetricPointsResponse, error) {
 	limit := int(req.Limit)
 	if limit <= 0 {
 		limit = defaultMetricPointsLimit
@@ -218,9 +218,9 @@ func (p *WorkspacePresenter) GetMetricPoints(ctx context.Context, req *protos.Ge
 		return nil, err
 	}
 	// The store returns newest first.
-	resp := &protos.GetMetricPointsResponse{Points: make([]*protos.MetricPoint, len(result.Points))}
+	resp := &plain.GetMetricPointsResponse{Points: make([]*plain.MetricPoint, len(result.Points))}
 	for i, pt := range result.Points {
-		resp.Points[len(result.Points)-1-i] = &protos.MetricPoint{
+		resp.Points[len(result.Points)-1-i] = &plain.MetricPoint{
 			Timestamp: float64(pt.Timestamp.UnixMilli()) / 1000,
 			Value:     pt.Value,
 		}
@@ -228,7 +228,7 @@ func (p *WorkspacePresenter) GetMetricPoints(ctx context.Context, req *protos.Ge
 	return resp, nil
 }
 
-func (p *WorkspacePresenter) SetParameter(ctx context.Context, req *protos.SetParameterRequest) (*protos.SetParameterResponse, error) {
+func (p *WorkspacePresenter) SetParameter(ctx context.Context, req *plain.SetParameterRequest) (*plain.SetParameterResponse, error) {
 	value := parseParameterValue(req.NewValue)
 	if err := p.DevEnv.SetParameter(req.Path, value); err != nil {
 		return nil, err
@@ -237,10 +237,10 @@ func (p *WorkspacePresenter) SetParameter(ctx context.Context, req *protos.SetPa
 	// Re-evaluate flows after parameter change
 	p.DevEnv.EvaluateFlows("runtime")
 
-	return &protos.SetParameterResponse{Success: true, NewValue: req.NewValue}, nil
+	return &plain.SetParameterResponse{Success: true, NewValue: req.NewValue}, nil
 }
 
-func (p *WorkspacePresenter) EvaluateFlows(ctx context.Context, req *protos.EvaluateFlowsRequest) (*protos.EvaluateFlowsResponse, error) {
+func (p *WorkspacePresenter) EvaluateFlows(ctx context.Context, req *plain.EvaluateFlowsRequest) (*plain.EvaluateFlowsResponse, error) {
 	strategy := req.Strategy
 	if strategy == "" {
 		strategy = "runtime"
@@ -251,20 +251,20 @@ func (p *WorkspacePresenter) EvaluateFlows(ctx context.Context, req *protos.Eval
 		return nil, err
 	}
 
-	return &protos.EvaluateFlowsResponse{
+	return &plain.EvaluateFlowsResponse{
 		Strategy:       strategy,
 		Status:         "applied",
 		ComponentRates: result.Flows.ComponentRates,
 	}, nil
 }
 
-func (p *WorkspacePresenter) DiagramComponentClicked(ctx context.Context, req *protos.DiagramComponentClickedRequest) (*protos.DiagramComponentClickedResponse, error) {
+func (p *WorkspacePresenter) DiagramComponentClicked(ctx context.Context, req *plain.DiagramComponentClickedRequest) (*plain.DiagramComponentClickedResponse, error) {
 	// Highlighting is a browser-local concern; no WASM round-trip needed.
-	return &protos.DiagramComponentClickedResponse{Success: true}, nil
+	return &plain.DiagramComponentClickedResponse{Success: true}, nil
 }
 
-func (p *WorkspacePresenter) DiagramComponentHovered(ctx context.Context, req *protos.DiagramComponentHoveredRequest) (*protos.DiagramComponentHoveredResponse, error) {
-	return &protos.DiagramComponentHoveredResponse{Success: true}, nil
+func (p *WorkspacePresenter) DiagramComponentHovered(ctx context.Context, req *plain.DiagramComponentHoveredRequest) (*plain.DiagramComponentHoveredResponse, error) {
+	return &plain.DiagramComponentHoveredResponse{Success: true}, nil
 }
 
 // ============================================================================
@@ -285,18 +285,18 @@ func parseParameterValue(s string) any {
 	return s
 }
 
-// systemNamesToInfos converts a list of system names to SystemInfo protos.
-func systemNamesToInfos(names []string) []*protos.SystemInfo {
-	infos := make([]*protos.SystemInfo, len(names))
+// systemNamesToInfos converts a list of system names to SystemInfo plain.
+func systemNamesToInfos(names []string) []*plain.SystemInfo {
+	infos := make([]*plain.SystemInfo, len(names))
 	for i, name := range names {
-		infos[i] = &protos.SystemInfo{Id: name, Name: name}
+		infos[i] = &plain.SystemInfo{Id: name, Name: name}
 	}
 	return infos
 }
 
 // WatchWorkspace streams the page's updates until the page closes the call
 // (#53). The stream carries what DevEnv pushes to Events, in order.
-func (p *WorkspacePresenter) WatchWorkspace(ctx context.Context, req *protos.WatchWorkspaceRequest, send func(*protos.WorkspaceEvent) error) error {
+func (p *WorkspacePresenter) WatchWorkspace(ctx context.Context, req *plain.WatchWorkspaceRequest, send func(*plain.WorkspaceEvent) error) error {
 	if p.Events == nil {
 		return ErrNoEventStream
 	}

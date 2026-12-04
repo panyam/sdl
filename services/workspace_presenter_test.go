@@ -5,7 +5,7 @@ import (
 	"testing"
 	"time"
 
-	protos "github.com/panyam/sdl/gen/go/sdl/v1/models"
+	"github.com/panyam/sdl/gen/go/sdl/v1/plain"
 	"github.com/panyam/sdl/lib/runtime"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
@@ -36,27 +36,27 @@ func TestPresenterGetMetricPoints(t *testing.T) {
 	writeLatencyPoints(t, dev, "request_latency", start, 0.1, 0.2, 0.3)
 	ctx := context.Background()
 
-	all, err := p.GetMetricPoints(ctx, &protos.GetMetricPointsRequest{MetricName: "request_latency"})
+	all, err := p.GetMetricPoints(ctx, &plain.GetMetricPointsRequest{MetricName: "request_latency"})
 	require.NoError(t, err)
 	require.Len(t, all.Points, 3)
 	assert.Equal(t, []float64{0.1, 0.2, 0.3}, []float64{all.Points[0].Value, all.Points[1].Value, all.Points[2].Value})
 	assert.InDelta(t, 1_800_000_000.25, all.Points[0].Timestamp, 1e-6)
 
-	newer, err := p.GetMetricPoints(ctx, &protos.GetMetricPointsRequest{MetricName: "request_latency", After: all.Points[1].Timestamp})
+	newer, err := p.GetMetricPoints(ctx, &plain.GetMetricPointsRequest{MetricName: "request_latency", After: all.Points[1].Timestamp})
 	require.NoError(t, err)
 	require.Len(t, newer.Points, 1)
 	assert.Equal(t, 0.3, newer.Points[0].Value)
 
-	none, err := p.GetMetricPoints(ctx, &protos.GetMetricPointsRequest{MetricName: "request_latency", After: all.Points[2].Timestamp})
+	none, err := p.GetMetricPoints(ctx, &plain.GetMetricPointsRequest{MetricName: "request_latency", After: all.Points[2].Timestamp})
 	require.NoError(t, err)
 	assert.Empty(t, none.Points)
 
-	newest, err := p.GetMetricPoints(ctx, &protos.GetMetricPointsRequest{MetricName: "request_latency", Limit: 2})
+	newest, err := p.GetMetricPoints(ctx, &plain.GetMetricPointsRequest{MetricName: "request_latency", Limit: 2})
 	require.NoError(t, err)
 	require.Len(t, newest.Points, 2)
 	assert.Equal(t, 0.2, newest.Points[0].Value)
 	assert.Equal(t, 0.3, newest.Points[1].Value)
 
-	_, err = p.GetMetricPoints(ctx, &protos.GetMetricPointsRequest{MetricName: "no_such_metric"})
+	_, err = p.GetMetricPoints(ctx, &plain.GetMetricPointsRequest{MetricName: "no_such_metric"})
 	assert.Error(t, err)
 }

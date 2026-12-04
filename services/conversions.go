@@ -1,46 +1,46 @@
 package services
 
 import (
-	protos "github.com/panyam/sdl/gen/go/sdl/v1/models"
+	"github.com/panyam/sdl/gen/go/sdl/v1/plain"
 	"github.com/panyam/sdl/lib/runtime"
 )
 
 // SystemDiagram conversions - kept because diagram types are built dynamically
 // from runtime state and need conversion to proto for transport
 
-func ToProtoSystemDiagram(d *SystemDiagram) *protos.SystemDiagram {
+func ToPlainSystemDiagram(d *SystemDiagram) *plain.SystemDiagram {
 	if d == nil {
 		return nil
 	}
 
-	nodes := make([]*protos.DiagramNode, len(d.Nodes))
+	nodes := make([]*plain.DiagramNode, len(d.Nodes))
 	for i, n := range d.Nodes {
-		nodes[i] = ToProtoDiagramNode(n)
+		nodes[i] = ToPlainDiagramNode(n)
 	}
 
-	edges := make([]*protos.DiagramEdge, len(d.Edges))
+	edges := make([]*plain.DiagramEdge, len(d.Edges))
 	for i, e := range d.Edges {
-		edges[i] = ToProtoDiagramEdge(e)
+		edges[i] = ToPlainDiagramEdge(e)
 	}
 
-	return &protos.SystemDiagram{
+	return &plain.SystemDiagram{
 		SystemName: d.SystemName,
 		Nodes:      nodes,
 		Edges:      edges,
 	}
 }
 
-func ToProtoDiagramNode(n DiagramNode) *protos.DiagramNode {
-	methods := make([]*protos.MethodInfo, len(n.Methods))
+func ToPlainDiagramNode(n DiagramNode) *plain.DiagramNode {
+	methods := make([]*plain.MethodInfo, len(n.Methods))
 	for i, m := range n.Methods {
-		methods[i] = &protos.MethodInfo{
+		methods[i] = &plain.MethodInfo{
 			Name:       m.Name,
 			ReturnType: m.ReturnType,
 			Traffic:    m.Traffic,
 		}
 	}
 
-	return &protos.DiagramNode{
+	return &plain.DiagramNode{
 		Id:       n.ID,
 		Name:     n.Name,
 		Type:     n.Type,
@@ -51,8 +51,8 @@ func ToProtoDiagramNode(n DiagramNode) *protos.DiagramNode {
 	}
 }
 
-func ToProtoDiagramEdge(e DiagramEdge) *protos.DiagramEdge {
-	return &protos.DiagramEdge{
+func ToPlainDiagramEdge(e DiagramEdge) *plain.DiagramEdge {
+	return &plain.DiagramEdge{
 		FromId:      e.FromID,
 		ToId:        e.ToID,
 		FromMethod:  e.FromMethod,
@@ -66,10 +66,10 @@ func ToProtoDiagramEdge(e DiagramEdge) *protos.DiagramEdge {
 	}
 }
 
-// ToProtoGenerator copies a generator's config to the wire type. The result
+// ToPlainGenerator copies a generator's config to the wire type. The result
 // is a snapshot: later changes to g don't show in it.
-func ToProtoGenerator(g *runtime.GeneratorConfig) *protos.Generator {
-	return &protos.Generator{
+func ToPlainGenerator(g *runtime.GeneratorConfig) *plain.Generator {
+	return &plain.Generator{
 		Name:      g.Name,
 		Component: g.Component,
 		Method:    g.Method,
@@ -79,8 +79,8 @@ func ToProtoGenerator(g *runtime.GeneratorConfig) *protos.Generator {
 	}
 }
 
-// FromProtoGenerator copies a wire generator into a new runtime config.
-func FromProtoGenerator(g *protos.Generator) *runtime.GeneratorConfig {
+// FromPlainGenerator copies a wire generator into a new runtime config.
+func FromPlainGenerator(g *plain.Generator) *runtime.GeneratorConfig {
 	return &runtime.GeneratorConfig{
 		Name:      g.Name,
 		Component: g.Component,
@@ -91,10 +91,10 @@ func FromProtoGenerator(g *protos.Generator) *runtime.GeneratorConfig {
 	}
 }
 
-// ToProtoMetric copies a metric's config, and its stats when it came from
+// ToPlainMetric copies a metric's config, and its stats when it came from
 // MetricTracer.ListMetrics, to the wire type. The result is a snapshot.
-func ToProtoMetric(m *runtime.MetricConfig) *protos.Metric {
-	return &protos.Metric{
+func ToPlainMetric(m *runtime.MetricConfig) *plain.Metric {
+	return &plain.Metric{
 		Name:              m.Name,
 		Component:         m.Component,
 		Methods:           m.Methods,
@@ -110,8 +110,8 @@ func ToProtoMetric(m *runtime.MetricConfig) *protos.Metric {
 	}
 }
 
-// FromProtoMetric copies a wire metric into a new runtime config.
-func FromProtoMetric(m *protos.Metric) *runtime.MetricConfig {
+// FromPlainMetric copies a wire metric into a new runtime config.
+func FromPlainMetric(m *plain.Metric) *runtime.MetricConfig {
 	return &runtime.MetricConfig{
 		Name:              m.Name,
 		Component:         m.Component,
@@ -126,40 +126,4 @@ func FromProtoMetric(m *protos.Metric) *runtime.MetricConfig {
 		NewestTimestamp:   m.NewestTimestamp,
 		NumDataPoints:     m.NumDataPoints,
 	}
-}
-
-// ToProtoAllPathsTraceData converts a path trace to the wire type; nil gives nil.
-func ToProtoAllPathsTraceData(d *runtime.AllPathsTraceData) *protos.AllPathsTraceData {
-	if d == nil {
-		return nil
-	}
-	return &protos.AllPathsTraceData{
-		TraceId: d.TraceID,
-		Root:    toProtoTraceNode(d.Root),
-	}
-}
-
-func toProtoTraceNode(n runtime.TraceNode) *protos.TraceNode {
-	pn := &protos.TraceNode{StartingTarget: n.StartingTarget}
-	for _, e := range n.Edges {
-		pn.Edges = append(pn.Edges, &protos.Edge{
-			Id:            e.ID,
-			NextNode:      toProtoTraceNode(e.NextNode),
-			Label:         e.Label,
-			IsAsync:       e.IsAsync,
-			IsReverse:     e.IsReverse,
-			Probability:   e.Probability,
-			Condition:     e.Condition,
-			IsConditional: e.IsConditional,
-		})
-	}
-	for _, g := range n.Groups {
-		pn.Groups = append(pn.Groups, &protos.GroupInfo{
-			GroupStart: g.GroupStart,
-			GroupEnd:   g.GroupEnd,
-			GroupLabel: g.GroupLabel,
-			GroupType:  g.GroupType,
-		})
-	}
-	return pn
 }

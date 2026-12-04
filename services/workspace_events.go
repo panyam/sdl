@@ -4,7 +4,7 @@ import (
 	"context"
 	"sync"
 
-	protos "github.com/panyam/sdl/gen/go/sdl/v1/models"
+	"github.com/panyam/sdl/gen/go/sdl/v1/plain"
 )
 
 // maxQueuedEvents bounds the events kept while no page is watching. Past it the
@@ -17,7 +17,7 @@ const maxQueuedEvents = 1024
 // race. It serves one watcher at a time: two watchers would split the events.
 type WorkspaceEvents struct {
 	mu     sync.Mutex
-	queue  []*protos.WorkspaceEvent
+	queue  []*plain.WorkspaceEvent
 	notify chan struct{}
 }
 
@@ -26,7 +26,7 @@ func NewWorkspaceEvents() *WorkspaceEvents {
 	return &WorkspaceEvents{notify: make(chan struct{}, 1)}
 }
 
-func (e *WorkspaceEvents) push(ev *protos.WorkspaceEvent) {
+func (e *WorkspaceEvents) push(ev *plain.WorkspaceEvent) {
 	e.mu.Lock()
 	if len(e.queue) >= maxQueuedEvents {
 		e.queue = e.queue[1:]
@@ -41,7 +41,7 @@ func (e *WorkspaceEvents) push(ev *protos.WorkspaceEvent) {
 
 // Stream sends every queued event, then each new one as it is pushed, until ctx
 // ends (returning nil) or send fails (returning its error).
-func (e *WorkspaceEvents) Stream(ctx context.Context, send func(*protos.WorkspaceEvent) error) error {
+func (e *WorkspaceEvents) Stream(ctx context.Context, send func(*plain.WorkspaceEvent) error) error {
 	for {
 		e.mu.Lock()
 		batch := e.queue
@@ -64,51 +64,51 @@ func (e *WorkspaceEvents) Stream(ctx context.Context, send func(*protos.Workspac
 }
 
 func (e *WorkspaceEvents) OnSystemChanged(systemName string, availableSystems []string) {
-	e.push(&protos.WorkspaceEvent{Event: &protos.WorkspaceEvent_SystemChanged{SystemChanged: &protos.DevEnvSystemChangedRequest{
+	e.push(&plain.WorkspaceEvent{SystemChanged: &plain.DevEnvSystemChangedRequest{
 		SystemName: systemName, AvailableSystems: availableSystems,
-	}}})
+	}})
 }
 
 func (e *WorkspaceEvents) OnAvailableSystemsChanged(systemNames []string) {
-	e.push(&protos.WorkspaceEvent{Event: &protos.WorkspaceEvent_AvailableSystemsChanged{AvailableSystemsChanged: &protos.DevEnvAvailableSystemsRequest{
+	e.push(&plain.WorkspaceEvent{AvailableSystemsChanged: &plain.DevEnvAvailableSystemsRequest{
 		SystemNames: systemNames,
-	}}})
+	}})
 }
 
 func (e *WorkspaceEvents) UpdateDiagram(diagram *SystemDiagram) {
-	e.push(&protos.WorkspaceEvent{Event: &protos.WorkspaceEvent_UpdateDiagram{UpdateDiagram: &protos.UpdateDiagramRequest{
-		Diagram: ToProtoSystemDiagram(diagram),
-	}}})
+	e.push(&plain.WorkspaceEvent{UpdateDiagram: &plain.UpdateDiagramRequest{
+		Diagram: ToPlainSystemDiagram(diagram),
+	}})
 }
 
-func (e *WorkspaceEvents) UpdateGenerator(name string, generator *protos.Generator) {
-	e.push(&protos.WorkspaceEvent{Event: &protos.WorkspaceEvent_UpdateGenerator{UpdateGenerator: &protos.DevEnvUpdateGeneratorRequest{
+func (e *WorkspaceEvents) UpdateGenerator(name string, generator *plain.Generator) {
+	e.push(&plain.WorkspaceEvent{UpdateGenerator: &plain.DevEnvUpdateGeneratorRequest{
 		Name: name, Generator: generator,
-	}}})
+	}})
 }
 
 func (e *WorkspaceEvents) RemoveGenerator(name string) {
-	e.push(&protos.WorkspaceEvent{Event: &protos.WorkspaceEvent_RemoveGenerator{RemoveGenerator: &protos.DevEnvRemoveGeneratorRequest{Name: name}}})
+	e.push(&plain.WorkspaceEvent{RemoveGenerator: &plain.DevEnvRemoveGeneratorRequest{Name: name}})
 }
 
-func (e *WorkspaceEvents) UpdateMetric(name string, metric *protos.Metric) {
-	e.push(&protos.WorkspaceEvent{Event: &protos.WorkspaceEvent_UpdateMetric{UpdateMetric: &protos.DevEnvUpdateMetricRequest{
+func (e *WorkspaceEvents) UpdateMetric(name string, metric *plain.Metric) {
+	e.push(&plain.WorkspaceEvent{UpdateMetric: &plain.DevEnvUpdateMetricRequest{
 		Name: name, Metric: metric,
-	}}})
+	}})
 }
 
 func (e *WorkspaceEvents) RemoveMetric(name string) {
-	e.push(&protos.WorkspaceEvent{Event: &protos.WorkspaceEvent_RemoveMetric{RemoveMetric: &protos.DevEnvRemoveMetricRequest{Name: name}}})
+	e.push(&plain.WorkspaceEvent{RemoveMetric: &plain.DevEnvRemoveMetricRequest{Name: name}})
 }
 
 func (e *WorkspaceEvents) UpdateFlowRates(rates map[string]float64, strategy string) {
-	e.push(&protos.WorkspaceEvent{Event: &protos.WorkspaceEvent_UpdateFlowRates{UpdateFlowRates: &protos.UpdateFlowRatesRequest{
+	e.push(&plain.WorkspaceEvent{UpdateFlowRates: &plain.UpdateFlowRatesRequest{
 		Rates: rates, Strategy: strategy,
-	}}})
+	}})
 }
 
 func (e *WorkspaceEvents) LogMessage(level string, message string, source string) {
-	e.push(&protos.WorkspaceEvent{Event: &protos.WorkspaceEvent_LogMessage{LogMessage: &protos.LogMessageRequest{
+	e.push(&plain.WorkspaceEvent{LogMessage: &plain.LogMessageRequest{
 		Level: level, Message: message, Source: source,
-	}}})
+	}})
 }

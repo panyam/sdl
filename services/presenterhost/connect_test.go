@@ -27,36 +27,28 @@ func TestEveryPresenterProcedureHasARoute(t *testing.T) {
 }
 
 func TestErrorsCarryTheirConnectCode(t *testing.T) {
-	for name, opts := range encodings {
-		t.Run(name, func(t *testing.T) {
-			mvp, err := os.ReadFile("../../examples/uber/mvp.sdl")
-			require.NoError(t, err)
-			client := startHost(t, map[string][]byte{"UberMVP.sdl": mvp}, opts...)
-			ctx := context.Background()
-			_, err = client.FileSelected(ctx, &protos.FileSelectedRequest{FilePath: "/designs/UberMVP.sdl"})
-			require.NoError(t, err)
+	mvp, err := os.ReadFile("../../examples/uber/mvp.sdl")
+	require.NoError(t, err)
+	client := startHost(t, map[string][]byte{"UberMVP.sdl": mvp})
+	ctx := context.Background()
+	_, err = client.FileSelected(ctx, &protos.FileSelectedRequest{FilePath: "/designs/UberMVP.sdl"})
+	require.NoError(t, err)
 
-			_, err = client.AddMetric(ctx, &protos.AddMetricRequest{Metric: &protos.Metric{Name: "lat"}})
-			require.Equal(t, connect.CodeInvalidArgument, connect.CodeOf(err))
-			require.ErrorContains(t, err, "component cannot be empty")
-		})
-	}
+	_, err = client.AddMetric(ctx, &protos.AddMetricRequest{Metric: &protos.Metric{Name: "lat"}})
+	require.Equal(t, connect.CodeInvalidArgument, connect.CodeOf(err))
+	require.ErrorContains(t, err, "component cannot be empty")
 }
 
 func TestStreamErrorsCarryTheirConnectCode(t *testing.T) {
-	for name, opts := range encodings {
-		t.Run(name, func(t *testing.T) {
-			h := wasmhost.New("sdl")
-			h.Handle(&connectHandler{prefix: "/sdl.v1.WorkspacePresenter/", routes: presenterRoutes(services.NewWorkspacePresenter(nil))})
-			client := sdlv1connect.NewWorkspacePresenterClient(&http.Client{Transport: hostTransport{h}}, "http://worker", opts...)
+	h := wasmhost.New("sdl")
+	h.Handle(&connectHandler{prefix: "/sdl.v1.WorkspacePresenter/", routes: presenterRoutes(services.NewWorkspacePresenter(nil))})
+	client := sdlv1connect.NewWorkspacePresenterClient(&http.Client{Transport: hostTransport{h}}, "http://worker", connect.WithProtoJSON())
 
-			stream, err := client.WatchWorkspace(context.Background(), &protos.WatchWorkspaceRequest{})
-			require.NoError(t, err)
-			require.False(t, stream.Receive())
-			require.Equal(t, connect.CodeUnimplemented, connect.CodeOf(stream.Err()))
-			require.ErrorContains(t, stream.Err(), services.ErrNoEventStream.Error())
-		})
-	}
+	stream, err := client.WatchWorkspace(context.Background(), &protos.WatchWorkspaceRequest{})
+	require.NoError(t, err)
+	require.False(t, stream.Receive())
+	require.Equal(t, connect.CodeUnimplemented, connect.CodeOf(stream.Err()))
+	require.ErrorContains(t, stream.Err(), services.ErrNoEventStream.Error())
 }
 
 func TestUnknownProcedureIsUnimplemented(t *testing.T) {
@@ -74,12 +66,25 @@ func TestUnknownProcedureIsUnimplemented(t *testing.T) {
 }
 
 func TestNoActiveSystemIsAFailedPrecondition(t *testing.T) {
-	for name, opts := range encodings {
-		t.Run(name, func(t *testing.T) {
-			client := startHost(t, nil, opts...)
-			_, err := client.AddMetric(context.Background(), &protos.AddMetricRequest{Metric: &protos.Metric{Name: "lat"}})
-			require.Equal(t, connect.CodeFailedPrecondition, connect.CodeOf(err))
-			require.ErrorContains(t, err, "no active system")
+	client := startHost(t, nil)
+	_, err := client.AddMetric(context.Background(), &protos.AddMetricRequest{Metric: &protos.Metric{Name: "lat"}})
+	require.Equal(t, connect.CodeFailedPrecondition, connect.CodeOf(err))
+	require.ErrorContains(t, err, "no active system")
+}
+
+func TestBinaryProtoIsUnsupported(t *testing.T) {
+	h := wasmhost.New("sdl")
+	h.Handle(Handler(h, nil))
+	for proc, contentType := range map[string]string{
+		"Initialize":     "application/proto",
+		"WatchWorkspace": "application/connect+proto",
+	} {
+		res, err := h.Do(context.Background(), wasmhost.Request{
+			Method: "POST", URL: "/sdl.v1.WorkspacePresenter/" + proc,
+			Header: wasmhost.Header{"content-type": {contentType}},
 		})
+		require.NoError(t, err)
+		require.Equal(t, 415, res.Status, proc)
+		require.Contains(t, res.Header.Get("accept-post"), "json", proc)
 	}
 }

@@ -10,14 +10,13 @@ import (
 
 	"github.com/panyam/goapplib/wasmhost"
 	"github.com/panyam/sdl/services"
-	"google.golang.org/protobuf/encoding/protojson"
-	"google.golang.org/protobuf/proto"
 )
 
 // The worker answers the Connect protocol itself, so it links neither
 // connect-go nor net/http (#127). It covers what the page's connect-web client
-// sends: unary calls and server streams, in JSON or binary proto, without
-// compression. https://connectrpc.com/docs/protocol/ is the spec.
+// sends: unary calls and server streams in JSON, without compression. The
+// messages are the plain structs, whose JSON matches protojson's, so the
+// worker links no protobuf runtime either (#140). Binary proto gets 415. https://connectrpc.com/docs/protocol/ is the spec.
 
 // route answers one procedure. contentType is the request's media type with
 // any parameters dropped.
@@ -55,42 +54,15 @@ func compressed(h wasmhost.Header) bool {
 	return false
 }
 
-// codec reads and writes messages in JSON or binary proto. Its settings follow
-// connect-go's: default JSON output, and unknown JSON fields ignored on input.
-type codec struct{ json bool }
-
-func (c codec) unmarshal(b []byte, m proto.Message) error {
-	if c.json {
-		return protojson.UnmarshalOptions{DiscardUnknown: true}.Unmarshal(b, m)
-	}
-	return proto.Unmarshal(b, m)
-}
-
-func (c codec) marshal(m proto.Message) ([]byte, error) {
-	if c.json {
-		return protojson.Marshal(m)
-	}
-	return proto.Marshal(m)
-}
-
-// unary answers a unary call, which carries "application/json" or
-// "application/proto".
-func unary[Req any, PReq interface {
-	*Req
-	proto.Message
-}, Res proto.Message](call func(context.Context, PReq) (Res, error)) route {
+// unary answers a unary call, which carries "application/json".
+func unary[Req, Res any](call func(context.Context, *Req) (*Res, error)) route {
 	return func(ctx context.Context, w wasmhost.ResponseWriter, contentType string, body []byte) {
-		var c codec
-		switch contentType {
-		case "application/json":
-			c.json = true
-		case "application/proto":
-		default:
-			writeUnaryError(w, "unimplemented", fmt.Sprintf("unary content type %q is not supported", contentType))
+		if contentType != "application/json" {
+			unsupported(w, "application/json")
 			return
 		}
-		req := PReq(new(Req))
-		if err := c.unmarshal(body, req); err != nil {
+		req := new(Req)
+		if err := json.Unmarshal(body, req); err != nil {
 			writeUnaryError(w, "invalid_argument", err.Error())
 			return
 		}
@@ -99,7 +71,7 @@ func unary[Req any, PReq interface {
 			writeUnaryError(w, errorCode(err), err.Error())
 			return
 		}
-		out, err := c.marshal(res)
+		out, err := json.Marshal(res)
 		if err != nil {
 			writeUnaryError(w, "internal", err.Error())
 			return
@@ -111,31 +83,23 @@ func unary[Req any, PReq interface {
 }
 
 // serverStream answers a server-streaming call, which carries
-// "application/connect+json" or "application/connect+proto". Its request and
-// each message it sends are frames: a flags byte, a big-endian length and the
-// message. A last frame with flag endStream carries the outcome as JSON.
-func serverStream[Req any, PReq interface {
-	*Req
-	proto.Message
-}, Res proto.Message](call func(context.Context, PReq, func(Res) error) error) route {
+// "application/connect+json". Its request and each message it sends are
+// frames: a flags byte, a big-endian length and the message. A last frame
+// with flag endStream carries the outcome.
+func serverStream[Req, Res any](call func(context.Context, *Req, func(*Res) error) error) route {
 	return func(ctx context.Context, w wasmhost.ResponseWriter, contentType string, body []byte) {
-		var c codec
-		switch contentType {
-		case "application/connect+json":
-			c.json = true
-		case "application/connect+proto":
-		default:
-			writeUnaryError(w, "unimplemented", fmt.Sprintf("streaming content type %q is not supported", contentType))
+		if contentType != "application/connect+json" {
+			unsupported(w, "application/connect+json")
 			return
 		}
 		w.Header().Set("content-type", contentType)
 		w.WriteHeader(200)
 
-		req := PReq(new(Req))
-		err := readFrame(body, func(msg []byte) error { return c.unmarshal(msg, req) })
+		req := new(Req)
+		err := readFrame(body, func(msg []byte) error { return json.Unmarshal(msg, req) })
 		if err == nil {
-			err = call(ctx, req, func(m Res) error {
-				out, err := c.marshal(m)
+			err = call(ctx, req, func(m *Res) error {
+				out, err := json.Marshal(m)
 				if err != nil {
 					return err
 				}
@@ -208,6 +172,13 @@ func writeEndStream(w wasmhost.ResponseWriter, err error) {
 	}
 	out, _ := json.Marshal(end)
 	writeFrame(w, endStream, out)
+}
+
+// unsupported answers a request in an encoding the worker doesn't speak, such
+// as binary proto, with 415 and the one it does, as the spec asks.
+func unsupported(w wasmhost.ResponseWriter, accept string) {
+	w.Header().Set("accept-post", accept)
+	w.WriteHeader(415)
 }
 
 func writeUnaryError(w wasmhost.ResponseWriter, code, message string) {

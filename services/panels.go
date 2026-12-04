@@ -1,7 +1,7 @@
 package services
 
 import (
-	protos "github.com/panyam/sdl/gen/go/sdl/v1/models"
+	"github.com/panyam/sdl/gen/go/sdl/v1/plain"
 )
 
 // WorkspacePage is the Go interface that mirrors the WorkspacePage proto service.
@@ -18,13 +18,13 @@ type WorkspacePage interface {
 	UpdateDiagram(diagram *SystemDiagram)
 
 	// Generator panel: upsert a generator by name
-	UpdateGenerator(name string, generator *protos.Generator)
+	UpdateGenerator(name string, generator *plain.Generator)
 
 	// Generator panel: remove a generator by name
 	RemoveGenerator(name string)
 
 	// Metric panel: upsert a metric by name
-	UpdateMetric(name string, metric *protos.Metric)
+	UpdateMetric(name string, metric *plain.Metric)
 
 	// Metric panel: remove a metric by name
 	RemoveMetric(name string)

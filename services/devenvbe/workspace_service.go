@@ -7,6 +7,7 @@ import (
 	"time"
 
 	protos "github.com/panyam/sdl/gen/go/sdl/v1/models"
+	"github.com/panyam/sdl/gen/go/sdl/v1/plain/protoconv"
 	"github.com/panyam/sdl/gen/go/sdl/v1/services/sdlv1connect"
 	"github.com/panyam/sdl/lib/loader"
 	"github.com/panyam/sdl/lib/runtime"
@@ -57,7 +58,7 @@ func (s *WorkspaceService) AddGenerator(_ context.Context, req *protos.AddGenera
 	if gen == nil {
 		return nil, fmt.Errorf("generator is required")
 	}
-	genInfo := &runtime.Generator{GeneratorConfig: services.FromProtoGenerator(gen)}
+	genInfo := &runtime.Generator{GeneratorConfig: services.FromPlainGenerator(protoconv.GeneratorFromProto(gen))}
 	if err := s.DevEnv.AddGenerator(genInfo); err != nil {
 		return nil, err
 	}
@@ -92,7 +93,7 @@ func (s *WorkspaceService) DeleteGenerator(_ context.Context, req *protos.Delete
 }
 
 func (s *WorkspaceService) ListGenerators(_ context.Context, _ *protos.ListGeneratorsRequest) (*protos.ListGeneratorsResponse, error) {
-	return &protos.ListGeneratorsResponse{Generators: s.DevEnv.ListGenerators()}, nil
+	return &protos.ListGeneratorsResponse{Generators: toProtos(s.DevEnv.ListGenerators(), protoconv.GeneratorToProto)}, nil
 }
 
 func (s *WorkspaceService) StartGenerator(_ context.Context, req *protos.StartGeneratorRequest) (*protos.StartGeneratorResponse, error) {
@@ -140,7 +141,7 @@ func (s *WorkspaceService) AddMetric(_ context.Context, req *protos.AddMetricReq
 	if m == nil {
 		return nil, fmt.Errorf("metric is required")
 	}
-	spec := &runtime.Metric{MetricConfig: services.FromProtoMetric(m)}
+	spec := &runtime.Metric{MetricConfig: services.FromPlainMetric(protoconv.MetricFromProto(m))}
 	if err := s.DevEnv.AddMetric(spec); err != nil {
 		return nil, rpcError(err)
 	}
@@ -155,7 +156,7 @@ func (s *WorkspaceService) DeleteMetric(_ context.Context, req *protos.DeleteMet
 }
 
 func (s *WorkspaceService) ListMetrics(_ context.Context, _ *protos.ListMetricsRequest) (*protos.ListMetricsResponse, error) {
-	return &protos.ListMetricsResponse{Metrics: s.DevEnv.ListMetrics()}, nil
+	return &protos.ListMetricsResponse{Metrics: toProtos(s.DevEnv.ListMetrics(), protoconv.MetricToProto)}, nil
 }
 
 // Parameters
@@ -188,7 +189,7 @@ func (s *WorkspaceService) GetSystemDiagram(_ context.Context, _ *protos.GetSyst
 		return nil, err
 	}
 	return &protos.GetSystemDiagramResponse{
-		Diagram: services.ToProtoSystemDiagram(diagram),
+		Diagram: protoconv.SystemDiagramToProto(services.ToPlainSystemDiagram(diagram)),
 	}, nil
 }
 
@@ -265,7 +266,7 @@ func (s *WorkspaceService) TraceAllPaths(_ context.Context, req *protos.TraceAll
 	}
 	// Convert runtime AllPathsTraceData to proto
 	return &protos.TraceAllPathsResponse{
-		TraceData: services.ToProtoAllPathsTraceData(data),
+		TraceData: ToProtoAllPathsTraceData(data),
 	}, nil
 }
 
@@ -325,4 +326,13 @@ func parseParameterValue(s string) any {
 		return v
 	}
 	return s
+}
+
+// toProtos converts each plain value DevEnv returns to its proto.
+func toProtos[P, Q any](in []P, f func(P) Q) []Q {
+	out := make([]Q, len(in))
+	for i, v := range in {
+		out[i] = f(v)
+	}
+	return out
 }
