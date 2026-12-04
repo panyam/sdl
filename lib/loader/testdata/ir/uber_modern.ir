@@ -778,7 +778,7 @@ component NotificationServiceV3 @438:1-495:1
     override field 1 Latency @449:5-449:19
       const RV(float: 0.05) : float @449:15-449:19
     override field 2 SuccessOutcome @450:5-453:5
-      dist : ? @450:22-453:5
+      dist : Outcomes[bool] @450:22-453:5
         case @451:7-451:19
           const RV(float: 0.98) : float @451:7-451:11
           const RV(bool: true) : bool @451:15-451:19
@@ -792,7 +792,7 @@ component NotificationServiceV3 @438:1-495:1
     override field 1 Latency @458:5-458:20
       const RV(float: 0.2) : float @458:15-458:20
     override field 2 SuccessOutcome @459:5-462:5
-      dist : ? @459:22-462:5
+      dist : Outcomes[bool] @459:22-462:5
         case @460:7-460:19
           const RV(float: 0.99) : float @460:7-460:11
           const RV(bool: true) : bool @460:15-460:19

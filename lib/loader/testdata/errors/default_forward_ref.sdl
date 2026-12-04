@@ -1,0 +1,12 @@
+component Pool {
+    param Early = self.Late
+    param Late Int = 5
+
+    method Get() Bool {
+        return true
+    }
+}
+
+system S(p Pool) {
+    generator("load", p.Get, rate(10))
+}

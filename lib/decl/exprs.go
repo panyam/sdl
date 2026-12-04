@@ -275,7 +275,8 @@ type WaitExpr struct {
 	ExprBase
 	FutureNames      []*IdentifierExpr // Must evaluate to Duration outcome
 	AggregatorName   *IdentifierExpr
-	AggregatorParams map[string]Expr
+	AggregatorArgs   []Expr          // positional, as in `using WaitAll(HttpStatusCode.Ok)`
+	AggregatorParams map[string]Expr // named
 }
 
 func (d *WaitExpr) String() string {

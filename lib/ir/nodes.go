@@ -149,7 +149,8 @@ type Go struct {
 }
 
 // Wait waits on Futures and combines them with Aggregator, or with the default
-// when Aggregator is nil. Args are the aggregator's arguments, sorted by name.
+// when Aggregator is nil. Args are the aggregator's arguments: positional ones
+// first, in order and without a Name, then named ones sorted by name.
 type Wait struct {
 	ExprBase
 	Futures    []Expr

@@ -152,6 +152,8 @@ component TimelineService @98:1-128:1
       let 3 result @124:5-124:29
         wait using @stdlib/common.sdl:WaitAll : enum @stdlib/common.sdl:HttpStatusCode @124:18-124:29
           local 2 future : Future[enum @stdlib/common.sdl:HttpStatusCode x int] @124:23-124:29
+          arg 
+            enum @stdlib/common.sdl:HttpStatusCode.Ok (0) : enum @stdlib/common.sdl:HttpStatusCode @124:44-124:61
       return @126:5-126:18
         local 3 result : enum @stdlib/common.sdl:HttpStatusCode @126:12-126:18
 system Twitter @16:1-21:1

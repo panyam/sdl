@@ -914,6 +914,9 @@ func (lw *lowerer) wait(n *decl.WaitExpr) ir.Expr {
 		}
 		out.Aggregator = &g.ref
 	}
+	for _, a := range n.AggregatorArgs {
+		out.Args = append(out.Args, &ir.NamedArg{Value: lw.expr(a)})
+	}
 	names := make([]string, 0, len(n.AggregatorParams))
 	for name := range n.AggregatorParams {
 		names = append(names, name)

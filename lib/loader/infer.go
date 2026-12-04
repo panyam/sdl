@@ -152,6 +152,17 @@ func (i *Inference) EvalForComponent(compDecl *ComponentDecl, rootScope *TypeSco
 					usesDecl.Name.Value, compDefinition.Name.Value, o.Var.Value)
 				return false
 			}
+			if param == nil {
+				continue
+			}
+			want := param.Name.InferredType()
+			got, ok := i.EvalForExprType(o.Value, rootScope)
+			got = derefType(got)
+			if ok && want != nil && got != nil && !got.Equals(want) && !(got.Equals(IntType) && want.Equals(FloatType)) {
+				i.Errorf(o.Value.Pos(), "dependency '%s': '%s' is %s, but the override gives %s",
+					usesDecl.Name.Value, o.Var.Value, want.String(), got.String())
+				return false
+			}
 		}
 	}
 
@@ -171,6 +182,17 @@ func (i *Inference) EvalForComponent(compDecl *ComponentDecl, rootScope *TypeSco
 		}
 	}
 	return
+}
+
+// derefType gives the type a Ref points at, such as Int for `self.Size`,
+// and returns any other type unchanged.
+func derefType(t *Type) *Type {
+	if t != nil && t.Tag == value.TypeTagRef {
+		if info, ok := t.Info.(*decl.RefTypeInfo); ok && info.ParamType != nil {
+			return info.ParamType
+		}
+	}
+	return t
 }
 
 func (i *Inference) EvalForParamDecl(paramDecl *ParamDecl, compDecl *ComponentDecl, rootScope *TypeScope) (success bool) {
@@ -195,6 +217,7 @@ func (i *Inference) EvalForParamDecl(paramDecl *ParamDecl, compDecl *ComponentDe
 	} else if paramDecl.DefaultValue != nil { // No explicit type, but has default value
 		// Infer type from default value
 		resolvedParamType, success = i.EvalForExprType(paramDecl.DefaultValue, rootScope)
+		resolvedParamType = derefType(resolvedParamType)
 		if success {
 			if resolvedParamType != nil {
 				paramDecl.Name.SetInferredType(resolvedParamType)
@@ -211,6 +234,7 @@ func (i *Inference) EvalForParamDecl(paramDecl *ParamDecl, compDecl *ComponentDe
 	// If a default value exists, check its type against the (now hopefully resolved) parameter type.
 	if paramDecl.DefaultValue != nil {
 		defaultValueActualType, success := i.EvalForExprType(paramDecl.DefaultValue, rootScope)
+		defaultValueActualType = derefType(defaultValueActualType)
 		if success {
 			if defaultValueActualType != nil {
 				// Now, `resolvedParamType` should hold the type of the parameter,
@@ -443,7 +467,9 @@ func (i *Inference) EvalForMemberAccessExpr(expr *MemberAccessExpr, scope *TypeS
 	if paramDecl, _ := decl.GetParam(memberName); paramDecl != nil {
 		paramType := paramDecl.Name.InferredType()
 		if paramType == nil {
-			panic("internal error: parameter type for '" + memberName + "' in component '" + decl.Name.Value + "' is nil")
+			// Params are typed in declaration order, so this is a default that
+			// refers to its own param or a later one (#149).
+			return nil, i.Errorf(expr.Pos(), "'%s' is declared after this in component '%s'; a param's default can refer only to params declared before it", memberName, decl.Name.Value)
 		}
 		return RefType(decl, paramType), true
 	}
@@ -479,6 +505,7 @@ func (i *Inference) EvalForBinaryExpr(expr *BinaryExpr, scope *TypeScope) (*Type
 	if !lok || !rok || leftType == nil || rightType == nil {
 		return nil, i.Errorf(expr.Pos(), "could not determine type for one or both operands for binary expr ('%s')", expr.Operator)
 	}
+	leftType, rightType = derefType(leftType), derefType(rightType)
 
 	switch expr.Operator {
 	case "+", "-", "*", "/":
@@ -518,7 +545,6 @@ func (i *Inference) EvalForBinaryExpr(expr *BinaryExpr, scope *TypeScope) (*Type
 					return nil, i.Errorf(expr.Pos(), "type mismatch for comparison operator '%s': cannot compare complex type %s", expr.Operator, leftType.String())
 				}
 			*/
-			log.Println("TODO - Binary logical operators not implemented.  Just returning BoolType")
 			return BoolType, true
 		}
 		return nil, i.Errorf(expr.Pos(), "type mismatch for comparison operator '%s': cannot compare %s and %s", expr.Operator, leftType.String(), rightType.String())
@@ -680,6 +706,7 @@ func (inf *Inference) EvalForDistributeExpr(expr *DistributeExpr, scope *TypeSco
 	}
 	if expr.TotalProb != nil {
 		totalProbType, ok := inf.EvalForExprType(expr.TotalProb, scope)
+		totalProbType = derefType(totalProbType)
 		if !ok || (totalProbType != nil && !(totalProbType.Equals(IntType) || totalProbType.Equals(FloatType))) {
 			return nil, inf.Errorf(expr.TotalProb.Pos(), "total probability of distribute expr must be numeric, got %s", totalProbType.String())
 		}
@@ -693,6 +720,7 @@ func (inf *Inference) EvalForDistributeExpr(expr *DistributeExpr, scope *TypeSco
 		if !ok {
 			return nil, false
 		}
+		condType = derefType(condType)
 		if !(condType.Equals(FloatType) || condType.Equals(IntType)) {
 			return nil, inf.Errorf(caseExpr.Condition.Pos(), "condition of distribute case %d must be numeric (for weight), got %s", i, condType.String())
 		}
@@ -802,6 +830,14 @@ func (i *Inference) EvalForWaitExpr(expr *WaitExpr, scope *TypeScope) (returnedT
 
 	aggType, ok2 := i.EvalForExprType(expr.AggregatorName, scope)
 	ok = ok && ok2
+	for _, arg := range expr.AggregatorArgs {
+		_, ok2 = i.EvalForExprType(arg, scope)
+		ok = ok && ok2
+	}
+	for _, arg := range expr.AggregatorParams {
+		_, ok2 = i.EvalForExprType(arg, scope)
+		ok = ok && ok2
+	}
 
 	// TODO - ensure aggType's inputs are same as the tuple's
 	if aggType.Tag != value.TypeTagMethod {

@@ -145,6 +145,8 @@ component Cache {
 }
 ```
 
+A default can use the params declared above it, as in `param Shards Int = self.Capacity / 100`. A parent's arguments apply before any default runs, so `Cache(Capacity = 5000)` gives `Shards` 50. A default that refers to its own param, or to one declared below it, is a compile error (#149).
+
 ### Component Dependencies
 
 `uses x Foo` with no parentheses declares a dependency that the enclosing component must provide. `uses x Foo()` creates a default instance, and `uses x Foo(dep = y)` creates one and wires `dep` to the sibling `y`.
@@ -167,6 +169,8 @@ component WebServer {
     uses cache Cache(Capacity = 10000, HitRate = 0.9)
 }
 ```
+
+An argument is evaluated in the enclosing component, so it can use that component's params, as in `uses pool ResourcePool(Size = self.Instances * self.Concurrency)`. Its type must match the param's, and an Int is accepted for a Float. The child gets its arguments before its own defaults and `uses` run (#149).
 
 ## Systems
 
@@ -323,6 +327,20 @@ delay(100ms)
 log("Processing request")
 ```
 
+### Operators
+
+| Operators | Operands | Result |
+|---|---|---|
+| `+ - * /` | Int and Int | Int; `/` truncates, so `10 / 3` is 3 |
+| `+ - * /` | Int or Float, at least one Float | Float |
+| `%` | Int and Int | Int |
+| `+` | String and String | String |
+| `< <= > >=` | Int or Float | Bool |
+| `== !=` | any two values of one type, enums included | Bool |
+| `&& \|\|` | Bool | Bool; the right side runs only when it's needed |
+
+Precedence follows Go, from tightest to loosest: `* / %`, then `+ -`, then comparisons, then `&&`, then `||`. An operand that's a distribution is sampled first. Write `x * 1.0 / y` to divide two Ints as Floats (#148).
+
 ### Distributions (Probabilistic Values)
 ```sdl
 // Simple distribution
@@ -435,6 +453,9 @@ let result = wait future
 let f1 = go self.service1.Call()
 let f2 = go self.service2.Call()
 let results = wait f1, f2 using WaitAll()
+
+// Count only these codes as success
+let status = wait f1, f2 using WaitAll(HttpStatusCode.Ok)
 ```
 
 ## Probabilistic Modeling

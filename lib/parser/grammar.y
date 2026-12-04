@@ -583,6 +583,7 @@ WaitExpr:
         $$ = &WaitExpr{ 
           FutureNames: idents,
           AggregatorName: $4.(*CallExpr).Function.(*IdentifierExpr),
+          AggregatorArgs: $4.(*CallExpr).ArgList,
           AggregatorParams: $4.(*CallExpr).ArgMap,
         }
         $$.(*WaitExpr).NodeInfo = NewNodeInfo($1.Pos(), endNode.End())
