@@ -20,7 +20,7 @@ func RunLoadTest(sdlfile, systemName, componentName, methodName string) {
 	se := NewSimpleEval(fi, nil)
 	env := fi.Env()
 
-	sys, _ := fi.NewSystem(systemName, false)
+	sys, _, _ := fi.NewSystem(systemName, false)
 	se.EvalInitSystem(sys, env, &currTime)
 
 	RunTestCall(sys, env, componentName, methodName, 1000)

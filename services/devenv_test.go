@@ -296,3 +296,12 @@ func TestDevEnvReloadResetsSystems(t *testing.T) {
 	require.NoError(t, dev.Use("SharedPoolTest"))
 	assert.Equal(t, 3.0, dev.GetUtilization()[0].Infos[0].Capacity, "reload should restore the declared Size")
 }
+
+func TestDevEnvUseReportsAnUnwiredDependency(t *testing.T) {
+	dev := newTestDevEnv()
+	require.NoError(t, dev.LoadFile(testFixturePath("runtime_errors.sdl")))
+
+	err := dev.Use("UnwiredDependency")
+	require.ErrorContains(t, err, "Uninitialized Dependency: Unwired.store")
+	require.NoError(t, dev.Use("DivideByZero"))
+}

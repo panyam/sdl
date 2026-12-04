@@ -16,4 +16,9 @@ type SimulationContext interface {
 
 	// GetSimulationTime returns the current virtual simulation time in seconds.
 	GetSimulationTime() float64
+
+	// GeneratorFailed reports that a call from the named generator failed
+	// with err. The generator has already stopped generating, and reports
+	// only its first failure until it is started again (#120).
+	GeneratorFailed(name string, err error)
 }

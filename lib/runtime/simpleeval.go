@@ -108,6 +108,28 @@ func (s *SimpleEval) newInstance(ref ir.Ref, currTime *core.Duration) Value {
 	return result
 }
 
+// Call is CallPath for callers that must outlive a failing call, such as a
+// generator or the server. The evaluator stops at its first error by
+// panicking; Call recovers that panic, or any other from the call, and
+// returns it as the error (#120).
+func (s *SimpleEval) Call(env *Env[Value], path, method string, currTime *core.Duration) (result Value, err error) {
+	defer func() {
+		if r := recover(); r != nil {
+			err = panicError(r)
+		}
+	}()
+	result, _ = s.CallPath(env, path, method, currTime)
+	return result, nil
+}
+
+// panicError turns a recovered panic value into an error.
+func panicError(r any) error {
+	if err, ok := r.(error); ok {
+		return err
+	}
+	return fmt.Errorf("%v", r)
+}
+
 // CallPath calls method on the component at the dotted path from env, such
 // as "arch.app" and "Shorten", the way generators and the CLI call a target.
 func (s *SimpleEval) CallPath(env *Env[Value], path, method string, currTime *core.Duration) (result Value, returned bool) {

@@ -68,6 +68,19 @@ func (d *DevEnv) GetSimulationStartTime() time.Time { return d.simulationStartTi
 func (d *DevEnv) IsSimulationStarted() bool         { return d.simulationStarted }
 func (d *DevEnv) GetSimulationTime() float64        { return 0 } // TODO: virtual time tracking
 
+// GeneratorFailed logs a generator's failed call to the page's console and
+// stops the generator, so the page shows it stopped (#120).
+func (d *DevEnv) GeneratorFailed(name string, err error) {
+	if page := d.getPage(); page != nil {
+		page.LogMessage("error", fmt.Sprintf("generator '%s' stopped: %v", name, err), "generator")
+	}
+	go func() {
+		if err := d.StopGenerator(name); err != nil {
+			log.Printf("stopping failed generator %s: %v", name, err)
+		}
+	}()
+}
+
 // Page handler management
 
 // SetPage attaches a WorkspacePage that will receive all panel updates.
@@ -678,7 +691,9 @@ func (d *DevEnv) ExecuteTrace(componentName, methodName string) (*runtime.TraceD
 	env := d.activeSystem.Env.Push()
 	var currTime core.Duration = 0
 
-	eval.CallPath(env, componentName, methodName, &currTime)
+	if _, err := eval.Call(env, componentName, methodName, &currTime); err != nil {
+		return nil, fmt.Errorf("trace %s.%s: %w", componentName, methodName, err)
+	}
 
 	return &runtime.TraceData{
 		System:     d.activeSystem.GetSystemName(),
