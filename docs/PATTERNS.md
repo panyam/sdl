@@ -229,6 +229,18 @@ An entry with nothing under "Waits on" below can be built as soon as `lib/patter
 |---|---|---|
 | `@patterns/compute.sdl` | `AppServer`, `WorkerPool`, `ExternalService`, `StatefulShard`, `Placer`, `Hsm`, `Sandbox`, `ModelServer` | `Fanout` (#150) |
 | `@patterns/messaging.sdl` | `Log`, `BatchJob`, `StreamProcessor`, `DelayQueue` | `PubSub`, `RelayTree` (#150) |
-| `@patterns/edge.sdl` | `LoadBalancer` | the rest of #155 |
+| `@patterns/edge.sdl` | `LoadBalancer`, `CDN`, `ApiGateway`, `ConnectionGateway`, `RateLimiter`, `DnsServer`, `MediaForwarder` | `ShardRouter` (#150, #151, #152) |
+| `@patterns/storage.sdl` | `KVStore`, `RelationalDB`, `ObjectStore`, `StorageNode`, `SearchIndex`, `GeoIndex`, `VectorIndex`, `TimeSeriesStore`, `OlapStore`, `SortedSet`, `PrefixIndex`, `GraphIndex` | replicas with a quorum (#152) |
+| `@patterns/coordination.sdl` | `IdAllocator`, `Membership` | `Coordinator` (#152), `WorkflowEngine` (#150) |
 
-`ModelServer` has no batching until #151, and `Sandbox` uses a warm-hit share until #28 gives it a pool level. `lib/patterns/patterns_test.go` checks each pattern's latency under light load and the rate its pool or queue receives.
+With the stdlib's `Cache` and `Queue`, these cover 82 of the 123 leetcoach problems. The other 41 each need `ShardRouter`, `Coordinator`, `Fanout`, `PubSub`, `WorkflowEngine` or `RelayTree`.
+
+A few patterns approximate what they can't model yet:
+- `ModelServer` has no batching until #151, and `Sandbox` uses a warm-hit share until #28 gives it a pool level.
+- `KVStore` and `StorageNode` are single-replica until #152.
+- `SearchIndex` runs a query on every shard by holding its slot for `Shards` times the per-shard latency, which keeps utilization exact without a loop.
+- `RateLimiter` is a pool of `LimitPerWindow` slots held for `Window`. Past the limit the pool is overloaded and every check fails, so it shows "over the limit" rather than the share an ideal limiter would admit.
+
+Two flow-analysis gaps shape how patterns are written (#150). An `if` on a sampled `dist` splits 50/50, so a hot-key pool's rate is wrong though the total is right. And the solver doesn't follow a call to a component's own method, so a pattern acquires its pool in each method rather than through a helper.
+
+`lib/patterns/patterns_test.go` checks each pattern's latency under light load and the rate its pool or queue receives.
