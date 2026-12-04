@@ -9,17 +9,19 @@ import (
 	cd "github.com/panyam/sdl/lib/components/decl"
 	"github.com/panyam/sdl/lib/core"
 	"github.com/panyam/sdl/lib/decl"
+	"github.com/panyam/sdl/lib/ir"
 	"github.com/panyam/sdl/lib/value"
 )
 
 type NativeMethod func(eval *SimpleEval, env *Env[Value], currTime *core.Duration, args ...Value) (result Value, returned bool)
 
-// FileSource returns the declarations of the SDL file at path. importer is
-// the path of the file that imports it, or "" when path is a root file the
-// caller asked for. The runtime calls it lazily, the first time it needs a
-// file, and expects a root file to have been validated. loader.FileSource
-// is the usual implementation.
-type FileSource func(path, importer string) (*decl.FileDecl, error)
+// FileSource loads the SDL file at path with everything it imports, and
+// returns its declarations, the program its systems link to, and the
+// declaration of every component in that program. The engine runs the
+// program. The declarations are for the flow solver, the path traversal and
+// the diagram, until #116 moves them to the program. loader.FileSource is
+// the usual implementation.
+type FileSource func(path string) (*decl.FileDecl, *ir.Program, map[ir.Ref]*decl.ComponentDecl, error)
 
 type Runtime struct {
 	files          FileSource
@@ -53,11 +55,11 @@ func (r *Runtime) LoadFile(filePath string) (*FileInstance, error) {
 		return inst, nil
 	}
 
-	file, err := r.files(filePath, "")
+	file, program, componentDecls, err := r.files(filePath)
 	if err != nil {
 		return nil, err
 	}
-	out := NewFileInstance(r, file)
+	out := newFileInstance(r, file, program, componentDecls)
 	r.fileInstances[file.FullPath] = out
 	return out, nil
 }
@@ -179,8 +181,7 @@ func (r *Runtime) NewSystem(systemName string) (sysInst *SystemInstance, err err
 	return nil, fmt.Errorf("system '%s' not found in any loaded file", systemName)
 }
 
-func (r *Runtime) CreateNativeComponent(compDecl *ComponentDecl) NativeObject {
-	name := compDecl.Name.Value
+func (r *Runtime) CreateNativeComponent(name string) NativeObject {
 	switch name {
 	case "Disk", "NativeDisk":
 		return cd.NewDisk(name)

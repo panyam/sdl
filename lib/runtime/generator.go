@@ -3,13 +3,11 @@ package runtime
 import (
 	"log"
 	goruntime "runtime"
-	"strings"
 	"sync"
 	"sync/atomic"
 	"time"
 
 	"github.com/panyam/sdl/lib/core"
-	"github.com/panyam/sdl/lib/decl"
 )
 
 // GeneratorConfig is what a generator is set to do: drive Component.Method at
@@ -223,11 +221,7 @@ func (g *Generator) executeAtVirtualTime(virtualTime core.Duration) {
 	currTime := virtualTime
 
 	// Component may be a dotted path into system parameters, e.g. "arch.webserver"
-	callExpr := &decl.CallExpr{
-		Function: buildMemberAccessExpr(append(strings.Split(g.Component, "."), g.Method)),
-	}
-
-	result, _ := eval.Eval(callExpr, env, &currTime)
+	result, _ := eval.CallPath(env, g.Component, g.Method, &currTime)
 	if eval.HasErrors() {
 		log.Printf("Generator %s error during eval", g.Name)
 	} else if result.IsNil() {

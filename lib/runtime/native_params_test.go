@@ -23,7 +23,7 @@ var sdlTypeOfValue = map[*value.Type]string{
 // against the Go structs behind them, both ways (#136).
 func TestNativeParamsMatchGoFields(t *testing.T) {
 	defer QuietTest(t)()
-	rt := NewRuntime(newTestLoader())
+	rt := NewRuntime(newTestLoader().FileSource())
 	fi, err := rt.LoadFile("../stdlib/common.sdl")
 	if err != nil {
 		t.Fatalf("loading common.sdl: %v", err)
@@ -45,7 +45,7 @@ func TestNativeParamsMatchGoFields(t *testing.T) {
 
 	for _, name := range names {
 		t.Run(name, func(t *testing.T) {
-			native := rt.CreateNativeComponent(comps[name])
+			native := rt.CreateNativeComponent(name)
 			lister, ok := native.(interface{ ParamNames() []string })
 			if !ok {
 				t.Fatalf("%T does not list its params", native)

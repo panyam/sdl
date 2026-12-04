@@ -3,13 +3,17 @@ package runtime
 import (
 	"strings"
 
-	"github.com/panyam/sdl/lib/decl"
+	"github.com/panyam/sdl/lib/ir"
 )
 
 type SystemInstance struct {
 	// Where the system is defined
 	File   *FileInstance
 	System *SystemDecl
+
+	// IR is the system the engine initializes. System stays for its
+	// generator and metric specs until #116 moves them to IR.
+	IR *ir.System
 
 	// Holds the component instances and parameters
 	Env *Env[Value]
@@ -24,8 +28,8 @@ type SystemInstance struct {
 }
 
 // Initializes a new runtime System instance and its root environment
-func NewSystemInstance(file *FileInstance, system *SystemDecl) *SystemInstance {
-	sysinst := &SystemInstance{File: file, System: system}
+func NewSystemInstance(file *FileInstance, system *SystemDecl, sysIR *ir.System) *SystemInstance {
+	sysinst := &SystemInstance{File: file, System: system, IR: sysIR}
 	return sysinst
 }
 
@@ -97,42 +101,6 @@ func (s *SystemInstance) FindComponent(fqn string) (out *ComponentInstance) {
 	return currentComponent
 }
 
-// Initializer compiles the system into initialization statements.
-//
-// For parameterized systems (system Name(p1 Type1, p2 Type2) { ... }), each
-// parameter creates a component instance of the declared type. These are the
-// top-level entry points for the simulation.
-//
-// For legacy systems (system Name { ... }) with no parameters, the body may
-// contain LetStmt declarations. InstanceDecl ('use') is no longer supported.
-func (s *SystemInstance) Initializer() (blockStmt *BlockStmt, err error) {
-	var stmts []Stmt
-
-	// Create component instances for each system parameter
-	for _, param := range s.System.Parameters {
-		compDecl, err := s.File.GetComponentDecl(param.TypeDecl.Name)
-		ensureNoErr(err)
-		stmts = append(stmts, &decl.SetStmt{
-			TargetExpr: param.Name,
-			Value:      NewNewExpr(compDecl),
-		})
-	}
-
-	// Process body items — ExprStmt (generator/metric calls) are handled by Canvas,
-	// not by the eval engine. Skip them here.
-	for _, item := range s.System.Body {
-		switch item.(type) {
-		case *ExprStmt:
-			// generator(...), metric(...) calls — processed by Canvas.Use(), not here
-			continue
-		default:
-			Error("Invalid system body item type: %T", item)
-		}
-	}
-
-	return &BlockStmt{Statements: stmts}, nil
-}
-
 type InitStmt struct {
 	From     *InitStmt
 	Pos      Location
@@ -146,46 +114,55 @@ type InitStmt struct {
 func (s *SystemInstance) GetUninitializedComponents(env *Env[Value]) (items []*InitStmt) {
 	var visit func(i *InitStmt)
 	visit = func(i *InitStmt) {
-		compDecl := i.CompInst.ComponentDecl
-		deps, _ := compDecl.Dependencies()
-		for _, dep := range deps {
-			depInst, ok := i.CompInst.Get(dep.Name.Value)
+		comp := i.CompInst.Component
+		pos := spanLocation(comp.Span)
+		for _, dep := range comp.Fields {
+			if dep.Kind != ir.FieldUses {
+				continue
+			}
+			depInst, ok := i.CompInst.Get(dep.Name)
 			if !ok || depInst.IsNil() {
 				items = append(items, &InitStmt{
 					From:   i,
-					Pos:    compDecl.Pos(),
-					Attrib: dep.Name.Value,
+					Pos:    pos,
+					Attrib: dep.Name,
 				})
 			} else {
 				visit(&InitStmt{
 					From:     i,
-					Pos:      compDecl.Pos(),
-					Attrib:   dep.Name.Value,
+					Pos:      pos,
+					Attrib:   dep.Name,
 					CompInst: depInst.Value.(*ComponentInstance),
 				})
 			}
 		}
 	}
 
-	// Walk system parameters instead of Body InstanceDecls
-	for _, param := range s.System.Parameters {
-		compValue, ok := env.Get(param.Name.Value)
+	for _, param := range s.IR.Params {
+		pos := spanLocation(param.Span)
+		compValue, ok := env.Get(param.Name)
 		if !ok {
 			items = append(items, &InitStmt{
-				Pos:    param.Pos(),
-				Attrib: param.Name.Value,
+				Pos:    pos,
+				Attrib: param.Name,
 			})
 			continue
 		}
 
 		compInst := compValue.Value.(*ComponentInstance)
 		visit(&InitStmt{
-			Pos:      param.Pos(),
-			Attrib:   param.Name.Value,
+			Pos:      pos,
+			Attrib:   param.Name,
 			CompInst: compInst,
 		})
 	}
 	return
+}
+
+// spanLocation gives the line and column a span starts at, as an AST
+// Location, for error messages.
+func spanLocation(span ir.Span) Location {
+	return Location{Pos: span.Start.Offset, Line: span.Start.Line, Col: span.Start.Col}
 }
 
 // AllComponents returns all component instances in the system

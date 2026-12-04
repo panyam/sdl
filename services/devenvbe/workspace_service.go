@@ -247,7 +247,7 @@ func (s *WorkspaceService) ExecuteTrace(_ context.Context, req *protos.ExecuteTr
 			te.Component = evt.Component.ID()
 		}
 		if evt.Method != nil {
-			te.Method = evt.Method.Name.Value
+			te.Method = evt.Method.Name
 		}
 		td.Events = append(td.Events, te)
 	}

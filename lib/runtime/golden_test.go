@@ -93,9 +93,8 @@ func writeGeneratorTrace(b *strings.Builder, sys *SystemInstance, gen *Generator
 	env := sys.Env.Push()
 	for i := range goldenCalls {
 		var currTime core.Duration
-		call := &CallExpr{Function: buildMemberAccessExpr(append(strings.Split(gen.Component, "."), gen.Method))}
 		start := len(tracer.Events)
-		res, _ := eval.Eval(call, env, &currTime)
+		res, _ := eval.CallPath(env, gen.Component, gen.Method, &currTime)
 		fmt.Fprintf(b, "call %d ret=%s t=%v\n", i, res.String(), currTime)
 		for _, ev := range tracer.Events[start:] {
 			writeEvent(b, ev)

@@ -1,56 +1,33 @@
 package runtime
 
 import (
-	"fmt"
 	"log"
 
 	"github.com/panyam/sdl/lib/core"
 	"github.com/panyam/sdl/lib/decl"
+	"github.com/panyam/sdl/lib/ir"
 	"github.com/panyam/sdl/lib/value"
 )
 
-// Runtime information about a Filedecl and its initial environment
+// FileInstance is a loaded SDL file: the linked program the engine runs, and
+// the AST that the flow solver, the path traversal and the diagram still read
+// until #116 moves them to the program.
 type FileInstance struct {
 	Runtime *Runtime
 	Decl    *FileDecl
-	env     *Env[Value]
+	Program *ir.Program
+	Module  *ir.Module
+
+	componentDecls map[ir.Ref]*decl.ComponentDecl
 }
 
-func NewFileInstance(r *Runtime, file *FileDecl) *FileInstance {
-	inst := &FileInstance{Runtime: r, Decl: file}
-	return inst
+func newFileInstance(r *Runtime, file *FileDecl, program *ir.Program, componentDecls map[ir.Ref]*decl.ComponentDecl) *FileInstance {
+	return &FileInstance{Runtime: r, Decl: file, Program: program, Module: program.Module(file.FullPath), componentDecls: componentDecls}
 }
 
+// Env returns a fresh environment for a system's instances.
 func (f *FileInstance) Env() *Env[Value] {
-	if f.env == nil {
-		f.env = value.NewEnv[Value](nil)
-		// Now push all the methods etc here
-		defns, err := f.Decl.AllDefinitions()
-		ensureNoErr(err)
-		for defname, defn := range defns {
-			var methodDecl *MethodDecl
-			if n, ok := defn.(*MethodDecl); ok {
-				methodDecl = n
-			} else if n, ok := defn.(*ImportDecl); ok {
-				if _, ok := n.ResolvedItem.(*ImportDecl); ok {
-					panic("where should we handle recursive imports - in the loader?")
-				}
-				if n2, ok := n.ResolvedItem.(*MethodDecl); ok {
-					methodDecl = n2
-				}
-			}
-			if methodDecl != nil {
-				methodType := decl.MethodType(methodDecl)
-				methodVal := &value.MethodValue{
-					Method: methodDecl, SavedEnv: f.env.Push(), IsNative: methodDecl.IsNative,
-				}
-				val, err := NewValue(methodType, methodVal)
-				ensureNoErr(err)
-				f.env.Set(defname, val)
-			}
-		}
-	}
-	return f.env.Push()
+	return value.NewEnv[Value](nil)
 }
 
 // Initialize a new system with the given name.
@@ -64,13 +41,18 @@ func (f *FileInstance) NewSystem(systemName string, init bool) (*SystemInstance,
 		log.Println("error getting system: ", err)
 		return nil, 0
 	}
+	sysIR := f.system(systemName)
+	if sysIR == nil {
+		log.Println("error getting system: ", systemName, " was not linked")
+		return nil, 0
+	}
 
-	sysInst := NewSystemInstance(f, system)
+	sysInst := NewSystemInstance(f, system, sysIR)
 	var currTime core.Duration
 	if init {
 		// Initialize the system — wire components
 		se := NewSimpleEval(f, nil)
-		env := f.Env().Push() // Create new environment for system
+		env := f.Env()
 		se.EvalInitSystem(sysInst, env, &currTime)
 		sysInst.Env = env
 		sysInst.ResolveGenerators()
@@ -79,60 +61,14 @@ func (f *FileInstance) NewSystem(systemName string, init bool) (*SystemInstance,
 	return sysInst, currTime
 }
 
-// GetComponentDecl returns the ComponentDecl for the given name even if it is an import by resolving to the original source
-func (f *FileInstance) GetComponentDecl(name string) (*ComponentDecl, error) {
-	def, err := f.Decl.GetDefinition(name)
-	if err != nil {
-		log.Println("error getting component definition: ", err)
-		return nil, err
+func (f *FileInstance) system(name string) *ir.System {
+	if f.Module == nil {
+		return nil
 	}
-
-	compDecl, ok := def.(*decl.ComponentDecl)
-	if !ok {
-		// see if it is an import
-		importDecl, ok := def.(*decl.ImportDecl)
-		if ok {
-			imported, err := f.Runtime.files(importDecl.ResolvedFullPath, f.Decl.FullPath)
-			if err != nil {
-				return nil, err
-			}
-			def, _ = imported.GetDefinition(importDecl.ImportedItem.Value)
-			compDecl, _ = def.(*decl.ComponentDecl)
+	for _, s := range f.Module.Systems {
+		if s.Name == name {
+			return s
 		}
 	}
-
-	if compDecl == nil {
-		log.Println("error getting component definition: ", name, " is not a component")
-		return nil, fmt.Errorf("definition is not a component")
-	}
-	return compDecl, nil
-}
-
-// GetEnumDecl returns the EnumDecl for the given name even if it is an import by resolving to the original source
-func (f *FileInstance) GetEnumDecl(name string) (*EnumDecl, error) {
-	def, err := f.Decl.GetDefinition(name)
-	if err != nil {
-		log.Println("error getting enum definition: ", err)
-		return nil, err
-	}
-
-	enumDecl, ok := def.(*decl.EnumDecl)
-	if !ok {
-		// see if it is an import
-		importDecl, ok := def.(*decl.ImportDecl)
-		if ok {
-			imported, err := f.Runtime.files(importDecl.ResolvedFullPath, f.Decl.FullPath)
-			if err != nil {
-				return nil, err
-			}
-			def, _ = imported.GetDefinition(importDecl.ImportedItem.Value)
-			enumDecl, _ = def.(*decl.EnumDecl)
-		}
-	}
-
-	if enumDecl == nil {
-		log.Println("error getting enum definition: ", name, " is not a enum")
-		return nil, fmt.Errorf("definition is not a enum")
-	}
-	return enumDecl, nil
+	return nil
 }

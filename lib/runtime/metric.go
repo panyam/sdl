@@ -6,7 +6,7 @@ import (
 	"time"
 
 	"github.com/panyam/sdl/lib/core"
-	"github.com/panyam/sdl/lib/decl"
+	"github.com/panyam/sdl/lib/ir"
 	"github.com/panyam/sdl/lib/value"
 )
 
@@ -79,7 +79,7 @@ func NewMetricFromSpec(spec *MetricSpec) *Metric {
 }
 
 // ProcessTraceEvent handles a trace event. Returns true if accepted.
-func (m *Metric) ProcessTraceEvent(ts core.Duration, duration core.Duration, comp *ComponentInstance, method *decl.MethodDecl, retVal value.Value, err error) bool {
+func (m *Metric) ProcessTraceEvent(ts core.Duration, duration core.Duration, comp *ComponentInstance, method *ir.Method, retVal value.Value, err error) bool {
 	if method == nil || comp == nil {
 		return false
 	}
@@ -88,7 +88,7 @@ func (m *Metric) ProcessTraceEvent(ts core.Duration, duration core.Duration, com
 		return false
 	}
 
-	methodName := method.Name.Value
+	methodName := method.Name
 	methodMatches := false
 	for _, mn := range m.Methods {
 		if methodName == mn {
