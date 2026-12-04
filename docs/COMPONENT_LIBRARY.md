@@ -1,6 +1,8 @@
 # SDL Component Library Reference
 
-This document provides comprehensive documentation for all built-in SDL components. These components model common distributed system patterns and can be composed to create complex system architectures.
+This document describes the built-in SDL components. These components model common distributed system patterns and can be composed to create complex system architectures.
+
+An SDL file can use the components `lib/stdlib/common.sdl` declares, imported from `@stdlib/common.sdl`. That file is the reference for their params and methods, and `TestNativeParamsMatchGoFields` keeps it in step with the Go structs (#136). An override must name a param or dependency the component declares; anything else is a compile error (#117). Sections below marked **Not available from SDL** describe Go models that SDL can't create or import yet.
 
 ## Table of Contents
 
@@ -43,36 +45,9 @@ component StorageService {
 
 ### DiskWithContention
 
-**Purpose**: Models disk I/O with queueing and contention under load. Essential for understanding storage bottlenecks.
+**Not available from SDL.** The runtime can build it, but `common.sdl` doesn't declare it, so a file can't import it, and it has no settable params. Use `NativeDisk` for disk I/O.
 
-**Parameters**:
-- `ArrivalRate Float` - Request arrival rate (requests/second)
-- `IOPS Float` - Maximum I/O operations per second
-- `AvgServiceTime Duration` - Average time per I/O operation
-
-**Methods**:
-- `Read() Outcomes[Bool]` - Read with contention modeling
-- `Write() Outcomes[Bool]` - Write with contention modeling
-
-**Behavior**:
-- Uses M/M/1 queueing model
-- Latency increases as utilization approaches capacity
-- Models both service time and queue wait time
-
-**Example**:
-```sdl
-component DatabaseStorage {
-    uses disk DiskWithContention(
-        ArrivalRate = 1000.0,    // 1000 requests/sec
-        IOPS = 5000.0,           // 5000 IOPS capacity
-        AvgServiceTime = 0.2ms   // 200μs per operation
-    )
-    
-    method Query() Bool {
-        return self.disk.Read()
-    }
-}
-```
+**Purpose**: Models disk I/O with queueing and contention under load.
 
 ### SortedFile
 
@@ -111,37 +86,9 @@ component IndexedTable {
 
 ### HeapFile
 
-**Purpose**: Models unordered heap file storage. Suitable for append-only workloads and full table scans.
+**Not available from SDL.** The runtime can build it, but `common.sdl` doesn't declare it, so a file can't import it. Its Go struct has the fields `NumRecords`, `RecordSize`, `PageSize` and `MaxOutcomeLen`.
 
-**Parameters**:
-- `NumRecords Int` - Number of records
-- `RecordSize Int` - Size of each record
-- `PageSize Int` - I/O page size
-
-**Methods**:
-- `Scan() Bool` - Full table scan
-- `Insert() Bool` - Append new record
-- `Delete() Bool` - Delete record (marks as deleted)
-
-**Performance Characteristics**:
-- Scan: O(N) - must read all pages
-- Insert: O(1) - append to end
-- Delete: O(N) - must find record first
-
-**Example**:
-```sdl
-component LogStorage {
-    uses logs HeapFile(
-        NumRecords = 10000000,   // 10M log entries
-        RecordSize = 200,        // 200 bytes per entry
-        PageSize = 8192          // 8KB pages
-    )
-    
-    method AppendLog() Bool {
-        return self.logs.Insert()
-    }
-}
-```
+**Purpose**: Models unordered heap file storage, suited to append-only workloads and full table scans.
 
 ### LSMTree
 
@@ -209,34 +156,9 @@ component CachedService {
 
 ### CacheWithContention
 
-**Purpose**: Cache model including connection pool contention and service time.
+**Not available from SDL.** The runtime doesn't register a native component by this name. `Cache` covers caching from SDL.
 
-**Parameters**:
-- `HitRate Float` - Cache hit probability
-- `ArrivalRate Float` - Request arrival rate
-- `ServiceTime Duration` - Time to service cache operation
-- `MaxConnections Int` - Connection pool size
-
-**Methods**:
-- `Read() Bool` - Read with contention
-- `Write() Bool` - Write with contention
-
-**Behavior**:
-- Models connection pool exhaustion
-- Includes network round-trip time
-- Realistic for distributed caches (Redis, Memcached)
-
-**Example**:
-```sdl
-component APIService {
-    uses redis CacheWithContention(
-        HitRate = 0.9,
-        ArrivalRate = 1000.0,
-        ServiceTime = 1ms,       // Network + processing
-        MaxConnections = 100     // Connection pool
-    )
-}
-```
+**Purpose**: A cache model with connection pool contention and service time.
 
 ## Index Components
 
@@ -351,7 +273,7 @@ component DatabaseService {
     
     method ExecuteQuery() Bool {
         let conn = self.connPool.Acquire()
-        if !conn {
+        if not conn {
             return false  // Pool exhausted
         }
         delay(50ms)  // Simulate query
@@ -410,29 +332,9 @@ component LoadBalancer {
 
 ### Queue
 
-**Purpose**: Generic queue with configurable parameters.
+**Not available from SDL.** The runtime doesn't register a native component by this name. Use `MM1Queue`, or `MMCKQueue` with `Servers` and `Capacity`.
 
-**Parameters**:
-- `NumServers Int` - Number of parallel servers (c)
-- `Capacity Int` - Maximum queue size (K)
-- `ArrivalRate Float` - Request arrival rate
-- `ServiceTime Duration` - Average processing time
-
-**Methods**:
-- `Enqueue() Bool` - Add to queue
-- `Dequeue() Bool` - Remove from queue
-
-**Example**:
-```sdl
-component TaskQueue {
-    uses tasks Queue(
-        NumServers = 4,
-        Capacity = 100,
-        ArrivalRate = 50.0,
-        ServiceTime = 100ms
-    )
-}
-```
+**Purpose**: A generic queue with configurable servers and capacity.
 
 ## Network Components
 
@@ -472,38 +374,9 @@ component CrossRegionService {
 
 ### Batcher
 
-**Purpose**: Collects items and processes them in batches for efficiency.
+**Not available from SDL.** The runtime doesn't register a native component by this name.
 
-**Parameters**:
-- `Policy String` - "SizeBased" or "TimeBased"
-- `BatchSize Int` - Target batch size
-- `Timeout Duration` - Time window for collection
-- `ArrivalRate Float` - Item arrival rate
-
-**Methods**:
-- `Submit() Bool` - Submit item for batching
-- `ProcessBatch() Bool` - Process accumulated batch
-
-**Behavior**:
-- SizeBased: Processes when BatchSize reached
-- TimeBased: Processes every Timeout interval
-- Models batching efficiency gains
-
-**Example**:
-```sdl
-component BulkProcessor {
-    uses batcher Batcher(
-        Policy = "SizeBased",
-        BatchSize = 100,
-        Timeout = 1s,
-        ArrivalRate = 200.0
-    )
-    
-    method SubmitItem() Bool {
-        return self.batcher.Submit()
-    }
-}
-```
+**Purpose**: Collects items and processes them in batches.
 
 ## Usage Patterns
 
@@ -524,7 +397,7 @@ component UserService {
         
         // Get database connection
         let conn = self.pool.Acquire()
-        if !conn {
+        if not conn {
             return false
         }
         
@@ -545,7 +418,7 @@ component UserService {
 component StorageHierarchy {
     uses memCache Cache(HitRate = 0.7)
     uses diskCache Cache(HitRate = 0.9)
-    uses disk DiskWithContention(IOPS = 1000)
+    uses disk NativeDisk()
     
     method Read() Bool {
         // L1: Memory cache
@@ -560,12 +433,10 @@ component StorageHierarchy {
         }
         
         // L3: Persistent storage
-        let data = self.disk.Read()
-        if data {
-            self.diskCache.Write()
-            self.memCache.Write()
-        }
-        return data
+        self.disk.Read()
+        self.diskCache.Write()
+        self.memCache.Write()
+        return true
     }
 }
 ```
@@ -574,13 +445,13 @@ component StorageHierarchy {
 
 ```sdl
 component LoadBalancedAPI {
-    uses loadBalancer Queue(NumServers = 5, ServiceTime = 10ms)
+    uses loadBalancer MMCKQueue(Servers = 5, Capacity = 100, AvgServiceTime = 0.01)
     uses connPool ResourcePool(Size = 50, AvgHoldTime = 10ms)
     
     method HandleRequest() Bool {
         // Load balancer queues request
         let queued = self.loadBalancer.Enqueue()
-        if !queued {
+        if not queued {
             return false  // Rejected due to overload
         }
         
