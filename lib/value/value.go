@@ -2,6 +2,7 @@ package value
 
 import (
 	"fmt"
+	"reflect"
 	"strings"
 
 	"github.com/panyam/sdl/lib/core"
@@ -47,12 +48,21 @@ func (r *Value) IsNil() bool {
 	return r.Value == nil
 }
 
+// Equals reports whether two values have the same type and the same value.
+// Simple values and enums compare by value; components, references and
+// other pointer-backed values compare by identity. `==` in SDL, WaitAll's
+// success codes and metric result filters all use it (#148).
 func (v *Value) Equals(another *Value) bool {
 	if !v.Type.Equals(another.Type) {
 		return false
 	}
-	// TODO - Full comparison
-	return true
+	if v.Value == nil || another.Value == nil {
+		return v.Value == nil && another.Value == nil
+	}
+	if !reflect.TypeOf(v.Value).Comparable() || !reflect.TypeOf(another.Value).Comparable() {
+		return false
+	}
+	return v.Value == another.Value
 }
 
 // Tries to set the value by enforcing and checking types.

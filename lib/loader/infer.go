@@ -802,6 +802,14 @@ func (i *Inference) EvalForWaitExpr(expr *WaitExpr, scope *TypeScope) (returnedT
 
 	aggType, ok2 := i.EvalForExprType(expr.AggregatorName, scope)
 	ok = ok && ok2
+	for _, arg := range expr.AggregatorArgs {
+		_, ok2 = i.EvalForExprType(arg, scope)
+		ok = ok && ok2
+	}
+	for _, arg := range expr.AggregatorParams {
+		_, ok2 = i.EvalForExprType(arg, scope)
+		ok = ok && ok2
+	}
 
 	// TODO - ensure aggType's inputs are same as the tuple's
 	if aggType.Tag != value.TypeTagMethod {

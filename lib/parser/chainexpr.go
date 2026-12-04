@@ -40,16 +40,21 @@ type Precedencer interface {
 // defaultPrecedencer provides default behavior if no Precedencer is given to Unchain.
 type defaultPrecedencer struct{}
 
+// PrecedenceFor follows Go's order, lowest first: ||, &&, comparisons,
+// + and -, then *, / and %. An unknown operator gets 0 (#148).
 func (dp *defaultPrecedencer) PrecedenceFor(operator string) int {
 	switch operator {
-	case "*", "/":
-		return 2 // Higher precedence
+	case "*", "/", "%":
+		return 5
 	case "+", "-":
-		return 1 // Lower precedence
+		return 4
+	case "==", "!=", "<", "<=", ">", ">=":
+		return 3
+	case "&&":
+		return 2
+	case "||":
+		return 1
 	default:
-		// For other operators like comparisons, assignments, logical ops,
-		// assign precedences as per your language design.
-		// Defaulting to 0 if not specified.
 		return 0
 	}
 }
