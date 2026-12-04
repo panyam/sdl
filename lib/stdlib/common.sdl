@@ -15,6 +15,10 @@ enum HttpStatusCode {
 // An aggregator method used for selecting from futures
 native aggregator WaitAll(statusCodes List[HttpStatusCode]) HttpStatusCode
 native aggregator WaitAny(statusCodes List[HttpStatusCode]) HttpStatusCode
+// WaitQuorum returns at the quorum-th reply whose code is one of statusCodes,
+// and fails once too many have failed for that to happen. A gobatch future
+// counts as one reply per iteration.
+native aggregator WaitQuorum(quorum Int, statusCodes List[HttpStatusCode]) HttpStatusCode
 
 native method log(msg String)
 

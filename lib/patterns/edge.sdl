@@ -1,8 +1,8 @@
 // Edge and routing patterns (#155). Design and parameters: docs/PATTERNS.md.
-// Durations are seconds, written as 1ms. ShardRouter waits for loop counts,
-// batching and quorum waits (#150, #151, #152).
+// Durations are seconds, written as 1ms. ShardRouter has no batching delay
+// until Batcher can reach SDL (#151).
 
-import Cache, ResourcePool, delay from "@stdlib/common.sdl"
+import Cache, ResourcePool, HttpStatusCode, WaitAll, WaitQuorum, delay from "@stdlib/common.sdl"
 
 // LoadBalancer spreads requests over a stateless tier and adds
 // AddedLatency. The tier's own capacity lives in the component a problem
@@ -144,5 +144,51 @@ component MediaForwarder {
     }
     delay(self.ForwardingDelay)
     return true
+  }
+}
+
+// ShardRouter sends each request to the shard that owns its key, adding
+// AddedLatency to look it up. Route asks Replicas copies of that shard and
+// returns once Quorum answer. Scatter asks one replica on each of
+// ShardsPerQuery shards and merges once all answer. The router models the
+// shards behind it, Shards * Replicas copies running ConcurrencyPerShard
+// requests each for ShardLatency.
+component ShardRouter {
+  param Shards Int = 16
+  param Replicas Int = 3
+  param Quorum Int = 2
+  param ShardsPerQuery Int = 16
+  param ConcurrencyPerShard Int = 32
+  param AddedLatency Float = 1ms
+  param ShardLatency Float = 5ms
+
+  uses copies ResourcePool(Size = self.Shards * self.Replicas * self.ConcurrencyPerShard, AvgHoldTime = self.ShardLatency)
+
+  method Route() Bool {
+    delay(self.AddedLatency)
+    let replies = gobatch self.Replicas {
+      let ok = self.copies.Acquire()
+      if not ok {
+        return HttpStatusCode.ServiceUnavailable
+      }
+      delay(self.ShardLatency)
+      return HttpStatusCode.Ok
+    }
+    let done = wait replies using WaitQuorum(self.Quorum, HttpStatusCode.Ok)
+    return done == HttpStatusCode.Ok
+  }
+
+  method Scatter() Bool {
+    delay(self.AddedLatency)
+    let replies = gobatch self.ShardsPerQuery {
+      let ok = self.copies.Acquire()
+      if not ok {
+        return HttpStatusCode.ServiceUnavailable
+      }
+      delay(self.ShardLatency)
+      return HttpStatusCode.Ok
+    }
+    let done = wait replies using WaitQuorum(self.ShardsPerQuery, HttpStatusCode.Ok)
+    return done == HttpStatusCode.Ok
   }
 }

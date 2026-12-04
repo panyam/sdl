@@ -107,7 +107,7 @@ component KVStore {
 }
 ```
 
-Replicated writes add a quorum wait over the replicas (#152).
+A replicated store writes to all `Replicas` in a `gobatch` and waits with `WaitQuorum(self.WriteQuorum, HttpStatusCode.Ok)`, and a read asks `ReadQuorum` of them (#152). `Coordinator` commits at a majority, `Replicas / 2 + 1`.
 
 An async stage puts a queue in front of workers. `WorkerPool` is the model, and `DelayQueue`, `StreamProcessor` and `BatchJob` follow it.
 
@@ -164,11 +164,10 @@ component InferenceService {
 | Ticket | What's missing | Patterns it blocks |
 |---|---|---|
 | #151 | `Batcher` isn't reachable from SDL. It waits for interfaces (#130), so its downstream can be any component | `ModelServer`, `ShardRouter`'s batching delay |
-| #152 | No k-of-n wait | `ShardRouter` quorum, `KVStore` and `StorageNode` replicas, `Coordinator` |
 | #27, #28 | Gauges: memory held, and levels that build up | `ModelServer` (GPU and KV-cache memory), `Log` (consumer lag), `Sandbox` (warm pool), `ConnectionGateway` (open connections) |
 | #88 | `delay()` has no jitter | Optional everywhere; tail latency looks too clean without it |
 
-Every entry is built except `ShardRouter` and `Coordinator`. The other open tickets add detail to a pattern that already runs, such as a gauge for `Log`'s consumer lag.
+Every entry is built. The open tickets add detail to a pattern that already runs, such as a gauge for `Log`'s consumer lag.
 
 ## Every catalog entry
 
@@ -182,7 +181,7 @@ Every entry is built except `ShardRouter` and `Coordinator`. The other open tick
 | `ConnectionGateway` | 23 | tier | `ResourcePool` per server, `delay` | #28 for connections held |
 | `MediaForwarder` | 2 | tier | `ResourcePool`, `delay` | |
 | `RateLimiter` | 4 | front | a sampled reject share computed from limit and rate | |
-| `ShardRouter` | 14 | front | `delay`, shard pools, `WaitAll`/quorum | #151, #152 |
+| `ShardRouter` | 14 | front | `delay`, a replica pool, `WaitQuorum` | #151 for batching |
 | `DnsServer` | 2 | tier | `ResourcePool`, `delay` | |
 | `AppServer` | 95 | tier | `ResourcePool`, `delay` | |
 | `WorkerPool` | 52 | async | `MMCKQueue`, `delay` | |
@@ -194,8 +193,8 @@ Every entry is built except `ShardRouter` and `Coordinator`. The other open tick
 | `Hsm` | 1 | tier | `ResourcePool` per device, `delay` | |
 | `Sandbox` | 3 | tier | `ResourcePool`, warm and cold start `dist` | #28 for the warm pool |
 | `Cache` | 57 | stdlib | `Cache` | |
-| `KVStore` | 68 | store | shard pool, hot-key pool, `HashIndex` or `LSMTree` | #152 for replicas |
-| `StorageNode` | 10 | store | `LSMTree`, `ResourcePool` | #152 for replicas |
+| `KVStore` | 68 | store | shard pool, hot-key pool, `WaitQuorum` over replicas | |
+| `StorageNode` | 10 | store | `ResourcePool`, `WaitQuorum` over replicas | |
 | `RelationalDB` | 43 | store | shard pool, `BTreeIndex`, `delay` per transaction | |
 | `ObjectStore` | 45 | store | `delay` for first byte plus size over throughput | |
 | `SearchIndex` | 13 | store | scatter over shards, `delay` | |
@@ -214,7 +213,7 @@ Every entry is built except `ShardRouter` and `Coordinator`. The other open tick
 | `StreamProcessor` | 21 | async | `MMCKQueue`, `delay` for the window | |
 | `BatchJob` | 40 | async | a slow `generator` rate, `delay` for the run | |
 | `IdAllocator` | 6 | tier | `ResourcePool`, `delay` | |
-| `Coordinator` | 13 | store | `delay`, quorum over replicas | #152 |
+| `Coordinator` | 13 | store | `delay`, `WaitQuorum` over a majority | |
 | `Membership` | 11 | tier | heartbeat rate computed from members and interval | |
 | `WorkflowEngine` | 4 | async | `for` over steps, retried | |
 
@@ -230,15 +229,16 @@ Every entry is built except `ShardRouter` and `Coordinator`. The other open tick
 |---|---|---|
 | `@patterns/compute.sdl` | `AppServer`, `WorkerPool`, `ExternalService`, `StatefulShard`, `Placer`, `Hsm`, `Sandbox`, `ModelServer`, `Fanout` | |
 | `@patterns/messaging.sdl` | `Log`, `BatchJob`, `StreamProcessor`, `DelayQueue`, `PubSub`, `RelayTree` | |
-| `@patterns/edge.sdl` | `LoadBalancer`, `CDN`, `ApiGateway`, `ConnectionGateway`, `RateLimiter`, `DnsServer`, `MediaForwarder` | `ShardRouter` (#151, #152) |
-| `@patterns/storage.sdl` | `KVStore`, `RelationalDB`, `ObjectStore`, `StorageNode`, `SearchIndex`, `GeoIndex`, `VectorIndex`, `TimeSeriesStore`, `OlapStore`, `SortedSet`, `PrefixIndex`, `GraphIndex` | replicas with a quorum (#152) |
-| `@patterns/coordination.sdl` | `IdAllocator`, `Membership`, `WorkflowEngine` | `Coordinator` (#152) |
+| `@patterns/edge.sdl` | `LoadBalancer`, `CDN`, `ApiGateway`, `ConnectionGateway`, `RateLimiter`, `DnsServer`, `MediaForwarder`, `ShardRouter` | |
+| `@patterns/storage.sdl` | `KVStore`, `RelationalDB`, `ObjectStore`, `StorageNode`, `SearchIndex`, `GeoIndex`, `VectorIndex`, `TimeSeriesStore`, `OlapStore`, `SortedSet`, `PrefixIndex`, `GraphIndex` | |
+| `@patterns/coordination.sdl` | `IdAllocator`, `Membership`, `WorkflowEngine`, `Coordinator` | |
 
-With the stdlib's `Cache` and `Queue`, these cover 102 of the 123 leetcoach problems. The other 21 each need `ShardRouter` or `Coordinator`.
+With the stdlib's `Cache` and `Queue`, these cover all 123 leetcoach problems.
 
 A few patterns approximate what they can't model yet:
 - `ModelServer` has no batching until #151, and `Sandbox` uses a warm-hit share until #28 gives it a pool level.
-- `KVStore` and `StorageNode` are single-replica until #152.
+- `ShardRouter` has no batching delay until #151.
+- Every replica takes the same time until `delay()` gets jitter (#88), so a quorum differs from waiting for all only when a replica fails.
 - `SearchIndex` runs a query on every shard by holding its slot for `Shards` times the per-shard latency, which keeps utilization exact without a loop.
 - `Fanout` has no cap param. A problem caps it by giving a `Size` dist whose largest case is the cap, since a `let` can't be reassigned and a comparison of a sampled count splits 50/50 in flow analysis.
 - `RelayTree` takes `ReceiversPerRegion` as well as `Children` and `Depth`, since SDL has no power operator to work it out.
