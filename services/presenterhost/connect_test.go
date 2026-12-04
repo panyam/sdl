@@ -72,3 +72,14 @@ func TestUnknownProcedureIsUnimplemented(t *testing.T) {
 	require.NoError(t, json.Unmarshal(res.Body, &body))
 	require.Equal(t, "unimplemented", body.Code)
 }
+
+func TestNoActiveSystemIsAFailedPrecondition(t *testing.T) {
+	for name, opts := range encodings {
+		t.Run(name, func(t *testing.T) {
+			client := startHost(t, nil, opts...)
+			_, err := client.AddMetric(context.Background(), &protos.AddMetricRequest{Metric: &protos.Metric{Name: "lat"}})
+			require.Equal(t, connect.CodeFailedPrecondition, connect.CodeOf(err))
+			require.ErrorContains(t, err, "no active system")
+		})
+	}
+}
