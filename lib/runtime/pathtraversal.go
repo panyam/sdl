@@ -165,6 +165,13 @@ func (pt *PathTraversal) analyzeStatement(currentCompName string, currentComp *i
 		}
 
 	case *ir.If:
+		// The condition always runs, so its calls are unconditional edges.
+		condEdges, err := pt.analyzeExpression(currentCompName, currentComp, s.Cond, maxDepth, currentDepth)
+		if err != nil {
+			return nil, nil, err
+		}
+		edges = append(edges, condEdges...)
+
 		// Analyze both branches of the if statement
 		conditionStr := pt.expressionToString(s.Cond)
 		groupStart := int32(len(edges))
@@ -207,6 +214,13 @@ func (pt *PathTraversal) analyzeStatement(currentCompName string, currentComp *i
 		}
 
 	case *ir.For:
+		if s.Cond != nil {
+			condEdges, err := pt.analyzeExpression(currentCompName, currentComp, s.Cond, maxDepth, currentDepth)
+			if err != nil {
+				return nil, nil, err
+			}
+			edges = append(edges, condEdges...)
+		}
 		groupStart := int32(len(edges))
 		if s.Body != nil {
 			bodyEdges, bodyGroups, err := pt.analyzeStatement(currentCompName, currentComp, s.Body, maxDepth, currentDepth)
