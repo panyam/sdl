@@ -10,7 +10,7 @@ Maintained by /checkpoint: one thread per branch, pruned when the branch merges.
 - Design open on #130: value vs reference fields, plus interface types for `uses` (structural, with `Disk & Log` intersections).
 - sdl's first tag is v0.1.0; goapplib and tsappkit are at 0.7.53. #105 and #68 wait on their triggers.
 - GitHub lists 4 Go Dependabot alerts (grpc, x/net) for versions go.mod is already past; not rescanned since 2026-09-02.
-- This run: #166, #167, #168, #169 merged; the `ir-131` and `ir-163` worktrees and their branches are gone. Open question for the user: require up-to-date branches or a merge queue, since two PRs passing alone broke main three times (#129, #142, #169). `pr-assets` holds screenshots for PR bodies.
+- This run: #166, #167, #168, #169 merged; the `ir-131` and `ir-163` worktrees and their branches are gone. `main` is now protected: `test` and `dashcheck` must pass on an up-to-date branch (merge queues need an org-owned repo). `pr-assets` holds screenshots for PR bodies.
 
 ## Across threads
 
