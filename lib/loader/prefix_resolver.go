@@ -7,11 +7,15 @@ import (
 	"strings"
 	"sync"
 
+	"github.com/panyam/sdl/lib/patterns"
 	"github.com/panyam/sdl/lib/stdlib"
 )
 
 // StdlibPrefix is the import prefix for SDL's embedded standard library.
 const StdlibPrefix = "@stdlib/"
+
+// PatternsPrefix is the import prefix for SDL's embedded pattern library.
+const PatternsPrefix = "@patterns/"
 
 // prefixResolver serves imports under mounted prefixes (e.g. "@stdlib/") from
 // their own FileSystem, and passes every other import to next.
@@ -24,8 +28,10 @@ type prefixResolver struct {
 func newPrefixResolver(next FileResolver) *prefixResolver {
 	stdlibFS := NewMemoryFS()
 	stdlibFS.PreloadFiles(stdlib.Files())
+	patternsFS := NewMemoryFS()
+	patternsFS.PreloadFiles(patterns.Files())
 	return &prefixResolver{
-		mounts: map[string]FileSystem{StdlibPrefix: stdlibFS},
+		mounts: map[string]FileSystem{StdlibPrefix: stdlibFS, PatternsPrefix: patternsFS},
 		next:   next,
 	}
 }

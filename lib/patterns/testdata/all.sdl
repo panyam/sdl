@@ -1,0 +1,37 @@
+import AppServer, WorkerPool, ExternalService, StatefulShard, Placer, Hsm, Sandbox, ModelServer from "@patterns/compute.sdl"
+import Log, BatchJob, StreamProcessor, DelayQueue from "@patterns/messaging.sdl"
+import LoadBalancer from "@patterns/edge.sdl"
+
+component Patterns {
+  uses lb LoadBalancer(AddedLatency = 2ms)
+  uses app AppServer(Instances = 10, Concurrency = 8, ServiceTime = 20ms)
+  uses workers WorkerPool(Workers = 16, ServiceTime = 50ms, FailureRate = 0.0)
+  uses api ExternalService(Latency = 100ms, FailureRate = 0.0, MaxConcurrent = 50)
+  uses shard StatefulShard(Shards = 8, ConcurrencyPerShard = 16, OpLatency = 2ms, HotKeyShare = 0.0)
+  uses placer Placer(Slots = 4, PlacementTime = 10ms)
+  uses hsm Hsm(Devices = 2, ConcurrencyPerDevice = 4, OpLatency = 5ms)
+  uses sandbox Sandbox(Sandboxes = 50, WarmHitRate = 1.0, WarmStart = 5ms, RunTime = 200ms)
+  uses model ModelServer(Devices = 4, ConcurrencyPerDevice = 8, RequestLatency = 300ms)
+  uses log Log(Partitions = 12, ConcurrencyPerPartition = 8, AppendLatency = 5ms)
+  uses job BatchJob(RunTime = 10s)
+  uses stream StreamProcessor(Workers = 8, ProcessTime = 2ms, OutputDelay = 1s)
+  uses delayed DelayQueue(Workers = 4, Precision = 100ms, ReleaseTime = 5ms)
+}
+
+system All(p Patterns) {
+  generator("lb", p.lb.Route, rate(100))
+  generator("app", p.app.Handle, rate(100))
+  generator("workers", p.workers.Submit, rate(50))
+  generator("api", p.api.Call, rate(20))
+  generator("shard", p.shard.Op, rate(200))
+  generator("placer", p.placer.Place, rate(10))
+  generator("hsm", p.hsm.Op, rate(50))
+  generator("sandbox", p.sandbox.Run, rate(5))
+  generator("model", p.model.Infer, rate(10))
+  generator("logAppend", p.log.Append, rate(500))
+  generator("logRead", p.log.Read, rate(500))
+  generator("job", p.job.Run, rate(1, 3600s))
+  generator("stream", p.stream.Process, rate(100))
+  generator("schedule", p.delayed.Schedule, rate(20))
+  generator("release", p.delayed.Release, rate(20))
+}
