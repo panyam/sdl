@@ -7,14 +7,11 @@ import (
 	"github.com/stretchr/testify/require"
 )
 
-func TestNewSystemReportsAnUnwiredDependency(t *testing.T) {
+func TestLoadFileReportsAnUnwiredDependency(t *testing.T) {
 	defer QuietTest(t)()
-	fi, err := NewRuntime(newTestLoader().FileSource()).LoadFile("../../test/fixtures/runtime_errors.sdl")
-	require.NoError(t, err)
-
-	sys, _, err := fi.NewSystem("UnwiredDependency", true)
-	require.Nil(t, sys)
-	require.ErrorContains(t, err, "Line: 20, Col: 26 - Uninitialized Dependency: Unwired.store")
+	fi, err := NewRuntime(newTestLoader().FileSource()).LoadFile("../../test/fixtures/unwired_dependency.sdl")
+	require.Nil(t, fi)
+	require.EqualError(t, err, "Line 8, Col 5: dependency 'store' of component 'Unwired' is never wired: system UnwiredDependency creates app as a parameter, which can't set app.store")
 }
 
 func TestCallReturnsDivisionByZero(t *testing.T) {
@@ -23,7 +20,7 @@ func TestCallReturnsDivisionByZero(t *testing.T) {
 
 	var now core.Duration
 	_, err := NewSimpleEval(sys.File, nil).Call(sys.Env.Push(), "app", "Divide", &now)
-	require.EqualError(t, err, "Line 15, Col 16: /: division by zero")
+	require.EqualError(t, err, "Line 6, Col 16: /: division by zero")
 
 	got, err := NewSimpleEval(sys.File, nil).Call(sys.Env.Push(), "app", "Ok", &now)
 	require.NoError(t, err)

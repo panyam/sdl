@@ -78,8 +78,6 @@ system T(a Arch) {
 
 // TestMetricInvalidTypeRejected verifies that an unknown metric type
 // produces an error during inference rather than silently passing.
-// The inference phase panics on errors (ErrorCollector behavior), so we
-// check for a panic containing the expected error message.
 func TestMetricInvalidTypeRejected(t *testing.T) {
 	invalidSDL := `
 component S { method M() Bool { return true } }
@@ -88,7 +86,8 @@ system T(a Arch) {
     metric("m1", a.s.M, "bogus", "avg", 5s)
 }
 `
-	assert.Panics(t, func() {
-		parseAndLoadSystem(invalidSDL)
-	}, "Invalid metric type should be rejected during inference")
+	sys, err := parseAndLoadSystem(invalidSDL)
+	assert.Nil(t, sys)
+	assert.ErrorContains(t, err, "invalid metric() call", "Invalid metric type should be rejected during inference")
+	assert.ErrorContains(t, err, "bogus")
 }

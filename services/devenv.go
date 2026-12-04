@@ -35,6 +35,10 @@ type DevEnv struct {
 	metricTracer *runtime.MetricTracer
 
 	// Flow analysis
+	// flowLock guards the three current flow fields. Lock order: flowLock
+	// before generatorsLock, since a recompute reads the generators while it
+	// holds flowLock (#163).
+	flowLock            sync.Mutex
 	currentFlowScope    *runtime.FlowScope
 	currentFlowRates    runtime.RateMap
 	currentFlowStrategy string
@@ -68,10 +72,10 @@ func (d *DevEnv) GetSimulationStartTime() time.Time { return d.simulationStartTi
 func (d *DevEnv) IsSimulationStarted() bool         { return d.simulationStarted }
 func (d *DevEnv) GetSimulationTime() float64        { return 0 } // TODO: virtual time tracking
 
-// GeneratorFailed stops g, logs its failed call to the page's console and
-// shows g stopped (#120). It runs on g's goroutine, so it leaves the flow
-// rates alone: DevEnv's flow state assumes one caller at a time, and the next
-// generator or flow action recomputes them.
+// GeneratorFailed stops g, logs its failed call to the page's console,
+// shows g stopped (#120), and recomputes the flow rates without g's traffic,
+// as stopping a generator does. It runs on g's goroutine; flowLock keeps the
+// recompute from racing with the request goroutines (#163).
 func (d *DevEnv) GeneratorFailed(g *runtime.Generator, err error) {
 	d.generatorsLock.Lock()
 	current := d.generators[g.Name] == g
@@ -83,6 +87,11 @@ func (d *DevEnv) GeneratorFailed(g *runtime.Generator, err error) {
 		page.LogMessage("error", fmt.Sprintf("generator '%s' stopped: %v", g.Name, err), "generator")
 		if current {
 			page.UpdateGenerator(g.Name, d.generatorProto(g))
+		}
+	}
+	if current {
+		if rerr := d.recomputeSystemFlows(); rerr != nil {
+			slog.Warn("Failed to recompute flows after a generator failed", "generator", g.Name, "error", rerr)
 		}
 	}
 }
@@ -590,7 +599,11 @@ func (d *DevEnv) GetSystemDiagram() (*SystemDiagram, error) {
 	if d.activeSystem == nil {
 		return nil, fmt.Errorf("no active system")
 	}
-	return BuildSystemDiagram(d.activeSystem, d.generators, d.currentFlowScope, d.getCurrentFlowRates())
+	d.flowLock.Lock()
+	defer d.flowLock.Unlock()
+	d.generatorsLock.RLock()
+	defer d.generatorsLock.RUnlock()
+	return BuildSystemDiagram(d.activeSystem, d.generators, d.currentFlowScope, d.flowRatesLocked())
 }
 
 // Flow analysis
@@ -617,8 +630,10 @@ func (d *DevEnv) EvaluateFlows(strategy string) (*runtime.FlowAnalysisResult, er
 	}
 	d.generatorsLock.RUnlock()
 
+	d.flowLock.Lock()
 	result, err := runtime.EvaluateFlowStrategy(strategy, d.activeSystem, generators)
 	if err != nil {
+		d.flowLock.Unlock()
 		return nil, err
 	}
 
@@ -644,10 +659,12 @@ func (d *DevEnv) EvaluateFlows(strategy string) (*runtime.FlowAnalysisResult, er
 	if err := d.currentFlowScope.ApplyToComponents(); err != nil {
 		slog.Warn("Failed to apply some arrival rates", "error", err)
 	}
+	rates := d.flowRatesLocked()
+	d.flowLock.Unlock()
 
 	// Notify page
 	if page := d.getPage(); page != nil {
-		page.UpdateFlowRates(d.getCurrentFlowRates(), strategy)
+		page.UpdateFlowRates(rates, strategy)
 	}
 
 	return result, nil
@@ -672,7 +689,9 @@ func (d *DevEnv) GetGenerator(name string) *runtime.Generator {
 
 // GetFlowState returns the current flow rates and strategy.
 func (d *DevEnv) GetFlowState() (map[string]float64, string) {
-	return d.getCurrentFlowRates(), d.currentFlowStrategy
+	d.flowLock.Lock()
+	defer d.flowLock.Unlock()
+	return d.flowRatesLocked(), d.currentFlowStrategy
 }
 
 // BatchSetParameters sets multiple parameters and re-evaluates flows.
@@ -824,14 +843,20 @@ func (d *DevEnv) initializeFlowContexts() {
 	if d.activeSystem == nil {
 		return
 	}
+	d.flowLock.Lock()
+	defer d.flowLock.Unlock()
 	d.currentFlowScope = runtime.NewFlowScope(d.activeSystem.Env)
 	d.currentFlowRates = runtime.NewRateMap()
 }
 
+// recomputeSystemFlows re-solves the flow rates from the running generators.
+// It takes flowLock, then generatorsLock, so callers hold neither.
 func (d *DevEnv) recomputeSystemFlows() error {
 	if d.activeSystem == nil {
 		return nil
 	}
+	d.flowLock.Lock()
+	defer d.flowLock.Unlock()
 
 	var generators []runtime.GeneratorConfigAPI
 	d.generatorsLock.RLock()
@@ -879,7 +904,9 @@ func (d *DevEnv) recomputeSystemFlows() error {
 	return nil
 }
 
-func (d *DevEnv) getCurrentFlowRates() map[string]float64 {
+// flowRatesLocked returns the current flow rates by name; the caller holds
+// flowLock.
+func (d *DevEnv) flowRatesLocked() map[string]float64 {
 	if d.currentFlowRates == nil {
 		return make(map[string]float64)
 	}

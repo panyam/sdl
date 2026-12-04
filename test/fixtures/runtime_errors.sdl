@@ -1,24 +1,11 @@
 import delay from "@stdlib/common.sdl"
 
-component Store {
-    method Get() Int { return 1 }
-}
-
-component Unwired {
-    uses store Store
-    method Get() Int { return store.Get() }
-}
-
 component Divider {
     method Divide() Int {
         let zero = 0
         return 1 / zero
     }
     method Ok() Int { return 1 }
-}
-
-system UnwiredDependency(app Unwired) {
-    generator("reads", app.Get, rate(10))
 }
 
 system DivideByZero(app Divider) {

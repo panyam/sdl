@@ -3,6 +3,7 @@ package loader
 import (
 	"fmt"
 	"log"
+	"maps"
 	"strings"
 
 	"github.com/panyam/goutils/fn"
@@ -1077,6 +1078,15 @@ func (i *Inference) EvalForSystemDecl(systemDecl *SystemDecl, nodeScope *TypeSco
 		i.types.Set(param.Name, instanceType)
 	}
 
+	// Every uses field on the components these parameters create must be
+	// wired by the component that creates its owner (#163).
+	for _, param := range systemDecl.Parameters {
+		comp, _ := nodeScope.env.Get(param.Name.Value)
+		if !i.checkWiring(systemDecl.Name.Value, nodeScope, param.Name.Value, comp.(*ComponentDecl), nil, nil) {
+			return nil, false
+		}
+	}
+
 	// Process body items — only ExprStmt (generator/metric calls) allowed
 	for _, item := range systemDecl.Body {
 		switch it := item.(type) {
@@ -1128,6 +1138,58 @@ func (i *Inference) EvalForSystemDecl(systemDecl *SystemDecl, nodeScope *TypeSco
 		}
 	}
 	return
+}
+
+// checkWiring reports a uses field the system leaves unset. A field written
+// without parens (`uses store Store`) takes its instance from whoever creates
+// its owner, through an override (`Owner(store = ...)`). wired holds the
+// field names the creator of comp sets: none for a system parameter. A field
+// written with parens creates its own instance, which is checked the same
+// way against its overrides. path is comp's dotted path from the system.
+// visiting stops a component that constructs itself.
+func (i *Inference) checkWiring(system string, scope *TypeScope, path string, comp *ComponentDecl, wired map[string]bool, visiting map[*ComponentDecl]bool) bool {
+	if visiting[comp] {
+		return true
+	}
+	visiting = maps.Clone(visiting)
+	if visiting == nil {
+		visiting = map[*ComponentDecl]bool{}
+	}
+	visiting[comp] = true
+	deps, _ := comp.Dependencies()
+	for _, dep := range deps {
+		depPath := path + "." + dep.Name.Value
+		if dep.Overrides == nil {
+			if wired == nil {
+				i.Errorf(dep.Pos(), "dependency '%s' of component '%s' is never wired: system %s creates %s as a parameter, which can't set %s",
+					dep.Name.Value, comp.Name.Value, system, path, depPath)
+				return false
+			}
+			if !wired[dep.Name.Value] {
+				i.Errorf(dep.Pos(), "dependency '%s' of component '%s' is never wired: system %s reaches it as %s, and the uses that creates %s doesn't set it",
+					dep.Name.Value, comp.Name.Value, system, depPath, path)
+				return false
+			}
+			continue
+		}
+		child := dep.ResolvedComponent
+		if child == nil {
+			if n, ok := scope.env.Get(dep.ComponentName.Value); ok {
+				child, _ = n.(*ComponentDecl)
+			}
+		}
+		if child == nil {
+			continue
+		}
+		childWired := map[string]bool{}
+		for _, o := range dep.Overrides {
+			childWired[o.Var.Value] = true
+		}
+		if !i.checkWiring(system, scope, depPath, child, childWired, visiting) {
+			return false
+		}
+	}
+	return true
 }
 
 // checkSystemTarget checks that a generator or metric target names a real
