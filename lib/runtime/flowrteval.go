@@ -2,6 +2,7 @@ package runtime
 
 import (
 	"log/slog"
+	"math"
 	"strings"
 
 	"github.com/panyam/sdl/lib/ir"
@@ -65,7 +66,7 @@ func FlowEvalRuntime(component *ComponentInstance, method string, inputRate floa
 	newScope := scope.Push(component, m)
 
 	// Clear variable outcomes for this method analysis
-	newScope.VariableOutcomes = make(map[string]float64)
+	newScope.VariableOutcomes = make(map[string]expectation)
 
 	// Analyze method body for call patterns
 	if m.Body != nil {
@@ -77,50 +78,119 @@ func FlowEvalRuntime(component *ComponentInstance, method string, inputRate floa
 
 // The analysis below counts a call only where it is the whole of an
 // expression statement, a let's value, an assignment's value or a returned
-// value. A call inside a condition or an argument is not counted.
+// value, or inside a go body in one of those places. A call inside a
+// condition or an argument is not counted.
+//
+// Each analyze function returns the chance that the statement returns from
+// the method, so the statements after it see only the rate that gets past
+// it, and a loop can count how many tries run before one returns.
 
-// analyzeStatementsRuntime processes a list of statements with runtime flow analysis
-func analyzeStatementsRuntime(statements []ir.Stmt, inputRate float64, scope *FlowScope, outflows RateMap) {
+// analyzeStatementsRuntime runs each statement at the rate left after the
+// ones before it returned.
+func analyzeStatementsRuntime(statements []ir.Stmt, inputRate float64, scope *FlowScope, outflows RateMap) float64 {
+	returned := 0.0
 	for _, stmt := range statements {
-		analyzeStatementRuntime(stmt, inputRate, scope, outflows)
+		r := analyzeStatementRuntime(stmt, inputRate*(1-returned), scope, outflows)
+		returned += (1 - returned) * r
 	}
+	return returned
 }
 
 // analyzeStatementRuntime processes a single statement with runtime flow analysis
-func analyzeStatementRuntime(stmt ir.Stmt, inputRate float64, scope *FlowScope, outflows RateMap) {
+func analyzeStatementRuntime(stmt ir.Stmt, inputRate float64, scope *FlowScope, outflows RateMap) float64 {
 	switch s := stmt.(type) {
 	case *ir.ExprStmt:
-		if call, ok := s.X.(*ir.Call); ok {
-			analyzeCallExprRuntime(call, inputRate, scope, outflows)
-		}
+		analyzeValueRuntime(s.X, inputRate, scope, outflows)
 	case *ir.If:
-		analyzeIfStatementRuntime(s, inputRate, scope, outflows)
+		return analyzeIfStatementRuntime(s, inputRate, scope, outflows)
 	case *ir.Assign:
-		if call, ok := s.Value.(*ir.Call); ok {
-			analyzeCallExprRuntime(call, inputRate, scope, outflows)
+		analyzeValueRuntime(s.Value, inputRate, scope, outflows)
+		if target, ok := s.Target.(*ir.LocalRef); ok {
+			trackLocal(target.Local, s.Value, scope)
 		}
 	case *ir.Return:
-		if call, ok := s.Value.(*ir.Call); ok {
-			analyzeCallExprRuntime(call, inputRate, scope, outflows)
-		}
+		analyzeValueRuntime(s.Value, inputRate, scope, outflows)
+		return 1
 	case *ir.For:
-		// For now, assume the loop body executes once per input
-		// TODO: Implement proper loop analysis based on loop bounds
-		if s.Body != nil {
-			analyzeStatementRuntime(s.Body, inputRate, scope, outflows)
-		}
+		return analyzeForStatementRuntime(s, inputRate, scope, outflows)
 	case *ir.Block:
-		analyzeStatementsRuntime(s.Stmts, inputRate, scope, outflows)
+		return analyzeStatementsRuntime(s.Stmts, inputRate, scope, outflows)
 	case *ir.Let:
 		analyzeLetStatementRuntime(s, inputRate, scope, outflows)
 	default:
 		// Other statement types don't generate flows
 		Debug("analyzeStatementRuntime: Unhandled statement type: %T", stmt)
 	}
+	return 0
+}
+
+// analyzeValueRuntime counts a call, or the calls in a go body. A go body
+// runs its count's expected number of times, and a return inside it ends
+// only the go.
+func analyzeValueRuntime(e ir.Expr, inputRate float64, scope *FlowScope, outflows RateMap) {
+	switch x := e.(type) {
+	case *ir.Call:
+		analyzeCallExprRuntime(x, inputRate, scope, outflows)
+	case *ir.Go:
+		count := 1.0
+		if x.Loop != nil {
+			n, ok := expect(x.Loop, scope)
+			if !ok {
+				Debug("analyzeValueRuntime: go count %T has no expected value, counting 1", x.Loop)
+				n.Mean = 1
+			}
+			count = n.Mean
+		}
+		switch body := x.Body.(type) {
+		case ir.Stmt:
+			analyzeStatementRuntime(body, inputRate*count, scope, outflows)
+		case ir.Expr:
+			analyzeValueRuntime(body, inputRate*count, scope, outflows)
+		}
+	}
+}
+
+// analyzeForStatementRuntime runs the body at the rate times its expected
+// number of iterations. With p the chance one iteration returns, `for n`
+// runs 1 + (1-p) + ... + (1-p)^(n-1) times, which is n when nothing returns.
+// A loop on a Bool runs while it is true; with q its chance of being true
+// on each check, it runs q / (1 - q(1-p)) times, at most 100. The loop
+// returns with chance p times its iterations.
+func analyzeForStatementRuntime(stmt *ir.For, inputRate float64, scope *FlowScope, outflows RateMap) float64 {
+	if stmt.Body == nil {
+		return 0
+	}
+	cond, ok := expect(stmt.Cond, scope)
+	if !ok {
+		Debug("analyzeForStatementRuntime: loop condition %T has no expected value, counting 1", stmt.Cond)
+		cond = expectation{Mean: 1}
+	}
+	// One pass at rate 1 measures p without counting any calls.
+	p := analyzeStatementRuntime(stmt.Body, 0, scope, NewRateMap())
+
+	var iterations float64
+	if cond.Bool {
+		q := cond.Mean
+		if denom := 1 - q*(1-p); denom > 0 {
+			iterations = q / denom
+		}
+		if iterations > maxExpectedIterations || (q >= 1 && p <= 0) {
+			iterations = maxExpectedIterations
+		}
+	} else if p <= 0 {
+		iterations = cond.Mean
+	} else {
+		iterations = (1 - math.Pow(1-p, cond.Mean)) / p
+	}
+	analyzeStatementRuntime(stmt.Body, inputRate*iterations, scope, outflows)
+	return p * iterations
 }
 
 // analyzeCallExprRuntime processes a call expression and adds it to outflows
 func analyzeCallExprRuntime(call *ir.Call, inputRate float64, scope *FlowScope, outflows RateMap) {
+	if inputRate <= 0 {
+		return
+	}
 	// Extract the target component and method from the call
 	targetComp, targetMethod := extractCallTargetRuntime(call, scope)
 
@@ -155,7 +225,7 @@ func analyzeCallExprRuntime(call *ir.Call, inputRate float64, scope *FlowScope, 
 // `Foo()`), goes to a registered native function of that name if there is
 // one, else to the current component. A call through fields, such as
 // `self.db.Insert()` or `db.Insert()`, goes to the instance the first field
-// holds. A call written `self.Foo()` isn't followed.
+// holds.
 func extractCallTargetRuntime(call *ir.Call, scope *FlowScope) (*ComponentInstance, string) {
 	if call == nil {
 		return nil, ""
@@ -165,7 +235,10 @@ func extractCallTargetRuntime(call *ir.Call, scope *FlowScope) (*ComponentInstan
 		methodName = methodName[i+1:]
 	}
 
-	if self, ok := call.Recv.(*ir.SelfRef); call.Recv == nil || (ok && self.Implicit) {
+	if self, ok := call.Recv.(*ir.SelfRef); call.Recv == nil || ok {
+		if ok && !self.Implicit {
+			return scope.CurrentComponent, methodName
+		}
 		if GetFlowNativeMethodInfo(methodName) != nil {
 			return nil, methodName
 		}
@@ -243,58 +316,63 @@ func resolveComponentPath(path []string, scope *FlowScope) *ComponentInstance {
 	return compInst
 }
 
-// analyzeIfStatementRuntime handles conditional flows with runtime analysis
-func analyzeIfStatementRuntime(stmt *ir.If, inputRate float64, scope *FlowScope, outflows RateMap) {
-	conditionProb := evaluateConditionProbabilityRuntime(stmt.Cond, scope)
-
+// analyzeIfStatementRuntime splits the rate between the branches by the
+// condition's chance of being true, and returns the chance a branch returns.
+// A condition with no known chance, such as a comparison of a call's
+// result, splits 50/50 and counts as never returning, so a guard such as
+// `if status == Error { return }` doesn't halve the rate after it.
+func analyzeIfStatementRuntime(stmt *ir.If, inputRate float64, scope *FlowScope, outflows RateMap) float64 {
+	conditionProb, known := conditionProbability(stmt.Cond, scope)
+	returned := 0.0
 	if stmt.Then != nil {
 		Debug("analyzeIfStatementRuntime: Then branch with rate %.2f (%.2f * %.2f)", inputRate*conditionProb, inputRate, conditionProb)
-		analyzeStatementRuntime(stmt.Then, inputRate*conditionProb, scope, outflows)
+		returned += conditionProb * analyzeStatementRuntime(stmt.Then, inputRate*conditionProb, scope, outflows)
 	}
 	if stmt.Else != nil {
 		Debug("analyzeIfStatementRuntime: Else branch with rate %.2f (%.2f * %.2f)", inputRate*(1.0-conditionProb), inputRate, 1.0-conditionProb)
-		analyzeStatementRuntime(stmt.Else, inputRate*(1.0-conditionProb), scope, outflows)
+		returned += (1 - conditionProb) * analyzeStatementRuntime(stmt.Else, inputRate*(1.0-conditionProb), scope, outflows)
 	}
+	if !known {
+		return 0
+	}
+	return returned
 }
 
-// evaluateConditionProbabilityRuntime gives a condition that is a bare name,
-// a local or a field of self, the success rate tracked for that name, and
-// any other condition 0.5.
-func evaluateConditionProbabilityRuntime(condition ir.Expr, scope *FlowScope) float64 {
-	var varName string
-	switch c := condition.(type) {
-	case *ir.LocalRef:
-		varName = c.Local.Name
-	case *ir.FieldRef:
-		if self, ok := c.Recv.(*ir.SelfRef); ok && self.Implicit {
-			varName = c.Name
-		}
+// conditionProbability gives a condition its chance of being true from its
+// expectation: a local's tracked outcome, a sampled dist's weights, or a
+// param's value. Any other condition gets 0.5 and reports false.
+func conditionProbability(condition ir.Expr, scope *FlowScope) (float64, bool) {
+	if e, ok := expect(condition, scope); ok && e.Bool {
+		return e.Mean, true
 	}
-	if varName != "" {
-		if outcome, exists := scope.VariableOutcomes[varName]; exists {
-			return outcome
-		}
-	}
-	// Default to 50% probability for unknown conditions
-	return 0.5
+	return 0.5, false
 }
 
-// analyzeLetStatementRuntime counts a let whose value is a call, and tracks
-// the called method's success rate under the first variable's name.
+// analyzeLetStatementRuntime counts the calls in a let's value and tracks
+// the first local's expectation.
 func analyzeLetStatementRuntime(stmt *ir.Let, inputRate float64, scope *FlowScope, outflows RateMap) {
-	call, ok := stmt.Value.(*ir.Call)
-	if !ok {
-		return
-	}
-	analyzeCallExprRuntime(call, inputRate, scope, outflows)
-
+	analyzeValueRuntime(stmt.Value, inputRate, scope, outflows)
 	if len(stmt.Locals) > 0 && stmt.Locals[0].Name != "" {
+		trackLocal(stmt.Locals[0], stmt.Value, scope)
+	}
+}
+
+// trackLocal records what a local holds: a call's success rate, or the
+// expectation of any other value, such as a sampled dist.
+func trackLocal(local *ir.Local, value ir.Expr, scope *FlowScope) {
+	if call, ok := value.(*ir.Call); ok {
 		targetComp, targetMethod := extractCallTargetRuntime(call, scope)
 		if targetComp != nil && targetMethod != "" {
 			successRate := getMethodSuccessRateRuntime(targetComp, targetMethod, scope)
-			scope.TrackVariableOutcome(stmt.Locals[0].Name, successRate)
-			Debug("analyzeLetStatementRuntime: Variable '%s' assigned from %s.%s with success rate %.2f", stmt.Locals[0].Name, targetComp.ID(), targetMethod, successRate)
+			scope.TrackVariableOutcome(local.Name, successRate)
+			Debug("trackLocal: Variable '%s' assigned from %s.%s with success rate %.2f", local.Name, targetComp.ID(), targetMethod, successRate)
 		}
+		return
+	}
+	if e, ok := expect(value, scope); ok {
+		scope.VariableOutcomes[local.Name] = e
+	} else {
+		delete(scope.VariableOutcomes, local.Name)
 	}
 }
 
