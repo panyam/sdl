@@ -11,7 +11,7 @@ import (
 	"sync"
 	"time"
 
-	protos "github.com/panyam/sdl/gen/go/sdl/v1/models"
+	"github.com/panyam/sdl/gen/go/sdl/v1/plain"
 	"github.com/panyam/sdl/lib/core"
 	"github.com/panyam/sdl/lib/ir"
 	"github.com/panyam/sdl/lib/loader"
@@ -170,24 +170,24 @@ func (d *DevEnv) GetActiveSystemName() string {
 }
 
 // ListGenerators returns proto Generator copies for all registered generators.
-func (d *DevEnv) ListGenerators() []*protos.Generator {
+func (d *DevEnv) ListGenerators() []*plain.Generator {
 	d.generatorsLock.RLock()
 	defer d.generatorsLock.RUnlock()
-	result := make([]*protos.Generator, 0, len(d.generators))
+	result := make([]*plain.Generator, 0, len(d.generators))
 	for _, gen := range d.generators {
-		result = append(result, ToProtoGenerator(gen.GeneratorConfig))
+		result = append(result, ToPlainGenerator(gen.GeneratorConfig))
 	}
 	return result
 }
 
 // ListMetrics returns proto Metric copies for all tracked metrics.
-func (d *DevEnv) ListMetrics() []*protos.Metric {
+func (d *DevEnv) ListMetrics() []*plain.Metric {
 	if d.metricTracer == nil {
 		return nil
 	}
-	var out []*protos.Metric
+	var out []*plain.Metric
 	for _, m := range d.metricTracer.ListMetrics() {
-		out = append(out, ToProtoMetric(m))
+		out = append(out, ToPlainMetric(m))
 	}
 	return out
 }
@@ -240,14 +240,14 @@ func (d *DevEnv) Use(systemName string) error {
 		// Push generators
 		d.generatorsLock.RLock()
 		for name, gen := range d.generators {
-			page.UpdateGenerator(name, ToProtoGenerator(gen.GeneratorConfig))
+			page.UpdateGenerator(name, ToPlainGenerator(gen.GeneratorConfig))
 		}
 		d.generatorsLock.RUnlock()
 
 		// Push metrics
 		if d.metricTracer != nil {
 			for _, m := range d.metricTracer.ListMetrics() {
-				page.UpdateMetric(m.Name, ToProtoMetric(m))
+				page.UpdateMetric(m.Name, ToPlainMetric(m))
 			}
 		}
 	}
@@ -346,10 +346,10 @@ func (d *DevEnv) RemoveGenerator(name string) error {
 
 // generatorProto snapshots gen for the page under the generators lock, since a
 // failed call can stop gen from a generator's goroutine (#120).
-func (d *DevEnv) generatorProto(gen *runtime.Generator) *protos.Generator {
+func (d *DevEnv) generatorProto(gen *runtime.Generator) *plain.Generator {
 	d.generatorsLock.RLock()
 	defer d.generatorsLock.RUnlock()
-	return ToProtoGenerator(gen.GeneratorConfig)
+	return ToPlainGenerator(gen.GeneratorConfig)
 }
 
 // StartGenerator starts a generator by name.
@@ -407,7 +407,7 @@ func (d *DevEnv) StartAllGenerators() (total, started, alreadyRunning int, err e
 		d.simulationStarted = true
 		d.simulationStartTime = time.Now()
 	}
-	var updates []*protos.Generator
+	var updates []*plain.Generator
 	for _, gen := range d.generators {
 		if gen.IsRunning() {
 			alreadyRunning++
@@ -417,7 +417,7 @@ func (d *DevEnv) StartAllGenerators() (total, started, alreadyRunning int, err e
 			break
 		}
 		started++
-		updates = append(updates, ToProtoGenerator(gen.GeneratorConfig))
+		updates = append(updates, ToPlainGenerator(gen.GeneratorConfig))
 	}
 	d.generatorsLock.Unlock()
 
@@ -442,7 +442,7 @@ func (d *DevEnv) StopAllGenerators() (total, stopped, alreadyStopped int, err er
 func (d *DevEnv) stopAllGeneratorsInternal() (total, stopped, alreadyStopped int) {
 	d.generatorsLock.Lock()
 	total = len(d.generators)
-	var updates []*protos.Generator
+	var updates []*plain.Generator
 	for _, gen := range d.generators {
 		if !gen.IsRunning() {
 			alreadyStopped++
@@ -450,7 +450,7 @@ func (d *DevEnv) stopAllGeneratorsInternal() (total, stopped, alreadyStopped int
 		}
 		gen.Stop(false)
 		stopped++
-		updates = append(updates, ToProtoGenerator(gen.GeneratorConfig))
+		updates = append(updates, ToPlainGenerator(gen.GeneratorConfig))
 	}
 	d.generatorsLock.Unlock()
 
@@ -473,7 +473,7 @@ func (d *DevEnv) AddMetric(spec *runtime.Metric) error {
 		return err
 	}
 	if page := d.getPage(); page != nil {
-		page.UpdateMetric(spec.Name, ToProtoMetric(spec.MetricConfig))
+		page.UpdateMetric(spec.Name, ToPlainMetric(spec.MetricConfig))
 	}
 	return nil
 }

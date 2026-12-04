@@ -1,7 +1,7 @@
 //go:build !wasm
 // +build !wasm
 
-package services
+package workspaces
 
 import (
 	"context"

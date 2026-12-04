@@ -13,7 +13,7 @@ import (
 
 	"connectrpc.com/connect"
 	protos "github.com/panyam/sdl/gen/go/sdl/v1/models"
-	"github.com/panyam/sdl/services"
+	"github.com/panyam/sdl/services/workspaces"
 	"google.golang.org/protobuf/types/known/timestamppb"
 )
 
@@ -48,7 +48,7 @@ func (s *WorkspaceStorage) SeedFromExamples(baseDir string) {
 		dir := filepath.Join(baseDir, entry.Name())
 		manifestPath := filepath.Join(dir, "sdl.json")
 
-		ws, err := services.LoadWorkspaceManifest(manifestPath)
+		ws, err := workspaces.LoadWorkspaceManifest(manifestPath)
 		if err != nil {
 			continue
 		}

@@ -324,7 +324,8 @@ func TestDevEnvGeneratorStopsOnAFailedCall(t *testing.T) {
 	pageEnabled := func(name string) bool {
 		page.mu.Lock()
 		defer page.mu.Unlock()
-		return page.Generators[name].GetEnabled()
+		g := page.Generators[name]
+		return g != nil && g.Enabled
 	}
 	require.Eventually(t, func() bool { return !running("divide") && !pageEnabled("divide") }, 5*time.Second, 10*time.Millisecond)
 	require.True(t, running("ok"))

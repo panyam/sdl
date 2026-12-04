@@ -1,4 +1,4 @@
-package services
+package workspaces
 
 import (
 	"testing"
@@ -49,7 +49,7 @@ func TestParseWorkspaceManifest(t *testing.T) {
 // TestLoadUberManifest verifies the real Uber example sdl.json parses correctly.
 // This catches drift between the proto schema and the example manifests.
 func TestLoadUberManifest(t *testing.T) {
-	ws, err := LoadWorkspaceManifest("../examples/uber/sdl.json")
+	ws, err := LoadWorkspaceManifest("../../examples/uber/sdl.json")
 	require.NoError(t, err)
 
 	assert.Equal(t, "Uber Architecture Evolution", ws.Name)
@@ -67,7 +67,7 @@ func TestLoadUberManifest(t *testing.T) {
 
 // TestLoadBitlyManifest verifies the real Bitly example sdl.json parses correctly.
 func TestLoadBitlyManifest(t *testing.T) {
-	ws, err := LoadWorkspaceManifest("../examples/bitly/sdl.json")
+	ws, err := LoadWorkspaceManifest("../../examples/bitly/sdl.json")
 	require.NoError(t, err)
 
 	assert.Equal(t, "Bitly URL Shortener", ws.Name)

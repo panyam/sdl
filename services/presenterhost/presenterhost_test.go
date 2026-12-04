@@ -21,19 +21,13 @@ import (
 
 // startHost serves the presenter in a wasmhost.Host and returns connect-go's
 // client for it, so each test checks the hand-written Connect answers against
-// connect-go's own (#127). opts pick the client's encoding.
-func startHost(t *testing.T, designs map[string][]byte, opts ...connect.ClientOption) sdlv1connect.WorkspacePresenterClient {
+// connect-go's own (#127). The client sends JSON, as the page does.
+func startHost(t *testing.T, designs map[string][]byte) sdlv1connect.WorkspacePresenterClient {
 	t.Helper()
 	h := wasmhost.New("sdl")
 	h.Handle(Handler(h, httpfetch.New()))
 	require.NoError(t, h.Mount(DesignsMount, designs))
-	return sdlv1connect.NewWorkspacePresenterClient(&http.Client{Transport: hostTransport{h}}, "http://worker", opts...)
-}
-
-// encodings are the client encodings each test runs under: the page sends JSON.
-var encodings = map[string][]connect.ClientOption{
-	"proto": nil,
-	"json":  {connect.WithProtoJSON()},
+	return sdlv1connect.NewWorkspacePresenterClient(&http.Client{Transport: hostTransport{h}}, "http://worker", connect.WithProtoJSON())
 }
 
 // hostTransport sends each request through Host.DoStream, the path a page's
@@ -128,19 +122,15 @@ func loadedUberMVP(events []*protos.WorkspaceEvent) bool {
 func TestDesignLoadsAndStreamsToThePage(t *testing.T) {
 	mvp, err := os.ReadFile("../../examples/uber/mvp.sdl")
 	require.NoError(t, err)
-	for name, opts := range encodings {
-		t.Run(name, func(t *testing.T) {
-			client := startHost(t, map[string][]byte{"UberMVP.sdl": mvp}, opts...)
-			ctx := context.Background()
+	client := startHost(t, map[string][]byte{"UberMVP.sdl": mvp})
+	ctx := context.Background()
 
-			_, err := client.Initialize(ctx, &protos.InitializePresenterRequest{WorkspaceId: "uber"})
-			require.NoError(t, err)
-			_, err = client.FileSelected(ctx, &protos.FileSelectedRequest{WorkspaceId: "uber", FilePath: "/designs/UberMVP.sdl"})
-			require.NoError(t, err)
+	_, err = client.Initialize(ctx, &protos.InitializePresenterRequest{WorkspaceId: "uber"})
+	require.NoError(t, err)
+	_, err = client.FileSelected(ctx, &protos.FileSelectedRequest{WorkspaceId: "uber", FilePath: "/designs/UberMVP.sdl"})
+	require.NoError(t, err)
 
-			watch(t, client, loadedUberMVP)
-		})
-	}
+	watch(t, client, loadedUberMVP)
 }
 
 // A design that imports by URL loads: the fetch happens on the request's own

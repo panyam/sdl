@@ -4,7 +4,7 @@ import (
 	"fmt"
 	"sync"
 
-	protos "github.com/panyam/sdl/gen/go/sdl/v1/models"
+	"github.com/panyam/sdl/gen/go/sdl/v1/plain"
 )
 
 // ConsoleWorkspacePage implements WorkspacePage for CLI and test usage.
@@ -21,8 +21,8 @@ type ConsoleWorkspacePage struct {
 	ActiveSystem     string
 	AvailableSystems []string
 	Diagram          *SystemDiagram
-	Generators       map[string]*protos.Generator
-	Metrics          map[string]*protos.Metric
+	Generators       map[string]*plain.Generator
+	Metrics          map[string]*plain.Metric
 	FlowRates        map[string]float64
 	FlowStrategy     string
 	LogEntries       []LogEntry
@@ -37,8 +37,8 @@ type LogEntry struct {
 func NewConsoleWorkspacePage(verbose bool) *ConsoleWorkspacePage {
 	return &ConsoleWorkspacePage{
 		Verbose:    verbose,
-		Generators: make(map[string]*protos.Generator),
-		Metrics:    make(map[string]*protos.Metric),
+		Generators: make(map[string]*plain.Generator),
+		Metrics:    make(map[string]*plain.Metric),
 	}
 }
 
@@ -48,8 +48,8 @@ func (c *ConsoleWorkspacePage) OnSystemChanged(systemName string, availableSyste
 	c.ActiveSystem = systemName
 	c.AvailableSystems = availableSystems
 	// Clear previous system's state — new system will push fresh generators/metrics
-	c.Generators = make(map[string]*protos.Generator)
-	c.Metrics = make(map[string]*protos.Metric)
+	c.Generators = make(map[string]*plain.Generator)
+	c.Metrics = make(map[string]*plain.Metric)
 	c.Diagram = nil
 	c.FlowRates = nil
 	if c.Verbose {
@@ -75,7 +75,7 @@ func (c *ConsoleWorkspacePage) UpdateDiagram(diagram *SystemDiagram) {
 	}
 }
 
-func (c *ConsoleWorkspacePage) UpdateGenerator(name string, generator *protos.Generator) {
+func (c *ConsoleWorkspacePage) UpdateGenerator(name string, generator *plain.Generator) {
 	c.mu.Lock()
 	defer c.mu.Unlock()
 	c.Generators[name] = generator
@@ -97,7 +97,7 @@ func (c *ConsoleWorkspacePage) RemoveGenerator(name string) {
 	}
 }
 
-func (c *ConsoleWorkspacePage) UpdateMetric(name string, metric *protos.Metric) {
+func (c *ConsoleWorkspacePage) UpdateMetric(name string, metric *plain.Metric) {
 	c.mu.Lock()
 	defer c.mu.Unlock()
 	c.Metrics[name] = metric
