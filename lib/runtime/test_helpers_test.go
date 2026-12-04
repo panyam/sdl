@@ -51,12 +51,8 @@ func parseAndLoadSystem(sdlContent string) (*SystemInstance, error) {
 	}
 
 	// Find the first system
-	systems, err := fileInst.Decl.GetSystems()
-	if err != nil || len(systems) == 0 {
-		return nil, fmt.Errorf("no systems found")
-	}
-	for name := range systems {
-		sys, _ := fileInst.NewSystem(name, true)
+	for _, s := range fileInst.Module.Systems {
+		sys, _ := fileInst.NewSystem(s.Name, true)
 		return sys, nil
 	}
 	return nil, fmt.Errorf("no systems found")

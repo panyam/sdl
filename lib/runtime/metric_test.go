@@ -55,9 +55,9 @@ func TestDeclarativeMetricsResolved(t *testing.T) {
 	}
 
 	// Verify specific resolutions
-	assert.Equal(t, "SimpleServer", sys.Metrics[0].ResolvedComponent.ComponentDecl.Name.Value)
-	assert.Equal(t, "HandleRequest", sys.Metrics[0].ResolvedMethod.Name.Value)
-	assert.Equal(t, "HealthCheck", sys.Metrics[2].ResolvedMethod.Name.Value)
+	assert.Equal(t, "SimpleServer", sys.Metrics[0].ResolvedComponent.Component.Name)
+	assert.Equal(t, "HandleRequest", sys.Metrics[0].ResolvedMethod.Name)
+	assert.Equal(t, "HealthCheck", sys.Metrics[2].ResolvedMethod.Name)
 }
 
 // TestMetricValidTypes verifies that only valid metric types are accepted

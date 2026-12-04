@@ -66,13 +66,9 @@ func loadExample(tb testing.TB, file string) (*FileInstance, []string) {
 	if err != nil || fi == nil {
 		tb.Fatalf("loading %s: %v", file, err)
 	}
-	systems, err := fi.Decl.GetSystems()
-	if err != nil {
-		tb.Fatalf("systems in %s: %v", file, err)
-	}
 	var names []string
-	for name := range systems {
-		names = append(names, name)
+	for _, sys := range fi.Module.Systems {
+		names = append(names, sys.Name)
 	}
 	sort.Strings(names)
 	return fi, names
@@ -82,7 +78,7 @@ func loadExample(tb testing.TB, file string) (*FileInstance, []string) {
 func newExampleSystem(tb testing.TB, fi *FileInstance, name string) *SystemInstance {
 	sys, _ := fi.NewSystem(name, true)
 	if sys == nil {
-		tb.Fatalf("system %s in %s did not initialize", name, fi.Decl.FullPath)
+		tb.Fatalf("system %s in %s did not initialize", name, fi.Module.Path)
 	}
 	return sys
 }

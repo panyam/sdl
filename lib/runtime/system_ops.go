@@ -1,6 +1,7 @@
 package runtime
 
 import (
+	"github.com/panyam/sdl/lib/ir"
 	"sort"
 	"strings"
 
@@ -14,8 +15,8 @@ func TraceAllPaths(sys *SystemInstance, componentName, methodName string, maxDep
 		return nil, nil
 	}
 
-	pt := NewPathTraversal()
-	return pt.TraceAllPaths(componentName, compInst.ComponentDecl, methodName, int32(maxDepth))
+	pt := NewPathTraversal(sys.File.Program)
+	return pt.TraceAllPaths(componentName, compInst.Component, methodName, int32(maxDepth))
 }
 
 // ComponentUtilization holds utilization info for a single component.
@@ -97,17 +98,19 @@ func (s *SystemInstance) ComponentPaths() map[*ComponentInstance]string {
 			return
 		}
 		out[ci] = path
-		if ci.IsNative || ci.ComponentDecl == nil {
+		if ci.IsNative {
 			return
 		}
-		deps, _ := ci.ComponentDecl.Dependencies()
-		for _, dep := range deps {
-			binding, ok := ci.Env.Get(dep.Name.Value)
+		for _, dep := range ci.Component.Fields {
+			if dep.Kind != ir.FieldUses {
+				continue
+			}
+			binding, ok := ci.Env.Get(dep.Name)
 			if !ok {
 				continue
 			}
 			if child, ok := binding.Value.(*ComponentInstance); ok && child != nil {
-				walk(child, path+"."+dep.Name.Value)
+				walk(child, path+"."+dep.Name)
 			}
 		}
 	}

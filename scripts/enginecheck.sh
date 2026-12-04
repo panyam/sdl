@@ -30,8 +30,8 @@ echo "== 1. golden traces, error positions and ir snapshots"
 go test ./lib/runtime/ -run Golden -count=1 && go test ./lib/loader/ -run 'CompileErrorPositions|Lower|Link' -count=1
 report "goldens" $?
 
-echo "== 2. lib/runtime imports no front-end, proto models or grpc"
-RUNTIME_BANNED='^github.com/panyam/sdl/lib/(loader|parser)$|^github.com/panyam/sdl/gen/go/sdl/v1/models$|^google.golang.org/grpc(/|$)'
+echo "== 2. lib/runtime imports no AST, front-end, proto models or grpc"
+RUNTIME_BANNED='^github.com/panyam/sdl/lib/(decl|loader|parser)$|^github.com/panyam/sdl/gen/go/sdl/v1/models$|^google.golang.org/grpc(/|$)'
 DEPS="$(go list -deps ./lib/runtime)"
 HITS="$(matching "$RUNTIME_BANNED" "$DEPS")"
 [ -n "$HITS" ] && echo "$HITS"

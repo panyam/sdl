@@ -3,6 +3,7 @@ package runtime
 import (
 	"strings"
 
+	"github.com/panyam/sdl/lib/ir"
 	"github.com/panyam/sdl/lib/value"
 )
 
@@ -11,7 +12,7 @@ type FlowScope struct {
 	Outer            *FlowScope
 	SysEnv           *Env[Value]
 	CurrentComponent *ComponentInstance
-	CurrentMethod    *MethodDecl
+	CurrentMethod    *ir.Method
 	ArrivalRates     RateMap
 	SuccessRates     RateMap
 	CallStack        []*ComponentInstance
@@ -39,7 +40,7 @@ func NewFlowScope(sysEnv *Env[Value]) *FlowScope {
 }
 
 // Push creates a new nested scope for entering a component method
-func (fs *FlowScope) Push(component *ComponentInstance, method *MethodDecl) *FlowScope {
+func (fs *FlowScope) Push(component *ComponentInstance, method *ir.Method) *FlowScope {
 	return &FlowScope{
 		Outer:            fs,
 		SysEnv:           fs.SysEnv.Push(), // Push new env scope

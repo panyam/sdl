@@ -8,6 +8,7 @@ import (
 	"time"
 
 	"github.com/panyam/sdl/lib/core"
+	"github.com/panyam/sdl/lib/ir"
 )
 
 // GeneratorConfig is what a generator is set to do: drive Component.Method at
@@ -32,7 +33,7 @@ type Generator struct {
 
 	// Resolved references (populated during system init)
 	ResolvedComponent *ComponentInstance
-	ResolvedMethod    *MethodDecl
+	ResolvedMethod    *ir.Method
 
 	// Runtime execution state
 	stopped         atomic.Bool
@@ -51,22 +52,6 @@ func (g *Generator) RPS() float64 {
 		return g.Rate // assume per second
 	}
 	return g.Rate / g.RateInterval
-}
-
-// NewGeneratorFromSpec creates a Generator from a compile-time GeneratorSpec.
-func NewGeneratorFromSpec(spec *GeneratorSpec) *Generator {
-	return &Generator{
-		GeneratorConfig: &GeneratorConfig{
-
-			Name:      spec.Name,
-			Component: spec.ComponentPath,
-			Method:    spec.MethodName,
-			Rate:      spec.Rate,
-			Duration:  spec.Duration,
-			Enabled:   true,
-		},
-		RateInterval: spec.RateInterval,
-	}
 }
 
 // IsRunning returns true if the generator is currently running.

@@ -2,6 +2,7 @@ package runtime
 
 import (
 	"github.com/panyam/sdl/lib/core"
+	"github.com/panyam/sdl/lib/ir"
 )
 
 // FlowNativeMethodInfo describes flow and timing characteristics of a native method
@@ -11,7 +12,7 @@ type FlowNativeMethodInfo struct {
 
 	// Function to extract delay from AST arguments during flow analysis
 	// Returns 0 if delay cannot be determined statically
-	ExtractDelay func(args []Expr) core.Duration
+	ExtractDelay func(args []ir.Expr) core.Duration
 
 	// Whether this method makes external calls (affects flow)
 	HasOutflows bool
@@ -26,10 +27,10 @@ type FlowNativeMethodInfo struct {
 var flowNativeMethods = map[string]*FlowNativeMethodInfo{
 	"delay": {
 		HasDelay: true,
-		ExtractDelay: func(args []Expr) core.Duration {
+		ExtractDelay: func(args []ir.Expr) core.Duration {
 			// Try to extract delay from first argument
 			if len(args) > 0 {
-				if lit, ok := args[0].(*LiteralExpr); ok {
+				if lit, ok := args[0].(*ir.Const); ok {
 					switch v := lit.Value.Value.(type) {
 					case int64:
 						return core.Duration(v)
@@ -62,7 +63,7 @@ func GetFlowNativeMethodInfo(methodName string) *FlowNativeMethodInfo {
 }
 
 // analyzeNativeMethodCall analyzes a native method call during flow evaluation
-func analyzeNativeMethodCall(methodName string, callExpr *CallExpr, inputRate float64, scope *FlowScope, outflows RateMap) core.Duration {
+func analyzeNativeMethodCall(methodName string, call *ir.Call, inputRate float64, scope *FlowScope, outflows RateMap) core.Duration {
 	info := GetFlowNativeMethodInfo(methodName)
 	if info == nil {
 		// Not registered for flow analysis - assume no delay, no outflows
@@ -73,7 +74,7 @@ func analyzeNativeMethodCall(methodName string, callExpr *CallExpr, inputRate fl
 
 	// Extract delay if applicable
 	if info.HasDelay && info.ExtractDelay != nil {
-		totalDelay = info.ExtractDelay(callExpr.ArgList)
+		totalDelay = info.ExtractDelay(call.Args)
 		if totalDelay > 0 {
 			// log.Printf("analyzeNativeMethodCall: %s induces delay of %v", methodName, totalDelay)
 		}
@@ -90,7 +91,7 @@ func analyzeNativeMethodCall(methodName string, callExpr *CallExpr, inputRate fl
 				if scope.CurrentComponent != nil && scope.CurrentMethod != nil && scope.FlowEdges != nil {
 					scope.FlowEdges.AddEdge(
 						scope.CurrentComponent,
-						scope.CurrentMethod.Name.Value,
+						scope.CurrentMethod.Name,
 						targetComp,
 						targetMethod,
 						inputRate*rateMultiplier,

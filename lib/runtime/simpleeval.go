@@ -81,7 +81,7 @@ func (s *SimpleEval) EvalInitSystem(sys *SystemInstance, env *Env[Value], currTi
 	uninited := sys.GetUninitializedComponents(env)
 	for _, unin := range uninited {
 		out := unin.Attrib
-		errorFile := s.RootFile.Decl.FullPath
+		errorFile := s.RootFile.Module.Path
 		errorLoc := unin.Pos
 		curr := unin.From
 		for curr != nil {
@@ -122,7 +122,7 @@ func (s *SimpleEval) CallPath(env *Env[Value], path, method string, currTime *co
 	}
 	m := compInst.Component.Method(method)
 	if m == nil {
-		err := fmt.Errorf("in file %s: member '%s' not found on component of type '%s'", s.RootFile.Decl.FullPath, method, compInst.Component.Name)
+		err := fmt.Errorf("in file %s: member '%s' not found on component of type '%s'", s.RootFile.Module.Path, method, compInst.Component.Name)
 		s.AddErrors(err)
 		panic(err)
 	}

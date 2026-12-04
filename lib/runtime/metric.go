@@ -47,7 +47,7 @@ type Metric struct {
 	System            *SystemInstance
 	Matcher           ResultMatcher
 	ResolvedComponent *ComponentInstance
-	ResolvedMethod    *MethodDecl
+	ResolvedMethod    *ir.Method
 
 	// Runtime collection state
 	stopped   bool
@@ -56,26 +56,6 @@ type Metric struct {
 	idCounter atomic.Int64
 	store     MetricStore
 	simCtx    SimulationContext
-}
-
-// NewMetricFromSpec creates a Metric from a compile-time MetricSpec.
-func NewMetricFromSpec(spec *MetricSpec) *Metric {
-	methods := []string{}
-	if spec.MethodName != "" {
-		methods = []string{spec.MethodName}
-	}
-	return &Metric{
-		MetricConfig: &MetricConfig{
-
-			Name:              spec.Name,
-			Component:         spec.ComponentPath,
-			Methods:           methods,
-			MetricType:        spec.MetricType,
-			Aggregation:       spec.Aggregation,
-			AggregationWindow: spec.Window,
-			Enabled:           true,
-		},
-	}
 }
 
 // ProcessTraceEvent handles a trace event. Returns true if accepted.

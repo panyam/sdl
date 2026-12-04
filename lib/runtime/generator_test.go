@@ -40,14 +40,14 @@ func TestDeclarativeGeneratorsResolved(t *testing.T) {
 	// Generators should have resolved component and method references
 	traffic := sys.Generators[0]
 	require.NotNil(t, traffic.ResolvedComponent, "traffic generator should have resolved component")
-	assert.Equal(t, "SimpleServer", traffic.ResolvedComponent.ComponentDecl.Name.Value)
+	assert.Equal(t, "SimpleServer", traffic.ResolvedComponent.Component.Name)
 	require.NotNil(t, traffic.ResolvedMethod, "traffic generator should have resolved method")
-	assert.Equal(t, "HandleRequest", traffic.ResolvedMethod.Name.Value)
+	assert.Equal(t, "HandleRequest", traffic.ResolvedMethod.Name)
 
 	health := sys.Generators[1]
 	require.NotNil(t, health.ResolvedComponent, "health generator should have resolved component")
 	require.NotNil(t, health.ResolvedMethod, "health generator should have resolved method")
-	assert.Equal(t, "HealthCheck", health.ResolvedMethod.Name.Value)
+	assert.Equal(t, "HealthCheck", health.ResolvedMethod.Name)
 }
 
 func TestGeneratorRPS(t *testing.T) {

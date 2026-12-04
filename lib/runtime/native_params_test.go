@@ -1,6 +1,7 @@
 package runtime
 
 import (
+	"github.com/panyam/sdl/lib/ir"
 	"slices"
 	"sort"
 	"testing"
@@ -28,14 +29,10 @@ func TestNativeParamsMatchGoFields(t *testing.T) {
 	if err != nil {
 		t.Fatalf("loading common.sdl: %v", err)
 	}
-	comps, err := fi.Decl.GetComponents()
-	if err != nil {
-		t.Fatal(err)
-	}
 	var names []string
-	for name, c := range comps {
-		if c.IsNative {
-			names = append(names, name)
+	for _, c := range fi.Module.Components {
+		if c.Native {
+			names = append(names, c.Name)
 		}
 	}
 	sort.Strings(names)
@@ -52,18 +49,20 @@ func TestNativeParamsMatchGoFields(t *testing.T) {
 			}
 			goFields := lister.ParamNames()
 
-			params, _ := comps[name].Params()
 			declared := map[string]bool{}
-			for _, p := range params {
-				pname := p.Name.Value
+			for _, p := range fi.Module.Component(name).Fields {
+				if p.Kind != ir.FieldParam {
+					continue
+				}
+				pname := p.Name
 				declared[pname] = true
 				if !slices.Contains(goFields, pname) {
 					t.Errorf("param %s has no settable Go field on %T", pname, native)
 					continue
 				}
 				v, _ := native.Get(pname)
-				if got := sdlTypeOfValue[v.Type]; got != p.TypeDecl.Name {
-					t.Errorf("param %s is declared %s, but the Go field holds %s", pname, p.TypeDecl.Name, got)
+				if got, want := sdlTypeOfValue[v.Type], sdlTypeOfValue[p.Type]; want == "" || got != want {
+					t.Errorf("param %s is declared %s, but the Go field holds %s", pname, p.Type, got)
 				}
 			}
 			for _, f := range goFields {

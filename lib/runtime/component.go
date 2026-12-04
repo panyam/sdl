@@ -5,10 +5,10 @@ import (
 	"log"
 	"maps"
 	"slices"
+	"strings"
 
 	"github.com/panyam/sdl/lib/components"
 	"github.com/panyam/sdl/lib/core"
-	"github.com/panyam/sdl/lib/decl"
 	"github.com/panyam/sdl/lib/ir"
 	"github.com/panyam/sdl/lib/value"
 )
@@ -20,10 +20,6 @@ type ComponentInstance struct {
 	// Component is what the engine runs, and Ref names it in the program.
 	Component *ir.Component
 	Ref       ir.Ref
-
-	// ComponentDecl is the same component's AST, for the flow solver, the
-	// path traversal and the diagram until #116 moves them to ir.
-	ComponentDecl *ComponentDecl
 
 	// Arrival rates for SDL components (native components handle their own)
 	arrivalRates map[string]float64
@@ -54,10 +50,9 @@ func NewComponentInstance(id string, file *FileInstance, ref ir.Ref) (comp *Comp
 			Env:            value.NewEnv[Value](nil),
 			NativeInstance: nativeValue,
 		},
-		Component:     irComp,
-		Ref:           ref,
-		ComponentDecl: file.componentDecls[ref],
-		id:            id,
+		Component: irComp,
+		Ref:       ref,
+		id:        id,
 	}
 	compValue, err := NewValue(irComp.Type, compInst)
 	ensureNoErr(err)
@@ -243,129 +238,94 @@ type NeighborMethod struct {
 	MethodName string
 }
 
-// Returns all the neighbouring component+method from a given component method
+// NeighborsFromMethod returns the component methods that methodName calls
+// through an explicit receiver: `self.Foo()`, `db.Insert()` or
+// `self.cache.inner.Get()`. Each receiver field is followed from this
+// instance while it holds a component; a call with no receiver, such as
+// `delay(...)` or a bare `Foo()`, isn't a neighbor. It looks inside lets,
+// ifs, loops, returns, operators and call arguments, and panics on a node
+// it doesn't handle.
 func (ci *ComponentInstance) NeighborsFromMethod(methodName string) []*NeighborMethod {
 	neighbors := map[string]*NeighborMethod{}
 
-	methodDecl, _ := ci.ComponentDecl.GetMethod(methodName)
-	// analyze the body to see what methods are being called from this method
-
-	if methodDecl == nil || methodDecl.Body == nil {
+	m := ci.Component.Method(methodName)
+	if m == nil || m.Body == nil {
 		return slices.Collect(maps.Values(neighbors))
 	}
 
-	nodes := []Node{methodDecl.Body}
-	appendNode := func(n Node) {
+	nodes := []ir.Node{m.Body}
+	appendNode := func(n ir.Node) {
 		if n == nil {
 			panic("node cannot be nil")
 		}
 		nodes = append(nodes, n)
 	}
 	for i := 0; i < len(nodes); i++ {
-		node := nodes[i]
-		switch n := node.(type) {
-		case *decl.LetStmt:
+		switch n := nodes[i].(type) {
+		case *ir.Let:
 			appendNode(n.Value)
-			break
-		case *decl.IfStmt:
-			appendNode(n.Condition)
+		case *ir.If:
+			appendNode(n.Cond)
 			appendNode(n.Then)
 			if n.Else != nil {
 				appendNode(n.Else)
 			}
-		case *decl.ForStmt:
+		case *ir.For:
 			appendNode(n.Body)
-			break
-		case *decl.ReturnStmt:
-			if n.ReturnValue != nil {
-				appendNode(n.ReturnValue)
+		case *ir.Return:
+			if n.Value != nil {
+				appendNode(n.Value)
 			}
-		case *decl.UnaryExpr:
-			appendNode(n.Right)
-		case *decl.BinaryExpr:
+		case *ir.Unary:
+			appendNode(n.X)
+		case *ir.Binary:
 			appendNode(n.Left)
 			appendNode(n.Right)
-		case *decl.BlockStmt:
-			for _, s := range n.Statements {
+		case *ir.Block:
+			for _, s := range n.Stmts {
 				appendNode(s)
 			}
-		case *decl.ExprStmt:
-			appendNode(n.Expression)
-		case *decl.CallExpr:
-			// See if args themselves call any functions
-			for _, arg := range n.ArgList {
+		case *ir.ExprStmt:
+			appendNode(n.X)
+		case *ir.Call:
+			for _, arg := range n.Args {
 				appendNode(arg)
 			}
-			for _, arg := range n.ArgMap {
-				appendNode(arg)
+			if self, ok := n.Recv.(*ir.SelfRef); n.Recv == nil || (ok && self.Implicit) {
+				break
 			}
-
-			// May be move this into a helper method in MemberAccessExpr as .FullPath() method
-			if mae, ok := n.Function.(*decl.MemberAccessExpr); ok {
-				methodName := mae.Member.Value
-				var fqn []string
-				// var rootComponent *ComponentInstance
-				for mae != nil {
-					receiver := mae.Receiver
-					switch recv := receiver.(type) {
-					case *decl.IdentifierExpr:
-						if fqn == nil {
-							fqn = []string{recv.Value}
-						} else {
-							fqn = append([]string{recv.Value}, fqn...)
-						}
-						mae = nil
-						break
-					case *decl.MemberAccessExpr:
-						if fqn == nil {
-							fqn = []string{recv.Member.Value}
-						} else {
-							fqn = append([]string{recv.Member.Value}, fqn...)
-						}
-						mae = recv
-						break
-					default:
-						panic(fmt.Sprintf("Invalid receiver type: %T", recv))
-					}
-				}
-
-				// TODO - Move this to a "FindNestedValue" method in ComponentInstance
-				targetComponent := ci
-				for _, part := range fqn {
-					if part == "self" {
-						continue
-					}
-					if next, ok := targetComponent.Get(part); ok && next.Type.Tag == value.TypeTagComponent {
-						targetComponent = next.Value.(*ComponentInstance)
-					}
-				}
-
-				// TODO: Now handle the Function Expr - and only process if it is not a native method call
-				if targetComponent != nil {
-					// we can add this to our map if not alreay done so
-					neighKey := fmt.Sprintf("%p:%s", targetComponent, methodName)
-					if neighbors[neighKey] == nil {
-						neighbors[neighKey] = &NeighborMethod{Component: targetComponent, MethodName: methodName}
-					}
+			targetComponent := ci
+			for _, part := range receiverFields(n.Recv) {
+				if next, ok := targetComponent.Get(part); ok && next.Type.Tag == value.TypeTagComponent {
+					targetComponent = next.Value.(*ComponentInstance)
 				}
 			}
-			break
-		case *decl.IdentifierExpr:
-			// Resolve from the env
-			val, ok := ci.Env.Get(n.Value)
-			// log.Println("Value: ", n.Value, val, reflect.TypeOf(val.Value))
-			if ok && !val.IsNil() {
-				// log.Println("Value: ", val, reflect.TypeOf(val.Value))
+			methodName := n.Method.Name[strings.LastIndex(n.Method.Name, ".")+1:]
+			neighKey := fmt.Sprintf("%p:%s", targetComponent, methodName)
+			if neighbors[neighKey] == nil {
+				neighbors[neighKey] = &NeighborMethod{Component: targetComponent, MethodName: methodName}
 			}
-		case *decl.LiteralExpr:
-		case *decl.SampleExpr:
-		case *decl.MemberAccessExpr:
-			// Ignore these
-			break
+		case *ir.LocalRef, *ir.SelfRef, *ir.FieldRef, *ir.Const, *ir.EnumConst, *ir.Sample:
+			// No calls to follow
 		default:
 			panic(fmt.Sprintf("Invalid node type: %T", n))
 		}
 	}
 
 	return slices.Collect(maps.Values(neighbors))
+}
+
+// receiverFields names the fields a call's receiver reads, from the
+// outermost, leaving out self: `self.cache.inner` gives [cache inner]. A
+// local at the root is named too, and a receiver of any other kind panics.
+func receiverFields(e ir.Expr) []string {
+	switch r := e.(type) {
+	case *ir.SelfRef:
+		return nil
+	case *ir.LocalRef:
+		return []string{r.Local.Name}
+	case *ir.FieldRef:
+		return append(receiverFields(r.Recv), r.Name)
+	}
+	panic(fmt.Sprintf("Invalid receiver type: %T", e))
 }
