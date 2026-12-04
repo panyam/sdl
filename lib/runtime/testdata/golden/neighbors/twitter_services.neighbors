@@ -17,7 +17,6 @@ arch.fs FollowsService.GetFollowers
   arch.fdb Database.ListItems
 
 arch.fs FollowsService.GetFollowerCount
-  panic
 
 arch.tdb Database.Create
   arch.tdb.ItemList BTreeIndex.Insert
@@ -30,7 +29,8 @@ arch.tdb Database.ListItems
   arch.tdb.ItemList BTreeIndex.Range
 
 arch.tls TimelineService.GetTimeline
-  panic
+  arch.fs FollowsService.GetFollowerCount
+  arch.ts TweetService.ListTweets
 
 arch.ts TweetService.CreateTweet
   arch.tdb Database.Create
