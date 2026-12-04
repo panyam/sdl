@@ -1,0 +1,190 @@
+module examples/uber/mvp.sdl
+  import @stdlib/common.sdl
+component MapsAPI @9:1-24:1
+  field 0 pool uses @stdlib/common.sdl:ResourcePool constructed @10:5-10:58
+    override undeclared Size @10:28-10:37
+      const RV(int: 10) : int @10:35-10:37
+    override undeclared AvgHoldTime @10:39-10:58
+      const RV(float: 0.1) : float @10:53-10:58
+  method CalculateRoute() bool @12:12-23:5
+    local 0 acquired bool @13:13-13:21
+    block @12:34-23:5
+      let 0 acquired @13:9-13:42
+        call @stdlib/common.sdl:ResourcePool.Acquire : bool @13:24-13:42
+          on
+            field 0 pool : ref MapsAPI.@stdlib/common.sdl:ResourcePool @13:24-13:33
+              self : MapsAPI @13:24-13:28
+      if @14:9-16:9
+        unary not : bool @14:12-14:24
+          local 0 acquired : bool @14:16-14:24
+        block @14:25-16:9
+          return @15:13-15:25
+            const RV(bool: false) : bool @15:20-15:25
+      expr @19:9-19:20
+        call @stdlib/common.sdl:delay : nil @19:9-19:20
+          const RV(float: 0.1) : float @19:15-19:20
+      return @22:9-22:20
+        const RV(bool: true) : bool @22:16-22:20
+component PostgresDatabase @27:1-79:1
+  field 0 pool uses @stdlib/common.sdl:ResourcePool constructed @28:5-28:77
+    override undeclared Size @28:28-28:36
+      const RV(int: 3) : int @28:35-28:36
+    override undeclared AvgHoldTime @28:38-28:56
+      const RV(float: 0.05) : float @28:52-28:56
+    override undeclared AcquireTimeout @28:58-28:77
+      const RV(float: 1) : float @28:75-28:77
+  field 1 driverTable uses @stdlib/common.sdl:SortedFile constructed @29:5-33:5
+    override field 1 NumRecords @30:9-30:27
+      const RV(int: 10000) : int @30:22-30:27
+    override field 2 RecordSize @31:9-31:25
+      const RV(int: 500) : int @31:22-31:25
+    override field 3 PageSize @32:9-32:24
+      const RV(int: 8192) : int @32:20-32:24
+  method FindNearestDriver() bool @35:12-50:5
+    local 0 acquired bool @36:13-36:21
+    local 1 scanResult bool @43:13-43:23
+    block @35:37-50:5
+      let 0 acquired @36:9-36:42
+        call @stdlib/common.sdl:ResourcePool.Acquire : bool @36:24-36:42
+          on
+            field 0 pool : ref PostgresDatabase.@stdlib/common.sdl:ResourcePool @36:24-36:33
+              self : PostgresDatabase @36:24-36:28
+      if @37:9-39:9
+        unary not : bool @37:12-37:24
+          local 0 acquired : bool @37:16-37:24
+        block @37:25-39:9
+          return @38:13-38:25
+            const RV(bool: false) : bool @38:20-38:25
+      let 1 scanResult @43:9-43:48
+        call @stdlib/common.sdl:SortedFile.Scan : bool @43:26-43:48
+          on
+            field 1 driverTable : ref PostgresDatabase.@stdlib/common.sdl:SortedFile @43:26-43:42
+              self : PostgresDatabase @43:26-43:30
+      if @44:9-46:9
+        unary not : bool @44:12-44:26
+          local 1 scanResult : bool @44:16-44:26
+        block @44:27-46:9
+          return @45:13-45:25
+            const RV(bool: false) : bool @45:20-45:25
+      return @49:9-49:20
+        const RV(bool: true) : bool @49:16-49:20
+  method CreateRide() bool @52:12-61:5
+    local 0 acquired bool @53:13-53:21
+    block @52:30-61:5
+      let 0 acquired @53:9-53:42
+        call @stdlib/common.sdl:ResourcePool.Acquire : bool @53:24-53:42
+          on
+            field 0 pool : ref PostgresDatabase.@stdlib/common.sdl:ResourcePool @53:24-53:33
+              self : PostgresDatabase @53:24-53:28
+      if @54:9-56:9
+        unary not : bool @54:12-54:24
+          local 0 acquired : bool @54:16-54:24
+        block @54:25-56:9
+          return @55:13-55:25
+            const RV(bool: false) : bool @55:20-55:25
+      expr @59:9-59:19
+        call @stdlib/common.sdl:delay : nil @59:9-59:19
+          const RV(float: 0.05) : float @59:15-59:19
+      return @60:9-60:20
+        const RV(bool: true) : bool @60:16-60:20
+  method UpdateDriverLocation() bool @63:12-78:5
+    local 0 acquired bool @64:13-64:21
+    local 1 found bool @70:13-70:18
+    block @63:40-78:5
+      let 0 acquired @64:9-64:42
+        call @stdlib/common.sdl:ResourcePool.Acquire : bool @64:24-64:42
+          on
+            field 0 pool : ref PostgresDatabase.@stdlib/common.sdl:ResourcePool @64:24-64:33
+              self : PostgresDatabase @64:24-64:28
+      if @65:9-67:9
+        unary not : bool @65:12-65:24
+          local 0 acquired : bool @65:16-65:24
+        block @65:25-67:9
+          return @66:13-66:25
+            const RV(bool: false) : bool @66:20-66:25
+      let 1 found @70:9-70:43
+        call @stdlib/common.sdl:SortedFile.Find : bool @70:21-70:43
+          on
+            field 1 driverTable : ref PostgresDatabase.@stdlib/common.sdl:SortedFile @70:21-70:37
+              self : PostgresDatabase @70:21-70:25
+      if @71:9-73:9
+        unary not : bool @71:12-71:21
+          local 1 found : bool @71:16-71:21
+        block @71:22-73:9
+          return @72:13-72:25
+            const RV(bool: false) : bool @72:20-72:25
+      expr @76:9-76:19
+        call @stdlib/common.sdl:delay : nil @76:9-76:19
+          const RV(float: 0.01) : float @76:15-76:19
+      return @77:9-77:20
+        const RV(bool: true) : bool @77:16-77:20
+component UberWebServer @82:1-119:1
+  field 0 db uses PostgresDatabase wired by parent @83:5-83:29
+  field 1 maps uses MapsAPI wired by parent @84:5-84:22
+  method RequestRide() bool @87:12-113:5
+    local 0 driverFound bool @92:13-92:24
+    local 1 routeCalculated bool @98:13-98:28
+    local 2 rideCreated bool @104:13-104:24
+    block @87:31-113:5
+      let 0 driverFound @92:9-92:53
+        call PostgresDatabase.FindNearestDriver : bool @92:27-92:53
+          on
+            field 0 db : ref UberWebServer.PostgresDatabase @92:27-92:34
+              self : UberWebServer @92:27-92:31
+      if @93:9-95:9
+        unary not : bool @93:12-93:27
+          local 0 driverFound : bool @93:16-93:27
+        block @93:28-95:9
+          return @94:13-94:25
+            const RV(bool: false) : bool @94:20-94:25
+      let 1 routeCalculated @98:9-98:56
+        call MapsAPI.CalculateRoute : bool @98:31-98:56
+          on
+            field 1 maps : ref UberWebServer.MapsAPI @98:31-98:40
+              self : UberWebServer @98:31-98:35
+      if @99:9-101:9
+        unary not : bool @99:12-99:31
+          local 1 routeCalculated : bool @99:16-99:31
+        block @99:32-101:9
+          return @100:13-100:25
+            const RV(bool: false) : bool @100:20-100:25
+      let 2 rideCreated @104:9-104:46
+        call PostgresDatabase.CreateRide : bool @104:27-104:46
+          on
+            field 0 db : ref UberWebServer.PostgresDatabase @104:27-104:34
+              self : UberWebServer @104:27-104:31
+      if @105:9-107:9
+        unary not : bool @105:12-105:27
+          local 2 rideCreated : bool @105:16-105:27
+        block @105:28-107:9
+          return @106:13-106:25
+            const RV(bool: false) : bool @106:20-106:25
+      expr @110:9-110:19
+        call @stdlib/common.sdl:delay : nil @110:9-110:19
+          const RV(float: 0.02) : float @110:15-110:19
+      return @112:9-112:20
+        const RV(bool: true) : bool @112:16-112:20
+  method UpdateLocation() bool @115:12-118:5
+    block @115:34-118:5
+      return @117:9-117:45
+        call PostgresDatabase.UpdateDriverLocation : bool @117:16-117:45
+          on
+            field 0 db : ref UberWebServer.PostgresDatabase @117:16-117:23
+              self : UberWebServer @117:16-117:20
+component UberMVPArch @122:1-126:1
+  field 0 webserver uses UberWebServer constructed @123:5-123:67
+    override field 0 db @123:34-123:47
+      field 1 database : PostgresDatabase @123:39-123:47
+        self (implicit) : UberMVPArch @123:39-123:47
+    override field 1 maps @123:49-123:67
+      field 2 mapsService : MapsAPI @123:56-123:67
+        self (implicit) : UberMVPArch @123:56-123:67
+  field 1 database uses PostgresDatabase constructed @124:5-124:36
+  field 2 mapsService uses MapsAPI constructed @125:5-125:30
+system UberMVP @130:1-136:1
+  param 0 arch UberMVPArch @130:16-130:32
+  generator "baseline" param 0 arch / field 0 webserver / method UberWebServer.RequestRide rate=5/1s duration=0s @131:5-131:61
+  generator "drivers" param 0 arch / field 0 webserver / method UberWebServer.UpdateLocation rate=10/1s duration=0s @132:5-132:64
+  metric "request_latency" param 0 arch / field 0 webserver / method UberWebServer.RequestRide latency p90 window=1s @133:5-133:79
+  metric "maps_latency" param 0 arch / field 2 mapsService / method MapsAPI.CalculateRoute latency p90 window=1s @134:5-134:81
+  metric "db_query" param 0 arch / field 1 database / method PostgresDatabase.FindNearestDriver latency p90 window=1s @135:5-135:77

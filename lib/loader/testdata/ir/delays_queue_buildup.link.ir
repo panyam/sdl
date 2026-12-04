@@ -1,0 +1,7 @@
+module 0 @stdlib/common.sdl
+module 1 examples/delays/queue_buildup.sdl
+system examples/delays/queue_buildup.sdl:QueueBuildupDemo
+component 0 examples/delays/queue_buildup.sdl:SlowProcessor
+component 1 examples/delays/queue_buildup.sdl:QueueBuildupDemoArch
+method 0 @stdlib/common.sdl:delay
+method 1 examples/delays/queue_buildup.sdl:SlowProcessor.Process

@@ -1,0 +1,16 @@
+module examples/delays/queue_buildup.sdl
+  import @stdlib/common.sdl
+component SlowProcessor @8:1-19:1
+  method Process() bool @9:12-18:5
+    block @9:27-18:5
+      expr @11:9-11:19
+        call @stdlib/common.sdl:delay : nil @11:9-11:19
+          const RV(float: 0.01) : float @11:15-11:19
+      return @17:9-17:20
+        const RV(bool: true) : bool @17:16-17:20
+component QueueBuildupDemoArch @22:1-24:1
+  field 0 processor uses SlowProcessor constructed @23:5-23:34
+system QueueBuildupDemo @26:1-29:1
+  param 0 arch QueueBuildupDemoArch @26:25-26:50
+  generator "traffic" param 0 arch / field 0 processor / method SlowProcessor.Process rate=50/1s duration=0s @27:5-27:57
+  metric "process_latency" param 0 arch / field 0 processor / method SlowProcessor.Process latency p95 window=1s @28:5-28:75

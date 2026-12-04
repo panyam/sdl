@@ -1,0 +1,84 @@
+module examples/delays/cascading_delays.sdl
+  import @stdlib/common.sdl
+component APIGateway @7:1-20:1
+  field 0 backend uses Backend wired by parent @8:5-8:25
+  method HandleRequest() bool @10:12-19:5
+    local 0 result bool @15:13-15:19
+    block @10:33-19:5
+      expr @12:9-12:18
+        call @stdlib/common.sdl:delay : nil @12:9-12:18
+          const RV(float: 0.001) : float @12:15-12:18
+      let 0 result @15:9-15:43
+        call Backend.Process : bool @15:22-15:43
+          on
+            field 0 backend : ref APIGateway.Backend @15:22-15:34
+              self : APIGateway @15:22-15:26
+      return @18:9-18:22
+        local 0 result : bool @18:16-18:22
+component Backend @23:1-46:1
+  field 0 database uses Database wired by parent @24:5-24:27
+  field 1 cache uses @stdlib/common.sdl:Cache wired by parent @25:5-25:21
+  method Process() bool @27:12-45:5
+    local 0 cached bool @29:13-29:19
+    local 1 result bool @37:13-37:19
+    block @27:27-45:5
+      let 0 cached @29:9-29:38
+        call @stdlib/common.sdl:Cache.Read : bool @29:22-29:38
+          on
+            field 1 cache : ref Backend.@stdlib/common.sdl:Cache @29:22-29:32
+              self : Backend @29:22-29:26
+      if @30:9-33:9
+        local 0 cached : bool @30:12-30:18
+        block @30:19-33:9
+          expr @31:13-31:22
+            call @stdlib/common.sdl:delay : nil @31:13-31:22
+              const RV(float: 0.001) : float @31:19-31:22
+          return @32:13-32:24
+            const RV(bool: true) : bool @32:20-32:24
+      expr @36:9-36:18
+        call @stdlib/common.sdl:delay : nil @36:9-36:18
+          const RV(float: 0.005) : float @36:15-36:18
+      let 1 result @37:9-37:42
+        call Database.Query : bool @37:22-37:42
+          on
+            field 0 database : ref Backend.Database @37:22-37:35
+              self : Backend @37:22-37:26
+      if @39:9-42:9
+        local 1 result : bool @39:12-39:18
+        block @39:19-42:9
+          expr @41:13-41:30
+            call @stdlib/common.sdl:Cache.Write : bool @41:13-41:30
+              on
+                field 1 cache : ref Backend.@stdlib/common.sdl:Cache @41:13-41:23
+                  self : Backend @41:13-41:17
+      return @44:9-44:22
+        local 1 result : bool @44:16-44:22
+component Database @49:1-62:1
+  method Query() bool @50:12-61:5
+    block @50:25-61:5
+      expr @56:9-56:19
+        call @stdlib/common.sdl:delay : nil @56:9-56:19
+          const RV(float: 0.05) : float @56:15-56:19
+      return @60:9-60:20
+        const RV(bool: true) : bool @60:16-60:20
+component CascadingDelayDemoArch @68:1-73:1
+  field 0 cache uses @stdlib/common.sdl:Cache constructed @69:5-69:35
+    override field 0 HitRate @69:22-69:35
+      const RV(float: 0.8) : float @69:32-69:35
+  field 1 db uses Database constructed @70:5-70:22
+  field 2 backend uses Backend constructed @71:5-71:54
+    override field 0 database @71:26-71:39
+      field 1 db : Database @71:37-71:39
+        self (implicit) : CascadingDelayDemoArch @71:37-71:39
+    override field 1 cache @71:41-71:54
+      field 0 cache : @stdlib/common.sdl:Cache @71:49-71:54
+        self (implicit) : CascadingDelayDemoArch @71:49-71:54
+  field 3 api uses APIGateway constructed @72:5-72:42
+    override field 0 backend @72:25-72:42
+      field 2 backend : Backend @72:35-72:42
+        self (implicit) : CascadingDelayDemoArch @72:35-72:42
+system CascadingDelayDemo @75:1-79:1
+  param 0 arch CascadingDelayDemoArch @75:27-75:54
+  generator "traffic" param 0 arch / field 3 api / method APIGateway.HandleRequest rate=100/1s duration=0s @76:5-76:58
+  metric "api_latency" param 0 arch / field 3 api / method APIGateway.HandleRequest latency p95 window=1s @77:5-77:71
+  metric "db_latency" param 0 arch / field 1 db / method Database.Query latency p95 window=1s @78:5-78:61

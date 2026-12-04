@@ -1,0 +1,48 @@
+module @stdlib/common.sdl
+enum HttpStatusCode {Ok, Conflict, NotFound, Unauthorized, BadRequest, TooManyRequests, InternalError, InternalServerError, ServiceUnavailable} @3:1-13:1
+aggregator WaitAll(0 statusCodes List[enum HttpStatusCode]) enum HttpStatusCode @16:1-16:75
+aggregator WaitAny(0 statusCodes List[enum HttpStatusCode]) enum HttpStatusCode @17:1-17:75
+native func log(0 msg string) ? @19:15-19:29
+native func delay(0 duration float) ? @21:15-21:35
+native component NativeDisk @23:1-25:1
+  native method Read() ? @24:10-24:15
+native component HashIndex @30:1-36:1
+  native method Find() bool @33:10-33:21
+  native method Insert() bool @34:10-34:23
+  native method Delete() bool @35:10-35:24
+native component SortedFile @38:1-47:1
+  field 0 ArrivalRate param float @39:3-39:26
+  field 1 NumRecords param int @40:3-40:23
+  field 2 RecordSize param int @41:3-41:23
+  field 3 PageSize param int @42:3-42:21
+  native method Find() bool @44:10-44:21
+  native method Scan() bool @45:10-45:21
+  native method Delete() bool @46:10-46:24
+native component BTreeIndex @49:1-54:1
+  native method Find() bool @50:10-50:21
+  native method Range() bool @51:10-51:22
+  native method Insert() bool @52:10-52:23
+  native method Delete() bool @53:10-53:24
+native component BitmapIndex @56:1-61:1
+  native method Find() bool @57:10-57:21
+  native method Insert() bool @58:10-58:23
+  native method Delete() bool @59:10-59:24
+  native method Update() bool @60:10-60:23
+native component Cache @63:1-69:1
+  field 0 HitRate param float @64:3-64:22
+  field 1 MaxThroughput param float @65:3-65:28
+  native method Read() bool @67:10-67:21
+  native method Write() bool @68:10-68:22
+native component LSMTree @71:1-74:1
+  native method Read() bool @72:10-72:21
+  native method Write() bool @73:10-73:22
+native component MM1Queue @76:1-79:1
+  native method Enqueue() bool @77:10-77:24
+  native method Dequeue() bool @78:10-78:24
+native component MMCKQueue @81:1-84:1
+  native method Enqueue() bool @82:10-82:24
+  native method Dequeue() bool @83:10-83:24
+native component ResourcePool @86:1-88:1
+  native method Acquire() bool @87:10-87:24
+native component Link @90:1-92:1
+  native method Transfer() bool @91:10-91:25

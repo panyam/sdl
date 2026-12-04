@@ -1,0 +1,162 @@
+module examples/twitter/services.sdl
+  import @stdlib/common.sdl
+  import examples/twitter/dbs.sdl
+component TwitterArch @6:1-14:1
+  field 0 tdb uses examples/twitter/dbs.sdl:Database constructed @7:3-7:21
+  field 1 ts uses TweetService constructed @8:3-8:38
+    override field 0 TweetsDB @8:24-8:38
+      field 0 tdb : examples/twitter/dbs.sdl:Database @8:35-8:38
+        self (implicit) : TwitterArch @8:35-8:38
+  field 2 fdb uses examples/twitter/dbs.sdl:Database constructed @10:3-10:21
+  field 3 fs uses FollowsService constructed @11:3-11:41
+    override field 0 FollowsDB @11:26-11:41
+      field 2 fdb : examples/twitter/dbs.sdl:Database @11:38-11:41
+        self (implicit) : TwitterArch @11:38-11:41
+  field 4 tls uses TimelineService constructed @13:3-13:59
+    override field 0 TweetsSvc @13:28-13:42
+      field 1 ts : TweetService @13:40-13:42
+        self (implicit) : TwitterArch @13:40-13:42
+    override field 1 FollowsSvc @13:44-13:59
+      field 3 fs : FollowsService @13:57-13:59
+        self (implicit) : TwitterArch @13:57-13:59
+component TweetService @23:1-54:1
+  field 0 TweetsDB uses examples/twitter/dbs.sdl:Database wired by parent @24:3-24:25
+  method CreateTweet() enum @stdlib/common.sdl:HttpStatusCode @26:10-32:3
+    block @26:39-32:3
+      if @27:5-31:5
+        call examples/twitter/dbs.sdl:Database.Create : bool @27:8-27:29
+          on
+            field 0 TweetsDB : ref TweetService.examples/twitter/dbs.sdl:Database @27:8-27:21
+              self : TweetService @27:8-27:12
+        block @27:31-29:5
+          return @28:7-28:31
+            enum @stdlib/common.sdl:HttpStatusCode.Ok (0) : enum @stdlib/common.sdl:HttpStatusCode @28:14-28:31
+      else
+        block @29:12-31:5
+          return @30:7-30:42
+            enum @stdlib/common.sdl:HttpStatusCode.InternalError (6) : enum @stdlib/common.sdl:HttpStatusCode @30:14-30:42
+  method GetTweet() enum @stdlib/common.sdl:HttpStatusCode @35:10-41:3
+    block @35:36-41:3
+      if @36:5-40:5
+        call examples/twitter/dbs.sdl:Database.GetById : bool @36:8-36:30
+          on
+            field 0 TweetsDB : ref TweetService.examples/twitter/dbs.sdl:Database @36:8-36:21
+              self : TweetService @36:8-36:12
+        block @36:32-38:5
+          return @37:7-37:31
+            enum @stdlib/common.sdl:HttpStatusCode.Ok (0) : enum @stdlib/common.sdl:HttpStatusCode @37:14-37:31
+      else
+        block @38:12-40:5
+          return @39:7-39:42
+            enum @stdlib/common.sdl:HttpStatusCode.InternalError (6) : enum @stdlib/common.sdl:HttpStatusCode @39:14-39:42
+  method ListTweets() enum @stdlib/common.sdl:HttpStatusCode @47:10-53:3
+    block @47:38-53:3
+      if @48:5-52:5
+        call examples/twitter/dbs.sdl:Database.ListItems : bool @48:8-48:32
+          on
+            field 0 TweetsDB : ref TweetService.examples/twitter/dbs.sdl:Database @48:8-48:21
+              self : TweetService @48:8-48:12
+        block @48:34-50:5
+          return @49:7-49:31
+            enum @stdlib/common.sdl:HttpStatusCode.Ok (0) : enum @stdlib/common.sdl:HttpStatusCode @49:14-49:31
+      else
+        block @50:12-52:5
+          return @51:7-51:42
+            enum @stdlib/common.sdl:HttpStatusCode.InternalError (6) : enum @stdlib/common.sdl:HttpStatusCode @51:14-51:42
+component FollowsService @57:1-95:1
+  field 0 FollowsDB uses examples/twitter/dbs.sdl:Database wired by parent @58:3-58:26
+  method FollowUser() enum @stdlib/common.sdl:HttpStatusCode @60:10-66:3
+    block @60:38-66:3
+      if @61:5-65:5
+        call examples/twitter/dbs.sdl:Database.Create : bool @61:8-61:30
+          on
+            field 0 FollowsDB : ref FollowsService.examples/twitter/dbs.sdl:Database @61:8-61:22
+              self : FollowsService @61:8-61:12
+        block @61:32-63:5
+          return @62:7-62:31
+            enum @stdlib/common.sdl:HttpStatusCode.Ok (0) : enum @stdlib/common.sdl:HttpStatusCode @62:14-62:31
+      else
+        block @63:12-65:5
+          return @64:7-64:42
+            enum @stdlib/common.sdl:HttpStatusCode.InternalError (6) : enum @stdlib/common.sdl:HttpStatusCode @64:14-64:42
+  method GetFollowers() enum @stdlib/common.sdl:HttpStatusCode @69:10-75:3
+    block @69:40-75:3
+      if @70:5-74:5
+        call examples/twitter/dbs.sdl:Database.ListItems : bool @70:8-70:33
+          on
+            field 0 FollowsDB : ref FollowsService.examples/twitter/dbs.sdl:Database @70:8-70:22
+              self : FollowsService @70:8-70:12
+        block @70:35-72:5
+          return @71:7-71:31
+            enum @stdlib/common.sdl:HttpStatusCode.Ok (0) : enum @stdlib/common.sdl:HttpStatusCode @71:14-71:31
+      else
+        block @72:12-74:5
+          return @73:7-73:42
+            enum @stdlib/common.sdl:HttpStatusCode.InternalError (6) : enum @stdlib/common.sdl:HttpStatusCode @73:14-73:42
+  method GetFollowerCount() (enum @stdlib/common.sdl:HttpStatusCode, int) @82:10-94:3
+    block @82:51-94:3
+      expr @83:5-87:5
+        call @stdlib/common.sdl:delay : nil @83:5-87:5
+          sample : float @83:11-87:5
+            dist : Outcomes[float] @83:18-87:5
+              case @84:7-84:17
+                const RV(int: 89) : int @84:7-84:9
+                const RV(float: 0.01) : float @84:13-84:17
+              case @85:7-85:17
+                const RV(int: 5) : int @85:7-85:8
+                const RV(float: 0.1) : float @85:12-85:17
+              case @86:7-86:14
+                const RV(int: 1) : int @86:7-86:8
+                const RV(float: 1) : float @86:12-86:14
+      return @88:5-93:6
+        tuple : (enum @stdlib/common.sdl:HttpStatusCode, int) @88:12-93:6
+          enum @stdlib/common.sdl:HttpStatusCode.Ok (0) : enum @stdlib/common.sdl:HttpStatusCode @88:13-88:30
+          sample : int @88:32-93:5
+            dist : Outcomes[int] @88:39-93:5
+              case @89:7-89:18
+                const RV(int: 900) : int @89:7-89:10
+                const RV(int: 1000) : int @89:14-89:18
+              case @90:7-90:19
+                const RV(int: 40) : int @90:7-90:9
+                const RV(int: 10000) : int @90:14-90:19
+              case @91:7-91:21
+                const RV(int: 10) : int @91:7-91:9
+                const RV(int: 1000000) : int @91:14-91:21
+              case @92:7-92:23
+                const RV(int: 1) : int @92:7-92:8
+                const RV(int: 100000000) : int @92:14-92:23
+component TimelineService @98:1-128:1
+  field 0 TweetsSvc uses TweetService wired by parent @99:3-99:30
+  field 1 FollowsSvc uses FollowsService wired by parent @100:3-100:33
+  method GetTimeline() enum @stdlib/common.sdl:HttpStatusCode @112:10-127:3
+    local 0 _ enum @stdlib/common.sdl:HttpStatusCode @116:9-116:10
+    local 1 followerCount int @116:12-116:25
+    local 2 future Future[enum @stdlib/common.sdl:HttpStatusCode x int] @119:9-119:15
+    local 3 result enum @stdlib/common.sdl:HttpStatusCode @124:9-124:15
+    block @112:39-127:3
+      let 0 _, 1 followerCount @116:5-116:56
+        call FollowsService.GetFollowerCount : (enum @stdlib/common.sdl:HttpStatusCode, int) @116:28-116:56
+          on
+            field 1 FollowsSvc : FollowsService @116:28-116:38
+              self (implicit) : TimelineService @116:28-116:38
+      let 2 future @119:5-121:5
+        go : Future[enum @stdlib/common.sdl:HttpStatusCode x int] @119:18-121:5
+          loop
+            local 1 followerCount : int @119:26-119:39
+          block @119:40-121:5
+            return @120:7-120:35
+              call TweetService.ListTweets : enum @stdlib/common.sdl:HttpStatusCode @120:14-120:35
+                on
+                  field 0 TweetsSvc : TweetService @120:14-120:23
+                    self (implicit) : TimelineService @120:14-120:23
+      let 3 result @124:5-124:29
+        wait using @stdlib/common.sdl:WaitAll : enum @stdlib/common.sdl:HttpStatusCode @124:18-124:29
+          local 2 future : Future[enum @stdlib/common.sdl:HttpStatusCode x int] @124:23-124:29
+      return @126:5-126:18
+        local 3 result : enum @stdlib/common.sdl:HttpStatusCode @126:12-126:18
+system Twitter @16:1-21:1
+  param 0 arch TwitterArch @16:16-16:32
+  generator "timelines" param 0 arch / field 4 tls / method TimelineService.GetTimeline rate=50/1s duration=0s @17:5-17:57
+  generator "tweets" param 0 arch / field 1 ts / method TweetService.CreateTweet rate=10/1s duration=0s @18:5-18:53
+  metric "timeline_latency" param 0 arch / field 4 tls / method TimelineService.GetTimeline latency p95 window=1s @19:5-19:74
+  metric "tweet_latency" param 0 arch / field 1 ts / method TweetService.CreateTweet latency p95 window=1s @20:5-20:70

@@ -1,0 +1,249 @@
+module examples/netflix/netflix.sdl
+  import @stdlib/common.sdl
+component CDN @7:1-38:1
+  field 0 pool uses @stdlib/common.sdl:ResourcePool constructed @8:5-8:38
+    override undeclared Size @8:28-8:38
+      const RV(int: 100) : int @8:35-8:38
+  field 1 AvgHoldTime param float @9:5-9:29
+    default
+      const RV(float: 0.05) : float @9:25-9:29
+  field 2 AvgHoldTimeWithCacheMiss param float @10:5-10:43
+    default
+      const RV(float: 0.25) : float @10:38-10:43
+  field 3 CacheHitRate param float @11:5-11:30
+    default
+      const RV(float: 0.85) : float @11:26-11:30
+  method ServeVideo() bool @13:12-37:5
+    local 0 acquired bool @15:13-15:21
+    local 1 cacheHit bool @21:13-21:21
+    block @13:30-37:5
+      let 0 acquired @15:9-15:42
+        call @stdlib/common.sdl:ResourcePool.Acquire : bool @15:24-15:42
+          on
+            field 0 pool : ref CDN.@stdlib/common.sdl:ResourcePool @15:24-15:33
+              self : CDN @15:24-15:28
+      if @16:9-18:9
+        unary not : bool @16:12-16:24
+          local 0 acquired : bool @16:16-16:24
+        block @16:25-18:9
+          return @17:13-17:25
+            const RV(bool: false) : bool @17:20-17:25
+      let 1 cacheHit @21:9-24:9
+        sample : bool @21:24-24:9
+          dist : Outcomes[bool] @21:31-24:9
+            case @22:13-22:23
+              const RV(int: 85) : int @22:13-22:15
+              const RV(bool: true) : bool @22:19-22:23
+            case @23:13-23:24
+              const RV(int: 15) : int @23:13-23:15
+              const RV(bool: false) : bool @23:19-23:24
+      if @26:9-36:9
+        local 1 cacheHit : bool @26:12-26:20
+        block @26:21-29:9
+          expr @27:13-27:30
+            call @stdlib/common.sdl:delay : nil @27:13-27:30
+              field 1 AvgHoldTime : float @27:19-27:30
+                self (implicit) : CDN @27:19-27:30
+          return @28:13-28:24
+            const RV(bool: true) : bool @28:20-28:24
+      else
+        block @29:16-36:9
+          expr @31:13-31:43
+            call @stdlib/common.sdl:delay : nil @31:13-31:43
+              field 2 AvgHoldTimeWithCacheMiss : float @31:19-31:43
+                self (implicit) : CDN @31:19-31:43
+          return @32:13-35:13
+            sample : bool @32:20-35:13
+              dist : Outcomes[bool] @32:27-35:13
+                case @33:17-33:27
+                  const RV(int: 95) : int @33:17-33:19
+                  const RV(bool: true) : bool @33:23-33:27
+                case @34:18-34:28
+                  const RV(int: 5) : int @34:18-34:19
+                  const RV(bool: false) : bool @34:23-34:28
+component VideoEncoder @41:1-57:1
+  field 0 pool uses @stdlib/common.sdl:ResourcePool constructed @42:5-42:37
+    override undeclared Size @42:28-42:37
+      const RV(int: 10) : int @42:35-42:37
+  field 1 EncodingTime param float @43:5-43:33
+    default
+      const RV(float: 30) : float @43:26-43:33
+  method EncodeVideo() bool @45:12-56:5
+    local 0 acquired bool @46:13-46:21
+    block @45:31-56:5
+      let 0 acquired @46:9-46:42
+        call @stdlib/common.sdl:ResourcePool.Acquire : bool @46:24-46:42
+          on
+            field 0 pool : ref VideoEncoder.@stdlib/common.sdl:ResourcePool @46:24-46:33
+              self : VideoEncoder @46:24-46:28
+      if @47:9-49:9
+        unary not : bool @47:12-47:24
+          local 0 acquired : bool @47:16-47:24
+        block @47:25-49:9
+          return @48:13-48:25
+            const RV(bool: false) : bool @48:20-48:25
+      expr @51:9-51:27
+        call @stdlib/common.sdl:delay : nil @51:9-51:27
+          field 1 EncodingTime : float @51:15-51:27
+            self (implicit) : VideoEncoder @51:15-51:27
+      return @52:9-55:9
+        sample : bool @52:16-55:9
+          dist : Outcomes[bool] @52:23-55:9
+            case @53:13-53:23
+              const RV(int: 98) : int @53:13-53:15
+              const RV(bool: true) : bool @53:19-53:23
+            case @54:14-54:24
+              const RV(int: 2) : int @54:14-54:15
+              const RV(bool: false) : bool @54:19-54:24
+component VideoDatabase @60:1-76:1
+  field 0 pool uses @stdlib/common.sdl:ResourcePool constructed @61:5-61:37
+    override undeclared Size @61:28-61:37
+      const RV(int: 50) : int @61:35-61:37
+  field 1 QueryTime param float @62:5-62:26
+    default
+      const RV(float: 0.005) : float @62:23-62:26
+  method GetVideoMetadata() bool @64:12-75:5
+    local 0 acquired bool @65:13-65:21
+    block @64:36-75:5
+      let 0 acquired @65:9-65:42
+        call @stdlib/common.sdl:ResourcePool.Acquire : bool @65:24-65:42
+          on
+            field 0 pool : ref VideoDatabase.@stdlib/common.sdl:ResourcePool @65:24-65:33
+              self : VideoDatabase @65:24-65:28
+      if @66:9-68:9
+        unary not : bool @66:12-66:24
+          local 0 acquired : bool @66:16-66:24
+        block @66:25-68:9
+          return @67:13-67:25
+            const RV(bool: false) : bool @67:20-67:25
+      expr @70:9-70:24
+        call @stdlib/common.sdl:delay : nil @70:9-70:24
+          field 1 QueryTime : float @70:15-70:24
+            self (implicit) : VideoDatabase @70:15-70:24
+      return @71:9-74:9
+        sample : bool @71:16-74:9
+          dist : Outcomes[bool] @71:23-74:9
+            case @72:13-72:24
+              const RV(int: 999) : int @72:13-72:16
+              const RV(bool: true) : bool @72:20-72:24
+            case @73:15-73:25
+              const RV(int: 1) : int @73:15-73:16
+              const RV(bool: false) : bool @73:20-73:25
+component LoadBalancer @79:1-92:1
+  field 0 pool uses @stdlib/common.sdl:ResourcePool constructed @80:5-80:39
+    override undeclared Size @80:28-80:39
+      const RV(int: 1000) : int @80:35-80:39
+  field 1 RoutingTime param float @81:5-81:28
+    default
+      const RV(float: 0.001) : float @81:25-81:28
+  method RouteRequest() bool @83:12-91:5
+    local 0 acquired bool @84:13-84:21
+    block @83:32-91:5
+      let 0 acquired @84:9-84:42
+        call @stdlib/common.sdl:ResourcePool.Acquire : bool @84:24-84:42
+          on
+            field 0 pool : ref LoadBalancer.@stdlib/common.sdl:ResourcePool @84:24-84:33
+              self : LoadBalancer @84:24-84:28
+      if @85:9-87:9
+        unary not : bool @85:12-85:24
+          local 0 acquired : bool @85:16-85:24
+        block @85:25-87:9
+          return @86:13-86:25
+            const RV(bool: false) : bool @86:20-86:25
+      expr @89:9-89:26
+        call @stdlib/common.sdl:delay : nil @89:9-89:26
+          field 1 RoutingTime : float @89:15-89:26
+            self (implicit) : LoadBalancer @89:15-89:26
+      return @90:9-90:20
+        const RV(bool: true) : bool @90:16-90:20
+component VideoService @95:1-136:1
+  field 0 loadBalancer uses LoadBalancer wired by parent @96:5-96:35
+  field 1 cdn uses CDN wired by parent @97:5-97:17
+  field 2 database uses VideoDatabase wired by parent @98:5-98:32
+  field 3 encoder uses VideoEncoder wired by parent @99:5-99:30
+  method StreamVideo() bool @102:12-117:5
+    local 0 routed bool @104:13-104:19
+    local 1 metadata bool @110:13-110:21
+    block @102:31-117:5
+      let 0 routed @104:9-104:53
+        call LoadBalancer.RouteRequest : bool @104:22-104:53
+          on
+            field 0 loadBalancer : ref VideoService.LoadBalancer @104:22-104:39
+              self : VideoService @104:22-104:26
+      if @105:9-107:9
+        unary not : bool @105:12-105:22
+          local 0 routed : bool @105:16-105:22
+        block @105:23-107:9
+          return @106:13-106:25
+            const RV(bool: false) : bool @106:20-106:25
+      let 1 metadata @110:9-110:55
+        call VideoDatabase.GetVideoMetadata : bool @110:24-110:55
+          on
+            field 2 database : ref VideoService.VideoDatabase @110:24-110:37
+              self : VideoService @110:24-110:28
+      if @111:9-113:9
+        unary not : bool @111:12-111:24
+          local 1 metadata : bool @111:16-111:24
+        block @111:25-113:9
+          return @112:13-112:25
+            const RV(bool: false) : bool @112:20-112:25
+      return @116:9-116:36
+        call CDN.ServeVideo : bool @116:16-116:36
+          on
+            field 1 cdn : ref VideoService.CDN @116:16-116:24
+              self : VideoService @116:16-116:20
+  method UploadVideo() bool @120:12-135:5
+    local 0 routed bool @122:13-122:19
+    local 1 stored bool @128:13-128:19
+    block @120:31-135:5
+      let 0 routed @122:9-122:53
+        call LoadBalancer.RouteRequest : bool @122:22-122:53
+          on
+            field 0 loadBalancer : ref VideoService.LoadBalancer @122:22-122:39
+              self : VideoService @122:22-122:26
+      if @123:9-125:9
+        unary not : bool @123:12-123:22
+          local 0 routed : bool @123:16-123:22
+        block @123:23-125:9
+          return @124:13-124:25
+            const RV(bool: false) : bool @124:20-124:25
+      let 1 stored @128:9-128:53
+        call VideoDatabase.GetVideoMetadata : bool @128:22-128:53
+          on
+            field 2 database : ref VideoService.VideoDatabase @128:22-128:35
+              self : VideoService @128:22-128:26
+      if @129:9-131:9
+        unary not : bool @129:12-129:22
+          local 1 stored : bool @129:16-129:22
+        block @129:23-131:9
+          return @130:13-130:25
+            const RV(bool: false) : bool @130:20-130:25
+      return @134:9-134:41
+        call VideoEncoder.EncodeVideo : bool @134:16-134:41
+          on
+            field 3 encoder : ref VideoService.VideoEncoder @134:16-134:28
+              self : VideoService @134:16-134:20
+component NetflixSystemArch @139:1-145:1
+  field 0 videoService uses VideoService constructed @140:5-140:114
+    override field 0 loadBalancer @140:36-140:63
+      field 1 loadBalancer : LoadBalancer @140:51-140:63
+        self (implicit) : NetflixSystemArch @140:51-140:63
+    override field 1 cdn @140:65-140:74
+      field 2 cdn : CDN @140:71-140:74
+        self (implicit) : NetflixSystemArch @140:71-140:74
+    override field 2 database @140:76-140:95
+      field 3 database : VideoDatabase @140:87-140:95
+        self (implicit) : NetflixSystemArch @140:87-140:95
+    override field 3 encoder @140:97-140:114
+      field 4 encoder : VideoEncoder @140:107-140:114
+        self (implicit) : NetflixSystemArch @140:107-140:114
+  field 1 loadBalancer uses LoadBalancer constructed @141:5-141:36
+  field 2 cdn uses CDN constructed @142:5-142:18
+  field 3 database uses VideoDatabase constructed @143:5-143:33
+  field 4 encoder uses VideoEncoder constructed @144:5-144:31
+system NetflixSystem @147:1-152:1
+  param 0 arch NetflixSystemArch @147:22-147:44
+  generator "streaming" param 0 arch / field 0 videoService / method VideoService.StreamVideo rate=100/1s duration=0s @148:5-148:67
+  generator "uploads" param 0 arch / field 0 videoService / method VideoService.UploadVideo rate=5/1s duration=0s @149:5-149:63
+  metric "stream_latency" param 0 arch / field 0 videoService / method VideoService.StreamVideo latency p95 window=1s @150:5-150:81
+  metric "cdn_latency" param 0 arch / field 2 cdn / method CDN.ServeVideo latency p95 window=1s @151:5-151:68

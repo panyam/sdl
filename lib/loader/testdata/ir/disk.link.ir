@@ -1,0 +1,9 @@
+module 0 @stdlib/common.sdl
+module 1 examples/disk.sdl
+system examples/disk.sdl:TestCapacitySystem
+component 0 @stdlib/common.sdl:ResourcePool
+component 1 examples/disk.sdl:DiskWithCapacity
+component 2 examples/disk.sdl:TestCapacitySystemArch
+method 0 @stdlib/common.sdl:ResourcePool.Acquire
+method 1 @stdlib/common.sdl:delay
+method 2 examples/disk.sdl:DiskWithCapacity.Read

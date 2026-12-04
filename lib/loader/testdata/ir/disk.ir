@@ -1,0 +1,146 @@
+module examples/disk.sdl
+  import @stdlib/common.sdl
+component InfiniteBandwidthDisk @6:1-49:1
+  field 0 ReadSuccessLatencies param Outcomes[float] @9:3-13:3
+    default
+      dist : Outcomes[float] @9:32-13:3
+        case @10:6-10:17
+          const RV(int: 999) : int @10:6-10:9
+          const RV(float: 1e-05) : float @10:13-10:17
+        case @11:6-11:15
+          const RV(int: 9) : int @11:6-11:7
+          const RV(float: 5e-05) : float @11:11-11:15
+        case @12:6-12:15
+          const RV(int: 1) : int @12:6-12:7
+          const RV(float: 0.01) : float @12:11-12:15
+  field 1 ReadFailureLatencies param Outcomes[float] @15:3-18:3
+    default
+      dist : Outcomes[float] @15:32-18:3
+        case @16:6-16:17
+          const RV(int: 999) : int @16:6-16:9
+          const RV(float: 1e-05) : float @16:13-16:17
+        case @17:6-17:16
+          const RV(int: 1) : int @17:6-17:7
+          const RV(float: 0.0001) : float @17:11-17:16
+  field 2 WriteLatencies param Outcomes[float] @21:3-25:3
+    default
+      dist : Outcomes[float] @21:26-25:3
+        total
+          const RV(int: 1000) : int @21:31-21:35
+        case @22:6-22:17
+          const RV(int: 999) : int @22:6-22:9
+          const RV(float: 1e-05) : float @22:13-22:17
+        case @23:6-23:15
+          const RV(int: 9) : int @23:6-23:7
+          const RV(float: 5e-05) : float @23:11-23:15
+        case @24:6-24:15
+          const RV(int: 1) : int @24:6-24:7
+          const RV(float: 0.01) : float @24:11-24:15
+  field 3 ReadOutcomes param Outcomes[(bool, Outcomes[float])] @28:3-31:3
+    default
+      dist : Outcomes[(bool, Outcomes[float])] @28:24-31:3
+        case @29:5-29:41
+          const RV(int: 99999) : int @29:5-29:10
+          tuple : (bool, Outcomes[float]) @29:14-29:41
+            const RV(bool: true) : bool @29:15-29:19
+            field 0 ReadSuccessLatencies : Outcomes[float] @29:21-29:41
+              self (implicit) : InfiniteBandwidthDisk @29:21-29:41
+        case @30:5-30:38
+          const RV(int: 1) : int @30:5-30:6
+          tuple : (bool, Outcomes[float]) @30:10-30:38
+            const RV(bool: false) : bool @30:11-30:16
+            field 1 ReadFailureLatencies : Outcomes[float] @30:18-30:38
+              self (implicit) : InfiniteBandwidthDisk @30:18-30:38
+  field 4 WriteOutcomes param Outcomes[(bool, Outcomes[float])] @33:3-36:3
+    default
+      dist : Outcomes[(bool, Outcomes[float])] @33:25-36:3
+        case @34:5-34:35
+          const RV(int: 99999) : int @34:5-34:10
+          tuple : (bool, Outcomes[float]) @34:14-34:35
+            const RV(bool: true) : bool @34:15-34:19
+            field 2 WriteLatencies : Outcomes[float] @34:21-34:35
+              self (implicit) : InfiniteBandwidthDisk @34:21-34:35
+        case @35:5-35:32
+          const RV(int: 1) : int @35:5-35:6
+          tuple : (bool, Outcomes[float]) @35:10-35:32
+            const RV(bool: false) : bool @35:11-35:16
+            field 2 WriteLatencies : Outcomes[float] @35:18-35:32
+              self (implicit) : InfiniteBandwidthDisk @35:18-35:32
+  method Read() bool @38:10-42:3
+    local 0 outcome bool @39:9-39:16
+    local 1 latency Outcomes[float] @39:18-39:25
+    block @38:22-42:3
+      let 0 outcome, 1 latency @39:5-39:47
+        sample : (bool, Outcomes[float]) @39:28-39:47
+          field 3 ReadOutcomes : Outcomes[(bool, Outcomes[float])] @39:35-39:47
+            self (implicit) : InfiniteBandwidthDisk @39:35-39:47
+      expr @40:5-40:25
+        call @stdlib/common.sdl:delay : nil @40:5-40:25
+          sample : float @40:11-40:25
+            local 1 latency : Outcomes[float] @40:18-40:25
+      return @41:5-41:19
+        local 0 outcome : bool @41:12-41:19
+  method Write() bool @44:10-48:3
+    local 0 outcome bool @45:9-45:16
+    local 1 latency Outcomes[float] @45:18-45:25
+    block @44:23-48:3
+      let 0 outcome, 1 latency @45:5-45:48
+        sample : (bool, Outcomes[float]) @45:28-45:48
+          field 4 WriteOutcomes : Outcomes[(bool, Outcomes[float])] @45:35-45:48
+            self (implicit) : InfiniteBandwidthDisk @45:35-45:48
+      expr @46:5-46:25
+        call @stdlib/common.sdl:delay : nil @46:5-46:25
+          sample : float @46:11-46:25
+            local 1 latency : Outcomes[float] @46:18-46:25
+      return @47:5-47:19
+        local 0 outcome : bool @47:12-47:19
+component DiskWithCapacity @53:1-85:1
+  field 0 _pool uses @stdlib/common.sdl:ResourcePool constructed @56:5-56:37
+    override undeclared Size @56:29-56:37
+      const RV(int: 1) : int @56:36-56:37
+  field 1 _rawReadLatency param Outcomes[float] @59:5-63:5
+    default
+      dist : Outcomes[float] @59:29-63:5
+        case @60:9-60:19
+          const RV(int: 90) : int @60:9-60:11
+          const RV(float: 0.01) : float @60:15-60:19
+        case @61:10-61:19
+          const RV(int: 9) : int @61:10-61:11
+          const RV(float: 0.05) : float @61:15-61:19
+        case @62:10-62:20
+          const RV(int: 1) : int @62:10-62:11
+          const RV(float: 0.5) : float @62:15-62:20
+  method Read() bool @66:12-84:5
+    local 0 success bool @70:13-70:20
+    block @66:24-84:5
+      let 0 success @70:9-70:42
+        call @stdlib/common.sdl:ResourcePool.Acquire : bool @70:23-70:42
+          on
+            field 0 _pool : ref DiskWithCapacity.@stdlib/common.sdl:ResourcePool @70:23-70:33
+              self : DiskWithCapacity @70:23-70:27
+      if @71:9-73:9
+        unary not : bool @71:12-71:23
+          local 0 success : bool @71:16-71:23
+        block @71:24-73:9
+          return @72:13-72:25
+            const RV(bool: false) : bool @72:20-72:25
+      expr @77:9-77:42
+        call @stdlib/common.sdl:delay : nil @77:9-77:42
+          sample : float @77:15-77:42
+            field 1 _rawReadLatency : ref DiskWithCapacity.Outcomes[float] @77:22-77:42
+              self : DiskWithCapacity @77:22-77:26
+      return @80:9-83:9
+        sample : bool @80:16-83:9
+          dist : Outcomes[bool] @80:23-83:9
+            case @81:13-81:24
+              const RV(int: 999) : int @81:13-81:16
+              const RV(bool: true) : bool @81:20-81:24
+            case @82:15-82:25
+              const RV(int: 1) : int @82:15-82:16
+              const RV(bool: false) : bool @82:20-82:25
+component TestCapacitySystemArch @88:1-90:1
+  field 0 MyDisk uses DiskWithCapacity constructed @89:5-89:34
+system TestCapacitySystem @92:1-95:1
+  param 0 arch TestCapacitySystemArch @92:27-92:54
+  generator "reads" param 0 arch / field 0 MyDisk / method DiskWithCapacity.Read rate=100/1s duration=0s @93:5-93:50
+  metric "read_latency" param 0 arch / field 0 MyDisk / method DiskWithCapacity.Read latency p99 window=1s @94:5-94:66
