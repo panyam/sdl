@@ -52,9 +52,9 @@ component Database @31:1-54:1
         const RV(bool: true) : bool @52:12-52:16
 component CircuitBreaker @57:1-81:1
   field 0 pool uses @stdlib/common.sdl:ResourcePool constructed @58:3-58:54
-    override undeclared Size @58:26-58:35
+    override field 0 Size @58:26-58:35
       const RV(int: 10) : int @58:33-58:35
-    override undeclared AvgHoldTime @58:37-58:54
+    override field 2 AvgHoldTime @58:37-58:54
       const RV(float: 0.001) : float @58:51-58:54
   field 1 ErrorThreshold param float @60:3-60:35
     default
@@ -97,9 +97,9 @@ component CircuitBreaker @57:1-81:1
         const RV(bool: true) : bool @79:12-79:16
 component EventBus @84:1-108:1
   field 0 pool uses @stdlib/common.sdl:ResourcePool constructed @85:3-85:56
-    override undeclared Size @85:26-85:37
+    override field 0 Size @85:26-85:37
       const RV(int: 1000) : int @85:33-85:37
-    override undeclared AvgHoldTime @85:39-85:56
+    override field 2 AvgHoldTime @85:39-85:56
       const RV(float: 0.003) : float @85:53-85:56
   field 1 PublishLatency param float @88:3-88:35
     default
@@ -149,9 +149,9 @@ component EventBus @84:1-108:1
         const RV(bool: true) : bool @106:12-106:16
 component UserServiceV3 @111:1-187:1
   field 0 pool uses @stdlib/common.sdl:ResourcePool constructed @112:3-112:56
-    override undeclared Size @112:26-112:36
+    override field 0 Size @112:26-112:36
       const RV(int: 200) : int @112:33-112:36
-    override undeclared AvgHoldTime @112:38-112:56
+    override field 2 AvgHoldTime @112:38-112:56
       const RV(float: 0.01) : float @112:52-112:56
   field 1 cache uses @stdlib/common.sdl:Cache constructed @115:3-115:58
     override field 0 HitRate @115:20-115:34
@@ -159,9 +159,9 @@ component UserServiceV3 @111:1-187:1
     override field 1 MaxThroughput @115:36-115:58
       const RV(int: 100000) : int @115:52-115:58
   field 2 pool2 uses @stdlib/common.sdl:ResourcePool constructed @118:3-118:56
-    override undeclared Size @118:27-118:36
+    override field 0 Size @118:27-118:36
       const RV(int: 50) : int @118:34-118:36
-    override undeclared AvgHoldTime @118:38-118:56
+    override field 2 AvgHoldTime @118:38-118:56
       const RV(float: 0.025) : float @118:52-118:56
   field 3 writeDB uses Database constructed @119:3-123:3
     override field 0 Pool @120:5-120:17
@@ -172,9 +172,9 @@ component UserServiceV3 @111:1-187:1
     override field 2 WriteLatency @122:5-122:24
       const RV(float: 0.03) : float @122:20-122:24
   field 4 pool3 uses @stdlib/common.sdl:ResourcePool constructed @126:3-126:57
-    override undeclared Size @126:27-126:37
+    override field 0 Size @126:27-126:37
       const RV(int: 100) : int @126:34-126:37
-    override undeclared AvgHoldTime @126:39-126:57
+    override field 2 AvgHoldTime @126:39-126:57
       const RV(float: 0.011) : float @126:53-126:57
   field 5 readDB uses Database constructed @127:3-131:3
     override field 0 Pool @128:5-128:17
@@ -290,9 +290,9 @@ component UserServiceV3 @111:1-187:1
         const RV(bool: false) : bool @185:12-185:17
 component GeoCache @190:1-225:1
   field 0 pool uses @stdlib/common.sdl:ResourcePool constructed @191:3-191:57
-    override undeclared Size @191:26-191:36
+    override field 0 Size @191:26-191:36
       const RV(int: 500) : int @191:33-191:36
-    override undeclared AvgHoldTime @191:38-191:57
+    override field 2 AvgHoldTime @191:38-191:57
       const RV(float: 0.0015) : float @191:52-191:57
   field 1 HitRate param float @193:3-193:29
     default
@@ -365,9 +365,9 @@ component GeoCache @190:1-225:1
         const RV(bool: false) : bool @223:12-223:17
 component LocationServiceV3 @228:1-283:1
   field 0 pool uses @stdlib/common.sdl:ResourcePool constructed @229:3-229:55
-    override undeclared Size @229:26-229:36
+    override field 0 Size @229:26-229:36
       const RV(int: 500) : int @229:33-229:36
-    override undeclared AvgHoldTime @229:38-229:55
+    override field 2 AvgHoldTime @229:38-229:55
       const RV(float: 0.003) : float @229:52-229:55
   field 1 geoCache uses GeoCache constructed @232:3-232:90
     override field 1 HitRate @232:26-232:40
@@ -379,9 +379,9 @@ component LocationServiceV3 @228:1-283:1
     override field 4 TTL @232:81-232:90
       const RV(float: 30) : float @232:87-232:90
   field 2 pool2 uses @stdlib/common.sdl:ResourcePool constructed @235:3-235:59
-    override undeclared Size @235:27-235:37
+    override field 0 Size @235:27-235:37
       const RV(int: 100) : int @235:34-235:37
-    override undeclared AvgHoldTime @235:39-235:59
+    override field 2 AvgHoldTime @235:39-235:59
       const RV(float: 0.0125) : float @235:53-235:59
   field 3 timeSeriesDB uses Database constructed @236:3-240:3
     override field 0 Pool @237:5-237:17
@@ -472,9 +472,9 @@ component LocationServiceV3 @228:1-283:1
         local 1 path : bool @281:12-281:16
 component MatchingServiceV3 @286:1-344:1
   field 0 pool uses @stdlib/common.sdl:ResourcePool constructed @287:3-287:56
-    override undeclared Size @287:26-287:36
+    override field 0 Size @287:26-287:36
       const RV(int: 300) : int @287:33-287:36
-    override undeclared AvgHoldTime @287:38-287:56
+    override field 2 AvgHoldTime @287:38-287:56
       const RV(float: 0.05) : float @287:52-287:56
   field 1 modelCache uses @stdlib/common.sdl:Cache constructed @290:3-290:62
     override field 0 HitRate @290:25-290:39
@@ -482,9 +482,9 @@ component MatchingServiceV3 @286:1-344:1
     override field 1 MaxThroughput @290:41-290:62
       const RV(int: 10000) : int @290:57-290:62
   field 2 pool2 uses @stdlib/common.sdl:ResourcePool constructed @293:3-293:56
-    override undeclared Size @293:27-293:36
+    override field 0 Size @293:27-293:36
       const RV(int: 50) : int @293:34-293:36
-    override undeclared AvgHoldTime @293:38-293:56
+    override field 2 AvgHoldTime @293:38-293:56
       const RV(float: 0.06) : float @293:52-293:56
   field 3 featureStore uses Database constructed @294:3-298:3
     override field 0 Pool @295:5-295:17
@@ -582,9 +582,9 @@ component MatchingServiceV3 @286:1-344:1
         local 6 published : bool @342:12-342:21
 component PricingServiceV3 @347:1-385:1
   field 0 pool uses @stdlib/common.sdl:ResourcePool constructed @348:3-348:56
-    override undeclared Size @348:26-348:36
+    override field 0 Size @348:26-348:36
       const RV(int: 200) : int @348:33-348:36
-    override undeclared AvgHoldTime @348:38-348:56
+    override field 2 AvgHoldTime @348:38-348:56
       const RV(float: 0.015) : float @348:52-348:56
   field 1 rulesCache uses @stdlib/common.sdl:Cache constructed @351:3-351:62
     override field 0 HitRate @351:25-351:39
@@ -592,9 +592,9 @@ component PricingServiceV3 @347:1-385:1
     override field 1 MaxThroughput @351:41-351:62
       const RV(int: 50000) : int @351:57-351:62
   field 2 pool2 uses @stdlib/common.sdl:ResourcePool constructed @354:3-354:58
-    override undeclared Size @354:27-354:36
+    override field 0 Size @354:27-354:36
       const RV(int: 30) : int @354:34-354:36
-    override undeclared AvgHoldTime @354:38-354:58
+    override field 2 AvgHoldTime @354:38-354:58
       const RV(float: 0.0375) : float @354:52-354:58
   field 3 pricingDB uses Database constructed @355:3-359:3
     override field 0 Pool @356:5-356:17
@@ -659,9 +659,9 @@ component PricingServiceV3 @347:1-385:1
         const RV(bool: true) : bool @383:12-383:16
 component PriorityQueue @388:1-412:1
   field 0 pool uses @stdlib/common.sdl:ResourcePool constructed @389:3-389:56
-    override undeclared Size @389:26-389:37
+    override field 0 Size @389:26-389:37
       const RV(int: 1000) : int @389:33-389:37
-    override undeclared AvgHoldTime @389:39-389:56
+    override field 2 AvgHoldTime @389:39-389:56
       const RV(float: 0.001) : float @389:53-389:56
   field 1 MaxSize param int @391:3-391:29
     default
@@ -713,7 +713,7 @@ component PriorityQueue @388:1-412:1
       return @410:5-410:16
         const RV(bool: true) : bool @410:12-410:16
 component ExternalService @415:1-435:1
-  field 0 pool uses @stdlib/common.sdl:ResourcePool constructed @416:3-416:26
+  field 0 Pool uses @stdlib/common.sdl:ResourcePool wired by parent @416:3-416:25
   field 1 Latency param float @418:3-418:29
     default
       const RV(float: 0.05) : float @418:25-418:29
@@ -732,7 +732,7 @@ component ExternalService @415:1-435:1
       let 0 acquired @425:5-425:38
         call @stdlib/common.sdl:ResourcePool.Acquire : bool @425:20-425:38
           on
-            field 0 pool : ref ExternalService.@stdlib/common.sdl:ResourcePool @425:20-425:29
+            field 0 Pool : ref ExternalService.@stdlib/common.sdl:ResourcePool @425:20-425:29
               self : ExternalService @425:20-425:24
       if @426:5-428:5
         unary not : bool @426:8-426:20
@@ -744,26 +744,25 @@ component ExternalService @415:1-435:1
         call @stdlib/common.sdl:delay : nil @430:5-430:23
           field 1 Latency : ref ExternalService.float @430:11-430:23
             self : ExternalService @430:11-430:15
-      return @433:5-433:42
-        unary not : bool @433:12-433:42
-          sample : bool @433:16-433:42
-            field 2 SuccessOutcome : ref ExternalService.Outcomes[bool] @433:23-433:42
-              self : ExternalService @433:23-433:27
-component NotificationServiceV3 @438:1-489:1
+      return @433:5-433:38
+        sample : bool @433:12-433:38
+          field 2 SuccessOutcome : ref ExternalService.Outcomes[bool] @433:19-433:38
+            self : ExternalService @433:19-433:23
+component NotificationServiceV3 @438:1-495:1
   field 0 pool uses @stdlib/common.sdl:ResourcePool constructed @439:3-439:56
-    override undeclared Size @439:26-439:37
+    override field 0 Size @439:26-439:37
       const RV(int: 1000) : int @439:33-439:37
-    override undeclared AvgHoldTime @439:39-439:56
+    override field 2 AvgHoldTime @439:39-439:56
       const RV(float: 0.002) : float @439:53-439:56
   field 1 pool1 uses @stdlib/common.sdl:ResourcePool constructed @440:3-440:57
-    override undeclared Size @440:27-440:37
+    override field 0 Size @440:27-440:37
       const RV(int: 200) : int @440:34-440:37
-    override undeclared AvgHoldTime @440:39-440:57
+    override field 2 AvgHoldTime @440:39-440:57
       const RV(float: 0.055) : float @440:53-440:57
   field 2 pool2 uses @stdlib/common.sdl:ResourcePool constructed @441:3-441:58
-    override undeclared Size @441:27-441:37
+    override field 0 Size @441:27-441:37
       const RV(int: 100) : int @441:34-441:37
-    override undeclared AvgHoldTime @441:39-441:58
+    override field 2 AvgHoldTime @441:39-441:58
       const RV(float: 0.21) : float @441:53-441:58
   field 3 priorityQueue uses PriorityQueue constructed @444:3-444:96
     override field 1 MaxSize @444:36-444:52
@@ -772,488 +771,500 @@ component NotificationServiceV3 @438:1-489:1
       const RV(float: 0.001) : float @444:71-444:74
     override field 3 DequeueLatency @444:76-444:96
       const RV(float: 0.001) : float @444:93-444:96
-  field 4 pushService uses ExternalService constructed @447:3-451:3
-    override undeclared Pool @448:5-448:17
+  field 4 pushService uses ExternalService constructed @447:3-454:3
+    override field 0 Pool @448:5-448:17
       field 1 pool1 : @stdlib/common.sdl:ResourcePool @448:12-448:17
         self (implicit) : NotificationServiceV3 @448:12-448:17
     override field 1 Latency @449:5-449:19
       const RV(float: 0.05) : float @449:15-449:19
-    override undeclared ErrorRate @450:5-450:21
-      const RV(float: 0.02) : float @450:17-450:21
-  field 5 smsService uses ExternalService constructed @453:3-457:3
-    override undeclared Pool @454:5-454:17
-      field 2 pool2 : @stdlib/common.sdl:ResourcePool @454:12-454:17
-        self (implicit) : NotificationServiceV3 @454:12-454:17
-    override field 1 Latency @455:5-455:20
-      const RV(float: 0.2) : float @455:15-455:20
-    override undeclared ErrorRate @456:5-456:21
-      const RV(float: 0.01) : float @456:17-456:21
-  field 6 eventBus uses EventBus wired by parent @459:3-459:25
-  method SendNotification() bool @461:10-471:3
-    local 0 acquired bool @462:9-462:17
-    local 1 enqueued bool @468:9-468:17
-    block @461:34-471:3
-      let 0 acquired @462:5-462:38
-        call @stdlib/common.sdl:ResourcePool.Acquire : bool @462:20-462:38
+    override field 2 SuccessOutcome @450:5-453:5
+      dist : ? @450:22-453:5
+        case @451:7-451:19
+          const RV(float: 0.98) : float @451:7-451:11
+          const RV(bool: true) : bool @451:15-451:19
+        case @452:7-452:20
+          const RV(float: 0.02) : float @452:7-452:11
+          const RV(bool: false) : bool @452:15-452:20
+  field 5 smsService uses ExternalService constructed @456:3-463:3
+    override field 0 Pool @457:5-457:17
+      field 2 pool2 : @stdlib/common.sdl:ResourcePool @457:12-457:17
+        self (implicit) : NotificationServiceV3 @457:12-457:17
+    override field 1 Latency @458:5-458:20
+      const RV(float: 0.2) : float @458:15-458:20
+    override field 2 SuccessOutcome @459:5-462:5
+      dist : ? @459:22-462:5
+        case @460:7-460:19
+          const RV(float: 0.99) : float @460:7-460:11
+          const RV(bool: true) : bool @460:15-460:19
+        case @461:7-461:20
+          const RV(float: 0.01) : float @461:7-461:11
+          const RV(bool: false) : bool @461:15-461:20
+  field 6 eventBus uses EventBus wired by parent @465:3-465:25
+  method SendNotification() bool @467:10-477:3
+    local 0 acquired bool @468:9-468:17
+    local 1 enqueued bool @474:9-474:17
+    block @467:34-477:3
+      let 0 acquired @468:5-468:38
+        call @stdlib/common.sdl:ResourcePool.Acquire : bool @468:20-468:38
           on
-            field 0 pool : ref NotificationServiceV3.@stdlib/common.sdl:ResourcePool @462:20-462:29
-              self : NotificationServiceV3 @462:20-462:24
-      if @463:5-465:5
-        unary not : bool @463:8-463:20
-          local 0 acquired : bool @463:12-463:20
-        block @463:21-465:5
-          return @464:7-464:19
-            const RV(bool: false) : bool @464:14-464:19
-      let 1 enqueued @468:5-468:47
-        call PriorityQueue.Enqueue : bool @468:20-468:47
-          on
-            field 3 priorityQueue : ref NotificationServiceV3.PriorityQueue @468:20-468:38
+            field 0 pool : ref NotificationServiceV3.@stdlib/common.sdl:ResourcePool @468:20-468:29
               self : NotificationServiceV3 @468:20-468:24
-      return @470:5-470:20
-        local 1 enqueued : bool @470:12-470:20
-  method ProcessNotifications() bool @474:10-488:3
-    local 0 notification bool @475:9-475:21
-    local 1 sent bool @478:11-478:15
-    local 2 published bool @482:13-482:22
-    block @474:38-488:3
-      let 0 notification @475:5-475:51
-        call PriorityQueue.Dequeue : bool @475:24-475:51
+      if @469:5-471:5
+        unary not : bool @469:8-469:20
+          local 0 acquired : bool @469:12-469:20
+        block @469:21-471:5
+          return @470:7-470:19
+            const RV(bool: false) : bool @470:14-470:19
+      let 1 enqueued @474:5-474:47
+        call PriorityQueue.Enqueue : bool @474:20-474:47
           on
-            field 3 priorityQueue : ref NotificationServiceV3.PriorityQueue @475:24-475:42
-              self : NotificationServiceV3 @475:24-475:28
-      if @476:5-485:5
-        local 0 notification : bool @476:8-476:20
-        block @476:21-485:5
-          let 1 sent @478:7-478:40
-            call ExternalService.Send : bool @478:18-478:40
+            field 3 priorityQueue : ref NotificationServiceV3.PriorityQueue @474:20-474:38
+              self : NotificationServiceV3 @474:20-474:24
+      return @476:5-476:20
+        local 1 enqueued : bool @476:12-476:20
+  method ProcessNotifications() bool @480:10-494:3
+    local 0 notification bool @481:9-481:21
+    local 1 sent bool @484:11-484:15
+    local 2 published bool @488:13-488:22
+    block @480:38-494:3
+      let 0 notification @481:5-481:51
+        call PriorityQueue.Dequeue : bool @481:24-481:51
+          on
+            field 3 priorityQueue : ref NotificationServiceV3.PriorityQueue @481:24-481:42
+              self : NotificationServiceV3 @481:24-481:28
+      if @482:5-491:5
+        local 0 notification : bool @482:8-482:20
+        block @482:21-491:5
+          let 1 sent @484:7-484:40
+            call ExternalService.Send : bool @484:18-484:40
               on
-                field 4 pushService : ref NotificationServiceV3.ExternalService @478:18-478:34
-                  self : NotificationServiceV3 @478:18-478:22
-          if @480:7-484:7
-            local 1 sent : bool @480:10-480:14
-            block @480:15-484:7
-              let 2 published @482:9-482:47
-                call EventBus.Publish : bool @482:25-482:47
+                field 4 pushService : ref NotificationServiceV3.ExternalService @484:18-484:34
+                  self : NotificationServiceV3 @484:18-484:22
+          if @486:7-490:7
+            local 1 sent : bool @486:10-486:14
+            block @486:15-490:7
+              let 2 published @488:9-488:47
+                call EventBus.Publish : bool @488:25-488:47
                   on
-                    field 6 eventBus : ref NotificationServiceV3.EventBus @482:25-482:38
-                      self : NotificationServiceV3 @482:25-482:29
-              return @483:9-483:25
-                local 2 published : bool @483:16-483:25
-      return @487:5-487:17
-        const RV(bool: false) : bool @487:12-487:17
-component RateLimiter @492:1-512:1
-  field 0 pool uses @stdlib/common.sdl:ResourcePool constructed @493:3-493:57
-    override undeclared Size @493:26-493:36
-      const RV(int: 100) : int @493:33-493:36
-    override undeclared AvgHoldTime @493:38-493:57
-      const RV(float: 0.0005) : float @493:52-493:57
-  field 1 RequestsPerSecond param float @495:3-495:40
+                    field 6 eventBus : ref NotificationServiceV3.EventBus @488:25-488:38
+                      self : NotificationServiceV3 @488:25-488:29
+              return @489:9-489:25
+                local 2 published : bool @489:16-489:25
+      return @493:5-493:17
+        const RV(bool: false) : bool @493:12-493:17
+component RateLimiter @498:1-518:1
+  field 0 pool uses @stdlib/common.sdl:ResourcePool constructed @499:3-499:57
+    override field 0 Size @499:26-499:36
+      const RV(int: 100) : int @499:33-499:36
+    override field 2 AvgHoldTime @499:38-499:57
+      const RV(float: 0.0005) : float @499:52-499:57
+  field 1 RequestsPerSecond param float @501:3-501:40
     default
-      const RV(float: 100) : float @495:35-495:40
-  field 2 BurstSize param int @496:3-496:28
+      const RV(float: 100) : float @501:35-501:40
+  field 2 BurstSize param int @502:3-502:28
     default
-      const RV(int: 200) : int @496:25-496:28
-  field 3 AllowOutcome param Outcomes[bool] @497:3-500:3
+      const RV(int: 200) : int @502:25-502:28
+  field 3 AllowOutcome param Outcomes[bool] @503:3-506:3
     default
-      dist : Outcomes[bool] @497:24-500:3
-        case @498:5-498:17
-          const RV(float: 0.99) : float @498:5-498:9
-          const RV(bool: true) : bool @498:13-498:17
-        case @499:5-499:18
-          const RV(float: 0.01) : float @499:5-499:9
-          const RV(bool: false) : bool @499:13-499:18
-  method Allow() bool @502:10-511:3
-    local 0 acquired bool @503:9-503:17
-    block @502:23-511:3
-      let 0 acquired @503:5-503:38
-        call @stdlib/common.sdl:ResourcePool.Acquire : bool @503:20-503:38
+      dist : Outcomes[bool] @503:24-506:3
+        case @504:5-504:17
+          const RV(float: 0.99) : float @504:5-504:9
+          const RV(bool: true) : bool @504:13-504:17
+        case @505:5-505:18
+          const RV(float: 0.01) : float @505:5-505:9
+          const RV(bool: false) : bool @505:13-505:18
+  method Allow() bool @508:10-517:3
+    local 0 acquired bool @509:9-509:17
+    block @508:23-517:3
+      let 0 acquired @509:5-509:38
+        call @stdlib/common.sdl:ResourcePool.Acquire : bool @509:20-509:38
           on
-            field 0 pool : ref RateLimiter.@stdlib/common.sdl:ResourcePool @503:20-503:29
-              self : RateLimiter @503:20-503:24
-      if @504:5-506:5
-        unary not : bool @504:8-504:20
-          local 0 acquired : bool @504:12-504:20
-        block @504:21-506:5
-          return @505:7-505:19
-            const RV(bool: false) : bool @505:14-505:19
-      return @510:5-510:36
-        sample : bool @510:12-510:36
-          field 3 AllowOutcome : ref RateLimiter.Outcomes[bool] @510:19-510:36
-            self : RateLimiter @510:19-510:23
-component StreamProcessor @515:1-548:1
-  field 0 pool uses @stdlib/common.sdl:ResourcePool constructed @516:3-516:55
-    override undeclared Size @516:26-516:36
-      const RV(int: 100) : int @516:33-516:36
-    override undeclared AvgHoldTime @516:38-516:55
-      const RV(float: 0.005) : float @516:52-516:55
-  field 1 WindowSize param float @518:3-518:31
+            field 0 pool : ref RateLimiter.@stdlib/common.sdl:ResourcePool @509:20-509:29
+              self : RateLimiter @509:20-509:24
+      if @510:5-512:5
+        unary not : bool @510:8-510:20
+          local 0 acquired : bool @510:12-510:20
+        block @510:21-512:5
+          return @511:7-511:19
+            const RV(bool: false) : bool @511:14-511:19
+      return @516:5-516:36
+        sample : bool @516:12-516:36
+          field 3 AllowOutcome : ref RateLimiter.Outcomes[bool] @516:19-516:36
+            self : RateLimiter @516:19-516:23
+component StreamProcessor @521:1-554:1
+  field 0 pool uses @stdlib/common.sdl:ResourcePool constructed @522:3-522:55
+    override field 0 Size @522:26-522:36
+      const RV(int: 100) : int @522:33-522:36
+    override field 2 AvgHoldTime @522:38-522:55
+      const RV(float: 0.005) : float @522:52-522:55
+  field 1 WindowSize param float @524:3-524:31
     default
-      const RV(float: 60) : float @518:28-518:31
-  field 2 SlideInterval param float @519:3-519:34
+      const RV(float: 60) : float @524:28-524:31
+  field 2 SlideInterval param float @525:3-525:34
     default
-      const RV(float: 10) : float @519:31-519:34
-  field 3 FlushOutcome param Outcomes[bool] @520:3-523:3
+      const RV(float: 10) : float @525:31-525:34
+  field 3 FlushOutcome param Outcomes[bool] @526:3-529:3
     default
-      dist : Outcomes[bool] @520:24-523:3
-        case @521:5-521:16
-          const RV(float: 0.1) : float @521:5-521:8
-          const RV(bool: true) : bool @521:12-521:16
-        case @522:5-522:17
-          const RV(float: 0.9) : float @522:5-522:8
-          const RV(bool: false) : bool @522:12-522:17
-  method Process() bool @525:10-532:3
-    local 0 acquired bool @526:9-526:17
-    block @525:25-532:3
-      let 0 acquired @526:5-526:38
-        call @stdlib/common.sdl:ResourcePool.Acquire : bool @526:20-526:38
+      dist : Outcomes[bool] @526:24-529:3
+        case @527:5-527:16
+          const RV(float: 0.1) : float @527:5-527:8
+          const RV(bool: true) : bool @527:12-527:16
+        case @528:5-528:17
+          const RV(float: 0.9) : float @528:5-528:8
+          const RV(bool: false) : bool @528:12-528:17
+  method Process() bool @531:10-538:3
+    local 0 acquired bool @532:9-532:17
+    block @531:25-538:3
+      let 0 acquired @532:5-532:38
+        call @stdlib/common.sdl:ResourcePool.Acquire : bool @532:20-532:38
           on
-            field 0 pool : ref StreamProcessor.@stdlib/common.sdl:ResourcePool @526:20-526:29
-              self : StreamProcessor @526:20-526:24
-      if @527:5-529:5
-        unary not : bool @527:8-527:20
-          local 0 acquired : bool @527:12-527:20
-        block @527:21-529:5
-          return @528:7-528:19
-            const RV(bool: false) : bool @528:14-528:19
-      expr @530:5-530:14
-        call @stdlib/common.sdl:delay : nil @530:5-530:14
-          const RV(float: 0.002) : float @530:11-530:14
-      return @531:5-531:16
-        const RV(bool: true) : bool @531:12-531:16
-  method ShouldFlush() bool @534:10-537:3
-    block @534:29-537:3
-      return @536:5-536:36
-        sample : bool @536:12-536:36
-          field 3 FlushOutcome : ref StreamProcessor.Outcomes[bool] @536:19-536:36
-            self : StreamProcessor @536:19-536:23
-  method GetBatch() bool @539:10-542:3
-    block @539:26-542:3
-      expr @540:5-540:14
-        call @stdlib/common.sdl:delay : nil @540:5-540:14
-          const RV(float: 0.001) : float @540:11-540:14
-      return @541:5-541:16
-        const RV(bool: true) : bool @541:12-541:16
-  method Clear() bool @544:10-547:3
-    block @544:23-547:3
-      expr @545:5-545:16
-        call @stdlib/common.sdl:delay : nil @545:5-545:16
-          const RV(float: 0.0005) : float @545:11-545:16
-      return @546:5-546:16
-        const RV(bool: true) : bool @546:12-546:16
-component APIGatewayV3 @551:1-626:1
-  field 0 pool uses @stdlib/common.sdl:ResourcePool constructed @552:3-552:56
-    override undeclared Size @552:26-552:36
-      const RV(int: 500) : int @552:33-552:36
-    override undeclared AvgHoldTime @552:38-552:56
-      const RV(float: 0.02) : float @552:52-552:56
-  field 1 rateLimiter uses RateLimiter constructed @555:3-555:74
-    override field 1 RequestsPerSecond @555:32-555:57
-      const RV(float: 100) : float @555:52-555:57
-    override field 2 BurstSize @555:59-555:74
-      const RV(int: 200) : int @555:71-555:74
-  field 2 userService uses UserServiceV3 wired by parent @558:3-558:33
-  field 3 locationService uses LocationServiceV3 wired by parent @559:3-559:41
-  field 4 matchingService uses MatchingServiceV3 wired by parent @560:3-560:41
-  field 5 pricingService uses PricingServiceV3 wired by parent @561:3-561:39
-  field 6 notificationService uses NotificationServiceV3 wired by parent @562:3-562:49
-  field 7 eventBus uses EventBus wired by parent @563:3-563:25
-  method RequestRide() enum @stdlib/common.sdl:HttpStatusCode @565:10-596:3
-    local 0 acquired bool @566:9-566:17
-    local 1 user bool @572:9-572:13
-    local 2 allowed bool @577:9-577:16
-    local 3 match bool @583:9-583:14
-    local 4 published bool @587:11-587:20
-    local 5 driverNotified bool @592:9-592:23
-    local 6 riderNotified bool @593:9-593:22
-    block @565:39-596:3
-      let 0 acquired @566:5-566:38
-        call @stdlib/common.sdl:ResourcePool.Acquire : bool @566:20-566:38
+            field 0 pool : ref StreamProcessor.@stdlib/common.sdl:ResourcePool @532:20-532:29
+              self : StreamProcessor @532:20-532:24
+      if @533:5-535:5
+        unary not : bool @533:8-533:20
+          local 0 acquired : bool @533:12-533:20
+        block @533:21-535:5
+          return @534:7-534:19
+            const RV(bool: false) : bool @534:14-534:19
+      expr @536:5-536:14
+        call @stdlib/common.sdl:delay : nil @536:5-536:14
+          const RV(float: 0.002) : float @536:11-536:14
+      return @537:5-537:16
+        const RV(bool: true) : bool @537:12-537:16
+  method ShouldFlush() bool @540:10-543:3
+    block @540:29-543:3
+      return @542:5-542:36
+        sample : bool @542:12-542:36
+          field 3 FlushOutcome : ref StreamProcessor.Outcomes[bool] @542:19-542:36
+            self : StreamProcessor @542:19-542:23
+  method GetBatch() bool @545:10-548:3
+    block @545:26-548:3
+      expr @546:5-546:14
+        call @stdlib/common.sdl:delay : nil @546:5-546:14
+          const RV(float: 0.001) : float @546:11-546:14
+      return @547:5-547:16
+        const RV(bool: true) : bool @547:12-547:16
+  method Clear() bool @550:10-553:3
+    block @550:23-553:3
+      expr @551:5-551:16
+        call @stdlib/common.sdl:delay : nil @551:5-551:16
+          const RV(float: 0.0005) : float @551:11-551:16
+      return @552:5-552:16
+        const RV(bool: true) : bool @552:12-552:16
+component APIGatewayV3 @557:1-632:1
+  field 0 pool uses @stdlib/common.sdl:ResourcePool constructed @558:3-558:56
+    override field 0 Size @558:26-558:36
+      const RV(int: 500) : int @558:33-558:36
+    override field 2 AvgHoldTime @558:38-558:56
+      const RV(float: 0.02) : float @558:52-558:56
+  field 1 rateLimiter uses RateLimiter constructed @561:3-561:74
+    override field 1 RequestsPerSecond @561:32-561:57
+      const RV(float: 100) : float @561:52-561:57
+    override field 2 BurstSize @561:59-561:74
+      const RV(int: 200) : int @561:71-561:74
+  field 2 userService uses UserServiceV3 wired by parent @564:3-564:33
+  field 3 locationService uses LocationServiceV3 wired by parent @565:3-565:41
+  field 4 matchingService uses MatchingServiceV3 wired by parent @566:3-566:41
+  field 5 pricingService uses PricingServiceV3 wired by parent @567:3-567:39
+  field 6 notificationService uses NotificationServiceV3 wired by parent @568:3-568:49
+  field 7 eventBus uses EventBus wired by parent @569:3-569:25
+  method RequestRide() enum @stdlib/common.sdl:HttpStatusCode @571:10-602:3
+    local 0 acquired bool @572:9-572:17
+    local 1 user bool @578:9-578:13
+    local 2 allowed bool @583:9-583:16
+    local 3 match bool @589:9-589:14
+    local 4 published bool @593:11-593:20
+    local 5 driverNotified bool @598:9-598:23
+    local 6 riderNotified bool @599:9-599:22
+    block @571:39-602:3
+      let 0 acquired @572:5-572:38
+        call @stdlib/common.sdl:ResourcePool.Acquire : bool @572:20-572:38
           on
-            field 0 pool : ref APIGatewayV3.@stdlib/common.sdl:ResourcePool @566:20-566:29
-              self : APIGatewayV3 @566:20-566:24
-      if @567:5-569:5
-        unary not : bool @567:8-567:20
-          local 0 acquired : bool @567:12-567:20
-        block @567:21-569:5
-          return @568:7-568:47
-            enum @stdlib/common.sdl:HttpStatusCode.ServiceUnavailable (8) : enum @stdlib/common.sdl:HttpStatusCode @568:14-568:47
-      let 1 user @572:5-572:41
-        call UserServiceV3.GetUser : bool @572:16-572:41
-          on
-            field 2 userService : ref APIGatewayV3.UserServiceV3 @572:16-572:32
-              self : APIGatewayV3 @572:16-572:20
+            field 0 pool : ref APIGatewayV3.@stdlib/common.sdl:ResourcePool @572:20-572:29
+              self : APIGatewayV3 @572:20-572:24
       if @573:5-575:5
-        unary not : bool @573:8-573:16
-          local 1 user : bool @573:12-573:16
-        block @573:17-575:5
-          return @574:7-574:41
-            enum @stdlib/common.sdl:HttpStatusCode.Unauthorized (3) : enum @stdlib/common.sdl:HttpStatusCode @574:14-574:41
-      let 2 allowed @577:5-577:42
-        call RateLimiter.Allow : bool @577:19-577:42
+        unary not : bool @573:8-573:20
+          local 0 acquired : bool @573:12-573:20
+        block @573:21-575:5
+          return @574:7-574:47
+            enum @stdlib/common.sdl:HttpStatusCode.ServiceUnavailable (8) : enum @stdlib/common.sdl:HttpStatusCode @574:14-574:47
+      let 1 user @578:5-578:41
+        call UserServiceV3.GetUser : bool @578:16-578:41
           on
-            field 1 rateLimiter : ref APIGatewayV3.RateLimiter @577:19-577:35
-              self : APIGatewayV3 @577:19-577:23
-      if @578:5-580:5
-        unary not : bool @578:8-578:19
-          local 2 allowed : bool @578:12-578:19
-        block @578:20-580:5
-          return @579:7-579:44
-            enum @stdlib/common.sdl:HttpStatusCode.TooManyRequests (5) : enum @stdlib/common.sdl:HttpStatusCode @579:14-579:44
-      let 3 match @583:5-583:55
-        call MatchingServiceV3.FindOptimalMatch : bool @583:17-583:55
+            field 2 userService : ref APIGatewayV3.UserServiceV3 @578:16-578:32
+              self : APIGatewayV3 @578:16-578:20
+      if @579:5-581:5
+        unary not : bool @579:8-579:16
+          local 1 user : bool @579:12-579:16
+        block @579:17-581:5
+          return @580:7-580:41
+            enum @stdlib/common.sdl:HttpStatusCode.Unauthorized (3) : enum @stdlib/common.sdl:HttpStatusCode @580:14-580:41
+      let 2 allowed @583:5-583:42
+        call RateLimiter.Allow : bool @583:19-583:42
           on
-            field 4 matchingService : ref APIGatewayV3.MatchingServiceV3 @583:17-583:37
-              self : APIGatewayV3 @583:17-583:21
-      if @585:5-589:5
-        unary not : bool @585:8-585:17
-          local 3 match : bool @585:12-585:17
-        block @585:18-589:5
-          let 4 published @587:7-587:45
-            call EventBus.Publish : bool @587:23-587:45
+            field 1 rateLimiter : ref APIGatewayV3.RateLimiter @583:19-583:35
+              self : APIGatewayV3 @583:19-583:23
+      if @584:5-586:5
+        unary not : bool @584:8-584:19
+          local 2 allowed : bool @584:12-584:19
+        block @584:20-586:5
+          return @585:7-585:44
+            enum @stdlib/common.sdl:HttpStatusCode.TooManyRequests (5) : enum @stdlib/common.sdl:HttpStatusCode @585:14-585:44
+      let 3 match @589:5-589:55
+        call MatchingServiceV3.FindOptimalMatch : bool @589:17-589:55
+          on
+            field 4 matchingService : ref APIGatewayV3.MatchingServiceV3 @589:17-589:37
+              self : APIGatewayV3 @589:17-589:21
+      if @591:5-595:5
+        unary not : bool @591:8-591:17
+          local 3 match : bool @591:12-591:17
+        block @591:18-595:5
+          let 4 published @593:7-593:45
+            call EventBus.Publish : bool @593:23-593:45
               on
-                field 7 eventBus : ref APIGatewayV3.EventBus @587:23-587:36
-                  self : APIGatewayV3 @587:23-587:27
-          return @588:7-588:37
-            enum @stdlib/common.sdl:HttpStatusCode.NotFound (2) : enum @stdlib/common.sdl:HttpStatusCode @588:14-588:37
-      let 5 driverNotified @592:5-592:68
-        call NotificationServiceV3.SendNotification : bool @592:26-592:68
+                field 7 eventBus : ref APIGatewayV3.EventBus @593:23-593:36
+                  self : APIGatewayV3 @593:23-593:27
+          return @594:7-594:37
+            enum @stdlib/common.sdl:HttpStatusCode.NotFound (2) : enum @stdlib/common.sdl:HttpStatusCode @594:14-594:37
+      let 5 driverNotified @598:5-598:68
+        call NotificationServiceV3.SendNotification : bool @598:26-598:68
           on
-            field 6 notificationService : ref APIGatewayV3.NotificationServiceV3 @592:26-592:50
-              self : APIGatewayV3 @592:26-592:30
-      let 6 riderNotified @593:5-593:67
-        call NotificationServiceV3.SendNotification : bool @593:25-593:67
+            field 6 notificationService : ref APIGatewayV3.NotificationServiceV3 @598:26-598:50
+              self : APIGatewayV3 @598:26-598:30
+      let 6 riderNotified @599:5-599:67
+        call NotificationServiceV3.SendNotification : bool @599:25-599:67
           on
-            field 6 notificationService : ref APIGatewayV3.NotificationServiceV3 @593:25-593:49
-              self : APIGatewayV3 @593:25-593:29
-      return @595:5-595:29
-        enum @stdlib/common.sdl:HttpStatusCode.Ok (0) : enum @stdlib/common.sdl:HttpStatusCode @595:12-595:29
-  method UpdateDriverLocation() enum @stdlib/common.sdl:HttpStatusCode @598:10-612:3
-    local 0 acquired bool @599:9-599:17
-    local 1 updated bool @605:9-605:16
-    block @598:48-612:3
-      let 0 acquired @599:5-599:38
-        call @stdlib/common.sdl:ResourcePool.Acquire : bool @599:20-599:38
+            field 6 notificationService : ref APIGatewayV3.NotificationServiceV3 @599:25-599:49
+              self : APIGatewayV3 @599:25-599:29
+      return @601:5-601:29
+        enum @stdlib/common.sdl:HttpStatusCode.Ok (0) : enum @stdlib/common.sdl:HttpStatusCode @601:12-601:29
+  method UpdateDriverLocation() enum @stdlib/common.sdl:HttpStatusCode @604:10-618:3
+    local 0 acquired bool @605:9-605:17
+    local 1 updated bool @611:9-611:16
+    block @604:48-618:3
+      let 0 acquired @605:5-605:38
+        call @stdlib/common.sdl:ResourcePool.Acquire : bool @605:20-605:38
           on
-            field 0 pool : ref APIGatewayV3.@stdlib/common.sdl:ResourcePool @599:20-599:29
-              self : APIGatewayV3 @599:20-599:24
-      if @600:5-602:5
-        unary not : bool @600:8-600:20
-          local 0 acquired : bool @600:12-600:20
-        block @600:21-602:5
-          return @601:7-601:47
-            enum @stdlib/common.sdl:HttpStatusCode.ServiceUnavailable (8) : enum @stdlib/common.sdl:HttpStatusCode @601:14-601:47
-      let 1 updated @605:5-605:55
-        call LocationServiceV3.UpdateLocation : bool @605:19-605:55
+            field 0 pool : ref APIGatewayV3.@stdlib/common.sdl:ResourcePool @605:20-605:29
+              self : APIGatewayV3 @605:20-605:24
+      if @606:5-608:5
+        unary not : bool @606:8-606:20
+          local 0 acquired : bool @606:12-606:20
+        block @606:21-608:5
+          return @607:7-607:47
+            enum @stdlib/common.sdl:HttpStatusCode.ServiceUnavailable (8) : enum @stdlib/common.sdl:HttpStatusCode @607:14-607:47
+      let 1 updated @611:5-611:55
+        call LocationServiceV3.UpdateLocation : bool @611:19-611:55
           on
-            field 3 locationService : ref APIGatewayV3.LocationServiceV3 @605:19-605:39
-              self : APIGatewayV3 @605:19-605:23
-      if @607:5-609:5
-        local 1 updated : bool @607:8-607:15
-        block @607:16-609:5
-          return @608:7-608:31
-            enum @stdlib/common.sdl:HttpStatusCode.Ok (0) : enum @stdlib/common.sdl:HttpStatusCode @608:14-608:31
-      return @611:5-611:46
-        enum @stdlib/common.sdl:HttpStatusCode.InternalServerError (7) : enum @stdlib/common.sdl:HttpStatusCode @611:12-611:46
-  method GetRideHistory() enum @stdlib/common.sdl:HttpStatusCode @614:10-625:3
-    local 0 acquired bool @615:9-615:17
-    block @614:42-625:3
-      let 0 acquired @615:5-615:38
-        call @stdlib/common.sdl:ResourcePool.Acquire : bool @615:20-615:38
+            field 3 locationService : ref APIGatewayV3.LocationServiceV3 @611:19-611:39
+              self : APIGatewayV3 @611:19-611:23
+      if @613:5-615:5
+        local 1 updated : bool @613:8-613:15
+        block @613:16-615:5
+          return @614:7-614:31
+            enum @stdlib/common.sdl:HttpStatusCode.Ok (0) : enum @stdlib/common.sdl:HttpStatusCode @614:14-614:31
+      return @617:5-617:46
+        enum @stdlib/common.sdl:HttpStatusCode.InternalServerError (7) : enum @stdlib/common.sdl:HttpStatusCode @617:12-617:46
+  method GetRideHistory() enum @stdlib/common.sdl:HttpStatusCode @620:10-631:3
+    local 0 acquired bool @621:9-621:17
+    block @620:42-631:3
+      let 0 acquired @621:5-621:38
+        call @stdlib/common.sdl:ResourcePool.Acquire : bool @621:20-621:38
           on
-            field 0 pool : ref APIGatewayV3.@stdlib/common.sdl:ResourcePool @615:20-615:29
-              self : APIGatewayV3 @615:20-615:24
-      if @616:5-618:5
-        unary not : bool @616:8-616:20
-          local 0 acquired : bool @616:12-616:20
-        block @616:21-618:5
-          return @617:7-617:47
-            enum @stdlib/common.sdl:HttpStatusCode.ServiceUnavailable (8) : enum @stdlib/common.sdl:HttpStatusCode @617:14-617:47
-      expr @622:5-622:15
-        call @stdlib/common.sdl:delay : nil @622:5-622:15
-          const RV(float: 0.05) : float @622:11-622:15
-      return @624:5-624:29
-        enum @stdlib/common.sdl:HttpStatusCode.Ok (0) : enum @stdlib/common.sdl:HttpStatusCode @624:12-624:29
-component AnalyticsServiceV3 @629:1-694:1
-  field 0 pool uses @stdlib/common.sdl:ResourcePool constructed @630:3-630:56
-    override undeclared Size @630:26-630:36
-      const RV(int: 200) : int @630:33-630:36
-    override undeclared AvgHoldTime @630:38-630:56
-      const RV(float: 0.01) : float @630:52-630:56
-  field 1 streamProcessor uses StreamProcessor constructed @633:3-633:77
-    override field 1 WindowSize @633:40-633:56
-      const RV(float: 60) : float @633:53-633:56
-    override field 2 SlideInterval @633:58-633:77
-      const RV(float: 10) : float @633:74-633:77
-  field 2 pool2 uses @stdlib/common.sdl:ResourcePool constructed @636:3-636:56
-    override undeclared Size @636:27-636:36
-      const RV(int: 50) : int @636:34-636:36
-    override undeclared AvgHoldTime @636:38-636:56
-      const RV(float: 0.06) : float @636:52-636:56
-  field 3 analyticsDB uses Database constructed @637:3-641:3
-    override field 0 Pool @638:5-638:17
-      field 2 pool2 : @stdlib/common.sdl:ResourcePool @638:12-638:17
-        self (implicit) : AnalyticsServiceV3 @638:12-638:17
-    override field 1 ReadLatency @639:5-639:24
-      const RV(float: 0.1) : float @639:19-639:24
-    override field 2 WriteLatency @640:5-640:24
-      const RV(float: 0.02) : float @640:20-640:24
-  field 4 eventBus uses EventBus wired by parent @643:3-643:25
-  method ProcessEvents() bool @645:10-671:3
-    local 0 event bool @646:9-646:14
-    local 1 processed bool @652:9-652:18
-    local 2 shouldFlush bool @658:9-658:20
-    local 3 batch bool @660:11-660:16
-    local 4 written bool @662:13-662:20
-    local 5 cleared bool @664:15-664:22
-    block @645:31-671:3
-      let 0 event @646:5-646:41
-        call EventBus.Subscribe : bool @646:17-646:41
+            field 0 pool : ref APIGatewayV3.@stdlib/common.sdl:ResourcePool @621:20-621:29
+              self : APIGatewayV3 @621:20-621:24
+      if @622:5-624:5
+        unary not : bool @622:8-622:20
+          local 0 acquired : bool @622:12-622:20
+        block @622:21-624:5
+          return @623:7-623:47
+            enum @stdlib/common.sdl:HttpStatusCode.ServiceUnavailable (8) : enum @stdlib/common.sdl:HttpStatusCode @623:14-623:47
+      expr @628:5-628:15
+        call @stdlib/common.sdl:delay : nil @628:5-628:15
+          const RV(float: 0.05) : float @628:11-628:15
+      return @630:5-630:29
+        enum @stdlib/common.sdl:HttpStatusCode.Ok (0) : enum @stdlib/common.sdl:HttpStatusCode @630:12-630:29
+component AnalyticsServiceV3 @635:1-700:1
+  field 0 pool uses @stdlib/common.sdl:ResourcePool constructed @636:3-636:56
+    override field 0 Size @636:26-636:36
+      const RV(int: 200) : int @636:33-636:36
+    override field 2 AvgHoldTime @636:38-636:56
+      const RV(float: 0.01) : float @636:52-636:56
+  field 1 streamProcessor uses StreamProcessor constructed @639:3-639:77
+    override field 1 WindowSize @639:40-639:56
+      const RV(float: 60) : float @639:53-639:56
+    override field 2 SlideInterval @639:58-639:77
+      const RV(float: 10) : float @639:74-639:77
+  field 2 pool2 uses @stdlib/common.sdl:ResourcePool constructed @642:3-642:56
+    override field 0 Size @642:27-642:36
+      const RV(int: 50) : int @642:34-642:36
+    override field 2 AvgHoldTime @642:38-642:56
+      const RV(float: 0.06) : float @642:52-642:56
+  field 3 analyticsDB uses Database constructed @643:3-647:3
+    override field 0 Pool @644:5-644:17
+      field 2 pool2 : @stdlib/common.sdl:ResourcePool @644:12-644:17
+        self (implicit) : AnalyticsServiceV3 @644:12-644:17
+    override field 1 ReadLatency @645:5-645:24
+      const RV(float: 0.1) : float @645:19-645:24
+    override field 2 WriteLatency @646:5-646:24
+      const RV(float: 0.02) : float @646:20-646:24
+  field 4 eventBus uses EventBus wired by parent @649:3-649:25
+  method ProcessEvents() bool @651:10-677:3
+    local 0 event bool @652:9-652:14
+    local 1 processed bool @658:9-658:18
+    local 2 shouldFlush bool @664:9-664:20
+    local 3 batch bool @666:11-666:16
+    local 4 written bool @668:13-668:20
+    local 5 cleared bool @670:15-670:22
+    block @651:31-677:3
+      let 0 event @652:5-652:41
+        call EventBus.Subscribe : bool @652:17-652:41
           on
-            field 4 eventBus : ref AnalyticsServiceV3.EventBus @646:17-646:30
-              self : AnalyticsServiceV3 @646:17-646:21
-      if @647:5-649:5
-        unary not : bool @647:8-647:17
-          local 0 event : bool @647:12-647:17
-        block @647:18-649:5
-          return @648:7-648:19
-            const RV(bool: false) : bool @648:14-648:19
-      let 1 processed @652:5-652:50
-        call StreamProcessor.Process : bool @652:21-652:50
-          on
-            field 1 streamProcessor : ref AnalyticsServiceV3.StreamProcessor @652:21-652:41
-              self : AnalyticsServiceV3 @652:21-652:25
+            field 4 eventBus : ref AnalyticsServiceV3.EventBus @652:17-652:30
+              self : AnalyticsServiceV3 @652:17-652:21
       if @653:5-655:5
-        unary not : bool @653:8-653:21
-          local 1 processed : bool @653:12-653:21
-        block @653:22-655:5
+        unary not : bool @653:8-653:17
+          local 0 event : bool @653:12-653:17
+        block @653:18-655:5
           return @654:7-654:19
             const RV(bool: false) : bool @654:14-654:19
-      let 2 shouldFlush @658:5-658:56
-        call StreamProcessor.ShouldFlush : bool @658:23-658:56
+      let 1 processed @658:5-658:50
+        call StreamProcessor.Process : bool @658:21-658:50
           on
-            field 1 streamProcessor : ref AnalyticsServiceV3.StreamProcessor @658:23-658:43
-              self : AnalyticsServiceV3 @658:23-658:27
-      if @659:5-668:5
-        local 2 shouldFlush : bool @659:8-659:19
-        block @659:20-668:5
-          let 3 batch @660:7-660:49
-            call StreamProcessor.GetBatch : bool @660:19-660:49
+            field 1 streamProcessor : ref AnalyticsServiceV3.StreamProcessor @658:21-658:41
+              self : AnalyticsServiceV3 @658:21-658:25
+      if @659:5-661:5
+        unary not : bool @659:8-659:21
+          local 1 processed : bool @659:12-659:21
+        block @659:22-661:5
+          return @660:7-660:19
+            const RV(bool: false) : bool @660:14-660:19
+      let 2 shouldFlush @664:5-664:56
+        call StreamProcessor.ShouldFlush : bool @664:23-664:56
+          on
+            field 1 streamProcessor : ref AnalyticsServiceV3.StreamProcessor @664:23-664:43
+              self : AnalyticsServiceV3 @664:23-664:27
+      if @665:5-674:5
+        local 2 shouldFlush : bool @665:8-665:19
+        block @665:20-674:5
+          let 3 batch @666:7-666:49
+            call StreamProcessor.GetBatch : bool @666:19-666:49
               on
-                field 1 streamProcessor : ref AnalyticsServiceV3.StreamProcessor @660:19-660:39
-                  self : AnalyticsServiceV3 @660:19-660:23
-          if @661:7-667:7
-            local 3 batch : bool @661:10-661:15
-            block @661:16-667:7
-              let 4 written @662:9-662:46
-                call Database.Write : bool @662:23-662:46
+                field 1 streamProcessor : ref AnalyticsServiceV3.StreamProcessor @666:19-666:39
+                  self : AnalyticsServiceV3 @666:19-666:23
+          if @667:7-673:7
+            local 3 batch : bool @667:10-667:15
+            block @667:16-673:7
+              let 4 written @668:9-668:46
+                call Database.Write : bool @668:23-668:46
                   on
-                    field 3 analyticsDB : ref AnalyticsServiceV3.Database @662:23-662:39
-                      self : AnalyticsServiceV3 @662:23-662:27
-              if @663:9-666:9
-                local 4 written : bool @663:12-663:19
-                block @663:20-666:9
-                  let 5 cleared @664:11-664:52
-                    call StreamProcessor.Clear : bool @664:25-664:52
+                    field 3 analyticsDB : ref AnalyticsServiceV3.Database @668:23-668:39
+                      self : AnalyticsServiceV3 @668:23-668:27
+              if @669:9-672:9
+                local 4 written : bool @669:12-669:19
+                block @669:20-672:9
+                  let 5 cleared @670:11-670:52
+                    call StreamProcessor.Clear : bool @670:25-670:52
                       on
-                        field 1 streamProcessor : ref AnalyticsServiceV3.StreamProcessor @664:25-664:45
-                          self : AnalyticsServiceV3 @664:25-664:29
-                  return @665:11-665:25
-                    local 5 cleared : bool @665:18-665:25
-      return @670:5-670:16
-        const RV(bool: true) : bool @670:12-670:16
-  method GetRealTimeMetrics() bool @673:10-683:3
-    local 0 acquired bool @674:9-674:17
-    block @673:36-683:3
-      let 0 acquired @674:5-674:38
-        call @stdlib/common.sdl:ResourcePool.Acquire : bool @674:20-674:38
+                        field 1 streamProcessor : ref AnalyticsServiceV3.StreamProcessor @670:25-670:45
+                          self : AnalyticsServiceV3 @670:25-670:29
+                  return @671:11-671:25
+                    local 5 cleared : bool @671:18-671:25
+      return @676:5-676:16
+        const RV(bool: true) : bool @676:12-676:16
+  method GetRealTimeMetrics() bool @679:10-689:3
+    local 0 acquired bool @680:9-680:17
+    block @679:36-689:3
+      let 0 acquired @680:5-680:38
+        call @stdlib/common.sdl:ResourcePool.Acquire : bool @680:20-680:38
           on
-            field 0 pool : ref AnalyticsServiceV3.@stdlib/common.sdl:ResourcePool @674:20-674:29
-              self : AnalyticsServiceV3 @674:20-674:24
-      if @675:5-677:5
-        unary not : bool @675:8-675:20
-          local 0 acquired : bool @675:12-675:20
-        block @675:21-677:5
-          return @676:7-676:19
-            const RV(bool: false) : bool @676:14-676:19
-      expr @680:5-680:14
-        call @stdlib/common.sdl:delay : nil @680:5-680:14
-          const RV(float: 0.005) : float @680:11-680:14
-      return @682:5-682:16
-        const RV(bool: true) : bool @682:12-682:16
-  method GetHistoricalMetrics() bool @685:10-693:3
-    local 0 acquired bool @686:9-686:17
-    local 1 metrics bool @691:9-691:16
-    block @685:38-693:3
-      let 0 acquired @686:5-686:38
-        call @stdlib/common.sdl:ResourcePool.Acquire : bool @686:20-686:38
+            field 0 pool : ref AnalyticsServiceV3.@stdlib/common.sdl:ResourcePool @680:20-680:29
+              self : AnalyticsServiceV3 @680:20-680:24
+      if @681:5-683:5
+        unary not : bool @681:8-681:20
+          local 0 acquired : bool @681:12-681:20
+        block @681:21-683:5
+          return @682:7-682:19
+            const RV(bool: false) : bool @682:14-682:19
+      expr @686:5-686:14
+        call @stdlib/common.sdl:delay : nil @686:5-686:14
+          const RV(float: 0.005) : float @686:11-686:14
+      return @688:5-688:16
+        const RV(bool: true) : bool @688:12-688:16
+  method GetHistoricalMetrics() bool @691:10-699:3
+    local 0 acquired bool @692:9-692:17
+    local 1 metrics bool @697:9-697:16
+    block @691:38-699:3
+      let 0 acquired @692:5-692:38
+        call @stdlib/common.sdl:ResourcePool.Acquire : bool @692:20-692:38
           on
-            field 0 pool : ref AnalyticsServiceV3.@stdlib/common.sdl:ResourcePool @686:20-686:29
-              self : AnalyticsServiceV3 @686:20-686:24
-      if @687:5-689:5
-        unary not : bool @687:8-687:20
-          local 0 acquired : bool @687:12-687:20
-        block @687:21-689:5
-          return @688:7-688:19
-            const RV(bool: false) : bool @688:14-688:19
-      let 1 metrics @691:5-691:41
-        call Database.Read : bool @691:19-691:41
+            field 0 pool : ref AnalyticsServiceV3.@stdlib/common.sdl:ResourcePool @692:20-692:29
+              self : AnalyticsServiceV3 @692:20-692:24
+      if @693:5-695:5
+        unary not : bool @693:8-693:20
+          local 0 acquired : bool @693:12-693:20
+        block @693:21-695:5
+          return @694:7-694:19
+            const RV(bool: false) : bool @694:14-694:19
+      let 1 metrics @697:5-697:41
+        call Database.Read : bool @697:19-697:41
           on
-            field 3 analyticsDB : ref AnalyticsServiceV3.Database @691:19-691:35
-              self : AnalyticsServiceV3 @691:19-691:23
-      return @692:5-692:19
-        local 1 metrics : bool @692:12-692:19
-component UberModernArch @697:1-721:1
-  field 0 gateway uses APIGatewayV3 constructed @699:3-706:3
-    override field 2 userService @700:5-700:30
-      field 1 userService : UserServiceV3 @700:19-700:30
-        self (implicit) : UberModernArch @700:19-700:30
-    override field 3 locationService @701:5-701:38
-      field 2 locationService : LocationServiceV3 @701:23-701:38
-        self (implicit) : UberModernArch @701:23-701:38
-    override field 4 matchingService @702:5-702:38
-      field 3 matchingService : MatchingServiceV3 @702:23-702:38
-        self (implicit) : UberModernArch @702:23-702:38
-    override field 5 pricingService @703:5-703:36
-      field 4 pricingService : PricingServiceV3 @703:22-703:36
-        self (implicit) : UberModernArch @703:22-703:36
-    override field 6 notificationService @704:5-704:46
-      field 5 notificationService : NotificationServiceV3 @704:27-704:46
-        self (implicit) : UberModernArch @704:27-704:46
-    override field 7 eventBus @705:5-705:24
-      field 6 eventBus : EventBus @705:16-705:24
-        self (implicit) : UberModernArch @705:16-705:24
-  field 1 userService uses UserServiceV3 constructed @708:3-708:53
-    override field 6 eventBus @708:34-708:53
-      field 6 eventBus : EventBus @708:45-708:53
-        self (implicit) : UberModernArch @708:45-708:53
-  field 2 locationService uses LocationServiceV3 constructed @709:3-709:61
-    override field 4 eventBus @709:42-709:61
-      field 6 eventBus : EventBus @709:53-709:61
-        self (implicit) : UberModernArch @709:53-709:61
-  field 3 matchingService uses MatchingServiceV3 constructed @710:3-714:3
-    override field 4 locationService @711:5-711:38
-      field 2 locationService : LocationServiceV3 @711:23-711:38
-        self (implicit) : UberModernArch @711:23-711:38
-    override field 5 pricingService @712:5-712:36
-      field 4 pricingService : PricingServiceV3 @712:22-712:36
-        self (implicit) : UberModernArch @712:22-712:36
-    override field 6 eventBus @713:5-713:24
-      field 6 eventBus : EventBus @713:16-713:24
-        self (implicit) : UberModernArch @713:16-713:24
-  field 4 pricingService uses PricingServiceV3 constructed @715:3-715:40
-  field 5 notificationService uses NotificationServiceV3 constructed @716:3-716:69
-    override field 6 eventBus @716:50-716:69
-      field 6 eventBus : EventBus @716:61-716:69
-        self (implicit) : UberModernArch @716:61-716:69
-  field 6 eventBus uses EventBus constructed @717:3-717:26
-  field 7 analytics uses AnalyticsServiceV3 constructed @720:3-720:56
-    override field 4 eventBus @720:37-720:56
-      field 6 eventBus : EventBus @720:48-720:56
-        self (implicit) : UberModernArch @720:48-720:56
-system UberModern @723:1-729:1
-  param 0 arch UberModernArch @723:19-723:38
-  generator "baseline" param 0 arch / field 0 gateway / method APIGatewayV3.RequestRide rate=100/1s duration=0s @724:5-724:61
-  generator "drivers" param 0 arch / field 0 gateway / method APIGatewayV3.UpdateDriverLocation rate=1000/1s duration=0s @725:5-725:70
-  metric "request_latency" param 0 arch / field 0 gateway / method APIGatewayV3.RequestRide latency p90 window=1s @726:5-726:77
-  metric "location_lookup" param 0 arch / field 2 locationService / method LocationServiceV3.FindNearbyDrivers latency p90 window=1s @727:5-727:91
-  metric "notification_send" param 0 arch / field 5 notificationService / method NotificationServiceV3.SendNotification latency p90 window=1s @728:5-728:96
+            field 3 analyticsDB : ref AnalyticsServiceV3.Database @697:19-697:35
+              self : AnalyticsServiceV3 @697:19-697:23
+      return @698:5-698:19
+        local 1 metrics : bool @698:12-698:19
+component UberModernArch @703:1-727:1
+  field 0 gateway uses APIGatewayV3 constructed @705:3-712:3
+    override field 2 userService @706:5-706:30
+      field 1 userService : UserServiceV3 @706:19-706:30
+        self (implicit) : UberModernArch @706:19-706:30
+    override field 3 locationService @707:5-707:38
+      field 2 locationService : LocationServiceV3 @707:23-707:38
+        self (implicit) : UberModernArch @707:23-707:38
+    override field 4 matchingService @708:5-708:38
+      field 3 matchingService : MatchingServiceV3 @708:23-708:38
+        self (implicit) : UberModernArch @708:23-708:38
+    override field 5 pricingService @709:5-709:36
+      field 4 pricingService : PricingServiceV3 @709:22-709:36
+        self (implicit) : UberModernArch @709:22-709:36
+    override field 6 notificationService @710:5-710:46
+      field 5 notificationService : NotificationServiceV3 @710:27-710:46
+        self (implicit) : UberModernArch @710:27-710:46
+    override field 7 eventBus @711:5-711:24
+      field 6 eventBus : EventBus @711:16-711:24
+        self (implicit) : UberModernArch @711:16-711:24
+  field 1 userService uses UserServiceV3 constructed @714:3-714:53
+    override field 6 eventBus @714:34-714:53
+      field 6 eventBus : EventBus @714:45-714:53
+        self (implicit) : UberModernArch @714:45-714:53
+  field 2 locationService uses LocationServiceV3 constructed @715:3-715:61
+    override field 4 eventBus @715:42-715:61
+      field 6 eventBus : EventBus @715:53-715:61
+        self (implicit) : UberModernArch @715:53-715:61
+  field 3 matchingService uses MatchingServiceV3 constructed @716:3-720:3
+    override field 4 locationService @717:5-717:38
+      field 2 locationService : LocationServiceV3 @717:23-717:38
+        self (implicit) : UberModernArch @717:23-717:38
+    override field 5 pricingService @718:5-718:36
+      field 4 pricingService : PricingServiceV3 @718:22-718:36
+        self (implicit) : UberModernArch @718:22-718:36
+    override field 6 eventBus @719:5-719:24
+      field 6 eventBus : EventBus @719:16-719:24
+        self (implicit) : UberModernArch @719:16-719:24
+  field 4 pricingService uses PricingServiceV3 constructed @721:3-721:40
+  field 5 notificationService uses NotificationServiceV3 constructed @722:3-722:69
+    override field 6 eventBus @722:50-722:69
+      field 6 eventBus : EventBus @722:61-722:69
+        self (implicit) : UberModernArch @722:61-722:69
+  field 6 eventBus uses EventBus constructed @723:3-723:26
+  field 7 analytics uses AnalyticsServiceV3 constructed @726:3-726:56
+    override field 4 eventBus @726:37-726:56
+      field 6 eventBus : EventBus @726:48-726:56
+        self (implicit) : UberModernArch @726:48-726:56
+system UberModern @729:1-735:1
+  param 0 arch UberModernArch @729:19-729:38
+  generator "baseline" param 0 arch / field 0 gateway / method APIGatewayV3.RequestRide rate=100/1s duration=0s @730:5-730:61
+  generator "drivers" param 0 arch / field 0 gateway / method APIGatewayV3.UpdateDriverLocation rate=1000/1s duration=0s @731:5-731:70
+  metric "request_latency" param 0 arch / field 0 gateway / method APIGatewayV3.RequestRide latency p90 window=1s @732:5-732:77
+  metric "location_lookup" param 0 arch / field 2 locationService / method LocationServiceV3.FindNearbyDrivers latency p90 window=1s @733:5-733:91
+  metric "notification_send" param 0 arch / field 5 notificationService / method NotificationServiceV3.SendNotification latency p90 window=1s @734:5-734:96

@@ -2,7 +2,7 @@ module examples/netflix/netflix.sdl
   import @stdlib/common.sdl
 component CDN @7:1-38:1
   field 0 pool uses @stdlib/common.sdl:ResourcePool constructed @8:5-8:38
-    override undeclared Size @8:28-8:38
+    override field 0 Size @8:28-8:38
       const RV(int: 100) : int @8:35-8:38
   field 1 AvgHoldTime param float @9:5-9:29
     default
@@ -63,7 +63,7 @@ component CDN @7:1-38:1
                   const RV(bool: false) : bool @34:23-34:28
 component VideoEncoder @41:1-57:1
   field 0 pool uses @stdlib/common.sdl:ResourcePool constructed @42:5-42:37
-    override undeclared Size @42:28-42:37
+    override field 0 Size @42:28-42:37
       const RV(int: 10) : int @42:35-42:37
   field 1 EncodingTime param float @43:5-43:33
     default
@@ -97,7 +97,7 @@ component VideoEncoder @41:1-57:1
               const RV(bool: false) : bool @54:19-54:24
 component VideoDatabase @60:1-76:1
   field 0 pool uses @stdlib/common.sdl:ResourcePool constructed @61:5-61:37
-    override undeclared Size @61:28-61:37
+    override field 0 Size @61:28-61:37
       const RV(int: 50) : int @61:35-61:37
   field 1 QueryTime param float @62:5-62:26
     default
@@ -131,7 +131,7 @@ component VideoDatabase @60:1-76:1
               const RV(bool: false) : bool @73:20-73:25
 component LoadBalancer @79:1-92:1
   field 0 pool uses @stdlib/common.sdl:ResourcePool constructed @80:5-80:39
-    override undeclared Size @80:28-80:39
+    override field 0 Size @80:28-80:39
       const RV(int: 1000) : int @80:35-80:39
   field 1 RoutingTime param float @81:5-81:28
     default

@@ -24,22 +24,29 @@ native component NativeDisk {
   method Read()
 }
 
-// Native components are defined externally
-// We just have to declare them
+// Native components are implemented in Go (lib/components). Each param names
+// a settable Go field, and a param left unset keeps the Go constructor's
+// default. TestNativeParamsMatchGoFields keeps this list in step with the
+// Go structs (#136).
 
 native component HashIndex {
-  // Exposing a dependency that can be configured
-  // It is upto the native component to manage setting/getting this
+  param NumRecords Int
+  param RecordSize Int
+  param PageSize Int
+  param MaxOutcomeLen Int
+  param AvgOverflowReads Float
+  param ResizeCostFactor Float
+
   method Find() Bool
   method Insert() Bool
   method Delete () Bool
 }
 
 native component SortedFile {
-  param ArrivalRate Float
   param NumRecords Int
   param RecordSize Int
   param PageSize Int
+  param MaxOutcomeLen Int
 
   method Find() Bool
   method Scan() Bool
@@ -47,6 +54,15 @@ native component SortedFile {
 }
 
 native component BTreeIndex {
+  param NumRecords Int
+  param RecordSize Int
+  param PageSize Int
+  param MaxOutcomeLen Int
+  param Occupancy Float
+  param NodeFanout Int
+  param AvgSplitPropCost Float
+  param AvgMergePropCost Float
+
   method Find() Bool
   method Range() Bool
   method Insert() Bool
@@ -54,6 +70,15 @@ native component BTreeIndex {
 }
 
 native component BitmapIndex {
+  param NumRecords Int
+  param RecordSize Int
+  param PageSize Int
+  param MaxOutcomeLen Int
+  param Cardinality Int
+  param IsCompressed Bool
+  param UpdateCostFactor Float
+  param QuerySelectivity Float
+
   method Find() Bool
   method Insert() Bool
   method Delete () Bool
@@ -63,30 +88,60 @@ native component BitmapIndex {
 native component Cache {
   param HitRate Float
   param MaxThroughput Float
+  param FailureProb Float
 
   method Read() Bool
   method Write() Bool
 }
 
 native component LSMTree {
+  param NumRecords Int
+  param RecordSize Int
+  param PageSize Int
+  param MaxOutcomeLen Int
+  param MemtableHitProb Float
+  param Level0HitProb Float
+  param Levels Int
+  param ReadAmpFactor Float
+  param WriteAmpFactor Float
+  param CompactionImpactProb Float
+
   method Read() Bool
   method Write() Bool
 }
 
 native component MM1Queue {
+  param ArrivalRate Float
+  param AvgServiceTime Float
+
   method Enqueue() Bool
   method Dequeue() Bool
 }
 
 native component MMCKQueue {
+  param ArrivalRate Float
+  param AvgServiceTime Float
+  param Servers Int
+  param Capacity Int
+
   method Enqueue() Bool
   method Dequeue() Bool
 }
 
 native component ResourcePool {
+  param Size Int
+  param ArrivalRate Float
+  param AvgHoldTime Float
+  param AcquireTimeout Float
+
   method Acquire() Bool
 }
 
 native component Link {
+  param BaseLatency Float
+  param MaxJitter Float
+  param PacketLossProb Float
+  param LatencyBuckets Int
+
   method Transfer() Bool
 }

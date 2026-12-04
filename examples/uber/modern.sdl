@@ -413,7 +413,7 @@ component PriorityQueue {
 
 // External Service wrapper
 component ExternalService {
-  uses pool ResourcePool()
+  uses Pool ResourcePool
   
   param Latency Float = 50ms
   param SuccessOutcome = dist {
@@ -422,7 +422,7 @@ component ExternalService {
   }
   
   method Send() Bool {
-    let acquired = self.pool.Acquire()
+    let acquired = self.Pool.Acquire()
     if not acquired {
       return false
     }
@@ -430,7 +430,7 @@ component ExternalService {
     delay(self.Latency)
     
     // Simulate error rate
-    return not sample self.SuccessOutcome
+    return sample self.SuccessOutcome
   }
 }
 
@@ -447,13 +447,19 @@ component NotificationServiceV3 {
   uses pushService ExternalService(
     Pool = pool1,
     Latency = 50ms,
-    ErrorRate = 0.02
+    SuccessOutcome = dist {
+      0.98 => true
+      0.02 => false
+    }
   )
 
   uses smsService ExternalService(
     Pool = pool2,
     Latency = 200ms,
-    ErrorRate = 0.01
+    SuccessOutcome = dist {
+      0.99 => true
+      0.01 => false
+    }
   )
 
   uses eventBus EventBus

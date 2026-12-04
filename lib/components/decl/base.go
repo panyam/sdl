@@ -160,8 +160,10 @@ func (n *NWBase[W]) Set(name string, val value.Value) error {
 }
 
 // ParamNames lists the wrapped component's exported fields that Get and Set
-// can convert (float64, int, int64, uint, uint64, bool, string), in field order.
-// Natives declare no params in SDL, so this is how callers list them.
+// can convert (float64, int, int64, uint, uint64, bool, string), in field order,
+// including fields promoted from embedded structs, since Set reaches those too.
+// common.sdl declares these as the native's params, and a test keeps the two
+// in step (#136).
 func (n *NWBase[W]) ParamNames() (out []string) {
 	objVal := reflect.ValueOf(n.Wrapped)
 	for objVal.Kind() == reflect.Ptr {
@@ -173,10 +175,8 @@ func (n *NWBase[W]) ParamNames() (out []string) {
 	if objVal.Kind() != reflect.Struct {
 		return nil
 	}
-	t := objVal.Type()
-	for i := range t.NumField() {
-		f := t.Field(i)
-		if !f.IsExported() {
+	for _, f := range reflect.VisibleFields(objVal.Type()) {
+		if !f.IsExported() || f.Anonymous {
 			continue
 		}
 		switch f.Type.Kind() {

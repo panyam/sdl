@@ -96,7 +96,7 @@ component InfiniteBandwidthDisk @6:1-49:1
         local 0 outcome : bool @47:12-47:19
 component DiskWithCapacity @53:1-85:1
   field 0 _pool uses @stdlib/common.sdl:ResourcePool constructed @56:5-56:37
-    override undeclared Size @56:29-56:37
+    override field 0 Size @56:29-56:37
       const RV(int: 1) : int @56:36-56:37
   field 1 _rawReadLatency param Outcomes[float] @59:5-63:5
     default

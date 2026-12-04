@@ -128,7 +128,7 @@ component UserService {
 ```
 
 ### Native Component
-Native components are implemented in the host language (Go):
+Native components are implemented in the host language (Go). Each `param` names a settable field of the Go struct. A param with no default keeps the Go constructor's value, so `lib/stdlib/common.sdl` declares its natives' params without defaults:
 ```sdl
 native component Database {
     param ConnectionPoolSize Int = 10
