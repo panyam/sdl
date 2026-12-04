@@ -746,7 +746,7 @@ FlowEval maintains its own evaluation engine because:
 - **FlowScope**: Maintains evaluation context with fresh state per iteration
 - **RateMap**: Tracks component/method → rate mappings
 - **FlowEdges**: Records flow paths for visualization
-- **VariableOutcomes**: Tracks success rates for conditional analysis
+- **VariableOutcomes**: Tracks each local's expectation, a Bool's chance of being true or a number's mean, for conditions and loop counts (#150)
 
 ### **Future Considerations:**
 1. **Shared Evaluation Infrastructure**: Could extract common AST walking logic
