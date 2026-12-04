@@ -3,6 +3,8 @@ package commands
 import (
 	"context"
 	"fmt"
+	"maps"
+	"slices"
 
 	v1 "github.com/panyam/sdl/gen/go/sdl/v1/models"
 	"github.com/panyam/sdl/gen/go/sdl/v1/services/sdlv1connect"
@@ -118,9 +120,8 @@ var getCmd = &cobra.Command{
 				return nil
 			}
 
-			// Display parameters
-			for key, value := range resp.Parameters {
-				fmt.Printf("%s = %s\n", key, value)
+			for _, key := range slices.Sorted(maps.Keys(resp.Parameters)) {
+				fmt.Printf("%s = %s\n", key, resp.Parameters[key])
 			}
 
 			return nil

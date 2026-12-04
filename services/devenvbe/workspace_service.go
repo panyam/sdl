@@ -168,9 +168,15 @@ func (s *WorkspaceService) SetParameter(_ context.Context, req *protos.SetParame
 	return &protos.SetParameterResponse{Success: true, NewValue: req.NewValue}, nil
 }
 
-func (s *WorkspaceService) GetParameters(_ context.Context, _ *protos.GetParametersRequest) (*protos.GetParametersResponse, error) {
-	// DevEnv doesn't have a GetParameters equivalent yet
-	return &protos.GetParametersResponse{}, nil
+// GetParameters reads parameter values from the active system. See
+// services.DevEnv.GetParameters for what the path can name. An unknown path is
+// NotFound and no active system is FailedPrecondition.
+func (s *WorkspaceService) GetParameters(_ context.Context, req *protos.GetParametersRequest) (*protos.GetParametersResponse, error) {
+	params, err := s.DevEnv.GetParameters(req.Path)
+	if err != nil {
+		return nil, services.RPCError(err)
+	}
+	return &protos.GetParametersResponse{Parameters: params}, nil
 }
 
 // Diagram and flow analysis

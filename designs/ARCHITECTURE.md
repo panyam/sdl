@@ -3,17 +3,17 @@
 ## Core Design Principles
 
 SDL is designed as a system modeling and simulation platform with:
-- **gRPC-first architecture** for efficient client-server communication
+- **Connect RPC** from protos for every client-server call
 - **Pluggable measurement strategies** via the Tracer interface
 - **High-throughput traffic generation** with virtual time support
 - **Flexible metric storage** with multiple backend options
 
 ## Key Architectural Decisions
 
-### 1. gRPC-First Design
-- **Decision**: Use gRPC as the primary protocol with HTTP gateway
+### 1. Proto-First RPC over Connect
+- **Decision**: Define every API in protos and serve it with Connect on the web port (#128)
 - **Rationale**: Better performance, type safety, and streaming support
-- **Implementation**: Proto files define the contract, grpc-gateway provides REST
+- **Implementation**: Proto files define the contract. Connect serves gRPC, gRPC-Web and JSON over HTTP from one handler, so the CLI and curl share it
 
 ### 2. Tracer Interface Pattern
 - **Decision**: Abstract tracing behind a simple 4-method interface
@@ -72,7 +72,7 @@ SDL is designed as a system modeling and simulation platform with:
 
 ### Services Layer (`services/`, `lib/runtime/`)
 - **DevEnv**: Manages the loaded files, active system, generators and metrics
-- **WorkspaceService**: The gRPC service, backed by `devenvbe/` locally or `connectclient/` remotely
+- **WorkspaceService**: The RPC service, backed by `devenvbe/` locally or `connectclient/` remotely
 - **WorkspacePresenter**: The same operations for the dashboard, run in the WASM worker
 - **MetricTracer**: Asynchronous metric collection implementation
 - **Generator**: Traffic generation with batched execution
@@ -80,23 +80,22 @@ SDL is designed as a system modeling and simulation platform with:
 
 ### Protocol Layer
 - **Proto Definitions**: Single source of truth for all APIs
-- **gRPC Server**: Primary service endpoint on port 7070
-- **HTTP Gateway**: REST under `/api/v1/` on port 6060
+- **Connect Routes**: The workspace service under `/sdl.v1.WorkspaceService/` on port 6060
 - **WatchWorkspace**: The presenter's event stream to the dashboard
 
 ### CLI Layer
 - **Direct Commands**: Shell-native interface (load, use, gen, etc.)
-- **gRPC Client**: Consistent connection handling
+- **Connect Client**: Consistent connection handling
 - **Environment Support**: Workspace selection and server addresses
 
 ## Data Flow
 
-1. **Command Reception**: CLI sends gRPC request to server
+1. **Command Reception**: CLI sends a Connect request to the server
 2. **DevEnv Processing**: Request routed to the matching `DevEnv` method
 3. **System Execution**: SimpleEval runs with attached Tracer
 4. **Metric Collection**: Exit events processed by MetricTracer
 5. **Storage**: MetricPoints written to MetricStore in batches
-6. **Query**: Clients retrieve metrics via gRPC/REST APIs
+6. **Query**: Clients retrieve metrics over Connect
 
 ## Performance Characteristics
 

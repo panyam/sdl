@@ -26,7 +26,6 @@ export default defineConfig({
   resolve: {
     alias: {
       '@': resolve(__dirname, './src'),
-      '@proto': resolve(__dirname, './src/proto'),
       'monaco-editor': resolve(__dirname, './src/.__tests__/mocks/monaco-editor.ts')
     }
   }

@@ -28,15 +28,14 @@ type Generator struct {
 	ResolvedMethod    *MethodDecl
 
 	// Runtime execution state
-	stopped          atomic.Bool
-	stopChan         chan bool
-	SimCtx           SimulationContext
-	System           *SystemInstance
-	nextVirtualTime  core.Duration
-	timeMutex        sync.Mutex
-	stopNotifyChan   chan bool
-	eventAccumulator float64
-	GenFunc          func(iter int)
+	stopped         atomic.Bool
+	stopChan        chan bool     // closed by Stop; owned by Start/Stop, never touched by the run loop
+	done            chan struct{} // closed when the run loop exits
+	SimCtx          SimulationContext
+	System          *SystemInstance
+	nextVirtualTime core.Duration
+	timeMutex       sync.Mutex
+	GenFunc         func(iter int)
 }
 
 // RPS returns the effective requests per second.
@@ -68,71 +67,66 @@ func (g *Generator) IsRunning() bool {
 	return g.Enabled && !g.stopped.Load()
 }
 
-// Stop stops the generator.
+// Stop stops the generator. With wait, it returns once the run loop has exited.
+// Start and Stop are not safe to call concurrently with each other; DevEnv
+// serializes them under its generators lock. The run loop itself writes none of
+// Enabled, stopChan or done, so readers holding that lock see a stable value.
 func (g *Generator) Stop(wait bool) error {
-	if g.stopped.Load() || g.stopChan == nil {
+	if g.stopChan == nil {
 		return nil
-	}
-	if wait {
-		g.stopNotifyChan = make(chan bool, 1)
-		defer func() {
-			close(g.stopNotifyChan)
-			g.stopNotifyChan = nil
-		}()
 	}
 	log.Printf("Generator %s: Stopping...", g.Name)
 	g.stopped.Store(true)
 	close(g.stopChan)
+	g.stopChan = nil
 	g.Enabled = false
 	if wait {
-		<-g.stopNotifyChan
+		<-g.done
 	}
 	return nil
 }
 
-// Start starts a generator.
+// Start starts a generator. It is a no-op if the generator is already enabled,
+// and a generator with a non-positive rate stays stopped.
 func (g *Generator) Start() error {
 	if g.Enabled {
+		return nil
+	}
+	if g.Rate <= 0 {
+		log.Printf("Generator %s: rate %v is not positive, not running", g.Name, g.Rate)
 		return nil
 	}
 	g.Enabled = true
 	g.stopped.Store(false)
 	g.stopChan = make(chan bool)
-	go g.run()
+	g.done = make(chan struct{})
+	go g.run(g.stopChan, g.done)
 	return nil
 }
 
-func (g *Generator) run() {
+func (g *Generator) run(stop <-chan bool, done chan<- struct{}) {
 	defer func() {
-		g.stopChan = nil
-		g.Enabled = false
 		log.Printf("Generator %s: Stopped", g.Name)
-		if g.stopNotifyChan != nil {
-			g.stopNotifyChan <- true
-		}
+		close(done)
 	}()
 
 	if g.Rate > 100 {
-		g.runBatched()
+		g.runBatched(stop)
 	} else {
-		g.runSimple()
+		g.runSimple(stop)
 	}
 }
 
-func (g *Generator) runSimple() {
-	if g.Rate <= 0 {
-		log.Printf("Generator %s: rate %v is not positive, not running", g.Name, g.Rate)
-		return
-	}
+func (g *Generator) runSimple(stop <-chan bool) {
 	interval := time.Duration(float64(time.Second) / g.Rate)
 	ticker := time.NewTicker(interval)
 	defer ticker.Stop()
 
 	log.Printf("Generator %s: Starting Simple execution at %v RPS", g.Name, g.Rate)
 
-	if g.GenFunc == nil {
-		g.initializeGenFunc()
-		defer func() { g.GenFunc = nil }()
+	genFunc := g.GenFunc
+	if genFunc == nil {
+		genFunc = func(iter int) { g.executeAtVirtualTime(g.getNextVirtualTime()) }
 	}
 
 	for i := 0; ; i++ {
@@ -140,15 +134,15 @@ func (g *Generator) runSimple() {
 			log.Printf("Low RPS Generator %s: Processed %d iterations, Stopped: %t, Rate: %f, interval: %v", g.Name, i, g.stopped.Load(), g.Rate, interval)
 		}
 		select {
-		case <-g.stopChan:
+		case <-stop:
 			return
 		case <-ticker.C:
-			g.GenFunc(i)
+			genFunc(i)
 		}
 	}
 }
 
-func (g *Generator) runBatched() {
+func (g *Generator) runBatched(stop <-chan bool) {
 	batchInterval := 10 * time.Millisecond
 	ticker := time.NewTicker(batchInterval)
 	defer ticker.Stop()
@@ -161,17 +155,18 @@ func (g *Generator) runBatched() {
 	maxConcurrent := goruntime.NumCPU() * 2
 	sem := make(chan struct{}, maxConcurrent)
 	batchCount := 0
+	eventAccumulator := 0.0
 
 	defer func() { log.Printf("Generator %s: Stopped after %d batches", g.Name, batchCount) }()
 
 	for {
 		select {
-		case <-g.stopChan:
+		case <-stop:
 			return
 		case <-ticker.C:
-			g.eventAccumulator += eventsPerBatch
-			batchSize := int(g.eventAccumulator)
-			g.eventAccumulator -= float64(batchSize)
+			eventAccumulator += eventsPerBatch
+			batchSize := int(eventAccumulator)
+			eventAccumulator -= float64(batchSize)
 
 			if batchSize > 0 {
 				batchCount++
@@ -192,7 +187,7 @@ func (g *Generator) runBatched() {
 				vTime := virtualTimes[i]
 
 				select {
-				case <-g.stopChan:
+				case <-stop:
 					return
 				case sem <- struct{}{}:
 					go func(virtualTime core.Duration) {
@@ -202,13 +197,6 @@ func (g *Generator) runBatched() {
 				}
 			}
 		}
-	}
-}
-
-func (g *Generator) initializeGenFunc() {
-	g.GenFunc = func(iter int) {
-		virtualTime := g.getNextVirtualTime()
-		g.executeAtVirtualTime(virtualTime)
 	}
 }
 

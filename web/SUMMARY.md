@@ -24,7 +24,7 @@ Components in `src/components/`:
 
 | File | Does |
 | --- | --- |
-| `tabbed-editor.ts` | Monaco tabs for `.sdl` and `.recipe` files, with SDL syntax highlighting and recipe syntax checks |
+| `tabbed-editor.ts` | Monaco tabs for `.sdl` and `.recipe` files, with syntax highlighting for both |
 | `design-selector.ts` | The toolbar's Design dropdown |
 | `generators-panel.ts` | Generator rows with rate inputs, Start/Stop, Start all and Stop all |
 | `metrics-panel.ts`, `metric-chart.ts` | One Chart.js chart per metric, polling `GetMetricPoints` |

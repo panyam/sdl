@@ -159,6 +159,34 @@ func (n *NWBase[W]) Set(name string, val value.Value) error {
 	return nil
 }
 
+// ParamNames lists the wrapped component's exported fields that Get and Set
+// can convert (float64, int, int64, uint, uint64, bool, string), in field order.
+// Natives declare no params in SDL, so this is how callers list them.
+func (n *NWBase[W]) ParamNames() (out []string) {
+	objVal := reflect.ValueOf(n.Wrapped)
+	for objVal.Kind() == reflect.Ptr {
+		if objVal.IsNil() {
+			return nil
+		}
+		objVal = objVal.Elem()
+	}
+	if objVal.Kind() != reflect.Struct {
+		return nil
+	}
+	t := objVal.Type()
+	for i := range t.NumField() {
+		f := t.Field(i)
+		if !f.IsExported() {
+			continue
+		}
+		switch f.Type.Kind() {
+		case reflect.Float64, reflect.Int, reflect.Int64, reflect.Uint, reflect.Uint64, reflect.Bool, reflect.String:
+			out = append(out, f.Name)
+		}
+	}
+	return out
+}
+
 func (n *NWBase[W]) Get(name string) (v value.Value, ok bool) {
 	// Use reflection to get the field from the wrapped component
 	objVal := reflect.ValueOf(n.Wrapped)

@@ -65,6 +65,10 @@ saved to a JSON file for further analysis by commands like 'sdl plot'.`,
 			fmt.Fprintf(os.Stderr, "System '%s' not found in file '%s'.\n", systemName, dslFilePath)
 			os.Exit(1)
 		}
+		if err := runtime.ValidateCallTarget(system, instanceName, methodName); err != nil {
+			fmt.Fprintf(os.Stderr, "Error: %v\n", err)
+			os.Exit(1)
+		}
 
 		batchSize := totalRuns / 100
 		if batchSize == 0 {

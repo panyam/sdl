@@ -8,9 +8,9 @@ import (
 )
 
 // RPCError gives a runtime error the RPC code callers expect. Errors that
-// wrap runtime.ErrInvalidMetric, ErrMetricExists or ErrNoActiveSystem become
-// InvalidArgument, AlreadyExists and FailedPrecondition. Any other error,
-// and nil, comes back unchanged.
+// wrap runtime.ErrInvalidMetric, ErrMetricExists, ErrNoActiveSystem or
+// ErrPathNotFound become InvalidArgument, AlreadyExists, FailedPrecondition
+// and NotFound. Any other error, and nil, comes back unchanged.
 func RPCError(err error) error {
 	switch {
 	case err == nil:
@@ -21,6 +21,8 @@ func RPCError(err error) error {
 		return connect.NewError(connect.CodeAlreadyExists, err)
 	case errors.Is(err, runtime.ErrNoActiveSystem):
 		return connect.NewError(connect.CodeFailedPrecondition, err)
+	case errors.Is(err, runtime.ErrPathNotFound):
+		return connect.NewError(connect.CodeNotFound, err)
 	}
 	return err
 }

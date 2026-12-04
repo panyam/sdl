@@ -50,9 +50,6 @@ type ResourcePool struct {
 	// Waits longer than this fail at the timeout, and an overloaded pool fails every
 	// acquire at the timeout. Zero or less means DefaultAcquireTimeout (#72).
 	AcquireTimeout float64
-
-	// --- Computed Metrics (for observability) ---
-	lastUtilization float64 // Last calculated utilization (ρ)
 }
 
 // Init initializes the ResourcePool with default parameters.
@@ -87,13 +84,10 @@ func NewResourcePool(name string) *ResourcePool {
 // calculateMMCMetrics performs the M/M/c calculation and returns (isStable, avgWaitTimeQ).
 // This is extracted from the Acquire method for testing purposes.
 func (rp *ResourcePool) calculateMMCMetrics() (bool, float64) {
-	if rp.AvgHoldTime < 1e-12 {
-		rp.AvgHoldTime = 1e-12 // Avoid division by zero
-	}
-	serviceRate := 1.0 / rp.AvgHoldTime
+	holdTime := math.Max(rp.AvgHoldTime, 1e-12) // Avoid division by zero
+	serviceRate := 1.0 / holdTime
 	offeredLoad := rp.ArrivalRate / serviceRate
 	utilization := offeredLoad / float64(rp.Size)
-	rp.lastUtilization = utilization // Store for observability
 	isStable := utilization < 1.0
 
 	var avgWaitTimeQ float64 = 0 // Wq

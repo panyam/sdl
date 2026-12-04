@@ -20,7 +20,6 @@ type MM1Queue struct {
 	AvgServiceTime float64 // Ts = 1/μ
 
 	// --- Computed Metrics (for observability) ---
-	lastUtilization float64 // Last calculated utilization (ρ)
 }
 
 // Init initializes the Queue component with default parameters.
@@ -62,12 +61,8 @@ func (q *MM1Queue) Dequeue() *Outcomes[Duration] {
 	}
 
 	// --- Dynamic M/M/1 Calculation ---
-	if q.AvgServiceTime < 1e-12 {
-		q.AvgServiceTime = 1e-12
-	}
-	serviceRate := 1.0 / q.AvgServiceTime
+	serviceRate := 1.0 / math.Max(q.AvgServiceTime, 1e-12)
 	utilization := q.ArrivalRate / serviceRate
-	q.lastUtilization = utilization // Store for observability
 	isStable := utilization < 1.0
 	// --- End Dynamic Calculation ---
 

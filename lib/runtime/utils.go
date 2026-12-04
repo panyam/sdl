@@ -1,6 +1,7 @@
 package runtime
 
 import (
+	"fmt"
 	"log"
 	"strings"
 	"sync"
@@ -14,6 +15,7 @@ func RunCallInBatches(system *SystemInstance, obj, method string, nbatches, batc
 	se := NewSimpleEval(fi, nil)
 	var totalSimTime core.Duration
 	var simTimeMutex sync.Mutex
+	var resultsMutex sync.Mutex
 
 	// Use the existing system environment if available, otherwise create new one
 	var env *Env[Value]
@@ -62,7 +64,9 @@ func RunCallInBatches(system *SystemInstance, obj, method string, nbatches, batc
 					workerSimTime += runLatency                         // Accumulate worker's simulation time
 					batchVals = append(batchVals, res)
 				}
+				resultsMutex.Lock()
 				results = append(results, batchVals)
+				resultsMutex.Unlock()
 				if onBatch != nil {
 					onBatch(batch, batchVals)
 				}
@@ -112,4 +116,25 @@ func RunTestCall(system *SystemInstance, env *Env[Value], obj, method string, nc
 			log.Printf("Running %d, Result: %v, Ret: %v, Time: %v", i, res2, ret2, currTime)
 		}
 	}
+}
+
+// ValidateCallTarget reports whether obj.method names a method on a component in the
+// system, so callers can print an error instead of letting the evaluator panic on a bad
+// path (#125). Component paths start at a system parameter, such as "arch.server". When
+// obj is missing that prefix, the error suggests the full path.
+func ValidateCallTarget(system *SystemInstance, obj, method string) error {
+	comp := system.FindComponent(obj)
+	if comp == nil {
+		for _, p := range system.System.Parameters {
+			candidate := p.Name.Value + "." + obj
+			if system.FindComponent(candidate) != nil {
+				return fmt.Errorf("component '%s' not found in system %s (did you mean %s?)", obj, system.System.Name.Value, candidate)
+			}
+		}
+		return fmt.Errorf("component '%s' not found in system %s", obj, system.System.Name.Value)
+	}
+	if m, err := comp.ComponentDecl.GetMethod(method); err != nil || m == nil {
+		return fmt.Errorf("component '%s' has no method '%s'", obj, method)
+	}
+	return nil
 }
