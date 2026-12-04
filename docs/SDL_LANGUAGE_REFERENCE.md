@@ -172,6 +172,32 @@ component WebServer {
 
 An argument is evaluated in the enclosing component, so it can use that component's params, as in `uses pool ResourcePool(Size = self.Instances * self.Concurrency)`. Its type must match the param's, and an Int is accepted for a Float. The child gets its arguments before its own defaults and `uses` run (#149).
 
+A component wired into a dependency must be the type the dependency declares. If `Store` declares `uses d Disk`, then `Store(d = disk)` with `uses disk MyDisk()` is a compile error, even when `MyDisk` has the same methods (#130).
+
+### Proposed: owned and reference fields
+
+Not implemented yet. [designs/FIELDS.md](../designs/FIELDS.md) has the design (#130).
+
+```sdl
+interface Endpoint { method Send() Bool }
+
+component Cache {
+    param Capacity Int = 1000          // value, copied
+    uses disk = Disk(Profile = "SSD")  // owned: Cache constructs and configures it
+    uses otel Endpoint                 // reference: a parent wires it
+}
+
+component Arch {
+    uses collector = OtelCollector()
+    uses cache = Cache(Capacity = 5000, otel = collector)
+}
+```
+
+- `uses x = Foo(...)` constructs an instance that the component owns. A parent can't replace it, so `Cache(disk = other)` is a compile error.
+- `uses x Foo` is a reference. Whoever creates the component wires it, and several components can share the instance.
+- A reference field's type can be an interface. Any component with the interface's methods satisfies it, and a call dispatches to the wired component's method.
+- Overrides name the component's own params and references only. `Cache(disk.Profile = "HDD")` stays a syntax error. A component exposes a knob as its own param instead.
+
 ## Systems
 
 A system names an architecture and the traffic and metrics to run against it. Components do all the wiring with `uses`. The system takes the top-level component as a typed parameter, and its body holds only `generator(...)` and `metric(...)` calls.

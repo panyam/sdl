@@ -80,11 +80,16 @@ func (i *Inference) Eval(rootEnv *Env[Node]) bool {
 	}
 
 	// First pass: Resolve TypeDecls in component parameter defaults, method parameters, and method return types.
+	scopes := map[*ComponentDecl]*TypeScope{}
 	for _, compDecl := range components {
 		// Parameter defaults
 		// start a new scope here
 		scope := rootScope.PushComponent(compDecl)
+		scopes[compDecl] = scope
 		i.EvalForComponent(compDecl, scope)
+	}
+	for _, compDecl := range components {
+		i.checkDependencyOverrides(compDecl, scopes[compDecl])
 	}
 
 	// Second pass: Infer types for system declarations
@@ -186,6 +191,39 @@ func (i *Inference) EvalForComponent(compDecl *ComponentDecl, rootScope *TypeSco
 		}
 	}
 	return
+}
+
+// checkDependencyOverrides checks that an override wiring a dependency
+// (`Store(d = disk)`) passes the component type the dependency declares. It
+// runs after every component in the file, so a sibling `uses` declared below
+// the override has its type. Calls on the field run the declared type's
+// methods, so a different component would run the wrong code (#130).
+func (i *Inference) checkDependencyOverrides(compDecl *ComponentDecl, scope *TypeScope) bool {
+	usesDecls, _ := compDecl.Dependencies()
+	for _, usesDecl := range usesDecls {
+		compDefinition := i.facts.Uses.Of(usesDecl)
+		if compDefinition == nil {
+			continue
+		}
+		for _, o := range usesDecl.Overrides {
+			dep, _ := compDefinition.GetDependency(o.Var.Value)
+			if dep == nil {
+				continue
+			}
+			wantDecl := i.facts.Uses.Of(dep)
+			if wantDecl == nil {
+				continue
+			}
+			want := ComponentType(wantDecl)
+			got, ok := i.EvalForExprType(o.Value, scope)
+			if ok && got != nil && !got.Equals(want) {
+				i.Errorf(o.Value.Pos(), "dependency '%s': '%s' is %s, but the override gives %s",
+					usesDecl.Name.Value, o.Var.Value, want.String(), got.String())
+				return false
+			}
+		}
+	}
+	return true
 }
 
 // derefType gives the type a Ref points at, such as Int for `self.Size`,
@@ -338,6 +376,7 @@ func (i *Inference) EvalForReturnStmt(s *ReturnStmt, scope *TypeScope) (*Type, b
 	if !ok || got == nil || want == nil {
 		return got, ok
 	}
+	got = derefType(got)
 	if !got.Equals(want) && !(got.Equals(IntType) && want.Equals(FloatType)) {
 		return nil, i.Errorf(s.Pos(), "method '%s' returns %s but declares %s", name, got, want)
 	}
