@@ -235,6 +235,8 @@ func (l *Lexer) scanIdentifierOrKeyword() (tok int, text string) {
 		return USE, text
 	case "component":
 		return COMPONENT, text
+	case "interface":
+		return INTERFACE, text
 	case "system":
 		return SYSTEM, text
 	case "param":

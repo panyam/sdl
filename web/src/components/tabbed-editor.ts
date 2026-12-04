@@ -69,7 +69,7 @@ export class TabbedEditor {
     // Define SDL syntax highlighting
     monaco.languages.setMonarchTokensProvider('sdl', {
       keywords: [
-        'component', 'system', 'method', 'use', 'import', 'let', 'return',
+        'component', 'interface', 'system', 'method', 'use', 'import', 'let', 'return',
         'if', 'else', 'switch', 'case', 'default', 'for', 'go', 'wait',
         'sample', 'distribute', 'enum', 'type', 'latency', 'capacity',
         'errorRate', 'self', 'config', 'true', 'false'

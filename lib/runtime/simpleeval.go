@@ -564,8 +564,13 @@ func (s *SimpleEval) evalCall(c *ir.Call, fr *frame, currTime *core.Duration) (r
 		recv, _ := s.Exec(c.Recv, fr, currTime)
 		compInst = componentOf(recv)
 	}
-	m, _ := s.RootFile.Program.Method(c.Method)
-	if m == nil {
+	var m *ir.Method
+	if c.Dispatch && compInst != nil {
+		name := c.Method.Name[strings.LastIndex(c.Method.Name, ".")+1:]
+		if m = compInst.Component.Method(name); m == nil {
+			panic(fmt.Sprintf("%s has no method %s, which %s declares", compInst.Component.Name, name, c.Method))
+		}
+	} else if m, _ = s.RootFile.Program.Method(c.Method); m == nil {
 		panic(fmt.Sprintf("method %s is not in the program", c.Method))
 	}
 	args := make([]Value, len(c.Args))

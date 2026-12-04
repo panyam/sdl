@@ -84,12 +84,16 @@ type FieldRef struct {
 }
 
 // Call calls Method: "Component.Method" on the instance Recv evaluates to,
-// or a file-level function when Recv is nil.
+// or a file-level function when Recv is nil. Dispatch is set when Recv's
+// type is an interface or a native, which any component with its methods can
+// fill: the engine then runs the method of that name on the instance's own
+// component, and Method only names the declared one (#188).
 type Call struct {
 	ExprBase
-	Recv   Expr
-	Method Ref
-	Args   []Expr
+	Recv     Expr
+	Method   Ref
+	Args     []Expr
+	Dispatch bool
 }
 
 // Binary is a binary operator, such as "+", "==" or "and".

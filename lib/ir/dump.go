@@ -34,6 +34,8 @@ func DumpModule(m *Module, rel func(string) string) string {
 		kind := "component"
 		if c.Native {
 			kind = "native component"
+		} else if c.Interface {
+			kind = "interface"
 		}
 		d.line(0, "%s %s %s", kind, c.Name, spanString(c.Span))
 		for _, f := range c.Fields {
@@ -72,11 +74,13 @@ func DumpInterface(i *Interface, rel func(string) string) string {
 		d.line(1, "func %s", d.sig(f))
 	}
 	for _, c := range i.Components {
-		native := ""
+		kind := "component"
 		if c.Native {
-			native = "native "
+			kind = "native component"
+		} else if c.Interface {
+			kind = "interface"
 		}
-		d.line(1, "%scomponent %s", native, c.Name)
+		d.line(1, "%s %s", kind, c.Name)
 		for _, f := range c.Fields {
 			if f.Kind == FieldUses {
 				d.line(2, "field %d %s uses %s", f.Slot, f.Name, d.ref(f.Component))
@@ -371,7 +375,11 @@ func (d *dumper) expr(indent int, e Expr) {
 		d.line(indent, "field %d %s %s", n.Slot, n.Name, tail)
 		d.expr(indent+1, n.Recv)
 	case *Call:
-		d.line(indent, "call %s %s", d.ref(n.Method), tail)
+		call := "call"
+		if n.Dispatch {
+			call = "dispatch"
+		}
+		d.line(indent, "%s %s %s", call, d.ref(n.Method), tail)
 		if n.Recv != nil {
 			d.line(indent+1, "on")
 			d.expr(indent+2, n.Recv)
