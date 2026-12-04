@@ -427,16 +427,16 @@ call 19 ret=RV(bool: true) t=0.00525015
 flows
 status=converged iterations=10
 rate arch.contactCache.Read 10
-rate arch.contactCache.Write 0.01
+rate arch.contactCache.Write 2.008
 rate arch.database.Insert 1
-rate arch.database.LookupByPhone 0.01
-rate arch.idx.Find 0.00999202
-rate arch.idx.Insert 0.999202
+rate arch.database.LookupByPhone 2.008
+rate arch.idx.Find 2.00745
+rate arch.idx.Insert 0.999726
 rate arch.server.Insert 1
 rate arch.server.Lookup 10
-edge arch.database.Insert -> arch.idx.Insert 0.999202
-edge arch.database.LookupByPhone -> arch.idx.Find 0.00999202
+edge arch.database.Insert -> arch.idx.Insert 0.999726
+edge arch.database.LookupByPhone -> arch.idx.Find 2.00745
 edge arch.server.Insert -> arch.database.Insert 1
 edge arch.server.Lookup -> arch.contactCache.Read 10
-edge arch.server.Lookup -> arch.contactCache.Write 0.01
-edge arch.server.Lookup -> arch.database.LookupByPhone 0.01
+edge arch.server.Lookup -> arch.contactCache.Write 2.008
+edge arch.server.Lookup -> arch.database.LookupByPhone 2.008
