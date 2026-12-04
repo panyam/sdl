@@ -5,12 +5,12 @@ Maintained by /checkpoint: one thread per branch, pruned when the branch merges.
 
 ## At a glance
 
-- Mission #113 (mission_engine_boundary) is active at 12/16. Merged: #166 and #168 (#131 parts 1-2: the AST is read-only after parsing; `FileStatus.Facts` holds types, `uses` targets, resolved imports and system specs), #167 (#163 closed: unwired `uses` is a compile error, DevEnv's flow state is locked) and #169 (main fix after #167 and #168 broke it together). Next: #131 part 3 (`LiteralExpr` raw text, type constructors out of `decl`, enginecheck check that `lib/decl` imports no `lib/value`), then #135 and #141. #127 is in progress elsewhere; #140 follows it. Exercise @ a911166: everything passes except wasm imports, which waits on #127.
-- Mission #107 (mission_problems) is active too; its content and its own mission issue (panyam/leetcoach#17) live in leetcoach. L1 is at 37/123 (leetcoach#25). Next: leetcoach#19 PR B, the 48 common problems. #102 (L3, P1) waits on leetcoach#20 for `problems/CATALOG.md`; #88 follows #102. Exercise: leetcoach's `make problems`, passed 2026-12-03 at leetcoach 6c4ea5a; about 15 sdl PRs have merged since, so run it again before the next #107 work.
+- Mission #113 (mission_engine_boundary) is at 13/17. #171 merged and closed #127: the wasm worker answers Connect by hand on goapplib v0.8.0's `wasmhost.Handler`, and links no connect or `net/http`. Exercise @ 203c692: every enginecheck check passes, wasm imports included. The worker is 3343 KiB gzipped, down from 5449 before #127. #131 part 3 is PR #172, from another session. Next ready: #135, then #141. #140 (protobuf out of the worker) waits on a choice between plain structs and a JS binding; the plan is on #140. #174 bumps the templar pin and tsappkit to 0.8.0.
+- Mission #107 (mission_problems) is at 4/13; its content and its own mission issue (panyam/leetcoach#17) live in leetcoach. Its exercise, leetcoach's `make problems`, last ran 2026-12-03, and 30 sdl PRs have merged since: run it before the next #107 ticket. Next by the queue: #88, #150, #151, #152.
 - Design open on #130: value vs reference fields, plus interface types for `uses` (structural, with `Disk & Log` intersections).
-- sdl's first tag is v0.1.0; goapplib and tsappkit are at 0.7.53. #105 and #68 wait on their triggers.
+- sdl's first tag is v0.1.0. goapplib is at v0.8.0; the templar pin and tsappkit are still at 0.7.53 (#174). #105 and #68 wait on their triggers.
 - GitHub lists 4 Go Dependabot alerts (grpc, x/net) for versions go.mod is already past; not rescanned since 2026-09-02.
-- This run: #166, #167, #168, #169 merged; the `ir-131` and `ir-163` worktrees and their branches are gone. `main` is now protected: `test` and `dashcheck` must pass on an up-to-date branch (merge queues need an org-owned repo). `pr-assets` holds screenshots for PR bodies.
+- This run: #171 merged, and its `connect-wire-127` branch is gone. Filed #174. `main` is protected: `test` and `dashcheck` must pass on an up-to-date branch. `pr-assets` holds screenshots for PR bodies.
 
 ## Across threads
 

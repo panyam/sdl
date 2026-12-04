@@ -7,7 +7,7 @@
 
 | Component | Module | Version | Updated |
 |-----------|--------|---------|---------|
-| goapplib | github.com/panyam/goapplib | v0.7.53 | 2026-12-03 |
+| goapplib | github.com/panyam/goapplib | v0.8.0 | 2026-12-04 |
 | templar | github.com/panyam/templar | v0.1.4 | 2026-12-02 |
 | goutils | github.com/panyam/goutils | v0.1.16 | 2026-12-02 |
 | servicekit | github.com/panyam/servicekit | v0.0.11 | 2026-12-02 |
