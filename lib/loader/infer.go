@@ -1172,7 +1172,7 @@ func (i *Inference) checkWiring(system string, scope *TypeScope, path string, co
 			}
 			continue
 		}
-		child := dep.ResolvedComponent
+		child := i.facts.Uses.Of(dep)
 		if child == nil {
 			if n, ok := scope.env.Get(dep.ComponentName.Value); ok {
 				child, _ = n.(*ComponentDecl)
