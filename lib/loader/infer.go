@@ -782,8 +782,10 @@ func (i *Inference) EvalForSampleExpr(expr *SampleExpr, scope *TypeScope) (*Type
 // Return type is the Future[ReturnType]
 func (i *Inference) EvalForGoExpr(expr *GoExpr, scope *TypeScope) (returnType *Type, ok bool) {
 	var loopType *Type
+	ok = true
 	if expr.LoopExpr != nil {
 		loopType, ok = i.EvalForExprType(expr.LoopExpr, scope)
+		loopType = derefType(loopType)
 	}
 
 	var bodyType *Type
@@ -998,6 +1000,7 @@ func (i *Inference) EvalForForStmt(f *ForStmt, scope *TypeScope) (returnType *Ty
 	if !condOk {
 		return nil, false
 	}
+	condType = derefType(condType)
 	if !condType.Equals(BoolType) && !condType.Equals(IntType) {
 		ok = i.Errorf(f.Pos(), "For loop condition can be bool or int, found: %s", condType.String())
 	}
