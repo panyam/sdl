@@ -316,11 +316,12 @@ func (i *Inference) EvalForStmt(stmt Stmt, scope *TypeScope) (returnType *Type, 
 
 // EvalForReturnStmt infers the returned value's type and checks it against the
 // enclosing method's declared return type. An Int may return from a Float
-// method, as it may be passed to a Float parameter.
+// method, as it may be passed to a Float parameter. A return inside a go
+// block gives the go's value instead, so it isn't checked.
 func (i *Inference) EvalForReturnStmt(s *ReturnStmt, scope *TypeScope) (*Type, bool) {
 	var want *Type
 	var name string
-	if method := scope.Method(); method != nil && method.ReturnType != nil {
+	if method := scope.Method(); method != nil && method.ReturnType != nil && !scope.InGo() {
 		want = i.facts.Types.Of(method.ReturnType)
 		name = method.Name.Value
 		if comp := scope.Component(); comp != nil {
@@ -791,7 +792,7 @@ func (i *Inference) EvalForGoExpr(expr *GoExpr, scope *TypeScope) (returnType *T
 	var bodyType *Type
 	var ok2 bool
 	if expr.Stmt != nil {
-		bodyType, ok2 = i.EvalForStmt(expr.Stmt, scope)
+		bodyType, ok2 = i.EvalForStmt(expr.Stmt, scope.PushGo())
 	} else {
 		bodyType, ok2 = i.EvalForExprType(expr.Expr, scope)
 	}
@@ -976,7 +977,7 @@ func (i *Inference) EvalForLetStmt(l *LetStmt, scope *TypeScope) (returnType *Ty
 
 func (i *Inference) EvalForIfStmt(s *IfStmt, scope *TypeScope) (returnType *Type, ok bool) {
 	condType, ok2 := i.EvalForExprType(s.Condition, scope)
-	ok = ok && ok2
+	ok = ok2
 	if ok2 && condType != nil && !condType.Equals(BoolType) {
 		i.Errorf(s.Condition.Pos(), "if condition must be boolean, got %s", condType.String())
 	}
@@ -987,7 +988,7 @@ func (i *Inference) EvalForIfStmt(s *IfStmt, scope *TypeScope) (returnType *Type
 		ok = ok && ok2
 	}
 	if s.Else != nil {
-		elseType, ok = i.EvalForStmt(s.Else, scope)
+		elseType, ok2 = i.EvalForStmt(s.Else, scope)
 		ok = ok && ok2
 	}
 

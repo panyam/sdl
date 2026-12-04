@@ -18,6 +18,10 @@ type TypeScope struct {
 	currComponent *ComponentDecl
 	currMethod    *MethodDecl
 
+	// goBody marks the scope of a go block, whose returns end the go rather
+	// than the method.
+	goBody bool
+
 	// facts receives the types of names the scope declares.
 	facts *Facts
 }
@@ -83,6 +87,23 @@ func (ts *TypeScope) PushMethod(currComponent *ComponentDecl, currentMethod *Met
 		ts.env.Set(param.Name.Value, param)
 	}
 	return ts
+}
+
+// PushGo creates the scope of a go block's body.
+func (ts *TypeScope) PushGo() *TypeScope {
+	ts = ts.Push()
+	ts.goBody = true
+	return ts
+}
+
+// InGo reports whether the scope is inside a go block in its method.
+func (ts *TypeScope) InGo() bool {
+	for ; ts != nil && ts.currMethod == nil; ts = ts.outer {
+		if ts.goBody {
+			return true
+		}
+	}
+	return false
 }
 
 func (ts *TypeScope) Method() *MethodDecl {
