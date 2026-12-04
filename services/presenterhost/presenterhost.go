@@ -24,8 +24,9 @@ import (
 const DesignsMount = "designs"
 
 // Handler builds the presenter over h's mounts and returns its Connect handler.
-func Handler(h *wasmhost.Host) http.Handler {
-	devEnv := services.NewDevEnv(loader.NewFileSystemResolver(FileSystem(h.Root())))
+// f fetches imports by URL.
+func Handler(h *wasmhost.Host, f loader.Fetcher) http.Handler {
+	devEnv := services.NewDevEnv(loader.NewFileSystemResolver(FileSystem(h.Root(), f)))
 	events := services.NewWorkspaceEvents()
 	devEnv.SetPage(events)
 	presenter := services.NewWorkspacePresenter(devEnv)
@@ -37,8 +38,8 @@ func Handler(h *wasmhost.Host) http.Handler {
 }
 
 // FileSystem is the loader's view of root, wasmhost's mount table: designs from
-// the page, the embedded stdlib, and imports fetched by URL.
-func FileSystem(root fs.FS) loader.FileSystem {
+// the page, the embedded stdlib, and imports fetched by URL through f.
+func FileSystem(root fs.FS, f loader.Fetcher) loader.FileSystem {
 	cfs := loader.NewCompositeFS()
 	designs, _ := fs.Sub(root, DesignsMount)
 	cfs.Mount("/"+DesignsMount+"/", loader.NewFSFileSystem(designs))
@@ -48,9 +49,9 @@ func FileSystem(root fs.FS) loader.FileSystem {
 	stdlibFS.PreloadFiles(stdlib.Files())
 	cfs.Mount("@stdlib/", stdlibFS)
 
-	urls := loader.NewHTTPFileSystem("")
+	urls := loader.NewHTTPFileSystem("", f)
 	cfs.Mount("https://", urls)
 	cfs.Mount("http://", urls)
-	cfs.Mount("github.com/", loader.NewGitHubFS())
+	cfs.Mount("github.com/", loader.NewGitHubFS(f))
 	return cfs
 }

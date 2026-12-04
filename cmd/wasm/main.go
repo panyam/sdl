@@ -12,5 +12,5 @@ import (
 
 func main() {
 	h := wasmhost.New("sdl")
-	h.Serve(presenterhost.Handler(h))
+	h.Serve(presenterhost.Handler(h, jsFetcher{}))
 }
