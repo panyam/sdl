@@ -8,14 +8,15 @@ Welcome to the SDL (System Design Language) documentation. This guide will help 
 1. **[SDL Language Reference](SDL_LANGUAGE_REFERENCE.md)** - Complete syntax and language features
 2. **[Component Library](COMPONENT_LIBRARY.md)** - All built-in components with examples
 3. **[Core Concepts](SDL_CORE_CONCEPTS.md)** - Fundamental ideas and design philosophy
+4. **[Patterns](PATTERNS.md)** - The `@patterns/` components the problem library needs, and what blocks each one
 
 ### Understanding SDL
-4. **[SDL vs Programming Languages](SDL_VS_PROGRAMMING.md)** - Key differences from traditional programming
-5. **[Queueing Theory Guide](SDL_QUEUEING_THEORY.md)** - Mathematical foundations of SDL
-6. **[System Design Guide](SDL_SYSTEM_DESIGN_GUIDE.md)** - Using SDL for architecture and interviews
+5. **[SDL vs Programming Languages](SDL_VS_PROGRAMMING.md)** - Key differences from traditional programming
+6. **[Queueing Theory Guide](SDL_QUEUEING_THEORY.md)** - Mathematical foundations of SDL
+7. **[System Design Guide](SDL_SYSTEM_DESIGN_GUIDE.md)** - Using SDL for architecture and interviews
 
 ### Using SDL Tools
-7. **[Web Dashboard Guide](WEB_DASHBOARD_GUIDE.md)** - Using the interactive dashboard
+8. **[Web Dashboard Guide](WEB_DASHBOARD_GUIDE.md)** - Using the interactive dashboard
 
 ## 🎯 Learning Path
 
