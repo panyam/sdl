@@ -5,6 +5,7 @@ import (
 	"log"
 	"strings"
 
+	"github.com/panyam/sdl/lib/ir"
 	"github.com/panyam/sdl/lib/runtime"
 )
 
@@ -28,7 +29,7 @@ func BuildSystemDiagram(
 	rootInstances := buildInstancePaths(system, instancePaths, pathToInstance)
 	log.Println("Root Instances: ", rootInstances)
 	for comp, ips := range instancePaths {
-		log.Printf("FOUND INSTANCE PATHS: CompId: %p, Decl: %s, IPS: %s", comp, comp.ComponentDecl.Name.Value, strings.Join(ips, ", "))
+		log.Printf("FOUND INSTANCE PATHS: CompId: %p, Decl: %s, IPS: %s", comp, comp.Component.Name, strings.Join(ips, ", "))
 	}
 
 	var nodes []DiagramNode
@@ -65,7 +66,7 @@ func BuildSystemDiagram(
 		node := &DiagramNode{
 			ID:   nodeId,
 			Name: nodeId,
-			Type: inst.ComponentDecl.Name.Value,
+			Type: inst.Component.Name,
 			Methods: []MethodInfo{{
 				Name:    methodName,
 				Traffic: rate,
@@ -169,9 +170,8 @@ func BuildSystemDiagram(
 	// Process all root instances and traverse their methods
 	for _, rootInst := range rootInstances {
 		// Process each method in the root instance
-		methods, _ := rootInst.ComponentDecl.Methods()
-		for _, method := range methods {
-			methodName := method.Name.Value
+		for _, method := range rootInst.Component.Methods {
+			methodName := method.Name
 
 			// Create node for this root method
 			fromNode := getOrCreateMethodNode(rootInst, methodName)
@@ -217,7 +217,7 @@ func BuildSystemDiagram(
 				node := &DiagramNode{
 					ID:       primaryPath,
 					Name:     primaryPath,
-					Type:     inst.ComponentDecl.Name.Value,
+					Type:     inst.Component.Name,
 					Methods:  []MethodInfo{},
 					Traffic:  "-",
 					FullPath: primaryPath,
@@ -249,10 +249,7 @@ func BuildSystemDiagram(
 		}
 	}
 
-	systemName := ""
-	if system.System != nil {
-		systemName = system.System.Name.Value
-	}
+	systemName := system.GetSystemName()
 
 	return &SystemDiagram{
 		SystemName: systemName,
@@ -263,11 +260,11 @@ func BuildSystemDiagram(
 
 // getComponentIcon determines the appropriate icon for a component based on its type and characteristics.
 func getComponentIcon(inst *runtime.ComponentInstance) string {
-	if inst == nil || inst.ComponentDecl == nil {
+	if inst == nil || inst.Component == nil {
 		return "component" // default icon
 	}
 
-	compType := inst.ComponentDecl.Name.Value
+	compType := inst.Component.Name
 	compTypeLower := strings.ToLower(compType)
 
 	// Check native component types first
@@ -312,14 +309,13 @@ func getComponentIcon(inst *runtime.ComponentInstance) string {
 	}
 
 	// Check by dependencies - if it has certain types of dependencies, infer its role
-	deps, _ := inst.ComponentDecl.Dependencies()
 	hasDatabaseDep := false
 	hasCacheDep := false
 	hasPoolDep := false
 
-	for _, dep := range deps {
-		if dep.ResolvedComponent != nil {
-			depType := dep.ResolvedComponent.Name.Value
+	for _, dep := range inst.Component.Fields {
+		if dep.Kind == ir.FieldUses {
+			depType := dep.Component.Name
 			if depType == "Database" || strings.Contains(strings.ToLower(depType), "db") {
 				hasDatabaseDep = true
 			}

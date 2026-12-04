@@ -8,67 +8,100 @@ import (
 
 type SystemInstance struct {
 	// Where the system is defined
-	File   *FileInstance
-	System *SystemDecl
+	File *FileInstance
 
-	// IR is the system the engine initializes. System stays for its
-	// generator and metric specs until #116 moves them to IR.
+	// IR is the system's declaration in the program.
 	IR *ir.System
 
 	// Holds the component instances and parameters
 	Env *Env[Value]
 
-	// Generators created from GeneratorSpec declarations during system init.
-	// Canvas.Use() reads these to wire up execution machinery.
+	// Generators created from the system's generator declarations during
+	// init. DevEnv.Use reads these to wire up execution machinery.
 	Generators []*Generator
 
-	// Metrics created from MetricSpec declarations during system init.
-	// Canvas.Use() reads these to wire up collection machinery.
+	// Metrics created from the system's metric declarations during init.
+	// DevEnv.Use reads these to wire up collection machinery.
 	Metrics []*Metric
 }
 
 // Initializes a new runtime System instance and its root environment
-func NewSystemInstance(file *FileInstance, system *SystemDecl, sysIR *ir.System) *SystemInstance {
-	sysinst := &SystemInstance{File: file, System: system, IR: sysIR}
-	return sysinst
+func NewSystemInstance(file *FileInstance, sysIR *ir.System) *SystemInstance {
+	return &SystemInstance{File: file, IR: sysIR}
 }
 
-// ResolveGenerators creates runtime Generator instances from compiled GeneratorSpecs
-// and resolves their component/method targets against the initialized environment.
+// ResolveGenerators creates a Generator for each generator the system
+// declares, and resolves its target against the initialized environment.
 func (s *SystemInstance) ResolveGenerators() {
-	if s.System == nil {
-		return
-	}
-	for _, spec := range s.System.Generators {
-		gen := NewGeneratorFromSpec(spec)
+	for _, g := range s.IR.Generators {
+		component, method := s.targetPath(g.Target)
+		gen := &Generator{
+			GeneratorConfig: &GeneratorConfig{
+				Name:      g.Name,
+				Component: component,
+				Method:    method,
+				Rate:      g.Rate,
+				Duration:  g.Duration,
+				Enabled:   true,
+			},
+			RateInterval: g.RateInterval,
+		}
 		gen.ResolvedComponent = s.FindComponent(gen.Component)
 		if gen.ResolvedComponent != nil {
-			gen.ResolvedMethod, _ = gen.ResolvedComponent.ComponentDecl.GetMethod(gen.Method)
+			gen.ResolvedMethod = gen.ResolvedComponent.Component.Method(gen.Method)
 		}
 		s.Generators = append(s.Generators, gen)
 	}
 }
 
-// ResolveMetrics creates runtime Metric instances from compiled MetricSpecs
-// and resolves their component/method targets against the initialized environment.
+// ResolveMetrics creates a Metric for each metric the system declares, and
+// resolves its target against the initialized environment.
 func (s *SystemInstance) ResolveMetrics() {
-	if s.System == nil {
-		return
-	}
-	for _, spec := range s.System.Metrics {
-		m := NewMetricFromSpec(spec)
+	for _, decl := range s.IR.Metrics {
+		component, method := s.targetPath(decl.Target)
+		methods := []string{}
+		if method != "" {
+			methods = []string{method}
+		}
+		m := &Metric{
+			MetricConfig: &MetricConfig{
+				Name:              decl.Name,
+				Component:         component,
+				Methods:           methods,
+				MetricType:        decl.MetricType,
+				Aggregation:       decl.Aggregation,
+				AggregationWindow: decl.Window,
+				Enabled:           true,
+			},
+		}
 		m.ResolvedComponent = s.FindComponent(m.Component)
 		if m.ResolvedComponent != nil && len(m.Methods) > 0 && m.Methods[0] != "" {
-			m.ResolvedMethod, _ = m.ResolvedComponent.ComponentDecl.GetMethod(m.Methods[0])
+			m.ResolvedMethod = m.ResolvedComponent.Component.Method(m.Methods[0])
 		}
 		s.Metrics = append(s.Metrics, m)
 	}
 }
 
+// targetPath writes a target the way the source did, as a dotted component
+// path and a final name: ("arch.app", "Shorten") for a method. A utilization
+// metric's target ends at a component, and its last field is the final
+// name: ("arch.db", "pool").
+func (s *SystemInstance) targetPath(t *ir.Target) (component, name string) {
+	parts := []string{s.IR.Params[t.Param].Name}
+	for _, step := range t.Path {
+		parts = append(parts, step.Name)
+	}
+	if t.Method != nil {
+		name = t.Method.Name[strings.LastIndex(t.Method.Name, ".")+1:]
+		return strings.Join(parts, "."), name
+	}
+	return strings.Join(parts[:len(parts)-1], "."), parts[len(parts)-1]
+}
+
 // GetSystemName returns the name of the system
 func (s *SystemInstance) GetSystemName() string {
-	if s.System != nil && s.System.Name != nil {
-		return s.System.Name.Value
+	if s.IR != nil {
+		return s.IR.Name
 	}
 	return ""
 }
@@ -103,7 +136,7 @@ func (s *SystemInstance) FindComponent(fqn string) (out *ComponentInstance) {
 
 type InitStmt struct {
 	From     *InitStmt
-	Pos      Location
+	Pos      ir.Pos
 	Attrib   string
 	CompInst *ComponentInstance // this should be From.CompInst.Attrib.  If From == nil then this is a System level component
 }
@@ -115,7 +148,7 @@ func (s *SystemInstance) GetUninitializedComponents(env *Env[Value]) (items []*I
 	var visit func(i *InitStmt)
 	visit = func(i *InitStmt) {
 		comp := i.CompInst.Component
-		pos := spanLocation(comp.Span)
+		pos := comp.Span.Start
 		for _, dep := range comp.Fields {
 			if dep.Kind != ir.FieldUses {
 				continue
@@ -139,7 +172,7 @@ func (s *SystemInstance) GetUninitializedComponents(env *Env[Value]) (items []*I
 	}
 
 	for _, param := range s.IR.Params {
-		pos := spanLocation(param.Span)
+		pos := param.Span.Start
 		compValue, ok := env.Get(param.Name)
 		if !ok {
 			items = append(items, &InitStmt{
@@ -159,11 +192,6 @@ func (s *SystemInstance) GetUninitializedComponents(env *Env[Value]) (items []*I
 	return
 }
 
-// spanLocation gives the line and column a span starts at, as an AST
-// Location, for error messages.
-func spanLocation(span ir.Span) Location {
-	return Location{Pos: span.Start.Offset, Line: span.Start.Line, Col: span.Start.Col}
-}
 
 // AllComponents returns all component instances in the system
 func (si *SystemInstance) AllComponents() []*ComponentInstance {

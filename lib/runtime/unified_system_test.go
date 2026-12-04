@@ -28,7 +28,7 @@ func TestUnifiedSystemParameterInstantiation(t *testing.T) {
 	// The system parameter 'app' should be an instance of SimpleApp
 	appComp := sys.FindComponent("app")
 	require.NotNil(t, appComp, "Parameter 'app' should exist as a component instance")
-	assert.Equal(t, "SimpleApp", appComp.ComponentDecl.Name.Value)
+	assert.Equal(t, "SimpleApp", appComp.Component.Name)
 }
 
 // TestUnifiedSystemNestedComponentAccess verifies that component composition
@@ -42,12 +42,12 @@ func TestUnifiedSystemNestedComponentAccess(t *testing.T) {
 	// Navigate into nested components: app.server
 	serverComp := sys.FindComponent("app.server")
 	require.NotNil(t, serverComp, "Nested component 'app.server' should be accessible")
-	assert.Equal(t, "SimpleServer", serverComp.ComponentDecl.Name.Value)
+	assert.Equal(t, "SimpleServer", serverComp.Component.Name)
 
 	// Navigate deeper: app.server.db
 	dbComp := sys.FindComponent("app.server.db")
 	require.NotNil(t, dbComp, "Nested component 'app.server.db' should be accessible")
-	assert.Equal(t, "SimpleDB", dbComp.ComponentDecl.Name.Value)
+	assert.Equal(t, "SimpleDB", dbComp.Component.Name)
 }
 
 // TestUnifiedSystemMethodExecution verifies that methods on components

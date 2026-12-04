@@ -1,0 +1,4 @@
+system Bitly
+
+paths arch.app.Shorten
+error panic

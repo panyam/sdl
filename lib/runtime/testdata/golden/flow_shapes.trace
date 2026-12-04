@@ -1,0 +1,44 @@
+
+flows
+status=converged iterations=10
+rate top.leaf.A 15
+rate top.leaf.B 20
+rate top.leaf.C 10
+rate top.leaf.E 5
+rate top.leaf.Find 10
+rate top.mid.Run 10
+edge top.mid.Run -> top.leaf.A 10
+edge top.mid.Run -> top.leaf.A 5
+edge top.mid.Run -> top.leaf.B 10
+edge top.mid.Run -> top.leaf.B 10
+edge top.mid.Run -> top.leaf.C 10
+edge top.mid.Run -> top.leaf.E 5
+edge top.mid.Run -> top.leaf.Find 10
+
+paths top.mid.Run
+  Mid.Run
+    group 0-0 conditional "if ok"
+    group 0-1 conditional "if unknown"
+    group 0-0 loop "for unknown"
+    edge edge_1 calls
+      Leaf.A
+    edge edge_2 calls
+      Leaf.B
+    edge edge_3 calls
+      HashIndex.Find
+    edge edge_4 calls if "ok"
+      Leaf.C
+    edge edge_5 calls if "unknown"
+      Leaf.E
+    edge edge_6 calls if "!(unknown)"
+      Leaf.A
+    edge edge_8 calls
+      Mid.Helper
+        edge edge_7 calls
+          Leaf.F
+    edge edge_9 calls
+      Leaf.B
+    edge edge_11 calls
+      Leaf.Find
+        edge edge_10 calls
+          HashIndex.Find

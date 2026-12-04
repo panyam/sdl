@@ -1,0 +1,47 @@
+// Call shapes the flow solver and the path traversal treat differently (#116).
+import HashIndex, delay from "@stdlib/common.sdl"
+
+component Leaf {
+  uses idx HashIndex()
+  method A() Bool { return true }
+  method B() Bool { return true }
+  method C() Bool { return true }
+  method D() Bool { return true }
+  method E() Bool { return true }
+  method F() Bool { return true }
+  method Find() Bool { return self.idx.Find() }
+}
+
+component Mid {
+  uses leaf Leaf
+  uses idx HashIndex()
+  method Helper() Bool { return self.leaf.F() }
+  method Run() Bool {
+    leaf.A()
+    self.leaf.B()
+    let ok = self.idx.Find()
+    if ok {
+      self.leaf.C()
+    }
+    if self.leaf.D() {
+      self.leaf.E()
+    } else {
+      self.leaf.A()
+    }
+    self.Helper()
+    delay(10ms)
+    for 3 {
+      self.leaf.B()
+    }
+    return leaf.Find()
+  }
+}
+
+component Top {
+  uses mid Mid(leaf = leaf)
+  uses leaf Leaf()
+}
+
+system Shapes(top Top) {
+  generator("g", top.mid.Run, rate(10))
+}

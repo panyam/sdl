@@ -3,12 +3,10 @@ package runtime
 import (
 	"fmt"
 	"log"
-	"log/slog"
 	"strings"
 
 	cd "github.com/panyam/sdl/lib/components/decl"
 	"github.com/panyam/sdl/lib/core"
-	"github.com/panyam/sdl/lib/decl"
 	"github.com/panyam/sdl/lib/ir"
 	"github.com/panyam/sdl/lib/value"
 )
@@ -16,12 +14,9 @@ import (
 type NativeMethod func(eval *SimpleEval, env *Env[Value], currTime *core.Duration, args ...Value) (result Value, returned bool)
 
 // FileSource loads the SDL file at path with everything it imports, and
-// returns its declarations, the program its systems link to, and the
-// declaration of every component in that program. The engine runs the
-// program. The declarations are for the flow solver, the path traversal and
-// the diagram, until #116 moves them to the program. loader.FileSource is
-// the usual implementation.
-type FileSource func(path string) (*decl.FileDecl, *ir.Program, map[ir.Ref]*decl.ComponentDecl, error)
+// returns the program its systems link to and the canonical path of path's
+// own module in it. loader.FileSource is the usual implementation.
+type FileSource func(path string) (program *ir.Program, root string, err error)
 
 type Runtime struct {
 	files          FileSource
@@ -55,12 +50,12 @@ func (r *Runtime) LoadFile(filePath string) (*FileInstance, error) {
 		return inst, nil
 	}
 
-	file, program, componentDecls, err := r.files(filePath)
+	program, root, err := r.files(filePath)
 	if err != nil {
 		return nil, err
 	}
-	out := newFileInstance(r, file, program, componentDecls)
-	r.fileInstances[file.FullPath] = out
+	out := &FileInstance{Runtime: r, Program: program, Module: program.Module(root)}
+	r.fileInstances[root] = out
 	return out, nil
 }
 
@@ -97,7 +92,7 @@ func (r *Runtime) GetParam(system *SystemInstance, paramPath string) (value valu
 func (r *Runtime) BatchSetParams(system *SystemInstance, paramPaths []string, newValues []value.Value, oldValues map[string]value.Value) (err error) {
 	// 1. resolve comp1.comp2.compN...ParamName to a nested component
 	// 2. Get the ParamName at compN (look up the component instance's env)
-	// 3. Eval a SetStmt(ParamName, newValue) at compN using compN's Env
+	// 3. Set ParamName on compN
 	// 4. Return oldValue and error (if any)
 
 	for i, paramPath := range paramPaths {
@@ -120,20 +115,6 @@ func (r *Runtime) BatchSetParams(system *SystemInstance, paramPaths []string, ne
 		}
 
 		oldValue, _ := componentInstance.Get(paramName)
-		/* instead of SetStmt, just call teh .Set method on the Component instance
-		// Create a SetStmt to set the parameter
-		setStmt := &decl.SetStmt{
-			TargetExpr: &decl.IdentifierExpr{Value: paramName},
-			Value:      &decl.LiteralExpr{Value: newValue},
-		}
-
-		// Evaluate the SetStmt in the component's environment
-		eval := NewSimpleEval(system.File, nil)
-		eval.Eval(setStmt, componentInstance.Env, nil)
-		if eval.HasErrors() {
-			err = eval.Errors[0]
-		}
-		*/
 		oldValues[paramPath] = oldValue
 		err = componentInstance.Set(paramName, newValue)
 	}
@@ -152,13 +133,12 @@ func (r *Runtime) SetParam(system *SystemInstance, paramPath string, newValue va
 	return oldValues[paramPath], err
 }
 
-// Get all available system declarations across all file instnces as a map
-func (r *Runtime) AvailableSystems() (out map[string]*SystemDecl) {
-	out = make(map[string]*SystemDecl)
+// AvailableSystems returns every system the loaded files declare, by name.
+func (r *Runtime) AvailableSystems() (out map[string]*ir.System) {
+	out = make(map[string]*ir.System)
 	for _, finst := range r.fileInstances {
-		sysDecls, _ := finst.Decl.GetSystems()
-		for name, sysDecl := range sysDecls {
-			out[name] = sysDecl
+		for _, sys := range finst.Module.Systems {
+			out[sys.Name] = sys
 		}
 	}
 	return out
@@ -168,9 +148,7 @@ func (r *Runtime) AvailableSystems() (out map[string]*SystemDecl) {
 func (r *Runtime) NewSystem(systemName string) (sysInst *SystemInstance, err error) {
 	log.Println("File Instances: ", r.fileInstances)
 	for _, finst := range r.fileInstances {
-		sysDecl, _ := finst.Decl.GetSystem(systemName)
-		slog.Debug("Decl", "path", finst.Decl.FullPath, "system", systemName, "found", sysDecl != nil)
-		if sysDecl == nil {
+		if finst.system(systemName) == nil {
 			continue
 		}
 		sysInst, _ = finst.NewSystem(systemName, true)

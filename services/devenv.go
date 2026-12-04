@@ -13,6 +13,7 @@ import (
 
 	protos "github.com/panyam/sdl/gen/go/sdl/v1/models"
 	"github.com/panyam/sdl/lib/core"
+	"github.com/panyam/sdl/lib/ir"
 	"github.com/panyam/sdl/lib/loader"
 	"github.com/panyam/sdl/lib/runtime"
 	"github.com/panyam/sdl/lib/value"
@@ -101,19 +102,17 @@ func (d *DevEnv) LoadFile(filePath string) error {
 
 	// Drop this file's cached systems so the next Use builds them fresh (#62).
 	// An active system from this file is rebuilt now, with its generators stopped.
-	if systems, err := fileInst.Decl.GetSystems(); err == nil {
-		activeName := d.GetActiveSystemName()
-		rebuildActive := false
-		for name := range systems {
-			if _, ok := d.loadedSystems[name]; ok {
-				delete(d.loadedSystems, name)
-				rebuildActive = rebuildActive || name == activeName
-			}
+	activeName := d.GetActiveSystemName()
+	rebuildActive := false
+	for _, sys := range fileInst.Module.Systems {
+		if _, ok := d.loadedSystems[sys.Name]; ok {
+			delete(d.loadedSystems, sys.Name)
+			rebuildActive = rebuildActive || sys.Name == activeName
 		}
-		if rebuildActive {
-			if err := d.Use(activeName); err != nil {
-				return err
-			}
+	}
+	if rebuildActive {
+		if err := d.Use(activeName); err != nil {
+			return err
 		}
 	}
 
@@ -136,10 +135,10 @@ func (d *DevEnv) ActiveSystem() *runtime.SystemInstance {
 
 // GetActiveSystemName returns the name of the active system, or empty string.
 func (d *DevEnv) GetActiveSystemName() string {
-	if d.activeSystem == nil || d.activeSystem.System == nil {
+	if d.activeSystem == nil {
 		return ""
 	}
-	return d.activeSystem.System.Name.Value
+	return d.activeSystem.GetSystemName()
 }
 
 // ListGenerators returns proto Generator copies for all registered generators.
@@ -250,7 +249,7 @@ func (d *DevEnv) AddGenerator(gen *runtime.Generator) error {
 	if gen.ResolvedComponent == nil {
 		return fmt.Errorf("generator '%s': component '%s' not found in system", gen.Name, gen.Component)
 	}
-	if m, err := gen.ResolvedComponent.ComponentDecl.GetMethod(gen.Method); err != nil || m == nil {
+	if gen.ResolvedComponent.Component.Method(gen.Method) == nil {
 		return fmt.Errorf("generator '%s': method '%s' not found on '%s'", gen.Name, gen.Method, gen.Component)
 	}
 
@@ -493,10 +492,11 @@ func addComponentParams(out map[string]string, ci *runtime.ComponentInstance, co
 		if lister, ok := ci.NativeInstance.(interface{ ParamNames() []string }); ok {
 			names = lister.ParamNames()
 		}
-	} else if ci.ComponentDecl != nil {
-		params, _ := ci.ComponentDecl.Params()
-		for _, p := range params {
-			names = append(names, p.Name.Value)
+	} else {
+		for _, f := range ci.Component.Fields {
+			if f.Kind == ir.FieldParam {
+				names = append(names, f.Name)
+			}
 		}
 	}
 	for _, name := range names {
@@ -667,8 +667,7 @@ func (d *DevEnv) ExecuteTrace(componentName, methodName string) (*runtime.TraceD
 		return nil, fmt.Errorf("component '%s' not found", componentName)
 	}
 
-	methodDecl, err := compInst.ComponentDecl.GetMethod(methodName)
-	if err != nil || methodDecl == nil {
+	if compInst.Component.Method(methodName) == nil {
 		return nil, fmt.Errorf("method '%s' not found in component '%s'", methodName, componentName)
 	}
 
@@ -682,7 +681,7 @@ func (d *DevEnv) ExecuteTrace(componentName, methodName string) (*runtime.TraceD
 	eval.CallPath(env, componentName, methodName, &currTime)
 
 	return &runtime.TraceData{
-		System:     d.activeSystem.System.Name.Value,
+		System:     d.activeSystem.GetSystemName(),
 		EntryPoint: fmt.Sprintf("%s.%s", componentName, methodName),
 		Events:     tracer.Events,
 	}, nil

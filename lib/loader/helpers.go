@@ -3,7 +3,6 @@ package loader
 import (
 	"log"
 
-	"github.com/panyam/sdl/lib/decl"
 	"github.com/panyam/sdl/lib/ir"
 )
 
@@ -30,16 +29,15 @@ func (l *Loader) LoadFilesAndValidate(sourceFiles ...string) (success bool) {
 
 // FileSource returns a function that gives the runtime a file
 // (runtime.FileSource). It loads and validates the file at path, lowers it
-// with everything it imports (LowerModules), and links every system it
-// declares (ir.Link). It also maps each component in the program to its
-// declaration, which the runtime's flow solver, path traversal and diagram
-// read until #116 moves them to ir. Validation errors are logged, and a file
-// that doesn't lower or link returns the error.
-func (l *Loader) FileSource() func(path string) (*decl.FileDecl, *ir.Program, map[ir.Ref]*decl.ComponentDecl, error) {
-	return func(path string) (*decl.FileDecl, *ir.Program, map[ir.Ref]*decl.ComponentDecl, error) {
+// with everything it imports (LowerModules), links every system it declares
+// (ir.Link), and returns the program with the file's canonical path.
+// Validation errors are logged, and a file that doesn't lower or link
+// returns the error.
+func (l *Loader) FileSource() func(path string) (*ir.Program, string, error) {
+	return func(path string) (*ir.Program, string, error) {
 		fs, err := l.LoadFile(path, "", 0)
 		if err != nil {
-			return nil, nil, nil, err
+			return nil, "", err
 		}
 		l.Validate(fs)
 		if fs.HasErrors() {
@@ -50,7 +48,7 @@ func (l *Loader) FileSource() func(path string) (*decl.FileDecl, *ir.Program, ma
 		}
 		mods, err := l.LowerModules(fs)
 		if err != nil {
-			return nil, nil, nil, err
+			return nil, "", err
 		}
 		var entries []ir.Ref
 		for _, s := range mods[len(mods)-1].Systems {
@@ -58,15 +56,8 @@ func (l *Loader) FileSource() func(path string) (*decl.FileDecl, *ir.Program, ma
 		}
 		program, err := ir.Link(mods, entries)
 		if err != nil {
-			return nil, nil, nil, err
+			return nil, "", err
 		}
-		componentDecls := map[ir.Ref]*decl.ComponentDecl{}
-		for _, m := range mods {
-			comps, _ := l.fileStatuses[m.Path].FileDecl.GetComponents()
-			for name, c := range comps {
-				componentDecls[ir.Ref{Module: m.Path, Name: name}] = c
-			}
-		}
-		return fs.FileDecl, program, componentDecls, nil
+		return program, fs.FullPath, nil
 	}
 }

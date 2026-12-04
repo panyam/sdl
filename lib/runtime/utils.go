@@ -87,7 +87,7 @@ func RunTestCall(system *SystemInstance, env *Env[Value], obj, method string, nc
 		log.Printf("Time taken for %d calls: %v", ncalls, time.Now().Sub(startTime))
 	}()
 	se := NewSimpleEval(system.File, nil)
-	log.Printf("Now Running %s.%s.%s:", system.System.Name.Value, obj, method)
+	log.Printf("Now Running %s.%s.%s:", system.IR.Name, obj, method)
 
 	for i := range ncalls {
 		var currTime core.Duration
@@ -105,15 +105,15 @@ func RunTestCall(system *SystemInstance, env *Env[Value], obj, method string, nc
 func ValidateCallTarget(system *SystemInstance, obj, method string) error {
 	comp := system.FindComponent(obj)
 	if comp == nil {
-		for _, p := range system.System.Parameters {
-			candidate := p.Name.Value + "." + obj
+		for _, p := range system.IR.Params {
+			candidate := p.Name + "." + obj
 			if system.FindComponent(candidate) != nil {
-				return fmt.Errorf("component '%s' not found in system %s (did you mean %s?)", obj, system.System.Name.Value, candidate)
+				return fmt.Errorf("component '%s' not found in system %s (did you mean %s?)", obj, system.IR.Name, candidate)
 			}
 		}
-		return fmt.Errorf("component '%s' not found in system %s", obj, system.System.Name.Value)
+		return fmt.Errorf("component '%s' not found in system %s", obj, system.IR.Name)
 	}
-	if m, err := comp.ComponentDecl.GetMethod(method); err != nil || m == nil {
+	if comp.Component.Method(method) == nil {
 		return fmt.Errorf("component '%s' has no method '%s'", obj, method)
 	}
 	return nil

@@ -2,6 +2,9 @@ package runtime
 
 import (
 	"log/slog"
+	"strings"
+
+	"github.com/panyam/sdl/lib/ir"
 )
 
 // GeneratorEntryPointRuntime represents an entry point with runtime component instance
@@ -51,50 +54,64 @@ func FlowEvalRuntime(component *ComponentInstance, method string, inputRate floa
 		return outflows
 	}
 
-	// For SDL components, get the method declaration
-	methodDecl, err := component.ComponentDecl.GetMethod(method)
-	if err != nil || methodDecl == nil {
+	// For SDL components, get the method
+	m := component.Component.Method(method)
+	if m == nil {
 		Debug("FlowEvalRuntime: Method %s.%s not found", component.ID(), method)
 		return outflows
 	}
 
 	// Push new scope for this method evaluation
-	newScope := scope.Push(component, methodDecl)
+	newScope := scope.Push(component, m)
 
 	// Clear variable outcomes for this method analysis
 	newScope.VariableOutcomes = make(map[string]float64)
 
 	// Analyze method body for call patterns
-	if methodDecl.Body != nil && methodDecl.Body.Statements != nil {
-		analyzeStatementsRuntime(methodDecl.Body.Statements, inputRate, newScope, outflows)
+	if m.Body != nil {
+		analyzeStatementsRuntime(m.Body.Stmts, inputRate, newScope, outflows)
 	}
 
 	return outflows
 }
 
+// The analysis below counts a call only where it is the whole of an
+// expression statement, a let's value, an assignment's value or a returned
+// value. A call inside a condition or an argument is not counted.
+
 // analyzeStatementsRuntime processes a list of statements with runtime flow analysis
-func analyzeStatementsRuntime(statements []Stmt, inputRate float64, scope *FlowScope, outflows RateMap) {
+func analyzeStatementsRuntime(statements []ir.Stmt, inputRate float64, scope *FlowScope, outflows RateMap) {
 	for _, stmt := range statements {
 		analyzeStatementRuntime(stmt, inputRate, scope, outflows)
 	}
 }
 
 // analyzeStatementRuntime processes a single statement with runtime flow analysis
-func analyzeStatementRuntime(stmt Stmt, inputRate float64, scope *FlowScope, outflows RateMap) {
+func analyzeStatementRuntime(stmt ir.Stmt, inputRate float64, scope *FlowScope, outflows RateMap) {
 	switch s := stmt.(type) {
-	case *ExprStmt:
-		analyzeExprStatementRuntime(s, inputRate, scope, outflows)
-	case *IfStmt:
+	case *ir.ExprStmt:
+		if call, ok := s.X.(*ir.Call); ok {
+			analyzeCallExprRuntime(call, inputRate, scope, outflows)
+		}
+	case *ir.If:
 		analyzeIfStatementRuntime(s, inputRate, scope, outflows)
-	case *AssignmentStmt:
-		analyzeAssignmentStatementRuntime(s, inputRate, scope, outflows)
-	case *ReturnStmt:
-		analyzeReturnStatementRuntime(s, inputRate, scope, outflows)
-	case *ForStmt:
-		analyzeForStatementRuntime(s, inputRate, scope, outflows)
-	case *BlockStmt:
-		analyzeBlockStatementRuntime(s, inputRate, scope, outflows)
-	case *LetStmt:
+	case *ir.Assign:
+		if call, ok := s.Value.(*ir.Call); ok {
+			analyzeCallExprRuntime(call, inputRate, scope, outflows)
+		}
+	case *ir.Return:
+		if call, ok := s.Value.(*ir.Call); ok {
+			analyzeCallExprRuntime(call, inputRate, scope, outflows)
+		}
+	case *ir.For:
+		// For now, assume the loop body executes once per input
+		// TODO: Implement proper loop analysis based on loop bounds
+		if s.Body != nil {
+			analyzeStatementRuntime(s.Body, inputRate, scope, outflows)
+		}
+	case *ir.Block:
+		analyzeStatementsRuntime(s.Stmts, inputRate, scope, outflows)
+	case *ir.Let:
 		analyzeLetStatementRuntime(s, inputRate, scope, outflows)
 	default:
 		// Other statement types don't generate flows
@@ -102,110 +119,77 @@ func analyzeStatementRuntime(stmt Stmt, inputRate float64, scope *FlowScope, out
 	}
 }
 
-// analyzeExprStatementRuntime processes expression statements that might contain calls
-func analyzeExprStatementRuntime(stmt *ExprStmt, inputRate float64, scope *FlowScope, outflows RateMap) {
-	// Check if the expression is a call
-	if callExpr, ok := stmt.Expression.(*CallExpr); ok {
-		analyzeCallExprRuntime(callExpr, inputRate, scope, outflows)
-	}
-}
-
 // analyzeCallExprRuntime processes a call expression and adds it to outflows
-func analyzeCallExprRuntime(callExpr *CallExpr, inputRate float64, scope *FlowScope, outflows RateMap) {
+func analyzeCallExprRuntime(call *ir.Call, inputRate float64, scope *FlowScope, outflows RateMap) {
 	// Extract the target component and method from the call
-	targetComp, targetMethod := extractCallTargetRuntime(callExpr, scope)
-	
+	targetComp, targetMethod := extractCallTargetRuntime(call, scope)
+
 	// Handle native method calls
 	if targetComp == nil && targetMethod != "" {
 		// This might be a native method
-		delay := analyzeNativeMethodCall(targetMethod, callExpr, inputRate, scope, outflows)
+		delay := analyzeNativeMethodCall(targetMethod, call, inputRate, scope, outflows)
 		// TODO: Track cumulative delay for the method
 		_ = delay
 		return
 	}
-	
+
 	// Handle regular component method calls
 	if targetComp != nil && targetMethod != "" {
 		outflows.AddFlow(targetComp, targetMethod, inputRate)
-		
+
 		// Record the flow edge if we have a current component context
 		if scope.CurrentComponent != nil && scope.CurrentMethod != nil && scope.FlowEdges != nil {
 			scope.FlowEdges.AddEdge(
 				scope.CurrentComponent,
-				scope.CurrentMethod.Name.Value,
+				scope.CurrentMethod.Name,
 				targetComp,
 				targetMethod,
 				inputRate,
 			)
 		}
-		// Debug("analyzeCallExprRuntime: Flow from %s.%s to %s.%s (%.2f RPS)", scope.CurrentComponent.ID(), scope.CurrentMethod.Name.Value, targetComp.ID(), targetMethod, inputRate)
 	}
 }
 
-// extractCallTargetRuntime extracts the target component instance and method from a call expression
-func extractCallTargetRuntime(call *CallExpr, scope *FlowScope) (*ComponentInstance, string) {
-	if call == nil || call.Function == nil {
+// extractCallTargetRuntime extracts the target component instance and method
+// from a call. A call with no receiver, or on the implicit self (a bare
+// `Foo()`), goes to a registered native function of that name if there is
+// one, else to the current component. A call through fields, such as
+// `self.db.Insert()` or `db.Insert()`, goes to the instance the first field
+// holds. A call written `self.Foo()` isn't followed.
+func extractCallTargetRuntime(call *ir.Call, scope *FlowScope) (*ComponentInstance, string) {
+	if call == nil {
 		return nil, ""
 	}
-
-	// Handle member access like self.db.LookupByPhone
-	if memberExpr, ok := call.Function.(*MemberAccessExpr); ok {
-		// Extract the dependency name and method
-		depPath := extractMemberPath(memberExpr)
-		if len(depPath) < 2 {
-			return nil, ""
-		}
-
-		// Last element is the method name
-		methodName := depPath[len(depPath)-1]
-
-		// Everything before is the component path (e.g., "db" or "cache.inner")
-		componentPath := depPath[:len(depPath)-1]
-
-		// Resolve the component path to an actual instance
-		targetComp := resolveComponentPath(componentPath, scope)
-		return targetComp, methodName
+	methodName := call.Method.Name
+	if i := strings.LastIndex(methodName, "."); i >= 0 {
+		methodName = methodName[i+1:]
 	}
 
-	// Handle simple function calls
-	if ident, ok := call.Function.(*IdentifierExpr); ok {
-		// Check if it's a native method
-		if GetFlowNativeMethodInfo(ident.Value) != nil {
-			// Native methods don't have a component
-			return nil, ident.Value
+	if self, ok := call.Recv.(*ir.SelfRef); call.Recv == nil || (ok && self.Implicit) {
+		if GetFlowNativeMethodInfo(methodName) != nil {
+			return nil, methodName
 		}
-		// Otherwise assume it's a method on the current component
-		return scope.CurrentComponent, ident.Value
+		return scope.CurrentComponent, methodName
 	}
 
-	return nil, ""
+	componentPath := receiverPath(call.Recv)
+	if len(componentPath) == 0 {
+		return nil, ""
+	}
+	return resolveComponentPath(componentPath, scope), methodName
 }
 
-// extractMemberPath extracts the full path from a member expression
-func extractMemberPath(expr *MemberAccessExpr) []string {
-	var parts []string
-
-	current := expr
-	for current != nil {
-		if current.Member != nil {
-			parts = append([]string{current.Member.Value}, parts...)
-		}
-
-		if memberExpr, ok := current.Receiver.(*MemberAccessExpr); ok {
-			current = memberExpr
-		} else if ident, ok := current.Receiver.(*IdentifierExpr); ok {
-			if ident.Value != "self" { // Skip "self" prefix
-				parts = append([]string{ident.Value}, parts...)
-			}
-			break
-		} else {
-			break
-		}
+// receiverPath names the fields a call's receiver reads, from the outermost:
+// `self.cache.inner` gives [cache inner]. A local at the root is named too.
+func receiverPath(e ir.Expr) []string {
+	switch r := e.(type) {
+	case *ir.FieldRef:
+		return append(receiverPath(r.Recv), r.Name)
+	case *ir.LocalRef:
+		return []string{r.Local.Name}
 	}
-
-	return parts
+	return nil
 }
-
 // resolveComponentPath resolves a component path to an actual ComponentInstance
 func resolveComponentPath(path []string, scope *FlowScope) *ComponentInstance {
 	if len(path) == 0 || scope.CurrentComponent == nil {
@@ -260,101 +244,56 @@ func resolveComponentPath(path []string, scope *FlowScope) *ComponentInstance {
 }
 
 // analyzeIfStatementRuntime handles conditional flows with runtime analysis
-func analyzeIfStatementRuntime(stmt *IfStmt, inputRate float64, scope *FlowScope, outflows RateMap) {
-	// Evaluate condition probability
-	conditionProb := evaluateConditionProbabilityRuntime(stmt.Condition, scope)
+func analyzeIfStatementRuntime(stmt *ir.If, inputRate float64, scope *FlowScope, outflows RateMap) {
+	conditionProb := evaluateConditionProbabilityRuntime(stmt.Cond, scope)
 
-	// Debug("analyzeIfStatementRuntime: Processing if statement with condition probability %.2f", conditionProb)
-
-	// Analyze then branch with probability-weighted rate
 	if stmt.Then != nil {
 		Debug("analyzeIfStatementRuntime: Then branch with rate %.2f (%.2f * %.2f)", inputRate*conditionProb, inputRate, conditionProb)
 		analyzeStatementRuntime(stmt.Then, inputRate*conditionProb, scope, outflows)
 	}
-
-	// Analyze else branch with inverted probability
 	if stmt.Else != nil {
 		Debug("analyzeIfStatementRuntime: Else branch with rate %.2f (%.2f * %.2f)", inputRate*(1.0-conditionProb), inputRate, 1.0-conditionProb)
 		analyzeStatementRuntime(stmt.Else, inputRate*(1.0-conditionProb), scope, outflows)
 	}
 }
 
-// evaluateConditionProbabilityRuntime evaluates condition probability using runtime information
-func evaluateConditionProbabilityRuntime(condition Expr, scope *FlowScope) float64 {
-	// Check if the condition is a simple identifier (variable reference)
-	if identExpr, ok := condition.(*IdentifierExpr); ok {
-		varName := identExpr.Value
-
-		// Check if we have tracked outcome for this variable
-		if outcome, exists := scope.VariableOutcomes[varName]; exists {
-			// Debug("evaluateConditionProbabilityRuntime: Using tracked outcome for variable '%s': %.2f", varName, outcome)
-			return outcome
-		}
-
-		// Try to look up the variable in the environment
-		if value, exists := scope.GetVariable(varName); exists {
-			// If it's a boolean with success rate info, use that
-			// TODO: Extract success rate from Value if available
-			_ = value
+// evaluateConditionProbabilityRuntime gives a condition that is a bare name,
+// a local or a field of self, the success rate tracked for that name, and
+// any other condition 0.5.
+func evaluateConditionProbabilityRuntime(condition ir.Expr, scope *FlowScope) float64 {
+	var varName string
+	switch c := condition.(type) {
+	case *ir.LocalRef:
+		varName = c.Local.Name
+	case *ir.FieldRef:
+		if self, ok := c.Recv.(*ir.SelfRef); ok && self.Implicit {
+			varName = c.Name
 		}
 	}
-
+	if varName != "" {
+		if outcome, exists := scope.VariableOutcomes[varName]; exists {
+			return outcome
+		}
+	}
 	// Default to 50% probability for unknown conditions
-	// Debug("evaluateConditionProbabilityRuntime: No tracked outcome for condition, using default 0.5")
 	return 0.5
 }
 
-// analyzeAssignmentStatementRuntime handles assignments that might contain calls
-func analyzeAssignmentStatementRuntime(stmt *AssignmentStmt, inputRate float64, scope *FlowScope, outflows RateMap) {
-	// Check if the assigned expression contains a call
-	if callExpr, ok := stmt.Value.(*CallExpr); ok {
-		analyzeCallExprRuntime(callExpr, inputRate, scope, outflows)
+// analyzeLetStatementRuntime counts a let whose value is a call, and tracks
+// the called method's success rate under the first variable's name.
+func analyzeLetStatementRuntime(stmt *ir.Let, inputRate float64, scope *FlowScope, outflows RateMap) {
+	call, ok := stmt.Value.(*ir.Call)
+	if !ok {
+		return
 	}
-}
+	analyzeCallExprRuntime(call, inputRate, scope, outflows)
 
-// analyzeReturnStatementRuntime handles return statements that might contain calls
-func analyzeReturnStatementRuntime(stmt *ReturnStmt, inputRate float64, scope *FlowScope, outflows RateMap) {
-	if stmt.ReturnValue != nil {
-		if callExpr, ok := stmt.ReturnValue.(*CallExpr); ok {
-			analyzeCallExprRuntime(callExpr, inputRate, scope, outflows)
-		}
-	}
-}
-
-// analyzeForStatementRuntime handles loops
-func analyzeForStatementRuntime(stmt *ForStmt, inputRate float64, scope *FlowScope, outflows RateMap) {
-	// For now, assume the loop body executes once per input
-	// TODO: Implement proper loop analysis based on loop bounds
-	if stmt.Body != nil {
-		analyzeStatementRuntime(stmt.Body, inputRate, scope, outflows)
-	}
-}
-
-// analyzeBlockStatementRuntime handles block statements
-func analyzeBlockStatementRuntime(stmt *BlockStmt, inputRate float64, scope *FlowScope, outflows RateMap) {
-	if stmt.Statements != nil {
-		analyzeStatementsRuntime(stmt.Statements, inputRate, scope, outflows)
-	}
-}
-
-// analyzeLetStatementRuntime handles let statements that might contain calls
-func analyzeLetStatementRuntime(stmt *LetStmt, inputRate float64, scope *FlowScope, outflows RateMap) {
-	// Check if the assigned expression contains a call
-	if stmt.Value != nil {
-		if callExpr, ok := stmt.Value.(*CallExpr); ok {
-			// Analyze the call
-			analyzeCallExprRuntime(callExpr, inputRate, scope, outflows)
-
-			// Track the success rate of this method call for the variable
-			if len(stmt.Variables) > 0 && stmt.Variables[0] != nil && stmt.Variables[0].Value != "" {
-				targetComp, targetMethod := extractCallTargetRuntime(callExpr, scope)
-				if targetComp != nil && targetMethod != "" {
-					// Get the success rate of the called method
-					successRate := getMethodSuccessRateRuntime(targetComp, targetMethod, scope)
-					scope.TrackVariableOutcome(stmt.Variables[0].Value, successRate)
-					Debug("analyzeLetStatementRuntime: Variable '%s' assigned from %s.%s with success rate %.2f", stmt.Variables[0].Value, targetComp.ID(), targetMethod, successRate)
-				}
-			}
+	if len(stmt.Locals) > 0 && stmt.Locals[0].Name != "" {
+		targetComp, targetMethod := extractCallTargetRuntime(call, scope)
+		if targetComp != nil && targetMethod != "" {
+			successRate := getMethodSuccessRateRuntime(targetComp, targetMethod, scope)
+			scope.TrackVariableOutcome(stmt.Locals[0].Name, successRate)
+			Debug("analyzeLetStatementRuntime: Variable '%s' assigned from %s.%s with success rate %.2f", stmt.Locals[0].Name, targetComp.ID(), targetMethod, successRate)
 		}
 	}
 }
