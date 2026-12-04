@@ -461,7 +461,22 @@ let results = wait f1, f2 using WaitAll()
 
 // Count only these codes as success
 let status = wait f1, f2 using WaitAll(HttpStatusCode.Ok)
+
+// Return at the first success
+let first = wait f1, f2 using WaitAny(HttpStatusCode.Ok)
+
+// Return once 2 of 3 replicas succeed
+let acks = gobatch 3 {
+    let ok = self.replicas.Acquire()
+    if not ok {
+        return HttpStatusCode.ServiceUnavailable
+    }
+    return HttpStatusCode.Ok
+}
+let committed = wait acks using WaitQuorum(2, HttpStatusCode.Ok)
 ```
+
+`WaitAll` takes as long as the slowest future. `WaitQuorum(k, codes)` takes as long as the k-th fastest success, counting a `gobatch` future once per iteration, and returns `InternalError` at the reply that rules k successes out. `WaitAny` is `WaitQuorum` with k = 1 (#152). A `return` inside a `go` block gives the future its value, so it can have a different type than the method's.
 
 ## Probabilistic Modeling
 
