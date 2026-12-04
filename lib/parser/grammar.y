@@ -648,6 +648,7 @@ TotalClauseOpt: /* empty */ { $$=nil } | Expression { $$=$1 };
 
 TupleExpr: LPAREN CommaSepExprList COMMA Expression RPAREN {
           $$ = &TupleExpr{Children: append($2, $4)}
+          $$.NodeInfo = NewNodeInfo($1.(Node).Pos(), $5.(Node).End())
 } ;
 
 GoExpr:
@@ -819,7 +820,8 @@ CallExpr:
 
 DistributeExpr:
     DISTRIBUTE TotalClauseOpt LBRACE CaseExprListOpt DefaultCaseExprOpt RBRACE {
-         $$ = &DistributeExpr{TotalProb: $2, Cases: $4, Default: $5} /* TODO: Pos */
+         $$ = &DistributeExpr{TotalProb: $2, Cases: $4, Default: $5}
+         $$.NodeInfo = NewNodeInfo($1.(Node).Pos(), $6.(Node).End())
     }
     ;
 
@@ -836,9 +838,11 @@ CaseExprList:
 CaseExpr:
     Expression ARROW Expression { 
       $$ = &CaseExpr{ Condition: $1, Body: $3 } 
+      $$.NodeInfo = NewNodeInfo($1.(Node).Pos(), $3.(Node).End())
     }
     | Expression ARROW Expression COMMA { // allow optional comma
       $$ = &CaseExpr{ Condition: $1, Body: $3 } 
+      $$.NodeInfo = NewNodeInfo($1.(Node).Pos(), $3.(Node).End())
     }
     ;
 
