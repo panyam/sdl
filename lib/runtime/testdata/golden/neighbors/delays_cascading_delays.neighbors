@@ -1,0 +1,11 @@
+system CascadingDelayDemo
+
+arch.api APIGateway.HandleRequest
+  arch.backend Backend.Process
+
+arch.backend Backend.Process
+  arch.cache Cache.Read
+  arch.cache Cache.Write
+  arch.db Database.Query
+
+arch.db Database.Query

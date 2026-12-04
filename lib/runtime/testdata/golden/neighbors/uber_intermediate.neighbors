@@ -1,0 +1,76 @@
+system UberIntermediate
+
+arch.driverService DriverService.UpdateLocation
+  arch.driverService.driverDB Database.Write
+  arch.driverService.locationCache Cache.Write
+  arch.driverService.pool ResourcePool.Acquire
+
+arch.driverService DriverService.FindNearbyDrivers
+  arch.driverService.driverDB Database.Read
+  arch.driverService.locationCache Cache.Read
+  arch.driverService.locationCache Cache.Write
+  arch.driverService.pool ResourcePool.Acquire
+
+arch.driverService DriverService.GetDriver
+  arch.driverService.driverDB Database.Read
+  arch.driverService.locationCache Cache.Read
+  arch.driverService.locationCache Cache.Write
+  arch.driverService.pool ResourcePool.Acquire
+
+arch.driverService.driverDB Database.Read
+  arch.driverService.pool2 ResourcePool.Acquire
+
+arch.driverService.driverDB Database.Write
+  arch.driverService.pool2 ResourcePool.Acquire
+
+arch.gateway APIGateway.RequestRide
+  arch.gateway.pool ResourcePool.Acquire
+  arch.matchingService MatchingService.MatchRider
+  arch.notificationService NotificationService.NotifyDriver
+  arch.notificationService NotificationService.NotifyRider
+  arch.userService UserService.AuthenticateUser
+
+arch.gateway APIGateway.UpdateDriverLocation
+  arch.driverService DriverService.UpdateLocation
+  arch.gateway.pool ResourcePool.Acquire
+  arch.userService UserService.AuthenticateUser
+
+arch.gateway APIGateway.GenerateId
+
+arch.matchingService MatchingService.MatchRider
+  arch.driverService DriverService.FindNearbyDrivers
+  arch.matchingService.mapsAPI ResourcePool.Acquire
+  arch.matchingService.pool ResourcePool.Acquire
+  arch.matchingService.routeCache Cache.Read
+  arch.matchingService.routeCache Cache.Write
+
+arch.matchingService MatchingService.CalculateFare
+
+arch.notificationService NotificationService.NotifyDriver
+  arch.notificationService.pool ResourcePool.Acquire
+  arch.notificationService.queue MM1Queue.Enqueue
+
+arch.notificationService NotificationService.NotifyRider
+  arch.notificationService.pool ResourcePool.Acquire
+  arch.notificationService.queue MM1Queue.Enqueue
+
+arch.notificationService NotificationService.ProcessNotifications
+  arch.notificationService.queue MM1Queue.Dequeue
+
+arch.userService UserService.GetUser
+  arch.userService.pool1 ResourcePool.Acquire
+  arch.userService.redis Cache.Read
+  arch.userService.redis Cache.Write
+  arch.userService.userDB Database.Read
+
+arch.userService UserService.AuthenticateUser
+  arch.userService.pool1 ResourcePool.Acquire
+  arch.userService.redis Cache.Read
+  arch.userService.redis Cache.Write
+  arch.userService.userDB Database.Read
+
+arch.userService.userDB Database.Read
+  arch.userService.pool2 ResourcePool.Acquire
+
+arch.userService.userDB Database.Write
+  arch.userService.pool2 ResourcePool.Acquire

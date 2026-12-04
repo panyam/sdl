@@ -1,0 +1,23 @@
+system UberMVP
+
+arch.database PostgresDatabase.FindNearestDriver
+  arch.database.driverTable SortedFile.Scan
+  arch.database.pool ResourcePool.Acquire
+
+arch.database PostgresDatabase.CreateRide
+  arch.database.pool ResourcePool.Acquire
+
+arch.database PostgresDatabase.UpdateDriverLocation
+  arch.database.driverTable SortedFile.Find
+  arch.database.pool ResourcePool.Acquire
+
+arch.mapsService MapsAPI.CalculateRoute
+  arch.mapsService.pool ResourcePool.Acquire
+
+arch.webserver UberWebServer.RequestRide
+  arch.database PostgresDatabase.CreateRide
+  arch.database PostgresDatabase.FindNearestDriver
+  arch.mapsService MapsAPI.CalculateRoute
+
+arch.webserver UberWebServer.UpdateLocation
+  arch.database PostgresDatabase.UpdateDriverLocation

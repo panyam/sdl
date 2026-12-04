@@ -1,0 +1,13 @@
+system Bitly
+
+arch.app AppServer.Shorten
+  arch.db Database.Insert
+
+arch.app AppServer.Redirect
+  arch.db Database.Select
+
+arch.db Database.Select
+  arch.db.itemsById HashIndex.Find
+
+arch.db Database.Insert
+  arch.db.itemsById HashIndex.Insert

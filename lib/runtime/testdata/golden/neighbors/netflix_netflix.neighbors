@@ -1,0 +1,23 @@
+system NetflixSystem
+
+arch.cdn CDN.ServeVideo
+  arch.cdn.pool ResourcePool.Acquire
+
+arch.database VideoDatabase.GetVideoMetadata
+  arch.database.pool ResourcePool.Acquire
+
+arch.encoder VideoEncoder.EncodeVideo
+  arch.encoder.pool ResourcePool.Acquire
+
+arch.loadBalancer LoadBalancer.RouteRequest
+  arch.loadBalancer.pool ResourcePool.Acquire
+
+arch.videoService VideoService.StreamVideo
+  arch.cdn CDN.ServeVideo
+  arch.database VideoDatabase.GetVideoMetadata
+  arch.loadBalancer LoadBalancer.RouteRequest
+
+arch.videoService VideoService.UploadVideo
+  arch.database VideoDatabase.GetVideoMetadata
+  arch.encoder VideoEncoder.EncodeVideo
+  arch.loadBalancer LoadBalancer.RouteRequest
