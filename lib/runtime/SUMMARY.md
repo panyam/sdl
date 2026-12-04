@@ -65,6 +65,7 @@ The runtime package is the engine that brings SDL models to life. It enables the
 *   **Capacity Modeling Support**: The runtime now fully supports capacity modeling workflows with proper boolean evaluation for `Outcomes[Bool]` types, correct instance management for parameter modification, and enhanced native method invocation for probabilistic components.
 *   **Runtime-Based Flow Analysis**: Migrated from string-based to ComponentInstance-based flow evaluation, using actual runtime components. Current implementation provides reasonable estimates for simple flows but overestimates in presence of early returns. Suitable for initial system sizing where overestimation is conservative.
 *   **Live Metrics System**: Complete implementation of real-time performance monitoring with virtual time support, component instance resolution, and comprehensive aggregation functions. Seamlessly integrated with SimpleEval through enhanced ExecutionTracer.
+*   **Benchmarks** (#112): `bench_test.go` times one generator call, one flow solve, and loading and initializing, for every example system. `make profile` writes native and wasm numbers and profiles to `dist/profile/`; `make benchcmp` compares against a base commit. #141 records the hotspots once the engine runs on `lib/ir`.
 
 **Key Dependencies:**
 

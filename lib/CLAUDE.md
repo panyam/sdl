@@ -29,6 +29,7 @@ Loaded when a session works in `lib/`. The root CLAUDE.md covers builds and repo
 
 - The runtime imports no loader, parser or proto models (enginecheck check 2). It reads files through a `FileSource` (`loader.FileSource()`), and `services/conversions.go` converts its `GeneratorConfig`, `MetricConfig` and path traces to protos (#116).
 - Goldens pin engine behavior (#113): `go test ./lib/runtime -run Golden -update` and `go test ./lib/loader -run CompileErrorPositions -update` rewrite them. A golden changes only with a reason in the PR body, in its own commit. `NewSimpleEvalWithSeed` gives reproducible runs.
+- Benchmarks (`bench_test.go`) run the golden workloads through the goldens' helpers, so a port updates both (#112). `make profile` writes native and wasm numbers and CPU and allocation profiles to `dist/profile/`. An engine PR pastes the `make benchcmp` table (base `origin/main`, same machine); CI only runs each benchmark once.
 - Systems take parameters, so component paths are dotted (`arch.database`). Anything that splits a `"comp.method"` key must split on the last dot (#69).
 - `Generator.Enabled` means its loop is running. `Start()` is a no-op on an enabled generator, so declared generators are created stopped (#59, #68).
 - Flow solver: fixed-point iteration, 30 max iterations, 0.01 threshold, 0.3 damping. It doesn't apply native outcomes (e.g. cache hit rate) to if/else branch weights.
