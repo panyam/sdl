@@ -181,3 +181,33 @@ func TestSavedDesignReloads(t *testing.T) {
 		return has(events, func(ev *protos.WorkspaceEvent) bool { return ev.GetUpdateGenerator().GetName() == "surge" })
 	})
 }
+
+// The page saves a design that another loaded design imports, and the
+// importer no longer type-checks. The importer's active system stops, and
+// the page gets a warning naming it (#181).
+func TestSavingAnImportedDesignStopsItsImporter(t *testing.T) {
+	a := []byte("import Store from \"./b.sdl\"\ncomponent App {\n  uses s Store()\n  method Run() Int { return s.Get() }\n}\nsystem A(app App) {}\n")
+	b := []byte("component Store {\n  method Get() Int { return 1 }\n}\n")
+	client, h := startHostWithFiles(t, map[string][]byte{"a.sdl": a, "b.sdl": b})
+	ctx := context.Background()
+	for _, path := range []string{"/designs/a.sdl", "/designs/b.sdl"} {
+		_, err := client.FileSelected(ctx, &protos.FileSelectedRequest{FilePath: path})
+		require.NoError(t, err)
+	}
+	watch(t, client, func(events []*protos.WorkspaceEvent) bool {
+		return has(events, func(ev *protos.WorkspaceEvent) bool { return ev.GetSystemChanged().GetSystemName() == "A" })
+	})
+
+	require.NoError(t, h.Add(DesignsMount, map[string][]byte{"b.sdl": []byte("component Store {\n  method Fetch() Int { return 2 }\n}\n")}))
+	_, err := client.FileSaved(ctx, &protos.FileSavedRequest{FilePath: "/designs/b.sdl"})
+	require.NoError(t, err)
+
+	watch(t, client, func(events []*protos.WorkspaceEvent) bool {
+		return has(events, func(ev *protos.WorkspaceEvent) bool {
+			return ev.GetSystemChanged() != nil && ev.GetSystemChanged().GetSystemName() == ""
+		}) && has(events, func(ev *protos.WorkspaceEvent) bool {
+			m := ev.GetLogMessage()
+			return m.GetLevel() == "warning" && strings.Contains(m.GetMessage(), "/designs/a.sdl") && strings.Contains(m.GetMessage(), "'Get' not found")
+		})
+	})
+}

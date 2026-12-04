@@ -128,9 +128,14 @@ func (d *DevEnv) LoadFile(filePath string) error {
 		return err
 	}
 
+	// Other loaded files that import this one link against its new source,
+	// and any that no longer load are dropped with a warning (#181).
+	changed, failed := d.runtime.Refresh(fileInst.Module.Path)
+
 	// Drop this file's cached systems so the next Use builds them fresh (#62),
 	// and any whose file no longer declares them (#135). An active system
-	// from this file is rebuilt now, with its generators stopped.
+	// from this file or a changed importer is rebuilt now, with its
+	// generators stopped. An active system whose file no longer loads stops.
 	activeName := d.GetActiveSystemName()
 	rebuildActive := false
 	available := d.runtime.AvailableSystems()
@@ -139,13 +144,24 @@ func (d *DevEnv) LoadFile(filePath string) error {
 			delete(d.loadedSystems, name)
 		}
 	}
-	for _, sys := range fileInst.Module.Systems {
-		if _, ok := d.loadedSystems[sys.Name]; ok {
-			delete(d.loadedSystems, sys.Name)
-			rebuildActive = rebuildActive || sys.Name == activeName
+	for _, inst := range append([]*runtime.FileInstance{fileInst}, changed...) {
+		for _, sys := range inst.Module.Systems {
+			if _, ok := d.loadedSystems[sys.Name]; ok {
+				delete(d.loadedSystems, sys.Name)
+				rebuildActive = rebuildActive || sys.Name == activeName
+			}
 		}
 	}
-	if rebuildActive {
+	for _, path := range slices.Sorted(maps.Keys(failed)) {
+		msg := fmt.Sprintf("%s stopped loading after %s changed: %v", path, fileInst.Module.Path, failed[path])
+		slog.Warn(msg)
+		if page := d.getPage(); page != nil {
+			page.LogMessage("warning", msg, "loader")
+		}
+	}
+	if activeName != "" && available[activeName] == nil {
+		d.stopActiveSystem()
+	} else if rebuildActive {
 		if err := d.Use(activeName); err != nil {
 			return err
 		}
@@ -155,6 +171,29 @@ func (d *DevEnv) LoadFile(filePath string) error {
 		page.OnAvailableSystemsChanged(d.AvailableSystems())
 	}
 	return nil
+}
+
+// stopActiveSystem stops the active system's generators and clears it, its
+// generators, metrics and flow state, and tells the page no system is
+// active.
+func (d *DevEnv) stopActiveSystem() {
+	d.stopAllGeneratorsInternal()
+	d.generatorsLock.Lock()
+	d.generators = make(map[string]*runtime.Generator)
+	d.generatorsLock.Unlock()
+	if d.metricTracer != nil {
+		d.metricTracer.Clear()
+		d.metricTracer = nil
+	}
+	d.flowLock.Lock()
+	d.currentFlowScope = nil
+	d.currentFlowRates = nil
+	d.flowLock.Unlock()
+	d.activeSystem = nil
+	d.simulationStarted = false
+	if page := d.getPage(); page != nil {
+		page.OnSystemChanged("", d.AvailableSystems())
+	}
 }
 
 // AvailableSystems returns the names of all systems discovered across loaded files.
