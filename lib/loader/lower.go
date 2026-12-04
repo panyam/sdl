@@ -29,17 +29,18 @@ func LowerModule(fs *FileStatus, imports map[string]*ir.Interface) (mod *ir.Modu
 	}
 	f := fs.FileDecl
 	lw := &lowerer{
-		inferred: fs.Types,
-		file:     f,
-		path:     f.FullPath,
-		imports:  imports,
-		mod:      &ir.Module{Path: f.FullPath},
-		iface:    &ir.Interface{Path: f.FullPath},
-		enums:    map[*decl.EnumDecl]*ir.Enum{},
-		comps:    map[*decl.ComponentDecl]*ir.Component{},
-		methods:  map[*decl.MethodDecl]*ir.Method{},
-		aggs:     map[*decl.AggregatorDecl]*ir.Aggregator{},
-		types:    map[*value.Type]*value.Type{},
+		fs:      fs,
+		facts:   fs.Facts,
+		file:    f,
+		path:    f.FullPath,
+		imports: imports,
+		mod:     &ir.Module{Path: f.FullPath},
+		iface:   &ir.Interface{Path: f.FullPath},
+		enums:   map[*decl.EnumDecl]*ir.Enum{},
+		comps:   map[*decl.ComponentDecl]*ir.Component{},
+		methods: map[*decl.MethodDecl]*ir.Method{},
+		aggs:    map[*decl.AggregatorDecl]*ir.Aggregator{},
+		types:   map[*value.Type]*value.Type{},
 	}
 	defer func() {
 		if r := recover(); r != nil {
@@ -71,7 +72,7 @@ func (l *Loader) LowerModules(root *FileStatus) ([]*ir.Module, error) {
 			return nil
 		}
 		seen[fs.FullPath] = true
-		for _, path := range importPaths(fs.FileDecl) {
+		for _, path := range importPaths(fs) {
 			dep := l.fileStatuses[path]
 			if dep == nil || dep.FileDecl == nil {
 				return fmt.Errorf("lower: %s imports %s, which was not loaded", fs.FullPath, path)
@@ -93,7 +94,7 @@ func (l *Loader) LowerModules(root *FileStatus) ([]*ir.Module, error) {
 		reach := map[string]*ir.Interface{}
 		var collect func(path string)
 		collect = func(path string) {
-			for _, imp := range importPaths(l.fileStatuses[path].FileDecl) {
+			for _, imp := range importPaths(l.fileStatuses[path]) {
 				if _, ok := reach[imp]; !ok {
 					reach[imp] = ifaces[imp]
 					collect(imp)
@@ -111,11 +112,13 @@ func (l *Loader) LowerModules(root *FileStatus) ([]*ir.Module, error) {
 	return mods, nil
 }
 
-// importPaths lists the canonical paths f imports, once each, in source order.
-func importPaths(f *decl.FileDecl) (out []string) {
-	for _, d := range f.Declarations {
-		if imp, ok := d.(*decl.ImportDecl); ok && !slices.Contains(out, imp.ResolvedFullPath) {
-			out = append(out, imp.ResolvedFullPath)
+// importPaths lists the canonical paths fs imports, once each, in source order.
+func importPaths(fs *FileStatus) (out []string) {
+	for _, d := range fs.FileDecl.Declarations {
+		if imp, ok := d.(*decl.ImportDecl); ok {
+			if path := fs.Facts.Imports.Of(imp).Path; !slices.Contains(out, path) {
+				out = append(out, path)
+			}
 		}
 	}
 	return
@@ -154,17 +157,18 @@ type global struct {
 }
 
 type lowerer struct {
-	inferred *Types
-	file     *decl.FileDecl
-	path     string
-	imports  map[string]*ir.Interface
-	mod      *ir.Module
-	iface    *ir.Interface
-	enums    map[*decl.EnumDecl]*ir.Enum
-	comps    map[*decl.ComponentDecl]*ir.Component
-	methods  map[*decl.MethodDecl]*ir.Method
-	aggs     map[*decl.AggregatorDecl]*ir.Aggregator
-	types    map[*value.Type]*value.Type
+	fs      *FileStatus
+	facts   *Facts
+	file    *decl.FileDecl
+	path    string
+	imports map[string]*ir.Interface
+	mod     *ir.Module
+	iface   *ir.Interface
+	enums   map[*decl.EnumDecl]*ir.Enum
+	comps   map[*decl.ComponentDecl]*ir.Component
+	methods map[*decl.MethodDecl]*ir.Method
+	aggs    map[*decl.AggregatorDecl]*ir.Aggregator
+	types   map[*value.Type]*value.Type
 
 	// The component and method being lowered.
 	comp   *ir.Component
@@ -217,7 +221,7 @@ func (lw *lowerer) compSig(ref ir.Ref, n positioned) *ir.ComponentSig {
 // declare creates an ir node for each enum, component, method, function and
 // aggregator in the file.
 func (lw *lowerer) declare() {
-	for _, path := range importPaths(lw.file) {
+	for _, path := range importPaths(lw.fs) {
 		lw.mod.Imports = append(lw.mod.Imports, path)
 	}
 	for _, d := range lw.file.Declarations {
@@ -266,10 +270,10 @@ func (lw *lowerer) layout() {
 				case *decl.ParamDecl:
 					f = &ir.Field{Slot: len(c.Fields), Name: it.Name.Value, Kind: ir.FieldParam, Type: lw.paramType(it), Span: lw.span(it)}
 				case *decl.UsesDecl:
-					dep := lw.declRef(it.ResolvedComponent, it)
+					dep := lw.declRef(lw.facts.Uses.Of(it), it)
 					f = &ir.Field{
 						Slot: len(c.Fields), Name: it.Name.Value, Kind: ir.FieldUses, Component: dep,
-						Type: lw.typ(decl.ComponentType(it.ResolvedComponent)), Construct: it.Overrides != nil, Span: lw.span(it),
+						Type: lw.typ(decl.ComponentType(lw.facts.Uses.Of(it))), Construct: it.Overrides != nil, Span: lw.span(it),
 					}
 				default:
 					continue
@@ -292,7 +296,7 @@ func (lw *lowerer) layout() {
 				sig.Params = append(sig.Params, &ir.ParamSig{Name: p.Name.Value, Type: a.Params[i].Type})
 			}
 			if n.ReturnType != nil {
-				a.Return = lw.typ(n.ReturnType.ResolvedType())
+				a.Return = lw.typ(lw.facts.Types.Of(n.ReturnType))
 			}
 			sig.Return = a.Return
 			lw.iface.Aggregators = append(lw.iface.Aggregators, sig)
@@ -310,7 +314,7 @@ func (lw *lowerer) layoutMethod(md *decl.MethodDecl) *ir.MethodSig {
 	}
 	m.NumParams = len(m.Locals)
 	if md.ReturnType != nil {
-		m.Return = lw.typ(md.ReturnType.ResolvedType())
+		m.Return = lw.typ(lw.facts.Types.Of(md.ReturnType))
 	}
 	sig.Return = m.Return
 	return sig
@@ -319,13 +323,13 @@ func (lw *lowerer) layoutMethod(md *decl.MethodDecl) *ir.MethodSig {
 // paramType is a param's declared type, or the type inference gave its
 // default value when it declares none.
 func (lw *lowerer) paramType(p *decl.ParamDecl) *value.Type {
-	if p.TypeDecl != nil && p.TypeDecl.ResolvedType() != nil {
-		return lw.typ(p.TypeDecl.ResolvedType())
+	if p.TypeDecl != nil && lw.facts.Types.Of(p.TypeDecl) != nil {
+		return lw.typ(lw.facts.Types.Of(p.TypeDecl))
 	}
 	if p.DefaultValue != nil {
-		return lw.typ(lw.inferred.Get(p.DefaultValue))
+		return lw.typ(lw.facts.Types.Of(p.DefaultValue))
 	}
-	return lw.typ(lw.inferred.Get(p.Name))
+	return lw.typ(lw.facts.Types.Of(p.Name))
 }
 
 // lowerBodies lowers param defaults, dependency overrides and method bodies.
@@ -379,7 +383,7 @@ func (lw *lowerer) lowerSystems() {
 		for i, p := range n.Parameters {
 			var comp *ir.Ref
 			if p.TypeDecl != nil {
-				if t := lw.typ(p.TypeDecl.ResolvedType()); t != nil {
+				if t := lw.typ(lw.facts.Types.Of(p.TypeDecl)); t != nil {
 					if info, ok := t.Info.(*ir.ComponentTypeInfo); ok {
 						comp = &info.Component
 					}
@@ -393,13 +397,13 @@ func (lw *lowerer) lowerSystems() {
 			}
 			sys.Params = append(sys.Params, &ir.SystemParam{Slot: i, Name: p.Name.Value, Component: *comp, Span: lw.span(p)})
 		}
-		for _, g := range n.Generators {
+		for _, g := range lw.facts.Generators[n] {
 			sys.Generators = append(sys.Generators, &ir.Generator{
 				Name: g.Name, Target: lw.target(sys, g, g.ComponentPath, g.MethodName, false),
 				Rate: g.Rate, RateInterval: g.RateInterval, Duration: g.Duration, Span: lw.span(g),
 			})
 		}
-		for _, m := range n.Metrics {
+		for _, m := range lw.facts.Metrics[n] {
 			sys.Metrics = append(sys.Metrics, &ir.Metric{
 				Name: m.Name, Target: lw.target(sys, m, m.ComponentPath, m.MethodName, m.MetricType == "utilization"),
 				MetricType: m.MetricType, Aggregation: m.Aggregation, Window: m.Window, Span: lw.span(m),
@@ -463,7 +467,7 @@ func (lw *lowerer) global(name string, n positioned) global {
 	case *decl.AggregatorDecl:
 		return global{kindAggregator, lw.ref(name)}
 	case *decl.ImportDecl:
-		ref := ir.Ref{Module: d.ResolvedFullPath, Name: d.ImportedItem.Value}
+		ref := ir.Ref{Module: lw.facts.Imports.Of(d).Path, Name: d.ImportedItem.Value}
 		i := lw.ifaceOf(ref.Module, n)
 		switch {
 		case i.Enum(ref.Name) != nil:
@@ -521,8 +525,8 @@ func (lw *lowerer) declRef(n decl.Node, at positioned) ir.Ref {
 		lw.fail(at, "can't name a %T", n)
 	}
 	for _, imp := range lw.file.Declarations {
-		if id, ok := imp.(*decl.ImportDecl); ok && id.ResolvedItem == n {
-			return ir.Ref{Module: id.ResolvedFullPath, Name: id.ImportedItem.Value}
+		if id, ok := imp.(*decl.ImportDecl); ok && lw.facts.Imports.Of(id).Item == n {
+			return ir.Ref{Module: lw.facts.Imports.Of(id).Path, Name: id.ImportedItem.Value}
 		}
 	}
 	lw.fail(at, "can't tell which module declares %v", n)
@@ -650,7 +654,7 @@ func (lw *lowerer) typ(t *value.Type) *value.Type {
 }
 
 func (lw *lowerer) base(n decl.Expr) ir.ExprBase {
-	return ir.ExprBase{Span: lw.span(n), T: lw.typ(lw.inferred.Get(n))}
+	return ir.ExprBase{Span: lw.span(n), T: lw.typ(lw.facts.Types.Of(n))}
 }
 
 // --- Statements ---
@@ -680,7 +684,7 @@ func (lw *lowerer) stmt(s decl.Stmt) ir.Stmt {
 		val := lw.expr(n.Value)
 		let := &ir.Let{StmtBase: sb, Value: val}
 		for _, v := range n.Variables {
-			local := &ir.Local{Slot: len(lw.method.Locals), Name: v.Value, Type: lw.typ(lw.inferred.Get(v)), Span: lw.span(v)}
+			local := &ir.Local{Slot: len(lw.method.Locals), Name: v.Value, Type: lw.typ(lw.facts.Types.Of(v)), Span: lw.span(v)}
 			lw.method.Locals = append(lw.method.Locals, local)
 			lw.scopes[len(lw.scopes)-1][v.Value] = local
 			let.Locals = append(let.Locals, local)
@@ -803,7 +807,7 @@ func (lw *lowerer) ident(n *decl.IdentifierExpr) ir.Expr {
 	case ir.Ref:
 		return lw.self(n, false)
 	case *ir.FieldSig:
-		return lw.selfField(n, r, lw.typ(lw.inferred.Get(n)))
+		return lw.selfField(n, r, lw.typ(lw.facts.Types.Of(n)))
 	}
 	return &ir.UnsupportedExpr{ExprBase: lw.base(n), What: "identifier " + n.Value}
 }

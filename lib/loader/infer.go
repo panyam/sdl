@@ -36,15 +36,15 @@ type Inference struct {
 	// Inference starts the root file
 	rootFile *FileDecl
 
-	// types receives the type of every node inference types.
-	types *Types
+	// facts receives what inference learns about the file.
+	facts *Facts
 }
 
-func NewInference(fp string, fd *FileDecl, types *Types) *Inference {
+func NewInference(fp string, fd *FileDecl, facts *Facts) *Inference {
 	return &Inference{
 		filePath: fp,
 		rootFile: fd,
-		types:    types,
+		facts:    facts,
 	}
 }
 
@@ -62,7 +62,7 @@ func (i *Inference) Eval(rootEnv *Env[Node]) bool {
 		return false
 	}
 
-	rootScope := NewRootTypeScope(rootEnv, i.types)
+	rootScope := NewRootTypeScope(rootEnv, i.facts)
 
 	components, _ := file.GetComponents()
 	systems, _ := file.GetSystems()
@@ -102,7 +102,7 @@ func (i *Inference) EvalForAggregator(agg *AggregatorDecl, rootScope *TypeScope)
 			if resolvedParamType == nil {
 				i.Errorf(param.TypeDecl.Pos(), "unresolved type '%s' for parameter '%s' in aggregator '%s'", param.TypeDecl.Name, param.Name.Value, agg.Name.Value)
 			} else {
-				param.TypeDecl.SetResolvedType(resolvedParamType)
+				i.facts.Types.Set(param.TypeDecl, resolvedParamType)
 			}
 		} else {
 			i.Errorf(param.Pos(), "parameter '%s' of aggregator '%s' has no type declaration", param.Name.Value, agg.Name.Value)
@@ -113,7 +113,7 @@ func (i *Inference) EvalForAggregator(agg *AggregatorDecl, rootScope *TypeScope)
 		if resolvedReturnType == nil {
 			i.Errorf(agg.ReturnType.Pos(), "unresolved return type '%s' for aggregator '%s'", agg.ReturnType.Name, agg.Name.Value)
 		} else {
-			agg.ReturnType.SetResolvedType(resolvedReturnType)
+			i.facts.Types.Set(agg.ReturnType, resolvedReturnType)
 		}
 	}
 	return
@@ -143,8 +143,8 @@ func (i *Inference) EvalForComponent(compDecl *ComponentDecl, rootScope *TypeSco
 		}
 		instanceType := ComponentType(compDefinition)
 		rootScope.env.Set(usesDecl.Name.Value, compDefinition)
-		i.types.Set(usesDecl.Name, instanceType)
-		usesDecl.ResolvedComponent = compDefinition
+		i.facts.Types.Set(usesDecl.Name, instanceType)
+		i.facts.Uses.Set(usesDecl, compDefinition)
 
 		// An override sets a field the component declares, param or uses,
 		// native components included (#117).
@@ -159,7 +159,7 @@ func (i *Inference) EvalForComponent(compDecl *ComponentDecl, rootScope *TypeSco
 			if param == nil {
 				continue
 			}
-			want := i.types.Get(param.Name)
+			want := i.facts.Types.Of(param.Name)
 			got, ok := i.EvalForExprType(o.Value, rootScope)
 			got = derefType(got)
 			if ok && want != nil && got != nil && !got.Equals(want) && !(got.Equals(IntType) && want.Equals(FloatType)) {
@@ -215,8 +215,8 @@ func (i *Inference) EvalForParamDecl(paramDecl *ParamDecl, compDecl *ComponentDe
 			i.Errorf(paramDecl.TypeDecl.Pos(), "unresolved type '%s' for parameter '%s' in component '%s'", paramDecl.TypeDecl.Name, paramDecl.Name.Value, compDecl.Name.Value)
 			// Even if unresolved, continue to check default value if present, but this param is problematic.
 		} else {
-			paramDecl.TypeDecl.SetResolvedType(resolvedParamType)
-			i.types.Set(paramDecl.Name, resolvedParamType)
+			i.facts.Types.Set(paramDecl.TypeDecl, resolvedParamType)
+			i.facts.Types.Set(paramDecl.Name, resolvedParamType)
 		}
 	} else if paramDecl.DefaultValue != nil { // No explicit type, but has default value
 		// Infer type from default value
@@ -224,7 +224,7 @@ func (i *Inference) EvalForParamDecl(paramDecl *ParamDecl, compDecl *ComponentDe
 		resolvedParamType = derefType(resolvedParamType)
 		if success {
 			if resolvedParamType != nil {
-				i.types.Set(paramDecl.Name, resolvedParamType)
+				i.facts.Types.Set(paramDecl.Name, resolvedParamType)
 			} else {
 				// Default value's type could not be inferred.
 				i.Errorf(paramDecl.DefaultValue.Pos(), "could not infer type from default value for parameter '%s' in component '%s'", paramDecl.Name.Value, compDecl.Name.Value)
@@ -274,7 +274,7 @@ func (i *Inference) EvalForMethodSignature(method *MethodDecl, compDecl *Compone
 			if resolvedParamType == nil {
 				i.Errorf(param.TypeDecl.Pos(), "unresolved type '%s' for parameter '%s' in method '%s.%s'", param.TypeDecl.Name, param.Name.Value, compName, method.Name.Value)
 			} else {
-				param.TypeDecl.SetResolvedType(resolvedParamType)
+				i.facts.Types.Set(param.TypeDecl, resolvedParamType)
 			}
 		} else {
 			i.Errorf(param.Pos(), "parameter '%s' of method '%s.%s' has no type declaration", param.Name.Value, compName, method.Name.Value)
@@ -285,7 +285,7 @@ func (i *Inference) EvalForMethodSignature(method *MethodDecl, compDecl *Compone
 		if resolvedReturnType == nil {
 			i.Errorf(method.ReturnType.Pos(), "unresolved return type '%s' for method '%s.%s'", method.ReturnType.Name, compName, method.Name.Value)
 		} else {
-			method.ReturnType.SetResolvedType(resolvedReturnType)
+			i.facts.Types.Set(method.ReturnType, resolvedReturnType)
 		}
 	}
 	return
@@ -321,7 +321,7 @@ func (i *Inference) EvalForReturnStmt(s *ReturnStmt, scope *TypeScope) (*Type, b
 	var want *Type
 	var name string
 	if method := scope.Method(); method != nil && method.ReturnType != nil {
-		want = method.ReturnType.ResolvedType()
+		want = i.facts.Types.Of(method.ReturnType)
 		name = method.Name.Value
 		if comp := scope.Component(); comp != nil {
 			name = comp.Name.Value + "." + name
@@ -343,15 +343,15 @@ func (i *Inference) EvalForReturnStmt(s *ReturnStmt, scope *TypeScope) (*Type, b
 	return got, ok
 }
 
-// i.EvalForExprType recursively infers the type of an expression and records it in i.types.
+// i.EvalForExprType recursively infers the type of an expression and records it in i.facts.
 func (i *Inference) EvalForExprType(expr Expr, scope *TypeScope) (inferred *Type, success bool) {
 	if expr == nil {
 		i.AddErrors(fmt.Errorf("cannot infer type for nil expression"))
 		return nil, false
 	}
 
-	if i.types.Get(expr) != nil {
-		return i.types.Get(expr), true
+	if i.facts.Types.Of(expr) != nil {
+		return i.facts.Types.Of(expr), true
 	}
 
 	switch e := expr.(type) {
@@ -395,7 +395,7 @@ func (i *Inference) EvalForExprType(expr Expr, scope *TypeScope) (inferred *Type
 		return
 	}
 
-	i.types.Set(expr, inferred)
+	i.facts.Types.Set(expr, inferred)
 
 	if expr.DeclaredType() != nil && !expr.DeclaredType().Equals(inferred) {
 		isIntToFloatPromotion := expr.DeclaredType().Equals(FloatType) && inferred.Equals(IntType)
@@ -469,7 +469,7 @@ func (i *Inference) EvalForMemberAccessExpr(expr *MemberAccessExpr, scope *TypeS
 
 	decl := receiverType.Info.(*ComponentDecl)
 	if paramDecl, _ := decl.GetParam(memberName); paramDecl != nil {
-		paramType := i.types.Get(paramDecl.Name)
+		paramType := i.facts.Types.Of(paramDecl.Name)
 		if paramType == nil {
 			// Params are typed in declaration order, so this is a default that
 			// refers to its own param or a later one (#149).
@@ -490,7 +490,7 @@ func (i *Inference) EvalForMemberAccessExpr(expr *MemberAccessExpr, scope *TypeS
 		}
 
 		if depCompDecl, ok := depCompDeclNode.(*ComponentDecl); ok {
-			usesDecl.ResolvedComponent = depCompDecl
+			i.facts.Uses.Set(usesDecl, depCompDecl)
 			return RefType(decl, ComponentType(depCompDecl)), true
 		}
 		return nil, i.Errorf(usesDecl.Pos(), "'uses' dependency '%s' in component '%s' resolved to a non-component type %T for '%s'", memberName, decl.Name.Value, depCompDeclNode, depCompName)
@@ -805,7 +805,7 @@ func (i *Inference) EvalForGoExpr(expr *GoExpr, scope *TypeScope) (returnType *T
 	if bodyType == nil {
 		return nil, i.Errorf(expr.Pos(), "Go body must be a call expression or a block statment that returns a value")
 	}
-	i.types.Set(expr, bodyType)
+	i.facts.Types.Set(expr, bodyType)
 	return FutureType(bodyType, loopType), ok
 }
 
@@ -851,7 +851,7 @@ func (i *Inference) EvalForWaitExpr(expr *WaitExpr, scope *TypeScope) (returnedT
 
 	// Return the method's return type for now
 
-	returnedType = aggType.Info.(*decl.MethodTypeInfo).Aggregator.ReturnType.ResolvedType()
+	returnedType = i.facts.Types.Of(aggType.Info.(*decl.MethodTypeInfo).Aggregator.ReturnType)
 	return
 }
 
@@ -1023,7 +1023,7 @@ func (i *Inference) EvalForForStmt(f *ForStmt, scope *TypeScope) (returnType *Ty
 		var expectedReturnType *Type = NilType
 		if currentMethod.ReturnType != nil {
 			// Ensure the method's ReturnType (a TypeDecl) is resolved to a *Type
-			resolvedExpectedType := currentMethod.ReturnType.ResolvedType() // Or .ResolveType(scope)
+			resolvedExpectedType := i.facts.Types.Of(currentMethod.ReturnType) // Or .ResolveType(scope)
 			if resolvedExpectedType == nil {
 				i.Errorf(currentMethod.ReturnType.Pos(), "method '%s' has an unresolvable return TypeDecl", currentMethod.Name.Value)
 				return false
@@ -1074,7 +1074,7 @@ func (i *Inference) EvalForSystemDecl(systemDecl *SystemDecl, nodeScope *TypeSco
 		}
 		instanceType := ComponentType(compDefinition)
 		nodeScope.env.Set(param.Name.Value, compDefinition)
-		i.types.Set(param.Name, instanceType)
+		i.facts.Types.Set(param.Name, instanceType)
 	}
 
 	// Process body items — only ExprStmt (generator/metric calls) allowed
@@ -1104,7 +1104,7 @@ func (i *Inference) EvalForSystemDecl(systemDecl *SystemDecl, nodeScope *TypeSco
 					ok = false
 				} else {
 					spec.NodeInfo = it.NodeInfo
-					systemDecl.Generators = append(systemDecl.Generators, spec)
+					i.facts.Generators[systemDecl] = append(i.facts.Generators[systemDecl], spec)
 				}
 			case "metric":
 				spec, err := resolveMetricCall(callExpr)
@@ -1116,7 +1116,7 @@ func (i *Inference) EvalForSystemDecl(systemDecl *SystemDecl, nodeScope *TypeSco
 					ok = false
 				} else {
 					spec.NodeInfo = it.NodeInfo
-					systemDecl.Metrics = append(systemDecl.Metrics, spec)
+					i.facts.Metrics[systemDecl] = append(i.facts.Metrics[systemDecl], spec)
 				}
 			default:
 				i.Errorf(it.Pos(), "unknown system body function '%s' (expected generator or metric)", funcIdent.Value)
@@ -1145,7 +1145,7 @@ func checkSystemTarget(scope *TypeScope, componentPath, methodName string, compo
 		if uses == nil {
 			return fmt.Errorf("target %s.%s: component '%s' has no dependency '%s'", componentPath, methodName, comp.Name.Value, part)
 		}
-		next := uses.ResolvedComponent
+		next := scope.facts.Uses.Of(uses)
 		if next == nil {
 			if n, ok := scope.env.Get(uses.ComponentName.Value); ok {
 				next, _ = n.(*ComponentDecl)

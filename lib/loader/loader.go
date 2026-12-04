@@ -29,8 +29,8 @@ type FileStatus struct {
 	// Files imported from this file as an easy map
 	ImportedFiles map[string]bool
 
-	// Types holds the types inference gave this file's nodes.
-	Types *Types
+	// Facts holds what the loader learned about this file's AST.
+	Facts *Facts
 }
 
 func (f *FileStatus) AddImports(imported ...string) {
@@ -137,7 +137,7 @@ func (l *Loader) LoadFile(filePath string, importerPath string, depth int) (*Fil
 	if found {
 		return fileStatus, nil
 	}
-	fileStatus = &FileStatus{FullPath: canonicalPath, Types: newTypes(l.allTypes)}
+	fileStatus = &FileStatus{FullPath: canonicalPath, Facts: newFacts(l.allFacts)}
 	l.fileStatuses[canonicalPath] = fileStatus
 
 	// 4. Check for circular dependency
@@ -197,8 +197,7 @@ func (l *Loader) LoadFile(filePath string, importerPath string, depth int) (*Fil
 			return fileStatus, err
 		}
 		def, _ := importedFS.FileDecl.GetDefinition(importDecl.ImportedItem.Value)
-		importDecl.ResolvedFullPath = importedFS.FullPath // Store the resolved path in the import declaration
-		importDecl.ResolvedItem = def
+		fileStatus.Facts.Imports.Set(importDecl, ResolvedImport{Path: importedFS.FullPath, Item: def})
 		fileStatus.AddImports(importedFS.FullPath)
 	}
 
@@ -319,7 +318,7 @@ func (l *Loader) validateFileDecl(fs *FileStatus, fileDecl *decl.FileDecl, visit
 	// Now, call InferTypesForFile with the populated scope
 	// Assuming decl.InferTypesForFile signature: func(file *decl.FileDecl, typeEnv *value.Env[decl.Node]) []error
 	// PP(fileDecl)
-	inf := NewInference(fs.FullPath, fileDecl, fs.Types)
+	inf := NewInference(fs.FullPath, fileDecl, fs.Facts)
 	inf.MaxErrors = 1
 	inf.Eval(currentScope)
 	if inf.HasErrors() {
@@ -392,11 +391,11 @@ func (l *Loader) AddImportedAliasesToScope(fs *FileStatus, currentScope *value.E
 	}
 }
 
-// allTypes lists every loaded file's type table.
-func (l *Loader) allTypes() []*Types {
-	out := make([]*Types, 0, len(l.fileStatuses))
+// allFacts lists every loaded file's Facts.
+func (l *Loader) allFacts() []*Facts {
+	out := make([]*Facts, 0, len(l.fileStatuses))
 	for _, fs := range l.fileStatuses {
-		out = append(out, fs.Types)
+		out = append(out, fs.Facts)
 	}
 	return out
 }

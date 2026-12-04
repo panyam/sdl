@@ -108,9 +108,6 @@ type ImportDecl struct {
 	Path         *LiteralExpr // Should be a STRING literal
 	Alias        *IdentifierExpr
 	ImportedItem *IdentifierExpr
-
-	ResolvedFullPath string // Full path to the imported item, resolved after loading (recursively if needed)
-	ResolvedItem     Node   // Resolves to a ComponentDecl or Method or Param in the ResolvedFullPath module
 }
 
 func (i *ImportDecl) String() string {
@@ -148,12 +145,6 @@ type SystemDecl struct {
 	Name       *IdentifierExpr
 	Parameters []*ParamDecl         // Typed parameters: (name: ComponentType, ...)
 	Body       []SystemDeclBodyItem // ExprStmt (generator/metric calls)
-
-	// Resolved during inference from generator(...) calls in Body
-	Generators []*GeneratorSpec
-
-	// Resolved during inference from metric(...) calls in Body
-	Metrics []*MetricSpec
 
 	// File declaration this System is declared in
 	ParentFileDecl *FileDecl

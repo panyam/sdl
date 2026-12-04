@@ -231,16 +231,11 @@ type UsesDecl struct {
 	Name          *IdentifierExpr
 	ComponentName *IdentifierExpr   // Type name of the dependency
 	Overrides     []*AssignmentStmt // When overrides are specified - the component is also instantiated otherwise it must be set in a system or in the enclosing component's uses decl
-
-	// Resolved ComponentDecl after type checking
-	ResolvedComponent *ComponentDecl
 }
 
 func (d *UsesDecl) Equals(another *UsesDecl) bool {
 	if !d.Name.Equals(another.Name) ||
-		!d.ComponentName.Equals(another.ComponentName) ||
-		// len(d.Overrides) != len(another.Overrides) ||
-		d.ResolvedComponent != another.ResolvedComponent {
+		!d.ComponentName.Equals(another.ComponentName) {
 		return false
 	}
 	// Do not validate overrides?

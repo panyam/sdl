@@ -18,13 +18,13 @@ type TypeScope struct {
 	currComponent *ComponentDecl
 	currMethod    *MethodDecl
 
-	// types receives the types of names the scope declares.
-	types *Types
+	// facts receives the types of names the scope declares.
+	facts *Facts
 }
 
 // NewRootTypeScope creates a top-level scope, using the provided Env.
 // The env should be pre-populated by the loader with global and imported declarations.
-func NewRootTypeScope(env *Env[Node], types *Types) *TypeScope {
+func NewRootTypeScope(env *Env[Node], facts *Facts) *TypeScope {
 	if env == nil {
 		env = value.NewEnv[Node](nil)
 		// panic("NewRootTypeScope requires a non-nil Env")
@@ -33,7 +33,7 @@ func NewRootTypeScope(env *Env[Node], types *Types) *TypeScope {
 		env:           env,
 		currComponent: nil,
 		currMethod:    nil,
-		types:         types,
+		facts:         facts,
 	}
 }
 
@@ -44,7 +44,7 @@ func (ts *TypeScope) Push() *TypeScope {
 		outer:         ts,
 		currComponent: nil,
 		currMethod:    nil,
-		types:         ts.types,
+		facts:         ts.facts,
 	}
 }
 
@@ -117,11 +117,11 @@ func (ts *TypeScope) Get(name string) (*Type, bool) {
 		case *AggregatorDecl:
 			return AggregatorType(n), true
 		case *IdentifierExpr: // This is how 'let' bound variables are stored
-			if ts.types.Get(n) == nil {
+			if ts.facts.Types.Of(n) == nil {
 				// log.Printf("Warning: Identifier '%s' (let variable) found in env but its type is not yet inferred.", name)
 				return nil, false
 			}
-			return ts.types.Get(n), true
+			return ts.facts.Types.Of(n), true
 		// InstanceDecl case removed: systems no longer use 'use' declarations.
 		// System parameters resolve via ComponentDecl directly.
 		case *MethodDecl:
@@ -135,7 +135,7 @@ func (ts *TypeScope) Get(name string) (*Type, bool) {
 			}
 			return nil, false
 		case *ParamDecl:
-			if t := n.TypeDecl.ResolvedType(); t == nil {
+			if t := ts.facts.Types.Of(n.TypeDecl); t == nil {
 				log.Println("param type not infered not found: ", name, node, reflect.TypeOf(node))
 				panic("Param Decl does not have its type set")
 			} else {
@@ -170,7 +170,7 @@ func (ts *TypeScope) Set(name string, identNode *IdentifierExpr, t *Type) error 
 	if identNode == nil {
 		return fmt.Errorf("cannot set type for nil IdentifierExpr node (name: %s)", name)
 	}
-	ts.types.Set(identNode, t)
+	ts.facts.Types.Set(identNode, t)
 	ts.env.Set(name, identNode) // Store the IdentifierExpr node itself.
 	return nil
 }
@@ -181,8 +181,8 @@ func (scope *TypeScope) ResolveType(td *TypeDecl) *Type {
 	if td == nil {
 		return nil
 	}
-	if td.ResolvedType() != nil {
-		return td.ResolvedType()
+	if scope.facts.Types.Of(td) != nil {
+		return scope.facts.Types.Of(td)
 	}
 
 	var resultType *Type
@@ -267,7 +267,7 @@ func (scope *TypeScope) ResolveType(td *TypeDecl) *Type {
 
 	// Cache the resolved type
 	if resultType != nil {
-		td.SetResolvedType(resultType)
+		scope.facts.Types.Set(td, resultType)
 	}
 	return resultType
 }
