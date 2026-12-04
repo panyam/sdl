@@ -88,7 +88,7 @@ describe('DevEnv Cleanup: No CanvasDashboardPage in active code', () => {
     const content = fs.readFileSync(path.join(CMD_WASM_DIR, 'main.go'), 'utf-8');
 
     expect(content).toContain('wasmhost.New("sdl")');
-    expect(content).toContain('presenterhost.Handler(h)');
+    expect(content).toContain('h.Serve(presenterhost.Handler(h, ');
     expect(fs.existsSync(path.join(CMD_WASM_DIR, 'browser.go'))).toBe(false);
   });
 });
