@@ -26,7 +26,7 @@ The rules:
 
 ## Four shapes
 
-Most patterns follow one of these four. Each sketch validates today, but runs wrong until the blockers below are fixed. All four need #149, since a parent sets their params, and the ones that compute a size need #148 too.
+Most patterns follow one of these four. Each sketch validates and runs: with the `Demo` wiring below, the origin's pool comes out at 80 and the store's shard pool at 128. They rely on two things #148 and #149 added. Operators work at runtime, and a parent's arguments reach a pattern before it sizes its parts.
 
 A tier holds a pool sized by instances and concurrency for the service time. `AppServer` is the model, and `Hsm`, `DnsServer`, `Placer` and `IdAllocator` follow it.
 
@@ -49,7 +49,7 @@ component AppServer {
 }
 ```
 
-Today `Instances * Concurrency` is nil (#148), so the pool keeps its Go default size of 1. And `Size = self.Instances` alone would get the default 4 even when the parent passes 10 (#149).
+`AppServer(Instances = 10)` gives a pool of 80, since the parent's 10 arrives before the pool is built.
 
 A front puts a check or a cache in front of a backend the problem injects. `CDN` is the model, and `LoadBalancer`, `ApiGateway` and `RateLimiter` follow it.
 
@@ -81,6 +81,7 @@ component KVStore {
   param Shards Int = 8
   param ConcurrencyPerShard Int = 16
   param ReadLatency Float = 2ms
+  param HotKeyShare Float = 0.05
 
   uses shards ResourcePool(Size = self.Shards * self.ConcurrencyPerShard, AvgHoldTime = self.ReadLatency)
   uses hot ResourcePool(Size = self.ConcurrencyPerShard, AvgHoldTime = self.ReadLatency)
@@ -88,8 +89,8 @@ component KVStore {
 
   method Get() Bool {
     let isHot = sample dist {
-      0.05 => true
-      0.95 => false
+      self.HotKeyShare => true
+      1.0 - self.HotKeyShare => false
     }
     if isHot {
       let ok = self.hot.Acquire()
@@ -107,7 +108,7 @@ component KVStore {
 }
 ```
 
-The hot share should be a `param HotKeyShare`, with the branch weights computed from it. That needs #148 inside a `dist`. Until then the weights are literals. Replicated writes add a quorum wait over the replicas (#152).
+Replicated writes add a quorum wait over the replicas (#152).
 
 An async stage puts a queue in front of workers, which call a handler the problem injects. `WorkerPool` is the model, and `DelayQueue`, `StreamProcessor` and `BatchJob` follow it.
 
@@ -147,23 +148,21 @@ component Demo {
 
 | Ticket | What's missing | Patterns it blocks |
 |---|---|---|
-| #148 | Binary operators evaluate to nil at runtime | Every pattern that computes a size, a rate or a share |
-| #149 | A parent's arguments arrive after a component's defaults and `uses` are built | Every pattern a parent sizes, which is all of them except `LoadBalancer` |
 | #150 | Flow analysis ignores loop counts | `Fanout`, `WorkerPool` retries, `ShardRouter` and `SearchIndex` scatter-gather, `PubSub`, `RelayTree`, `WorkflowEngine` |
 | #151 | `Batcher` isn't reachable from SDL | `ModelServer`, `ShardRouter`'s batching delay |
 | #152 | No k-of-n wait | `ShardRouter` quorum, `KVStore` and `StorageNode` replicas, `Coordinator` |
 | #27, #28 | Gauges: memory held, and levels that build up | `ModelServer` (GPU and KV-cache memory), `Log` (consumer lag), `Sandbox` (warm pool), `ConnectionGateway` (open connections) |
 | #88 | `delay()` has no jitter | Optional everywhere; tail latency looks too clean without it |
 
-`LoadBalancer` needs none of these: it adds a delay and calls an injected backend. So it's the first pattern #103 can build, once `lib/patterns/` exists.
+An entry with nothing under "Waits on" below can be built as soon as `lib/patterns/` exists. That covers 30 of the 40 patterns, including `AppServer`, `LoadBalancer`, `CDN` and `RelationalDB`.
 
 ## Every catalog entry
 
-"Parts" lists the stdlib pieces a pattern composes. "Waits on" lists tickets beyond #148 and #149, which nearly every pattern needs.
+"Parts" lists the stdlib pieces a pattern composes, and "Waits on" lists the open tickets it needs.
 
 | Entry | Used by | Shape | Parts | Waits on |
 |---|---|---|---|---|
-| `LoadBalancer` | 80 | front | `delay`, injected backend | none, not even #148 or #149 |
+| `LoadBalancer` | 80 | front | `delay`, injected backend | |
 | `ApiGateway` | 14 | front | `delay`, `ResourcePool` as a rate limit | |
 | `CDN` | 23 | front | `Cache`, `delay`, injected origin | |
 | `ConnectionGateway` | 23 | tier | `ResourcePool` per server, `delay` | #28 for connections held |
@@ -209,4 +208,4 @@ component Demo {
 
 ## Build order
 
-#103's sub-issues follow the catalog sections, ordered by how many problems each unblocks: compute (#154), edge and routing (#155), storage (#156), messaging and streams (#158), and coordination (#159). #154 also creates `lib/patterns/` and the `@patterns/` embed, so the others wait on it. Each sub-issue is blocked by #148 and #149, and by the extra tickets in its rows above. Every pattern gets a test that loads it, runs its generator and checks the flow rates, and the patterns used most get an example in `examples/`.
+#103's sub-issues follow the catalog sections, ordered by how many problems each unblocks: compute (#154), edge and routing (#155), storage (#156), messaging and streams (#158), and coordination (#159). #154 also creates `lib/patterns/` and the `@patterns/` embed, so the others wait on it. Each sub-issue is blocked by the tickets in its rows above. Every pattern gets a test that loads it, runs its generator and checks the flow rates, and the patterns used most get an example in `examples/`.
