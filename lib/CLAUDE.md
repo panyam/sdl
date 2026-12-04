@@ -40,7 +40,8 @@ Loaded when a session works in `lib/`. The root CLAUDE.md covers builds and repo
 - Systems take parameters, so component paths are dotted (`arch.database`). Anything that splits a `"comp.method"` key must split on the last dot (#69).
 - `Generator.Enabled` means its loop is running. `Start()` is a no-op on an enabled generator, so declared generators are created stopped (#59, #68).
 - The evaluator stops at its first error by panicking. Entry points a server reaches recover: `SimpleEval.Call`, and `FileInstance.NewSystem`, which returns the error. A generator whose call fails stops and reports once through `SimulationContext.GeneratorFailed` (#120). DevEnv holds its generators lock around every `Start`/`Stop`. Its flow state has no lock (#163).
-- Flow solver: fixed-point iteration, 30 max iterations, 0.01 threshold, 0.3 damping. It doesn't apply native outcomes (e.g. cache hit rate) to if/else branch weights.
+- Flow solver: fixed-point iteration, 30 max iterations, 0.01 threshold, 0.3 damping. It splits an if 50/50 unless the condition holds a call's result, so a `sample dist` branch is wrong, and it doesn't follow calls to a component's own methods; patterns acquire their pools inline for that reason (#150).
+- Above 100 RPS a generator runs batched, which calls the system and ignores `GenFunc`. A test generator without a system stays at or below 100 (#125).
 - Utilization: natives only know their type name, so `collectUtilization` sets each resource's path from the walk. A `ResourcePool` without `AvgHoldTime` defaults to 1ns and reads 0% (#69).
 - `ResourcePool.Acquire` never returns a latency above `AcquireTimeout` (default 30s). Waits past it, and every acquire on an overloaded pool, fail at the timeout (#72).
 - A metric window is stamped with the start time of its first call. Stamping at completion put points ahead of the wall clock by the call's latency (#80).
