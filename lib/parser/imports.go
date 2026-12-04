@@ -7,6 +7,7 @@ import (
 
 type NodeInfo = decl.NodeInfo
 type LiteralExpr = decl.LiteralExpr
+type LiteralKind = decl.LiteralKind
 type IdentifierExpr = decl.IdentifierExpr
 type Location = decl.Location
 type Expr = decl.Expr
@@ -99,3 +100,11 @@ var NewNamedCallExpr = decl.NewNamedCallExpr
 var NewDistributeExpr = decl.NewDistributeExpr
 var NewGoExpr = decl.NewGoExpr
 var NewWaitExpr = decl.NewWaitExpr
+
+const (
+	IntLiteralKind      = decl.IntLiteral
+	FloatLiteralKind    = decl.FloatLiteral
+	BoolLiteralKind     = decl.BoolLiteral
+	StringLiteralKind   = decl.StringLiteral
+	DurationLiteralKind = decl.DurationLiteral
+)

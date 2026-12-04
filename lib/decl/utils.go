@@ -1,10 +1,7 @@
 package decl
 
 import (
-	"fmt"
-
-	"github.com/panyam/sdl/lib/core"
-	"github.com/panyam/sdl/lib/value"
+	"strconv"
 )
 
 var ZL = Location{}
@@ -16,18 +13,15 @@ func NewNodeInfo(start, end Location) NodeInfo {
 
 // Helper to create simple AST nodes for testing
 func NewIntLit(val int) *LiteralExpr {
-	v, _ := value.NewValue(value.IntType, val)
-	return &LiteralExpr{Value: v}
+	return &LiteralExpr{Kind: IntLiteral, Text: strconv.Itoa(val)}
 }
 
 func NewBoolLit(val bool) *LiteralExpr {
-	v, _ := value.NewValue(value.BoolType, val)
-	return &LiteralExpr{Value: v}
+	return &LiteralExpr{Kind: BoolLiteral, Text: strconv.FormatBool(val)}
 }
 
 func NewStringLit(val string) *LiteralExpr {
-	v, _ := value.NewValue(value.StrType, val)
-	return &LiteralExpr{Value: v}
+	return &LiteralExpr{Kind: StringLiteral, Text: val}
 }
 
 func NewIdent(name string) *IdentifierExpr {
@@ -156,67 +150,4 @@ func NewDelayStmt(duration Expr) *DelayStmt {
 
 func NewWaitExpr(idents ...*IdentifierExpr) *WaitExpr {
 	return &WaitExpr{FutureNames: idents}
-}
-
-// outcomeToVarState converts a result from a native Go component call
-// (typically *core.Outcomes[V]) into the dual-track *VarState needed
-// by the evaluator.
-func outcomeToVarState(outcome any) (*VarState, error) {
-	if outcome == nil {
-		return createNilState(), nil
-	}
-
-	switch o := outcome.(type) {
-	case *core.Outcomes[core.AccessResult]:
-		// Special case: AccessResult contains both Success (Value) and Latency
-		// Need to split this into two separate Outcomes tracks.
-		if o == nil || o.Len() == 0 {
-			return createNilState(), nil // Or maybe an error state? Nil seems okay.
-		}
-		valOutcome := &core.Outcomes[bool]{}
-		latOutcome := &core.Outcomes[core.Duration]{}
-		totalWeight := o.TotalWeight() // Normalize weights if needed? Assume input is normalized.
-		if totalWeight == 0 {
-			totalWeight = 1.0
-		}
-
-		for _, bucket := range o.Buckets {
-			// Weight remains the same for both tracks derived from the same source bucket
-			weight := bucket.Weight // / totalWeight (If normalization needed)
-			valOutcome.Add(weight, bucket.Value.Success)
-			latOutcome.Add(weight, bucket.Value.Latency)
-		}
-		return &VarState{ValueOutcome: valOutcome, LatencyOutcome: latOutcome}, nil
-
-	// case *core.Outcomes[float64]:
-	case *core.Outcomes[core.Duration]:
-		// Pure duration outcome - maps directly to Latency track
-		// Value track becomes neutral identity (e.g., bool true)
-		if o == nil || o.Len() == 0 {
-			return createNilState(), nil
-		}
-		return &VarState{ValueOutcome: IdentityValueOutcome(), LatencyOutcome: o}, nil
-
-	case *core.Outcomes[bool]:
-		// Pure boolean outcome - maps directly to Value track
-		// Latency track becomes zero
-		if o == nil || o.Len() == 0 {
-			return createNilState(), nil
-		}
-		return &VarState{ValueOutcome: o, LatencyOutcome: ZeroLatencyOutcome()}, nil
-
-	case *core.Outcomes[int64]:
-		if o == nil || o.Len() == 0 {
-			return createNilState(), nil
-		}
-		return &VarState{ValueOutcome: o, LatencyOutcome: ZeroLatencyOutcome()}, nil
-
-		// Add other specific *core.Outcomes[T] types as needed
-
-	default:
-		// How to handle unknown types? Error for now.
-		// Could potentially try reflection to see if it's *some* *core.Outcomes[T]
-		// but that's complex.
-		return nil, fmt.Errorf("unsupported outcome type %T for conversion to VarState", outcome)
-	}
 }

@@ -263,7 +263,7 @@ func (d *DevEnv) AddGenerator(gen *runtime.Generator) error {
 		return fmt.Errorf("generator ID cannot be empty")
 	}
 	if d.activeSystem == nil {
-		return fmt.Errorf("no active system")
+		return fmt.Errorf("no active system: %w", runtime.ErrNoActiveSystem)
 	}
 
 	gen.SimCtx = d
@@ -467,7 +467,7 @@ func (d *DevEnv) stopAllGeneratorsInternal() (total, stopped, alreadyStopped int
 // AddMetric adds a new metric to the tracer and notifies the page.
 func (d *DevEnv) AddMetric(spec *runtime.Metric) error {
 	if d.metricTracer == nil {
-		return fmt.Errorf("no active system")
+		return fmt.Errorf("no active system: %w", runtime.ErrNoActiveSystem)
 	}
 	if err := d.metricTracer.AddMetric(spec); err != nil {
 		return err
@@ -481,7 +481,7 @@ func (d *DevEnv) AddMetric(spec *runtime.Metric) error {
 // RemoveMetric removes a metric by ID and notifies the page.
 func (d *DevEnv) RemoveMetric(id string) error {
 	if d.metricTracer == nil {
-		return fmt.Errorf("no active system")
+		return fmt.Errorf("no active system: %w", runtime.ErrNoActiveSystem)
 	}
 	metric := d.metricTracer.GetMetricByID(id)
 	d.metricTracer.RemoveMetric(id)
@@ -559,7 +559,7 @@ func formatParamValue(v value.Value) string {
 // SetParameter modifies a component parameter at runtime.
 func (d *DevEnv) SetParameter(path string, val any) error {
 	if d.activeSystem == nil || d.activeSystem.Env == nil {
-		return fmt.Errorf("no active system")
+		return fmt.Errorf("no active system: %w", runtime.ErrNoActiveSystem)
 	}
 
 	parts := strings.Split(path, ".")
@@ -597,7 +597,7 @@ func (d *DevEnv) SetParameter(path string, val any) error {
 // GetSystemDiagram builds and returns the current system topology.
 func (d *DevEnv) GetSystemDiagram() (*SystemDiagram, error) {
 	if d.activeSystem == nil {
-		return nil, fmt.Errorf("no active system")
+		return nil, fmt.Errorf("no active system: %w", runtime.ErrNoActiveSystem)
 	}
 	d.flowLock.Lock()
 	defer d.flowLock.Unlock()
@@ -612,7 +612,7 @@ func (d *DevEnv) GetSystemDiagram() (*SystemDiagram, error) {
 // then notifies the page handler.
 func (d *DevEnv) EvaluateFlows(strategy string) (*runtime.FlowAnalysisResult, error) {
 	if d.activeSystem == nil {
-		return nil, fmt.Errorf("no active system")
+		return nil, fmt.Errorf("no active system: %w", runtime.ErrNoActiveSystem)
 	}
 
 	// Build generator configs
@@ -709,7 +709,7 @@ func (d *DevEnv) BatchSetParameters(updates map[string]any) error {
 // and returns the full execution trace.
 func (d *DevEnv) ExecuteTrace(componentName, methodName string) (*runtime.TraceData, error) {
 	if d.activeSystem == nil {
-		return nil, fmt.Errorf("no active system")
+		return nil, fmt.Errorf("no active system: %w", runtime.ErrNoActiveSystem)
 	}
 
 	compInst := d.activeSystem.FindComponent(componentName)
@@ -743,7 +743,7 @@ func (d *DevEnv) ExecuteTrace(componentName, methodName string) (*runtime.TraceD
 // execution paths from a component method.
 func (d *DevEnv) TraceAllPaths(componentName, methodName string, maxDepth int32) (*runtime.AllPathsTraceData, error) {
 	if d.activeSystem == nil {
-		return nil, fmt.Errorf("no active system")
+		return nil, fmt.Errorf("no active system: %w", runtime.ErrNoActiveSystem)
 	}
 
 	compInst := d.activeSystem.FindComponent(componentName)

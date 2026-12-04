@@ -1,14 +1,14 @@
 #!/usr/bin/env bash
 # Exercise for the engine boundary mission (#113). It runs each check, prints
-# PASS or FAIL for it, and exits non-zero if any failed. The import checks
-# fail until the engine drops its front-end and transport imports (#116, #111).
+# PASS or FAIL for it, and exits non-zero if any failed.
 set -uo pipefail
 
 cd "$(dirname "$0")/.."
 
-# Gzipped wasm ceiling in KiB: the size after #127's loader fetcher (4573)
-# plus about 5%. Lower it when a cut lands; raise it only with a reason in the PR.
-WASM_GZ_CEILING_KIB=4800
+# Gzipped wasm ceiling in KiB: the size after #127 took out connect and
+# net/http (3340) plus about 5%. Lower it when a cut lands; raise it only with
+# a reason in the PR.
+WASM_GZ_CEILING_KIB=3500
 
 WORKDIR="$(mktemp -d)"
 trap 'rm -rf "$WORKDIR"' EXIT
@@ -27,7 +27,7 @@ report() {
 matching() { grep -E "$1" <<<"$2" | sed 's/^/        /'; }
 
 echo "== 1. golden traces, error positions and ir snapshots"
-go test ./lib/runtime/ -run Golden -count=1 && go test ./lib/loader/ -run 'CompileErrorPositions|Lower|Link' -count=1
+go test ./lib/runtime/ -run Golden -count=1 && go test ./lib/loader/ -run 'CompileErrorPositions|Lower|Link|LiteralValues|ValidateLeavesTheASTAlone' -count=1
 report "goldens" $?
 
 echo "== 2. lib/runtime imports no AST, front-end, proto models or grpc"
@@ -44,6 +44,14 @@ HITS="$(matching "$IR_BANNED" "$DEPS")"
 [ -n "$HITS" ] && echo "$HITS"
 [ -z "$HITS" ]
 report "ir imports" $?
+
+# The parse tree imports no values, no ir and no engine (#131).
+DECL_BANNED='^github.com/panyam/sdl/lib/(value|ir|runtime|loader|parser)$'
+DEPS="$(go list -deps ./lib/decl)"
+HITS="$(matching "$DECL_BANNED" "$DEPS")"
+[ -n "$HITS" ] && echo "$HITS"
+[ -z "$HITS" ]
+report "decl imports" $?
 
 echo "== 3. wasm worker imports no grpc, connect or net/http"
 DEPS="$(go list -deps ./lib/loader)"

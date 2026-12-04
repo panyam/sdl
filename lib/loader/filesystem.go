@@ -421,3 +421,10 @@ func (f *FSFileSystem) Exists(path string) bool {
 }
 
 func (f *FSFileSystem) IsReadOnly() bool { return true }
+
+// FetchFunc lets a plain function, such as goapplib's wasmhost.Fetch, serve as
+// a Fetcher.
+type FetchFunc func(ctx context.Context, url string) ([]byte, error)
+
+// Fetch calls f.
+func (f FetchFunc) Fetch(ctx context.Context, url string) ([]byte, error) { return f(ctx, url) }

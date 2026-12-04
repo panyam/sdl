@@ -7,7 +7,6 @@ import (
 	"strings"
 
 	"github.com/panyam/goutils/fn"
-	"github.com/panyam/sdl/lib/decl"
 	"github.com/panyam/sdl/lib/value"
 	// "log" // Uncomment for debugging
 )
@@ -193,7 +192,7 @@ func (i *Inference) EvalForComponent(compDecl *ComponentDecl, rootScope *TypeSco
 // and returns any other type unchanged.
 func derefType(t *Type) *Type {
 	if t != nil && t.Tag == value.TypeTagRef {
-		if info, ok := t.Info.(*decl.RefTypeInfo); ok && info.ParamType != nil {
+		if info, ok := t.Info.(*RefTypeInfo); ok && info.ParamType != nil {
 			return info.ParamType
 		}
 	}
@@ -397,26 +396,18 @@ func (i *Inference) EvalForExprType(expr Expr, scope *TypeScope) (inferred *Type
 	}
 
 	i.facts.Types.Set(expr, inferred)
-
-	if expr.DeclaredType() != nil && !expr.DeclaredType().Equals(inferred) {
-		isIntToFloatPromotion := expr.DeclaredType().Equals(FloatType) && inferred.Equals(IntType)
-		if !isIntToFloatPromotion {
-			i.Errorf(expr.Pos(), "type mismatch for '%s': inferred type %s, but declared type is %s", expr.String(), inferred.String(), expr.DeclaredType().String())
-			return nil, false
-		}
-	}
 	return
 }
 
 func (i *Inference) EvalForLiteralExpr(expr *LiteralExpr, scope *TypeScope) (*Type, bool) {
-	if expr.Value.IsNil() || expr.Value.Type == nil {
-		log.Println("Value: ", expr.Value, expr.Value.Value)
-		log.Println("Type: ", expr.Value.Type)
+	if LiteralValue(expr).IsNil() || LiteralValue(expr).Type == nil {
+		log.Println("Value: ", LiteralValue(expr), LiteralValue(expr).Value)
+		log.Println("Type: ", LiteralValue(expr).Type)
 		log.Println("Expr: ", expr.Pos(), expr.String())
 		i.Errorf(expr.Pos(), "literal expression has invalid internal Value or Type")
 		return nil, false
 	}
-	return expr.Value.Type, true
+	return LiteralValue(expr).Type, true
 }
 
 func (i *Inference) EvalForIdentifierExpr(expr *IdentifierExpr, scope *TypeScope) (t *Type, ok bool) {
@@ -442,7 +433,7 @@ func (i *Inference) EvalForMemberAccessExpr(expr *MemberAccessExpr, scope *TypeS
 
 	// Enums are easy - they have a fixed set of values.
 	if receiverType.Tag == value.TypeTagEnum {
-		decl := receiverType.Info.(*EnumDecl)
+		decl := receiverType.Info.(*EnumTypeInfo).Decl
 		for _, valNode := range decl.Values {
 			if valNode.Value == memberName {
 				return receiverType, true
@@ -456,7 +447,7 @@ func (i *Inference) EvalForMemberAccessExpr(expr *MemberAccessExpr, scope *TypeS
 	// With memberAccessExpr, we always want to return References so they are resolved by the caller.
 	// This will make Set statements work correctly.
 	if receiverType.Tag == value.TypeTagRef {
-		refTypeInfo := receiverType.Info.(*decl.RefTypeInfo)
+		refTypeInfo := receiverType.Info.(*RefTypeInfo)
 		if refTypeInfo.ParamType == nil {
 			return nil, i.Errorf(expr.Pos(), "ref type '%s' has no parameter type declared", receiverType.String())
 		}
@@ -468,7 +459,7 @@ func (i *Inference) EvalForMemberAccessExpr(expr *MemberAccessExpr, scope *TypeS
 		return nil, i.Errorf(expr.Pos(), "cannot access member '%s' on type %s; receiver is not an enum, component, or known type with this member", memberName, receiverType.String())
 	}
 
-	decl := receiverType.Info.(*ComponentDecl)
+	decl := receiverType.Info.(*ComponentTypeInfo).Decl
 	if paramDecl, _ := decl.GetParam(memberName); paramDecl != nil {
 		paramType := i.facts.Types.Of(paramDecl.Name)
 		if paramType == nil {
@@ -601,7 +592,7 @@ func (i *Inference) EvalForCallExpr(expr *CallExpr, scope *TypeScope) (*Type, bo
 		return nil, i.Errorf(expr.Function.Pos(), "calling non-method type '%s' as function is not supported or function not found", funcType.String())
 	}
 
-	methodTypeInfo := funcType.Info.(*decl.MethodTypeInfo)
+	methodTypeInfo := funcType.Info.(*MethodTypeInfo)
 	methodDecl := methodTypeInfo.Method
 
 	// Attempt to construct a more descriptive name for error messages
@@ -666,7 +657,7 @@ func (i *Inference) EvalForCallExpr(expr *CallExpr, scope *TypeScope) (*Type, bo
 			if !argType.Equals(expectedParamTypes[idx]) {
 				isIntToFloat := argType.Equals(IntType) && expectedParamTypes[idx].Equals(FloatType)
 				if !isIntToFloat && argType.Tag == value.TypeTagRef {
-					rti := argType.Info.(*decl.RefTypeInfo)
+					rti := argType.Info.(*RefTypeInfo)
 					if rti.ParamType.Equals(IntType) || rti.ParamType.Equals(FloatType) {
 						isIntToFloat = true
 					}
@@ -772,7 +763,7 @@ func (i *Inference) EvalForSampleExpr(expr *SampleExpr, scope *TypeScope) (*Type
 
 	// If the 'from' expression is a reference, we need to look at the type it refers to.
 	if fromType.Tag == value.TypeTagRef {
-		refInfo, ok := fromType.Info.(*decl.RefTypeInfo)
+		refInfo, ok := fromType.Info.(*RefTypeInfo)
 		if !ok || refInfo == nil || refInfo.ParamType == nil {
 			return nil, i.Errorf(expr.Pos(), "internal error: invalid RefType information for sample expression")
 		}
@@ -852,7 +843,7 @@ func (i *Inference) EvalForWaitExpr(expr *WaitExpr, scope *TypeScope) (returnedT
 
 	// Return the method's return type for now
 
-	returnedType = i.facts.Types.Of(aggType.Info.(*decl.MethodTypeInfo).Aggregator.ReturnType)
+	returnedType = i.facts.Types.Of(aggType.Info.(*MethodTypeInfo).Aggregator.ReturnType)
 	return
 }
 
@@ -896,8 +887,8 @@ func (i *Inference) EvalForIndexExpr(expr *IndexExpr, scope *TypeScope) (*Type, 
 			return nil, i.Errorf(expr.Key.Pos(), "tuple index must be an integer, got %s", keyType.String())
 		}
 		// For tuples, we can only determine the specific element type if the key is a compile-time integer literal.
-		if keyLiteral, isLiteral := expr.Key.(*LiteralExpr); isLiteral && keyLiteral.Value.Type.Equals(IntType) {
-			indexVal, err := keyLiteral.Value.GetInt()
+		if keyLiteral, isLiteral := expr.Key.(*LiteralExpr); isLiteral && LiteralValue(keyLiteral).Type.Equals(IntType) {
+			indexVal, err := LiteralValue(keyLiteral).GetInt()
 			if err != nil {
 				// Should not happen if type is IntType, but defensive
 				return nil, i.Errorf(expr.Key.Pos(), "internal error: could not get int value from int literal for tuple index")
@@ -948,7 +939,7 @@ func (i *Inference) EvalForSetStmt(s *SetStmt, scope *TypeScope) (returnType *Ty
 	}
 
 	// Make sure lhs ref type's param type and valtype match
-	if !lhsType.Info.(*decl.RefTypeInfo).ParamType.Equals(valType) {
+	if !lhsType.Info.(*RefTypeInfo).ParamType.Equals(valType) {
 		return nil, i.Errorf(s.Pos(), "LHS Type (%s) != RHS Type (%s)", lhsType.String(), valType.String())
 	}
 	return
@@ -1252,9 +1243,9 @@ func resolveGeneratorCall(call *CallExpr) (*GeneratorSpec, error) {
 	if !ok {
 		return nil, fmt.Errorf("first argument (name) must be a string literal, got %T", args[0])
 	}
-	nameStr, err := nameLit.Value.GetString()
+	nameStr, err := LiteralValue(nameLit).GetString()
 	if err != nil {
-		return nil, fmt.Errorf("first argument (name) must be a string, got %s", nameLit.Value.Type.String())
+		return nil, fmt.Errorf("first argument (name) must be a string, got %s", LiteralValue(nameLit).Type.String())
 	}
 	spec.Name = nameStr
 
@@ -1308,13 +1299,13 @@ func extractNumericValue(expr Expr) (float64, error) {
 	if !ok {
 		return 0, fmt.Errorf("expected numeric literal, got %T", expr)
 	}
-	if val, err := lit.Value.GetFloat(); err == nil {
+	if val, err := LiteralValue(lit).GetFloat(); err == nil {
 		return val, nil
 	}
-	if val, err := lit.Value.GetInt(); err == nil {
+	if val, err := LiteralValue(lit).GetInt(); err == nil {
 		return float64(val), nil
 	}
-	return 0, fmt.Errorf("expected numeric value, got %s", lit.Value.Type.String())
+	return 0, fmt.Errorf("expected numeric value, got %s", LiteralValue(lit).Type.String())
 }
 
 // resolveMetricCall validates and extracts a MetricSpec from a metric(...) CallExpr.
@@ -1339,9 +1330,9 @@ func resolveMetricCall(call *CallExpr) (*MetricSpec, error) {
 	if !ok {
 		return nil, fmt.Errorf("first argument (name) must be a string literal, got %T", args[0])
 	}
-	nameStr, err := nameLit.Value.GetString()
+	nameStr, err := LiteralValue(nameLit).GetString()
 	if err != nil {
-		return nil, fmt.Errorf("first argument (name) must be a string, got %s", nameLit.Value.Type.String())
+		return nil, fmt.Errorf("first argument (name) must be a string, got %s", LiteralValue(nameLit).Type.String())
 	}
 	spec.Name = nameStr
 
@@ -1356,9 +1347,9 @@ func resolveMetricCall(call *CallExpr) (*MetricSpec, error) {
 	if !ok {
 		return nil, fmt.Errorf("third argument (type) must be a string literal, got %T", args[2])
 	}
-	typeStr, err := typeLit.Value.GetString()
+	typeStr, err := LiteralValue(typeLit).GetString()
 	if err != nil {
-		return nil, fmt.Errorf("third argument (type) must be a string, got %s", typeLit.Value.Type.String())
+		return nil, fmt.Errorf("third argument (type) must be a string, got %s", LiteralValue(typeLit).Type.String())
 	}
 	validTypes := map[string]bool{"count": true, "latency": true, "utilization": true}
 	if !validTypes[typeStr] {
@@ -1382,9 +1373,9 @@ func resolveMetricCall(call *CallExpr) (*MetricSpec, error) {
 		if !ok {
 			return nil, fmt.Errorf("fourth argument (aggregation) must be a string literal, got %T", args[3])
 		}
-		aggStr, err := aggLit.Value.GetString()
+		aggStr, err := LiteralValue(aggLit).GetString()
 		if err != nil {
-			return nil, fmt.Errorf("fourth argument (aggregation) must be a string, got %s", aggLit.Value.Type.String())
+			return nil, fmt.Errorf("fourth argument (aggregation) must be a string, got %s", LiteralValue(aggLit).Type.String())
 		}
 		validAggs := map[string]bool{
 			"sum": true, "avg": true, "min": true, "max": true, "count": true,
