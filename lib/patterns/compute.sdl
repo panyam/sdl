@@ -1,0 +1,191 @@
+// Compute patterns (#154). Design and parameters: docs/PATTERNS.md.
+// Each pattern models its own capacity and service time; a problem chains
+// calls to wire them together. Durations are seconds, written as 20ms.
+
+import ResourcePool, MMCKQueue, delay from "@stdlib/common.sdl"
+
+// AppServer is a stateless tier of Instances servers, each running
+// Concurrency requests at a time.
+component AppServer {
+  param Instances Int = 4
+  param Concurrency Int = 8
+  param ServiceTime Float = 20ms
+
+  uses pool ResourcePool(Size = self.Instances * self.Concurrency, AvgHoldTime = self.ServiceTime)
+
+  method Handle() Bool {
+    let ok = self.pool.Acquire()
+    if not ok {
+      return false
+    }
+    delay(self.ServiceTime)
+    return true
+  }
+}
+
+// WorkerPool takes jobs from a queue of QueueCapacity (0 is unbounded) and
+// runs each on one of Workers. A job fails with FailureRate. Retries need
+// flow analysis to count loops (#150).
+component WorkerPool {
+  param Workers Int = 16
+  param ServiceTime Float = 50ms
+  param QueueCapacity Int = 0
+  param FailureRate Float = 0.0
+
+  uses queue MMCKQueue(Servers = self.Workers, AvgServiceTime = self.ServiceTime, Capacity = self.QueueCapacity)
+
+  method Submit() Bool {
+    let queued = self.queue.Enqueue()
+    if not queued {
+      return false
+    }
+    self.queue.Dequeue()
+    delay(self.ServiceTime)
+    return sample dist {
+      1.0 - self.FailureRate => true
+      self.FailureRate => false
+    }
+  }
+}
+
+// ExternalService is a third-party API: a call takes Latency, fails with
+// FailureRate, and at most MaxConcurrent calls run at once.
+component ExternalService {
+  param Latency Float = 100ms
+  param FailureRate Float = 0.01
+  param MaxConcurrent Int = 100
+
+  uses limit ResourcePool(Size = self.MaxConcurrent, AvgHoldTime = self.Latency)
+
+  method Call() Bool {
+    let ok = self.limit.Acquire()
+    if not ok {
+      return false
+    }
+    delay(self.Latency)
+    return sample dist {
+      1.0 - self.FailureRate => true
+      self.FailureRate => false
+    }
+  }
+}
+
+// StatefulShard is a stateful tier sharded by key. HotKeyShare of the
+// operations land on one key, so its shard saturates first.
+component StatefulShard {
+  param Shards Int = 8
+  param ConcurrencyPerShard Int = 16
+  param OpLatency Float = 2ms
+  param HotKeyShare Float = 0.01
+
+  uses shards ResourcePool(Size = self.Shards * self.ConcurrencyPerShard, AvgHoldTime = self.OpLatency)
+  uses hot ResourcePool(Size = self.ConcurrencyPerShard, AvgHoldTime = self.OpLatency)
+
+  method Op() Bool {
+    let isHot = sample dist {
+      self.HotKeyShare => true
+      1.0 - self.HotKeyShare => false
+    }
+    if isHot {
+      let ok = self.hot.Acquire()
+      if not ok {
+        return false
+      }
+    } else {
+      let ok = self.shards.Acquire()
+      if not ok {
+        return false
+      }
+    }
+    delay(self.OpLatency)
+    return true
+  }
+}
+
+// Placer assigns pending work to machines, one placement per scheduler slot
+// at a time, each taking PlacementTime.
+component Placer {
+  param Slots Int = 4
+  param PlacementTime Float = 10ms
+
+  uses slots ResourcePool(Size = self.Slots, AvgHoldTime = self.PlacementTime)
+
+  method Place() Bool {
+    let ok = self.slots.Acquire()
+    if not ok {
+      return false
+    }
+    delay(self.PlacementTime)
+    return true
+  }
+}
+
+// Hsm is a set of hardware security modules, each running
+// ConcurrencyPerDevice operations at a time.
+component Hsm {
+  param Devices Int = 2
+  param ConcurrencyPerDevice Int = 4
+  param OpLatency Float = 5ms
+
+  uses devices ResourcePool(Size = self.Devices * self.ConcurrencyPerDevice, AvgHoldTime = self.OpLatency)
+
+  method Op() Bool {
+    let ok = self.devices.Acquire()
+    if not ok {
+      return false
+    }
+    delay(self.OpLatency)
+    return true
+  }
+}
+
+// Sandbox runs untrusted code in one of Sandboxes isolated environments. A
+// run finds a warm one with WarmHitRate; otherwise it pays ColdStart. The
+// warm pool's level becomes a gauge with #28.
+component Sandbox {
+  param Sandboxes Int = 50
+  param WarmHitRate Float = 0.9
+  param WarmStart Float = 5ms
+  param ColdStart Float = 500ms
+  param RunTime Float = 200ms
+
+  uses pool ResourcePool(Size = self.Sandboxes, AvgHoldTime = self.RunTime)
+
+  method Run() Bool {
+    let ok = self.pool.Acquire()
+    if not ok {
+      return false
+    }
+    let warm = sample dist {
+      self.WarmHitRate => true
+      1.0 - self.WarmHitRate => false
+    }
+    if warm {
+      delay(self.WarmStart)
+    } else {
+      delay(self.ColdStart)
+    }
+    delay(self.RunTime)
+    return true
+  }
+}
+
+// ModelServer serves a model on Devices accelerators, each running
+// ConcurrencyPerDevice requests at a time. Batching comes with #151, and
+// memory per device with #27.
+component ModelServer {
+  param Devices Int = 4
+  param ConcurrencyPerDevice Int = 8
+  param RequestLatency Float = 300ms
+
+  uses devices ResourcePool(Size = self.Devices * self.ConcurrencyPerDevice, AvgHoldTime = self.RequestLatency)
+
+  method Infer() Bool {
+    let ok = self.devices.Acquire()
+    if not ok {
+      return false
+    }
+    delay(self.RequestLatency)
+    return true
+  }
+}

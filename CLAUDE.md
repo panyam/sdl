@@ -115,7 +115,7 @@ system Twitter(arch TwitterArch) {
 
 ## Imports and @stdlib
 
-- SDL files import the standard library as `@stdlib/common.sdl`, never by relative path. It lives in `lib/stdlib/` and is embedded; the loader resolves `@stdlib/` itself, so don't add mounts for it (#35).
+- SDL files import `@stdlib/common.sdl` and `@patterns/<file>.sdl`, never by relative path. Both are embedded (`lib/stdlib/`, `lib/patterns/`) and the loader resolves them, so don't add mounts (#35, #154).
 - Named source prefixes (`@name/`) preferred over relative imports.
 
 ## Conference Demos

@@ -1,0 +1,67 @@
+module examples/patterns/inference.sdl
+  import @patterns/edge.sdl
+  import @patterns/compute.sdl
+  import @patterns/messaging.sdl
+component InferenceService @9:1-27:1
+  field 0 lb uses @patterns/edge.sdl:LoadBalancer constructed @10:3-10:42
+    override field 0 AddedLatency @10:24-10:42
+      const RV(float: 0.001) : float @10:39-10:42
+  field 1 api uses @patterns/compute.sdl:AppServer constructed @11:3-11:72
+    override field 0 Instances @11:22-11:35
+      const RV(int: 4) : int @11:34-11:35
+    override field 1 Concurrency @11:37-11:53
+      const RV(int: 32) : int @11:51-11:53
+    override field 2 ServiceTime @11:55-11:72
+      const RV(float: 0.005) : float @11:69-11:72
+  field 2 model uses @patterns/compute.sdl:ModelServer constructed @12:3-12:87
+    override field 0 Devices @12:26-12:37
+      const RV(int: 8) : int @12:36-12:37
+    override field 1 ConcurrencyPerDevice @12:39-12:63
+      const RV(int: 4) : int @12:62-12:63
+    override field 2 RequestLatency @12:65-12:87
+      const RV(float: 0.4) : float @12:82-12:87
+  field 3 requests uses @patterns/messaging.sdl:Log constructed @13:3-13:56
+    override field 0 Partitions @13:21-13:35
+      const RV(int: 6) : int @13:34-13:35
+    override field 2 AppendLatency @13:37-13:56
+      const RV(float: 0.003) : float @13:53-13:56
+  method Complete() bool @15:10-26:3
+    local 0 accepted bool @17:9-17:17
+    local 1 answered bool @21:9-21:17
+    block @15:26-26:3
+      expr @16:5-16:19
+        call @patterns/edge.sdl:LoadBalancer.Route : bool @16:5-16:19
+          on
+            field 0 lb : ref InferenceService.@patterns/edge.sdl:LoadBalancer @16:5-16:12
+              self : InferenceService @16:5-16:9
+      let 0 accepted @17:5-17:36
+        call @patterns/compute.sdl:AppServer.Handle : bool @17:20-17:36
+          on
+            field 1 api : ref InferenceService.@patterns/compute.sdl:AppServer @17:20-17:28
+              self : InferenceService @17:20-17:24
+      if @18:5-20:5
+        unary not : bool @18:8-18:20
+          local 0 accepted : bool @18:12-18:20
+        block @18:21-20:5
+          return @19:7-19:19
+            const RV(bool: false) : bool @19:14-19:19
+      let 1 answered @21:5-21:37
+        call @patterns/compute.sdl:ModelServer.Infer : bool @21:20-21:37
+          on
+            field 2 model : ref InferenceService.@patterns/compute.sdl:ModelServer @21:20-21:30
+              self : InferenceService @21:20-21:24
+      if @22:5-24:5
+        unary not : bool @22:8-22:20
+          local 1 answered : bool @22:12-22:20
+        block @22:21-24:5
+          return @23:7-23:19
+            const RV(bool: false) : bool @23:14-23:19
+      return @25:5-25:33
+        call @patterns/messaging.sdl:Log.Append : bool @25:12-25:33
+          on
+            field 3 requests : ref InferenceService.@patterns/messaging.sdl:Log @25:12-25:25
+              self : InferenceService @25:12-25:16
+system Inference @29:1-32:1
+  param 0 svc InferenceService @29:18-29:38
+  generator "completions" param 0 svc / method InferenceService.Complete rate=50/1s duration=0s @30:3-30:49
+  metric "completion_latency" param 0 svc / method InferenceService.Complete latency p95 window=5s @31:3-31:66

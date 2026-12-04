@@ -283,10 +283,14 @@ func TestLowerSpans(t *testing.T) {
 	}
 }
 
-// readSource reads a lowered file, including the embedded @stdlib files.
+// readSource reads a lowered file, including the embedded @stdlib and
+// @patterns files.
 func readSource(path string) ([]byte, error) {
 	if strings.HasPrefix(path, "@stdlib/") {
 		return os.ReadFile("../stdlib/" + strings.TrimPrefix(path, "@stdlib/"))
+	}
+	if strings.HasPrefix(path, "@patterns/") {
+		return os.ReadFile("../patterns/" + strings.TrimPrefix(path, "@patterns/"))
 	}
 	return os.ReadFile(path)
 }

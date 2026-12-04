@@ -1,0 +1,86 @@
+// Messaging and stream patterns (#158). Design and parameters:
+// docs/PATTERNS.md. Durations are seconds, written as 20ms. PubSub and
+// RelayTree need flow analysis to count loops (#150).
+
+import ResourcePool, MMCKQueue, delay from "@stdlib/common.sdl"
+
+// Log is a partitioned, replicated append-only log. Appends and reads share
+// each partition's capacity. Consumer lag becomes a gauge with #28.
+component Log {
+  param Partitions Int = 12
+  param ConcurrencyPerPartition Int = 8
+  param AppendLatency Float = 5ms
+  param ReadLatency Float = 2ms
+
+  uses partitions ResourcePool(Size = self.Partitions * self.ConcurrencyPerPartition, AvgHoldTime = self.AppendLatency)
+
+  method Append() Bool {
+    let ok = self.partitions.Acquire()
+    if not ok {
+      return false
+    }
+    delay(self.AppendLatency)
+    return true
+  }
+
+  method Read() Bool {
+    let ok = self.partitions.Acquire()
+    if not ok {
+      return false
+    }
+    delay(self.ReadLatency)
+    return true
+  }
+}
+
+// BatchJob is a periodic job that takes RunTime. A problem sets the period
+// with its generator's rate, such as rate(1, 3600s).
+component BatchJob {
+  param RunTime Float = 10s
+
+  method Run() Bool {
+    delay(self.RunTime)
+    return true
+  }
+}
+
+// StreamProcessor processes events on Workers, each taking ProcessTime, and
+// emits a window's result OutputDelay after the event.
+component StreamProcessor {
+  param Workers Int = 8
+  param ProcessTime Float = 2ms
+  param OutputDelay Float = 1s
+
+  uses workers ResourcePool(Size = self.Workers, AvgHoldTime = self.ProcessTime)
+
+  method Process() Bool {
+    let ok = self.workers.Acquire()
+    if not ok {
+      return false
+    }
+    delay(self.ProcessTime)
+    delay(self.OutputDelay)
+    return true
+  }
+}
+
+// DelayQueue holds jobs until they're due. Schedule stores a job; Release
+// hands a due job to one of Workers, up to Precision late.
+component DelayQueue {
+  param Workers Int = 4
+  param Precision Float = 100ms
+  param ReleaseTime Float = 5ms
+
+  uses queue MMCKQueue(Servers = self.Workers, AvgServiceTime = self.ReleaseTime)
+
+  method Schedule() Bool {
+    return self.queue.Enqueue()
+  }
+
+  method Release() Bool {
+    self.queue.Dequeue()
+    delay(self.Precision)
+    delay(self.ReleaseTime)
+    return true
+  }
+}
