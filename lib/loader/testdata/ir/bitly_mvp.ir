@@ -58,14 +58,14 @@ component Database @43:1-53:1
   method Select() bool @46:12-48:5
     block @46:26-48:5
       return @47:7-47:29
-        call @stdlib/common.sdl:HashIndex.Find : bool @47:14-47:29
+        dispatch @stdlib/common.sdl:HashIndex.Find : bool @47:14-47:29
           on
             field 0 itemsById : @stdlib/common.sdl:HashIndex @47:14-47:23
               self (implicit) : Database @47:14-47:23
   method Insert() bool @50:12-52:5
     block @50:26-52:5
       return @51:8-51:32
-        call @stdlib/common.sdl:HashIndex.Insert : bool @51:15-51:32
+        dispatch @stdlib/common.sdl:HashIndex.Insert : bool @51:15-51:32
           on
             field 0 itemsById : @stdlib/common.sdl:HashIndex @51:15-51:24
               self (implicit) : Database @51:15-51:24

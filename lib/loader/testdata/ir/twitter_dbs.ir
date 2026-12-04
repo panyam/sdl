@@ -8,12 +8,12 @@ component Database @8:1-33:1
   method Create() bool @18:12-24:5
     block @18:26-24:5
       expr @21:9-21:26
-        call @stdlib/common.sdl:HashIndex.Insert : bool @21:9-21:26
+        dispatch @stdlib/common.sdl:HashIndex.Insert : bool @21:9-21:26
           on
             field 0 ItemsById : @stdlib/common.sdl:HashIndex @21:9-21:18
               self (implicit) : Database @21:9-21:18
       expr @22:9-22:25
-        call @stdlib/common.sdl:BTreeIndex.Insert : bool @22:9-22:25
+        dispatch @stdlib/common.sdl:BTreeIndex.Insert : bool @22:9-22:25
           on
             field 1 ItemList : @stdlib/common.sdl:BTreeIndex @22:9-22:17
               self (implicit) : Database @22:9-22:17
@@ -22,14 +22,14 @@ component Database @8:1-33:1
   method GetById() bool @26:12-28:5
     block @26:27-28:5
       return @27:9-27:31
-        call @stdlib/common.sdl:HashIndex.Find : bool @27:16-27:31
+        dispatch @stdlib/common.sdl:HashIndex.Find : bool @27:16-27:31
           on
             field 0 ItemsById : @stdlib/common.sdl:HashIndex @27:16-27:25
               self (implicit) : Database @27:16-27:25
   method ListItems() bool @30:12-32:5
     block @30:29-32:5
       return @31:9-31:31
-        call @stdlib/common.sdl:BTreeIndex.Range : bool @31:16-31:31
+        dispatch @stdlib/common.sdl:BTreeIndex.Range : bool @31:16-31:31
           on
             field 1 ItemList : @stdlib/common.sdl:BTreeIndex @31:16-31:24
               self (implicit) : Database @31:16-31:24

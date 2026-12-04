@@ -14,7 +14,7 @@ component Database @31:1-54:1
     local 0 acquired bool @38:9-38:17
     block @37:22-44:3
       let 0 acquired @38:5-38:38
-        call @stdlib/common.sdl:ResourcePool.Acquire : bool @38:20-38:38
+        dispatch @stdlib/common.sdl:ResourcePool.Acquire : bool @38:20-38:38
           on
             field 0 Pool : ref Database.@stdlib/common.sdl:ResourcePool @38:20-38:29
               self : Database @38:20-38:24
@@ -34,7 +34,7 @@ component Database @31:1-54:1
     local 0 acquired bool @47:9-47:17
     block @46:23-53:3
       let 0 acquired @47:5-47:38
-        call @stdlib/common.sdl:ResourcePool.Acquire : bool @47:20-47:38
+        dispatch @stdlib/common.sdl:ResourcePool.Acquire : bool @47:20-47:38
           on
             field 0 Pool : ref Database.@stdlib/common.sdl:ResourcePool @47:20-47:29
               self : Database @47:20-47:24
@@ -69,7 +69,7 @@ component CircuitBreaker @57:1-81:1
     local 0 acquired bool @65:9-65:17
     block @64:24-71:3
       let 0 acquired @65:5-65:38
-        call @stdlib/common.sdl:ResourcePool.Acquire : bool @65:20-65:38
+        dispatch @stdlib/common.sdl:ResourcePool.Acquire : bool @65:20-65:38
           on
             field 0 pool : ref CircuitBreaker.@stdlib/common.sdl:ResourcePool @65:20-65:29
               self : CircuitBreaker @65:20-65:24
@@ -111,7 +111,7 @@ component EventBus @84:1-108:1
     local 0 acquired bool @92:9-92:17
     block @91:25-98:3
       let 0 acquired @92:5-92:38
-        call @stdlib/common.sdl:ResourcePool.Acquire : bool @92:20-92:38
+        dispatch @stdlib/common.sdl:ResourcePool.Acquire : bool @92:20-92:38
           on
             field 0 pool : ref EventBus.@stdlib/common.sdl:ResourcePool @92:20-92:29
               self : EventBus @92:20-92:24
@@ -131,7 +131,7 @@ component EventBus @84:1-108:1
     local 0 acquired bool @101:9-101:17
     block @100:27-107:3
       let 0 acquired @101:5-101:38
-        call @stdlib/common.sdl:ResourcePool.Acquire : bool @101:20-101:38
+        dispatch @stdlib/common.sdl:ResourcePool.Acquire : bool @101:20-101:38
           on
             field 0 pool : ref EventBus.@stdlib/common.sdl:ResourcePool @101:20-101:29
               self : EventBus @101:20-101:24
@@ -195,7 +195,7 @@ component UserServiceV3 @111:1-187:1
     local 5 written bool @160:11-160:18
     block @136:25-165:3
       let 0 acquired @137:5-137:38
-        call @stdlib/common.sdl:ResourcePool.Acquire : bool @137:20-137:38
+        dispatch @stdlib/common.sdl:ResourcePool.Acquire : bool @137:20-137:38
           on
             field 0 pool : ref UserServiceV3.@stdlib/common.sdl:ResourcePool @137:20-137:29
               self : UserServiceV3 @137:20-137:24
@@ -215,7 +215,7 @@ component UserServiceV3 @111:1-187:1
           local 1 isOpen : bool @144:12-144:18
         block @144:19-149:5
           let 2 cached @145:7-145:36
-            call @stdlib/common.sdl:Cache.Read : bool @145:20-145:36
+            dispatch @stdlib/common.sdl:Cache.Read : bool @145:20-145:36
               on
                 field 1 cache : ref UserServiceV3.@stdlib/common.sdl:Cache @145:20-145:30
                   self : UserServiceV3 @145:20-145:24
@@ -244,7 +244,7 @@ component UserServiceV3 @111:1-187:1
         local 4 user : bool @159:8-159:12
         block @159:13-162:5
           let 5 written @160:7-160:38
-            call @stdlib/common.sdl:Cache.Write : bool @160:21-160:38
+            dispatch @stdlib/common.sdl:Cache.Write : bool @160:21-160:38
               on
                 field 1 cache : ref UserServiceV3.@stdlib/common.sdl:Cache @160:21-160:31
                   self : UserServiceV3 @160:21-160:25
@@ -258,7 +258,7 @@ component UserServiceV3 @111:1-187:1
     local 2 published bool @181:11-181:20
     block @167:28-186:3
       let 0 acquired @168:5-168:38
-        call @stdlib/common.sdl:ResourcePool.Acquire : bool @168:20-168:38
+        dispatch @stdlib/common.sdl:ResourcePool.Acquire : bool @168:20-168:38
           on
             field 0 pool : ref UserServiceV3.@stdlib/common.sdl:ResourcePool @168:20-168:29
               self : UserServiceV3 @168:20-168:24
@@ -320,7 +320,7 @@ component GeoCache @190:1-225:1
     local 0 acquired bool @203:9-203:17
     block @202:29-209:3
       let 0 acquired @203:5-203:38
-        call @stdlib/common.sdl:ResourcePool.Acquire : bool @203:20-203:38
+        dispatch @stdlib/common.sdl:ResourcePool.Acquire : bool @203:20-203:38
           on
             field 0 pool : ref GeoCache.@stdlib/common.sdl:ResourcePool @203:20-203:29
               self : GeoCache @203:20-203:24
@@ -340,7 +340,7 @@ component GeoCache @190:1-225:1
     local 0 acquired bool @212:9-212:17
     block @211:30-224:3
       let 0 acquired @212:5-212:38
-        call @stdlib/common.sdl:ResourcePool.Acquire : bool @212:20-212:38
+        dispatch @stdlib/common.sdl:ResourcePool.Acquire : bool @212:20-212:38
           on
             field 0 pool : ref GeoCache.@stdlib/common.sdl:ResourcePool @212:20-212:29
               self : GeoCache @212:20-212:24
@@ -398,7 +398,7 @@ component LocationServiceV3 @228:1-283:1
     local 2 published bool @257:9-257:18
     block @244:32-260:3
       let 0 acquired @245:5-245:38
-        call @stdlib/common.sdl:ResourcePool.Acquire : bool @245:20-245:38
+        dispatch @stdlib/common.sdl:ResourcePool.Acquire : bool @245:20-245:38
           on
             field 0 pool : ref LocationServiceV3.@stdlib/common.sdl:ResourcePool @245:20-245:29
               self : LocationServiceV3 @245:20-245:24
@@ -431,7 +431,7 @@ component LocationServiceV3 @228:1-283:1
     local 1 found bool @269:9-269:14
     block @262:35-271:3
       let 0 acquired @263:5-263:38
-        call @stdlib/common.sdl:ResourcePool.Acquire : bool @263:20-263:38
+        dispatch @stdlib/common.sdl:ResourcePool.Acquire : bool @263:20-263:38
           on
             field 0 pool : ref LocationServiceV3.@stdlib/common.sdl:ResourcePool @263:20-263:29
               self : LocationServiceV3 @263:20-263:24
@@ -453,7 +453,7 @@ component LocationServiceV3 @228:1-283:1
     local 1 path bool @280:9-280:13
     block @273:31-282:3
       let 0 acquired @274:5-274:38
-        call @stdlib/common.sdl:ResourcePool.Acquire : bool @274:20-274:38
+        dispatch @stdlib/common.sdl:ResourcePool.Acquire : bool @274:20-274:38
           on
             field 0 pool : ref LocationServiceV3.@stdlib/common.sdl:ResourcePool @274:20-274:29
               self : LocationServiceV3 @274:20-274:24
@@ -507,7 +507,7 @@ component MatchingServiceV3 @286:1-344:1
     local 6 published bool @340:9-340:18
     block @304:34-343:3
       let 0 acquired @305:5-305:38
-        call @stdlib/common.sdl:ResourcePool.Acquire : bool @305:20-305:38
+        dispatch @stdlib/common.sdl:ResourcePool.Acquire : bool @305:20-305:38
           on
             field 0 pool : ref MatchingServiceV3.@stdlib/common.sdl:ResourcePool @305:20-305:29
               self : MatchingServiceV3 @305:20-305:24
@@ -529,7 +529,7 @@ component MatchingServiceV3 @286:1-344:1
           return @314:7-314:19
             const RV(bool: false) : bool @314:14-314:19
       let 2 model @318:5-318:38
-        call @stdlib/common.sdl:Cache.Read : bool @318:17-318:38
+        dispatch @stdlib/common.sdl:Cache.Read : bool @318:17-318:38
           on
             field 1 modelCache : ref MatchingServiceV3.@stdlib/common.sdl:Cache @318:17-318:32
               self : MatchingServiceV3 @318:17-318:21
@@ -549,7 +549,7 @@ component MatchingServiceV3 @286:1-344:1
               return @322:9-322:21
                 const RV(bool: false) : bool @322:16-322:21
           let 4 cached @324:7-324:42
-            call @stdlib/common.sdl:Cache.Write : bool @324:20-324:42
+            dispatch @stdlib/common.sdl:Cache.Write : bool @324:20-324:42
               on
                 field 1 modelCache : ref MatchingServiceV3.@stdlib/common.sdl:Cache @324:20-324:35
                   self : MatchingServiceV3 @324:20-324:24
@@ -611,7 +611,7 @@ component PricingServiceV3 @347:1-385:1
     local 3 cached bool @374:11-374:17
     block @361:31-384:3
       let 0 acquired @362:5-362:38
-        call @stdlib/common.sdl:ResourcePool.Acquire : bool @362:20-362:38
+        dispatch @stdlib/common.sdl:ResourcePool.Acquire : bool @362:20-362:38
           on
             field 0 pool : ref PricingServiceV3.@stdlib/common.sdl:ResourcePool @362:20-362:29
               self : PricingServiceV3 @362:20-362:24
@@ -622,7 +622,7 @@ component PricingServiceV3 @347:1-385:1
           return @364:7-364:19
             const RV(bool: false) : bool @364:14-364:19
       let 1 rules @368:5-368:38
-        call @stdlib/common.sdl:Cache.Read : bool @368:17-368:38
+        dispatch @stdlib/common.sdl:Cache.Read : bool @368:17-368:38
           on
             field 1 rulesCache : ref PricingServiceV3.@stdlib/common.sdl:Cache @368:17-368:32
               self : PricingServiceV3 @368:17-368:21
@@ -642,7 +642,7 @@ component PricingServiceV3 @347:1-385:1
               return @372:9-372:21
                 const RV(bool: false) : bool @372:16-372:21
           let 3 cached @374:7-374:42
-            call @stdlib/common.sdl:Cache.Write : bool @374:20-374:42
+            dispatch @stdlib/common.sdl:Cache.Write : bool @374:20-374:42
               on
                 field 1 rulesCache : ref PricingServiceV3.@stdlib/common.sdl:Cache @374:20-374:35
                   self : PricingServiceV3 @374:20-374:24
@@ -676,7 +676,7 @@ component PriorityQueue @388:1-412:1
     local 0 acquired bool @396:9-396:17
     block @395:25-402:3
       let 0 acquired @396:5-396:38
-        call @stdlib/common.sdl:ResourcePool.Acquire : bool @396:20-396:38
+        dispatch @stdlib/common.sdl:ResourcePool.Acquire : bool @396:20-396:38
           on
             field 0 pool : ref PriorityQueue.@stdlib/common.sdl:ResourcePool @396:20-396:29
               self : PriorityQueue @396:20-396:24
@@ -696,7 +696,7 @@ component PriorityQueue @388:1-412:1
     local 0 acquired bool @405:9-405:17
     block @404:25-411:3
       let 0 acquired @405:5-405:38
-        call @stdlib/common.sdl:ResourcePool.Acquire : bool @405:20-405:38
+        dispatch @stdlib/common.sdl:ResourcePool.Acquire : bool @405:20-405:38
           on
             field 0 pool : ref PriorityQueue.@stdlib/common.sdl:ResourcePool @405:20-405:29
               self : PriorityQueue @405:20-405:24
@@ -730,7 +730,7 @@ component ExternalService @415:1-435:1
     local 0 acquired bool @425:9-425:17
     block @424:22-434:3
       let 0 acquired @425:5-425:38
-        call @stdlib/common.sdl:ResourcePool.Acquire : bool @425:20-425:38
+        dispatch @stdlib/common.sdl:ResourcePool.Acquire : bool @425:20-425:38
           on
             field 0 Pool : ref ExternalService.@stdlib/common.sdl:ResourcePool @425:20-425:29
               self : ExternalService @425:20-425:24
@@ -805,7 +805,7 @@ component NotificationServiceV3 @438:1-495:1
     local 1 enqueued bool @474:9-474:17
     block @467:34-477:3
       let 0 acquired @468:5-468:38
-        call @stdlib/common.sdl:ResourcePool.Acquire : bool @468:20-468:38
+        dispatch @stdlib/common.sdl:ResourcePool.Acquire : bool @468:20-468:38
           on
             field 0 pool : ref NotificationServiceV3.@stdlib/common.sdl:ResourcePool @468:20-468:29
               self : NotificationServiceV3 @468:20-468:24
@@ -877,7 +877,7 @@ component RateLimiter @498:1-518:1
     local 0 acquired bool @509:9-509:17
     block @508:23-517:3
       let 0 acquired @509:5-509:38
-        call @stdlib/common.sdl:ResourcePool.Acquire : bool @509:20-509:38
+        dispatch @stdlib/common.sdl:ResourcePool.Acquire : bool @509:20-509:38
           on
             field 0 pool : ref RateLimiter.@stdlib/common.sdl:ResourcePool @509:20-509:29
               self : RateLimiter @509:20-509:24
@@ -916,7 +916,7 @@ component StreamProcessor @521:1-554:1
     local 0 acquired bool @532:9-532:17
     block @531:25-538:3
       let 0 acquired @532:5-532:38
-        call @stdlib/common.sdl:ResourcePool.Acquire : bool @532:20-532:38
+        dispatch @stdlib/common.sdl:ResourcePool.Acquire : bool @532:20-532:38
           on
             field 0 pool : ref StreamProcessor.@stdlib/common.sdl:ResourcePool @532:20-532:29
               self : StreamProcessor @532:20-532:24
@@ -978,7 +978,7 @@ component APIGatewayV3 @557:1-632:1
     local 6 riderNotified bool @599:9-599:22
     block @571:39-602:3
       let 0 acquired @572:5-572:38
-        call @stdlib/common.sdl:ResourcePool.Acquire : bool @572:20-572:38
+        dispatch @stdlib/common.sdl:ResourcePool.Acquire : bool @572:20-572:38
           on
             field 0 pool : ref APIGatewayV3.@stdlib/common.sdl:ResourcePool @572:20-572:29
               self : APIGatewayV3 @572:20-572:24
@@ -1043,7 +1043,7 @@ component APIGatewayV3 @557:1-632:1
     local 1 updated bool @611:9-611:16
     block @604:48-618:3
       let 0 acquired @605:5-605:38
-        call @stdlib/common.sdl:ResourcePool.Acquire : bool @605:20-605:38
+        dispatch @stdlib/common.sdl:ResourcePool.Acquire : bool @605:20-605:38
           on
             field 0 pool : ref APIGatewayV3.@stdlib/common.sdl:ResourcePool @605:20-605:29
               self : APIGatewayV3 @605:20-605:24
@@ -1069,7 +1069,7 @@ component APIGatewayV3 @557:1-632:1
     local 0 acquired bool @621:9-621:17
     block @620:42-631:3
       let 0 acquired @621:5-621:38
-        call @stdlib/common.sdl:ResourcePool.Acquire : bool @621:20-621:38
+        dispatch @stdlib/common.sdl:ResourcePool.Acquire : bool @621:20-621:38
           on
             field 0 pool : ref APIGatewayV3.@stdlib/common.sdl:ResourcePool @621:20-621:29
               self : APIGatewayV3 @621:20-621:24
@@ -1176,7 +1176,7 @@ component AnalyticsServiceV3 @635:1-700:1
     local 0 acquired bool @680:9-680:17
     block @679:36-689:3
       let 0 acquired @680:5-680:38
-        call @stdlib/common.sdl:ResourcePool.Acquire : bool @680:20-680:38
+        dispatch @stdlib/common.sdl:ResourcePool.Acquire : bool @680:20-680:38
           on
             field 0 pool : ref AnalyticsServiceV3.@stdlib/common.sdl:ResourcePool @680:20-680:29
               self : AnalyticsServiceV3 @680:20-680:24
@@ -1196,7 +1196,7 @@ component AnalyticsServiceV3 @635:1-700:1
     local 1 metrics bool @697:9-697:16
     block @691:38-699:3
       let 0 acquired @692:5-692:38
-        call @stdlib/common.sdl:ResourcePool.Acquire : bool @692:20-692:38
+        dispatch @stdlib/common.sdl:ResourcePool.Acquire : bool @692:20-692:38
           on
             field 0 pool : ref AnalyticsServiceV3.@stdlib/common.sdl:ResourcePool @692:20-692:29
               self : AnalyticsServiceV3 @692:20-692:24

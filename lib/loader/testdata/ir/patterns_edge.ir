@@ -40,7 +40,7 @@ component CDN @22:1-40:1
           field 1 EdgeLatency : ref CDN.float @32:11-32:27
             self : CDN @32:11-32:15
       let 0 hit @33:5-33:30
-        call @stdlib/common.sdl:Cache.Read : bool @33:15-33:30
+        dispatch @stdlib/common.sdl:Cache.Read : bool @33:15-33:30
           on
             field 5 edge : ref CDN.@stdlib/common.sdl:Cache @33:15-33:24
               self : CDN @33:15-33:19
@@ -110,7 +110,7 @@ component ApiGateway @44:1-66:1
           return @57:7-57:19
             const RV(bool: false) : bool @57:14-57:19
       let 1 ok @59:5-59:35
-        call @stdlib/common.sdl:ResourcePool.Acquire : bool @59:14-59:35
+        dispatch @stdlib/common.sdl:ResourcePool.Acquire : bool @59:14-59:35
           on
             field 6 servers : ref ApiGateway.@stdlib/common.sdl:ResourcePool @59:14-59:26
               self : ApiGateway @59:14-59:18
@@ -165,7 +165,7 @@ component ConnectionGateway @70:1-92:1
   method Connect() bool @80:10-82:3
     block @80:25-82:3
       return @81:5-81:37
-        call @stdlib/common.sdl:ResourcePool.Acquire : bool @81:12-81:37
+        dispatch @stdlib/common.sdl:ResourcePool.Acquire : bool @81:12-81:37
           on
             field 5 connections : ref ConnectionGateway.@stdlib/common.sdl:ResourcePool @81:12-81:28
               self : ConnectionGateway @81:12-81:16
@@ -173,7 +173,7 @@ component ConnectionGateway @70:1-92:1
     local 0 ok bool @85:9-85:11
     block @84:22-91:3
       let 0 ok @85:5-85:35
-        call @stdlib/common.sdl:ResourcePool.Acquire : bool @85:14-85:35
+        dispatch @stdlib/common.sdl:ResourcePool.Acquire : bool @85:14-85:35
           on
             field 6 pushers : ref ConnectionGateway.@stdlib/common.sdl:ResourcePool @85:14-85:26
               self : ConnectionGateway @85:14-85:18
@@ -216,7 +216,7 @@ component RateLimiter @99:1-110:1
           field 2 CheckLatency : ref RateLimiter.float @107:11-107:28
             self : RateLimiter @107:11-107:15
       return @108:5-108:32
-        call @stdlib/common.sdl:ResourcePool.Acquire : bool @108:12-108:32
+        dispatch @stdlib/common.sdl:ResourcePool.Acquire : bool @108:12-108:32
           on
             field 3 tokens : ref RateLimiter.@stdlib/common.sdl:ResourcePool @108:12-108:23
               self : RateLimiter @108:12-108:16
@@ -244,7 +244,7 @@ component DnsServer @114:1-129:1
     local 0 ok bool @122:9-122:11
     block @121:25-128:3
       let 0 ok @122:5-122:35
-        call @stdlib/common.sdl:ResourcePool.Acquire : bool @122:14-122:35
+        dispatch @stdlib/common.sdl:ResourcePool.Acquire : bool @122:14-122:35
           on
             field 3 servers : ref DnsServer.@stdlib/common.sdl:ResourcePool @122:14-122:26
               self : DnsServer @122:14-122:18
@@ -284,7 +284,7 @@ component MediaForwarder @133:1-148:1
     local 0 ok bool @141:9-141:11
     block @140:25-147:3
       let 0 ok @141:5-141:38
-        call @stdlib/common.sdl:ResourcePool.Acquire : bool @141:14-141:38
+        dispatch @stdlib/common.sdl:ResourcePool.Acquire : bool @141:14-141:38
           on
             field 3 forwarders : ref MediaForwarder.@stdlib/common.sdl:ResourcePool @141:14-141:29
               self : MediaForwarder @141:14-141:18
@@ -351,7 +351,7 @@ component ShardRouter @156:1-194:1
               self : ShardRouter @169:27-169:31
           block @169:41-176:5
             let 0 ok @170:7-170:36
-              call @stdlib/common.sdl:ResourcePool.Acquire : bool @170:16-170:36
+              dispatch @stdlib/common.sdl:ResourcePool.Acquire : bool @170:16-170:36
                 on
                   field 7 copies : ref ShardRouter.@stdlib/common.sdl:ResourcePool @170:16-170:27
                     self : ShardRouter @170:16-170:20
@@ -395,7 +395,7 @@ component ShardRouter @156:1-194:1
               self : ShardRouter @183:27-183:31
           block @183:47-190:5
             let 0 ok @184:7-184:36
-              call @stdlib/common.sdl:ResourcePool.Acquire : bool @184:16-184:36
+              dispatch @stdlib/common.sdl:ResourcePool.Acquire : bool @184:16-184:36
                 on
                   field 7 copies : ref ShardRouter.@stdlib/common.sdl:ResourcePool @184:16-184:27
                     self : ShardRouter @184:16-184:20
