@@ -1,0 +1,22 @@
+import ResourcePool from "@stdlib/common.sdl"
+
+component FakePool {
+    method Release() Bool { return true }
+}
+
+component Gate {
+    uses p ResourcePool
+
+    method Enter() Bool {
+        return self.p.Acquire()
+    }
+}
+
+component Arch {
+    uses gate Gate(p = fake)
+    uses fake FakePool()
+}
+
+system S(arch Arch) {
+    generator("load", arch.gate.Enter, rate(10))
+}

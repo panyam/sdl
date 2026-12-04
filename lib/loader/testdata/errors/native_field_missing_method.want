@@ -1,0 +1,1 @@
+native_field_missing_method.sdl: panic: Line 16, Col 24: dependency 'gate': 'p' needs ResourcePool, but FakePool has no method 'Acquire'
