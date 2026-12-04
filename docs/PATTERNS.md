@@ -22,11 +22,11 @@ The rules:
 - Every catalog parameter is a `param` with a default. Its name says the unit where one applies (`ServiceTime` in seconds, written as `20ms`; `HitRate` from 0 to 1). A problem overrides the ones its table gives.
 - Scale is a parameter rather than a component. Instances, shards, replicas and partitions size a `ResourcePool` or a queue, and the rate splits evenly across them. SDL has no arrays of components, and a pool of `Shards × ConcurrencyPerShard` slots under even load behaves the same as `Shards` pools under a split load. The catalog says the same thing: "Sharding, replication and region count are parameters of a component."
 - A hot key gets its own path. A sampled branch sends the hot share of traffic to a pool the size of one shard, so the hot shard saturates first, as it does in practice.
-- Other components come in through `uses x T`, with no parens. A CDN's origin, a worker's handler and the store behind a cache are all wired in by the problem. A pattern constructs only its own internals, such as its pools and indexes.
+- A pattern is self-contained. It models its own capacity and latency, and constructs only its own internals, such as its pools and indexes. A problem chains calls to wire patterns together (`if self.jobs.Submit() { return self.resize.Run() }`), so no pattern injects another component. Nothing checks a `uses` field's type until #130, and this keeps that question out of the library (#154).
 
 ## Four shapes
 
-Most patterns follow one of these four. Each sketch validates and runs: with the `Demo` wiring below, the origin's pool comes out at 80 and the store's shard pool at 128. They rely on two things #148 and #149 added. Operators work at runtime, and a parent's arguments reach a pattern before it sizes its parts.
+Most patterns follow one of these four. The tier and the async stage are in `lib/patterns/` as written here. The front and the store are the designs for #155 and #156. They rely on two things #148 and #149 added. Operators work at runtime, and a parent's arguments reach a pattern before it sizes its parts.
 
 A tier holds a pool sized by instances and concurrency for the service time. `AppServer` is the model, and `Hsm`, `DnsServer`, `Placer` and `IdAllocator` follow it.
 
@@ -51,7 +51,7 @@ component AppServer {
 
 `AppServer(Instances = 10)` gives a pool of 80, since the parent's 10 arrives before the pool is built.
 
-A front puts a check or a cache in front of a backend the problem injects. `CDN` is the model, and `LoadBalancer`, `ApiGateway` and `RateLimiter` follow it.
+A front puts a check or a cache in front of a slower path. `CDN` is the model, and `LoadBalancer`, `ApiGateway` and `RateLimiter` follow it.
 
 ```
 component CDN {
@@ -60,7 +60,6 @@ component CDN {
   param OriginLatency Float = 80ms
 
   uses edge Cache(HitRate = self.HitRate)
-  uses origin AppServer
 
   method Get() Bool {
     delay(self.EdgeLatency)
@@ -69,7 +68,7 @@ component CDN {
       return true
     }
     delay(self.OriginLatency)
-    return self.origin.Handle()
+    return true
   }
 }
 ```
@@ -110,37 +109,51 @@ component KVStore {
 
 Replicated writes add a quorum wait over the replicas (#152).
 
-An async stage puts a queue in front of workers, which call a handler the problem injects. `WorkerPool` is the model, and `DelayQueue`, `StreamProcessor` and `BatchJob` follow it.
+An async stage puts a queue in front of workers. `WorkerPool` is the model, and `DelayQueue`, `StreamProcessor` and `BatchJob` follow it.
 
 ```
 component WorkerPool {
   param Workers Int = 16
-  param ServiceTime Float = 30ms
+  param ServiceTime Float = 50ms
+  param QueueCapacity Int = 0
 
-  uses queue MMCKQueue(Servers = self.Workers, AvgServiceTime = self.ServiceTime)
-  uses handler Handler
+  uses queue MMCKQueue(Servers = self.Workers, AvgServiceTime = self.ServiceTime, Capacity = self.QueueCapacity)
 
   method Submit() Bool {
     let queued = self.queue.Enqueue()
     if not queued {
       return false
     }
-    return self.handler.Process()
+    self.queue.Dequeue()
+    delay(self.ServiceTime)
+    return true
   }
 }
 ```
 
-Retries are a `for` loop until success. The runtime runs it, but flow analysis doesn't multiply the handler's rate by the expected number of tries (#150).
+Retries are a `for` loop until success. The runtime runs it, but flow analysis doesn't multiply the rate by the expected number of tries (#150).
 
-A problem wires them together:
+A problem wires them by calling one after another. `examples/patterns/inference.sdl` puts a `LoadBalancer` in front of an `AppServer`, then calls a `ModelServer` and appends to a `Log`:
 
 ```
-component Demo {
-  uses origin AppServer(Instances = 10)
-  uses cdn CDN(origin = origin)
-  uses kv KVStore()
-  uses handler Handler()
-  uses jobs WorkerPool(handler = handler)
+component InferenceService {
+  uses lb LoadBalancer(AddedLatency = 1ms)
+  uses api AppServer(Instances = 4, Concurrency = 32, ServiceTime = 5ms)
+  uses model ModelServer(Devices = 8, ConcurrencyPerDevice = 4, RequestLatency = 400ms)
+  uses requests Log(Partitions = 6, AppendLatency = 3ms)
+
+  method Complete() Bool {
+    self.lb.Route()
+    let accepted = self.api.Handle()
+    if not accepted {
+      return false
+    }
+    let answered = self.model.Infer()
+    if not answered {
+      return false
+    }
+    return self.requests.Append()
+  }
 }
 ```
 
@@ -162,18 +175,18 @@ An entry with nothing under "Waits on" below can be built as soon as `lib/patter
 
 | Entry | Used by | Shape | Parts | Waits on |
 |---|---|---|---|---|
-| `LoadBalancer` | 80 | front | `delay`, injected backend | |
+| `LoadBalancer` | 80 | front | `delay` | |
 | `ApiGateway` | 14 | front | `delay`, `ResourcePool` as a rate limit | |
-| `CDN` | 23 | front | `Cache`, `delay`, injected origin | |
+| `CDN` | 23 | front | `Cache`, `delay` | |
 | `ConnectionGateway` | 23 | tier | `ResourcePool` per server, `delay` | #28 for connections held |
 | `MediaForwarder` | 2 | tier | `ResourcePool`, `delay` | |
 | `RateLimiter` | 4 | front | a sampled reject share computed from limit and rate | |
-| `ShardRouter` | 14 | front | `delay`, injected shards, `WaitAll`/quorum | #150, #151, #152 |
+| `ShardRouter` | 14 | front | `delay`, shard pools, `WaitAll`/quorum | #150, #151, #152 |
 | `DnsServer` | 2 | tier | `ResourcePool`, `delay` | |
 | `AppServer` | 95 | tier | `ResourcePool`, `delay` | |
-| `WorkerPool` | 52 | async | `MMCKQueue`, injected handler | #150 for retries |
+| `WorkerPool` | 52 | async | `MMCKQueue`, `delay` | #150 for retries |
 | `Placer` | 4 | tier | `ResourcePool`, `delay` per pass | |
-| `Fanout` | 10 | async | `for` over a sampled count, injected recipient | #150 |
+| `Fanout` | 10 | async | `for` over a sampled count | #150 |
 | `ModelServer` | 29 | tier | `ResourcePool` per device, `Batcher` | #151, #27, #28 |
 | `StatefulShard` | 13 | store | shard pool, hot-key pool | |
 | `ExternalService` | 24 | tier | `delay`, a success `dist`, `ResourcePool` as a rate limit | |
@@ -202,10 +215,20 @@ An entry with nothing under "Waits on" below can be built as soon as `lib/patter
 | `IdAllocator` | 6 | tier | `ResourcePool`, `delay` | |
 | `Coordinator` | 13 | store | `delay`, quorum over replicas | #152 |
 | `Membership` | 11 | tier | heartbeat rate computed from members and interval | |
-| `WorkflowEngine` | 4 | async | `for` over steps, injected step handler | #150 |
+| `WorkflowEngine` | 4 | async | `for` over steps | #150 |
 
 `Coordinator` models latency only. The simulation can't show consensus correctness, and the catalog says so too.
 
 ## Build order
 
 #103's sub-issues follow the catalog sections, ordered by how many problems each unblocks: compute (#154), edge and routing (#155), storage (#156), messaging and streams (#158), and coordination (#159). #154 also creates `lib/patterns/` and the `@patterns/` embed, so the others wait on it. Each sub-issue is blocked by the tickets in its rows above. Every pattern gets a test that loads it, runs its generator and checks the flow rates, and the patterns used most get an example in `examples/`.
+
+## What's built
+
+| File | Patterns | Still to come |
+|---|---|---|
+| `@patterns/compute.sdl` | `AppServer`, `WorkerPool`, `ExternalService`, `StatefulShard`, `Placer`, `Hsm`, `Sandbox`, `ModelServer` | `Fanout` (#150) |
+| `@patterns/messaging.sdl` | `Log`, `BatchJob`, `StreamProcessor`, `DelayQueue` | `PubSub`, `RelayTree` (#150) |
+| `@patterns/edge.sdl` | `LoadBalancer` | the rest of #155 |
+
+`ModelServer` has no batching until #151, and `Sandbox` uses a warm-hit share until #28 gives it a pool level. `lib/patterns/patterns_test.go` checks each pattern's latency under light load and the rate its pool or queue receives.
