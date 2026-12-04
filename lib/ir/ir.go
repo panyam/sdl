@@ -274,10 +274,9 @@ type Field struct {
 }
 
 // Override sets a field of the dependency's component to Value. Name is the
-// field's name, and Slot is its slot in that component's interface. Slot is -1
-// when the component doesn't declare Name. The runtime then sets it by name
-// (runtime.ObjectInstance.Set): a native object may take it, and an SDL
-// component stores it where nothing reads it.
+// field's name, and Slot is its slot in that component's interface. Inference
+// rejects an override of a field the component doesn't declare (#117), so
+// Slot always names a declared field.
 type Override struct {
 	Name  string
 	Slot  int

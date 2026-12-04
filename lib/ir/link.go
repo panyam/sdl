@@ -298,7 +298,7 @@ func (lk *linker) walkComponent(m *Module, ref Ref, c *Component) {
 		if f.Kind == FieldUses {
 			dep := lk.component(f.Component, f.Span)
 			for _, o := range f.Overrides {
-				if dep != nil && o.Slot >= 0 {
+				if dep != nil {
 					if o.Slot >= len(dep.Fields) || dep.Fields[o.Slot].Name != o.Name {
 						lk.errorf(o.Span, "override %s of %s: expected it in slot %d, which %s doesn't match", o.Name, f.Component, o.Slot, f.Component.Module)
 					}

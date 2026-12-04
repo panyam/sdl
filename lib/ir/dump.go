@@ -247,11 +247,7 @@ func (d *dumper) field(indent int, f *Field) {
 	}
 	d.line(indent, "field %d %s uses %s %s %s", f.Slot, f.Name, d.ref(f.Component), how, spanString(f.Span))
 	for _, o := range f.Overrides {
-		if o.Slot >= 0 {
-			d.line(indent+1, "override field %d %s %s", o.Slot, o.Name, spanString(o.Span))
-		} else {
-			d.line(indent+1, "override undeclared %s %s", o.Name, spanString(o.Span))
-		}
+		d.line(indent+1, "override field %d %s %s", o.Slot, o.Name, spanString(o.Span))
 		d.expr(indent+2, o.Value)
 	}
 }

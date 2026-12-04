@@ -1,9 +1,7 @@
 // Test fixture for utilization reporting (issue #69). The database is shared:
 // reachable as arch.database and as arch.server.db.
 
-native component ResourcePool {
-    method Acquire() Bool
-}
+import ResourcePool from "@stdlib/common.sdl"
 
 component DB {
     uses pool ResourcePool(Size = 3, AvgHoldTime = 50ms)

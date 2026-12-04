@@ -344,11 +344,11 @@ func (lw *lowerer) lowerBodies() {
 				field := lw.comp.Field(it.Name.Value)
 				dep := lw.compSig(field.Component, it)
 				for _, o := range it.Overrides {
-					slot := -1
-					if target := dep.Field(o.Var.Value); target != nil {
-						slot = target.Slot
+					target := dep.Field(o.Var.Value)
+					if target == nil {
+						lw.fail(o, "override %s: %s declares no field %s", o.Var.Value, field.Component.Name, o.Var.Value)
 					}
-					field.Overrides = append(field.Overrides, &ir.Override{Name: o.Var.Value, Slot: slot, Value: lw.expr(o.Value), Span: lw.span(o)})
+					field.Overrides = append(field.Overrides, &ir.Override{Name: o.Var.Value, Slot: target.Slot, Value: lw.expr(o.Value), Span: lw.span(o)})
 				}
 			case *decl.MethodDecl:
 				if it.Body == nil || it.IsNative {

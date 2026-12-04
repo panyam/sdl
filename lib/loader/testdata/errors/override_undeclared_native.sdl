@@ -1,0 +1,13 @@
+import ResourcePool from "@stdlib/common.sdl"
+
+component Arch {
+    uses pool ResourcePool(Sise = 100)
+
+    method Get() Bool {
+        return self.pool.Acquire()
+    }
+}
+
+system S(arch Arch) {
+    generator("load", arch.Get, rate(10))
+}
