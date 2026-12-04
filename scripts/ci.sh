@@ -5,7 +5,7 @@
 #
 # go:   workflow check, parser regen check, go vet, go test, go test -race (lib, services), benchmarks once, make exercise,
 #       make recipes
-# dash: wasm build, dashboard build, Playwright's chromium, make dashcheck
+# dash: wasm build, dashboard build, make webtest, Playwright's chromium, make dashcheck
 #
 # Each server it starts gets its own free ports, so a run can sit beside a dev server or another
 # session's run. The last line is `local-ci-summary: ...`, also written to $GITHUB_STEP_SUMMARY.
@@ -69,6 +69,9 @@ group_dash() {
 
   echo "=== Build the dashboard"
   (cd web && pnpm install --frozen-lockfile && pnpm build)
+
+  echo "=== make webtest"
+  make webtest
 
   echo "=== Install Chromium for Playwright"
   if [ -n "${CI:-}" ]; then

@@ -13,6 +13,6 @@ version: 1
 sources:
     goapplib:
         url: github.com/panyam/goapplib
-        ref: v0.7.53
-        resolved_commit: v0.7.53
-        fetched_at: "2026-12-02T23:55:43Z"
+        ref: v0.8.0
+        resolved_commit: v0.8.0
+        fetched_at: "2026-12-04T02:22:36Z"
