@@ -221,5 +221,5 @@ func (g *Generator) fail(err error) {
 	}
 	g.stopped.Store(true)
 	log.Printf("Generator %s: stopped after a failed call: %v", g.Name, err)
-	g.SimCtx.GeneratorFailed(g.Name, err)
+	g.SimCtx.GeneratorFailed(g, err)
 }

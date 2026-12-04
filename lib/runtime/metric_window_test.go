@@ -13,7 +13,7 @@ type fixedSimCtx struct{ start time.Time }
 
 func (f fixedSimCtx) GetTracer() Tracer                 { return nil }
 func (f fixedSimCtx) GetSimulationStartTime() time.Time { return f.start }
-func (f fixedSimCtx) GeneratorFailed(string, error)       {}
+func (f fixedSimCtx) GeneratorFailed(*Generator, error) {}
 func (f fixedSimCtx) IsSimulationStarted() bool         { return true }
 func (f fixedSimCtx) GetSimulationTime() float64        { return 0 }
 

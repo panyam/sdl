@@ -4,6 +4,7 @@ import (
 	"path/filepath"
 	"runtime"
 	"testing"
+	"time"
 
 	"github.com/panyam/sdl/lib/loader"
 	"github.com/stretchr/testify/assert"
@@ -304,4 +305,38 @@ func TestDevEnvUseReportsAnUnwiredDependency(t *testing.T) {
 	err := dev.Use("UnwiredDependency")
 	require.ErrorContains(t, err, "Uninitialized Dependency: Unwired.store")
 	require.NoError(t, dev.Use("DivideByZero"))
+}
+
+func TestDevEnvGeneratorStopsOnAFailedCall(t *testing.T) {
+	dev := newTestDevEnv()
+	page := NewConsoleWorkspacePage(false)
+	dev.SetPage(page)
+	require.NoError(t, dev.LoadFile(testFixturePath("runtime_errors.sdl")))
+	require.NoError(t, dev.Use("DivideByZero"))
+	_, _, _, err := dev.StartAllGenerators()
+	require.NoError(t, err)
+	defer dev.StopAllGenerators()
+
+	running := func(name string) bool {
+		dev.generatorsLock.RLock()
+		defer dev.generatorsLock.RUnlock()
+		return dev.generators[name].IsRunning()
+	}
+	pageEnabled := func(name string) bool {
+		page.mu.Lock()
+		defer page.mu.Unlock()
+		return page.Generators[name].GetEnabled()
+	}
+	require.Eventually(t, func() bool { return !running("divide") && !pageEnabled("divide") }, 5*time.Second, 10*time.Millisecond)
+	require.True(t, running("ok"))
+
+	page.mu.Lock()
+	defer page.mu.Unlock()
+	var errs []LogEntry
+	for _, e := range page.LogEntries {
+		if e.Level == "error" {
+			errs = append(errs, e)
+		}
+	}
+	require.Equal(t, []LogEntry{{"error", "generator 'divide' stopped: Line 15, Col 16: /: division by zero", "generator"}}, errs)
 }
