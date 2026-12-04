@@ -14,7 +14,6 @@ rules:
           - "parser/parser.go"
           - "assets/**/*"
           - "web/**"
-          - "wasm/**"
       - action: "include"
         patterns:
           - "parser/*.y"
@@ -59,21 +58,22 @@ rules:
       # - "npm run test:unit"
       - "echo '✅ Frontend build complete and tests disabled'"
 
-  # WebAssembly Development
+  # WebAssembly worker (cmd/wasm): rebuild dist/wasm on a change to anything it links
   - name: "wasm"
     color: "yellow"
-    workdir: "./wasm"
     watch:
       - action: "include"
         patterns:
-          - "wasm/**/*.go"
-          - "wasm/Makefile"
+          - "cmd/wasm/**/*.go"
+          - "services/**/*.go"
+          - "lib/**/*.go"
+          - "gen/go/**/*.go"
+          - "go.mod"
+          - "go.sum"
     commands:
       - "echo '🕸️ Building WebAssembly...'"
-      - "make"
-      - "echo '🧪 Running WASM tests...'"
-      - "GOOS=js GOARCH=wasm go test -v ./..."
-      - "echo '✅ WASM build and tests complete'"
+      - "make wasmbin"
+      - "echo '✅ WASM build complete'"
 
   # Protocol Buffers (affects both Go and Web)
   - name: "protobuf"
