@@ -1,7 +1,110 @@
 system UberModern
 
 paths arch.gateway.RequestRide
-error panic
+  APIGatewayV3.RequestRide
+    group 0-0 conditional "if unknown"
+    edge edge_1 calls
+      ResourcePool.Acquire
+    edge edge_12 calls
+      UserServiceV3.GetUser
+        group 0-0 conditional "if unknown"
+        group 0-0 conditional "if user"
+        edge edge_2 calls
+          ResourcePool.Acquire
+        edge edge_4 calls
+          CircuitBreaker.IsOpen
+            edge edge_3 calls
+              ResourcePool.Acquire
+        edge edge_5 calls if "unknown"
+          Cache.Read
+        edge edge_8 calls
+          CircuitBreaker.Call
+            edge edge_7 calls
+              CircuitBreaker.IsOpen
+                edge edge_6 calls
+                  ResourcePool.Acquire
+        edge edge_10 calls
+          Database.Read
+            edge edge_9 calls
+              ResourcePool.Acquire
+        edge edge_11 calls if "user"
+          Cache.Write
+    edge edge_14 calls
+      RateLimiter.Allow
+        edge edge_13 calls
+          ResourcePool.Acquire
+    edge edge_32 calls
+      MatchingServiceV3.FindOptimalMatch
+        group 0-1 conditional "if unknown"
+        edge edge_15 calls
+          ResourcePool.Acquire
+        edge edge_19 calls
+          LocationServiceV3.FindNearbyDrivers
+            edge edge_16 calls
+              ResourcePool.Acquire
+            edge edge_18 calls
+              GeoCache.RadiusSearch
+                edge edge_17 calls
+                  ResourcePool.Acquire
+        edge edge_20 calls
+          Cache.Read
+        edge edge_22 calls if "unknown"
+          Database.Read
+            edge edge_21 calls
+              ResourcePool.Acquire
+        edge edge_23 calls if "unknown"
+          Cache.Write
+        edge edge_29 calls
+          PricingServiceV3.CalculateFare
+            group 0-1 conditional "if unknown"
+            edge edge_24 calls
+              ResourcePool.Acquire
+            edge edge_25 calls
+              Cache.Read
+            edge edge_27 calls if "unknown"
+              Database.Read
+                edge edge_26 calls
+                  ResourcePool.Acquire
+            edge edge_28 calls if "unknown"
+              Cache.Write
+        edge edge_31 calls
+          EventBus.Publish
+            edge edge_30 calls
+              ResourcePool.Acquire
+    edge edge_34 calls if "unknown"
+      EventBus.Publish
+        edge edge_33 calls
+          ResourcePool.Acquire
+    edge edge_38 calls
+      NotificationServiceV3.SendNotification
+        edge edge_35 calls
+          ResourcePool.Acquire
+        edge edge_37 calls
+          PriorityQueue.Enqueue
+            edge edge_36 calls
+              ResourcePool.Acquire
+    edge edge_42 calls
+      NotificationServiceV3.SendNotification
+        edge edge_39 calls
+          ResourcePool.Acquire
+        edge edge_41 calls
+          PriorityQueue.Enqueue
+            edge edge_40 calls
+              ResourcePool.Acquire
 
 paths arch.gateway.UpdateDriverLocation
-error panic
+  APIGatewayV3.UpdateDriverLocation
+    edge edge_1 calls
+      ResourcePool.Acquire
+    edge edge_7 calls
+      LocationServiceV3.UpdateLocation
+        edge edge_2 calls
+          ResourcePool.Acquire
+        edge edge_4 calls
+          GeoCache.SetLocation
+            edge edge_3 calls
+              ResourcePool.Acquire
+        edge edge_6 calls
+          EventBus.Publish
+            edge edge_5 calls
+              ResourcePool.Acquire

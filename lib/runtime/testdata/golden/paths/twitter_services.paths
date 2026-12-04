@@ -1,7 +1,11 @@
 system Twitter
 
 paths arch.tls.GetTimeline
-error panic
+  TimelineService.GetTimeline
+    edge edge_1 calls
+      FollowsService.GetFollowerCount
+    edge edge_2 calls async
+      TweetService.ListTweets
 
 paths arch.ts.CreateTweet
-error panic
+  TweetService.CreateTweet

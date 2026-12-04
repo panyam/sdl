@@ -1,4 +1,13 @@
 system CascadingDelayDemo
 
 paths arch.api.HandleRequest
-error panic
+  APIGateway.HandleRequest
+    edge edge_4 calls
+      Backend.Process
+        group 0-0 conditional "if result"
+        edge edge_1 calls
+          Cache.Read
+        edge edge_2 calls
+          Database.Query
+        edge edge_3 calls if "result"
+          Cache.Write

@@ -1,7 +1,31 @@
 system NetflixSystem
 
 paths arch.videoService.StreamVideo
-error panic
+  VideoService.StreamVideo
+    edge edge_2 calls
+      LoadBalancer.RouteRequest
+        edge edge_1 calls
+          ResourcePool.Acquire
+    edge edge_4 calls
+      VideoDatabase.GetVideoMetadata
+        edge edge_3 calls
+          ResourcePool.Acquire
+    edge edge_6 calls
+      CDN.ServeVideo
+        edge edge_5 calls
+          ResourcePool.Acquire
 
 paths arch.videoService.UploadVideo
-error panic
+  VideoService.UploadVideo
+    edge edge_2 calls
+      LoadBalancer.RouteRequest
+        edge edge_1 calls
+          ResourcePool.Acquire
+    edge edge_4 calls
+      VideoDatabase.GetVideoMetadata
+        edge edge_3 calls
+          ResourcePool.Acquire
+    edge edge_6 calls
+      VideoEncoder.EncodeVideo
+        edge edge_5 calls
+          ResourcePool.Acquire
