@@ -18,6 +18,7 @@ Loaded when a session works in `lib/`. The root CLAUDE.md covers builds and repo
 - `CompositeFS.findFS()` strips the mount prefix before calling the underlying FS (`@examples/x.sdl` → `x.sdl`). URL mounts (`://`, `.com/`) keep the full path.
 - Inference panics on its first error (`inf.MaxErrors = 1` in `loader.go`), so the error never reaches `FileStatus.Errors` and `sdl validate` crashes on it (#110).
 - A `generator(...)` or `metric(...)` target must resolve to a method, from the system parameter through each `uses` (`checkSystemTarget`, #118).
+- URL and `github.com/` imports read through a `loader.Fetcher`. The server passes `lib/loader/httpfetch`, and the worker passes `loader.FetchFunc(wasmhost.Fetch)`. `lib/loader` must not import `net/http` (enginecheck checks it, #127).
 
 ## IR and lowering (lib/ir, lib/loader/lower.go)
 
@@ -38,6 +39,7 @@ Loaded when a session works in `lib/`. The root CLAUDE.md covers builds and repo
 - `self.X` types as a Ref in inference. Anything that checks an operand's type unwraps it with `derefType` (binary operators, defaults, override values, `dist` weights).
 - Systems take parameters, so component paths are dotted (`arch.database`). Anything that splits a `"comp.method"` key must split on the last dot (#69).
 - `Generator.Enabled` means its loop is running. `Start()` is a no-op on an enabled generator, so declared generators are created stopped (#59, #68).
+- The evaluator stops at its first error by panicking. Entry points a server reaches recover: `SimpleEval.Call`, and `FileInstance.NewSystem`, which returns the error. A generator whose call fails stops and reports once through `SimulationContext.GeneratorFailed` (#120). DevEnv holds its generators lock around every `Start`/`Stop`. Its flow state has no lock (#163).
 - Flow solver: fixed-point iteration, 30 max iterations, 0.01 threshold, 0.3 damping. It doesn't apply native outcomes (e.g. cache hit rate) to if/else branch weights.
 - Utilization: natives only know their type name, so `collectUtilization` sets each resource's path from the walk. A `ResourcePool` without `AvgHoldTime` defaults to 1ns and reads 0% (#69).
 - `ResourcePool.Acquire` never returns a latency above `AcquireTimeout` (default 30s). Waits past it, and every acquire on an overloaded pool, fail at the timeout (#72).
