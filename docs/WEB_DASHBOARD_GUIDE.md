@@ -26,9 +26,9 @@ The panels sit in a dock. You can drag a panel's tab to move it, split an area, 
 
 | Panel | What it shows |
 | --- | --- |
-| **Editor** | The design's `.sdl` files in Monaco tabs, one per design you have opened. `.recipe` files get syntax checks. |
+| **Editor** | The design's `.sdl` files in Monaco tabs, one per design you have opened. |
 | **System Diagram** | The component graph for the active system, one node per `component:method`. |
-| **Console** | Log messages from the simulation worker and from recipe runs. |
+| **Console** | Log messages from the simulation worker and the page. |
 | **Generators** | One row per `generator(...)` the system declares, with its target, a rate in req/s, and Start/Stop. **Start all** and **Stop all** act on every row. |
 | **Metrics** | One chart per `metric(...)` the system declares, with the latest value beside its name. Each chart polls the worker for new points. |
 | **Flow Rates** | The rate each method receives, from flow analysis. It fills in when you change a generator's rate. |
@@ -46,8 +46,7 @@ The CLI drives the same scenarios from a script. See `examples/uber/README.md` a
 ## 🛠️ Technical Architecture
 
 ### **Backend (Go)**
-- **Web Server** (`web/server/`): Dashboard pages from Go templates, and the REST gateway under `/api/v1/`
-- **gRPC Server**: The workspace service on `:7070`, used by the CLI
+- **Web Server** (`web/server/`): Dashboard pages from Go templates, and the workspace service over Connect, both on `:6060`. The CLI uses the same Connect routes.
 
 ### **Simulation Worker**
 - The presenter runs in a Web Worker built from Go to WASM (`cmd/wasm/main.go`, `services/presenterhost`)

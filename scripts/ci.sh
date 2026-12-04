@@ -3,7 +3,8 @@
 #
 #   scripts/ci.sh go|dash|all
 #
-# go:   workflow check, parser regen check, go vet, go test, make exercise, make recipes
+# go:   workflow check, parser regen check, go vet, go test, go test -race (lib, services), make exercise,
+#       make recipes
 # dash: wasm build, dashboard build, Playwright's chromium, make dashcheck
 #
 # Each server it starts gets its own free ports, so a run can sit beside a dev server or another
@@ -44,6 +45,9 @@ group_go() {
   local passed skipped
   passed=$(grep -cE '^[[:space:]]*--- PASS' "$LOGDIR/gotest.log" || true)
   skipped=$(grep -cE '^[[:space:]]*--- SKIP' "$LOGDIR/gotest.log" || true)
+
+  echo "=== go test -race (generators and batch runs share component state across goroutines, #125)"
+  go test -race ./lib/... ./services/... -count=1 -timeout 10m
 
   echo "=== make exercise"
   with_ports make exercise

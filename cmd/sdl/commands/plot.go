@@ -280,8 +280,20 @@ func plotFromLiveRun(systemName, instanceName, methodName, outputFile, title str
 
 	l := loader.NewLoader(nil, nil, 10)
 	rt := runtime.NewRuntime(l)
-	fi, _ := rt.LoadFile(dslFilePath)
+	fi, err := rt.LoadFile(dslFilePath)
+	if err != nil {
+		fmt.Fprintf(os.Stderr, "Error loading SDL file '%s': %v\n", dslFilePath, err)
+		os.Exit(1)
+	}
 	system, _ := fi.NewSystem(systemName, true)
+	if system == nil {
+		fmt.Fprintf(os.Stderr, "System '%s' not found in file '%s'.\n", systemName, dslFilePath)
+		os.Exit(1)
+	}
+	if err := runtime.ValidateCallTarget(system, instanceName, methodName); err != nil {
+		fmt.Fprintf(os.Stderr, "Error: %v\n", err)
+		os.Exit(1)
+	}
 
 	avgVals := make([]viz.DataPoint, numBatches)
 	p50Vals := make([]viz.DataPoint, numBatches)

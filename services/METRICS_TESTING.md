@@ -9,7 +9,7 @@ This guide shows how to try the metrics system from the command line against a r
    make install
    sdl serve
    ```
-   It listens on `:7070` (gRPC, used by the CLI) and `:6060` (dashboard and REST). Set `CANVAS_GRPC_SERVER_ADDRESS` and `CANVAS_GATEWAY_SERVER_ADDRESS` to run a second server; the CLI reads the same variables.
+   It serves the dashboard and the workspace service, over Connect, on `:6060`. Set `CANVAS_GATEWAY_SERVER_ADDRESS` to run a second server; the CLI reads the same variable.
 
 2. Load a system in another terminal:
    ```bash
@@ -73,13 +73,16 @@ sdl metrics remove lookup_qps
 
 ## With curl
 
-The REST gateway serves the same workspace service under `/api/v1/`. The CLI's workspace is `default`, set with `--workspace` or `SDL_WORKSPACE_ID`.
+Connect accepts JSON over HTTP/1.1, so curl can call the workspace service directly. Each call is a POST to `/sdl.v1.WorkspaceService/<Method>`. The CLI's workspace is `default`, set with `--workspace` or `SDL_WORKSPACE_ID`.
 
 ```bash
-curl -s localhost:6060/api/v1/workspaces/default/metrics
-# start_time and end_time are Unix seconds; without them the window is empty
-curl -s "localhost:6060/api/v1/workspaces/default/metrics/lookup_p99/query?start_time=$(($(date +%s)-60))&end_time=$(date +%s)&limit=10"
-curl -s -X DELETE localhost:6060/api/v1/workspaces/default/metrics/lookup_p99
+H='Content-Type: application/json'
+URL=localhost:6060/sdl.v1.WorkspaceService
+
+curl -s -H "$H" -d '{"workspaceId":"default"}' $URL/ListMetrics
+# startTime and endTime are Unix seconds; without them the window is empty
+curl -s -H "$H" -d "{\"workspaceId\":\"default\",\"metricName\":\"lookup_p99\",\"startTime\":$(($(date +%s)-60)),\"endTime\":$(date +%s),\"limit\":10}" $URL/QueryMetrics
+curl -s -H "$H" -d '{"workspaceId":"default","metricName":"lookup_p99"}' $URL/DeleteMetric
 ```
 
 ## Troubleshooting
