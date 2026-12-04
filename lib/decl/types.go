@@ -16,6 +16,9 @@ type TypeDecl struct {
 }
 
 func (t *TypeDecl) Equals(another *TypeDecl) bool {
+	if t == nil || another == nil {
+		return t == another
+	}
 	if t.Name != another.Name || len(t.Args) != len(another.Args) {
 		return false
 	}
