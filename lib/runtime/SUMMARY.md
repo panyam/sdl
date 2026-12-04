@@ -65,11 +65,29 @@ The runtime package is the engine that brings SDL models to life. It enables the
 *   **Capacity Modeling Support**: The runtime now fully supports capacity modeling workflows with proper boolean evaluation for `Outcomes[Bool]` types, correct instance management for parameter modification, and enhanced native method invocation for probabilistic components.
 *   **Runtime-Based Flow Analysis**: Migrated from string-based to ComponentInstance-based flow evaluation, using actual runtime components. Current implementation provides reasonable estimates for simple flows but overestimates in presence of early returns. Suitable for initial system sizing where overestimation is conservative.
 *   **Live Metrics System**: Complete implementation of real-time performance monitoring with virtual time support, component instance resolution, and comprehensive aggregation functions. Seamlessly integrated with SimpleEval through enhanced ExecutionTracer.
-*   **Benchmarks** (#112): `bench_test.go` times one generator call, one flow solve, and loading and initializing, for every example system. `make profile` writes native and wasm numbers and profiles to `dist/profile/`; `make benchcmp` compares against a base commit. #141 records the hotspots once the engine runs on `lib/ir`.
+*   **Benchmarks** (#112): `bench_test.go` times one generator call, one flow solve, and loading and initializing, for every example system. `make profile` writes native and wasm numbers and profiles to `dist/profile/`; `make benchcmp` compares against a base commit. The hotspots of the `lib/ir` engine are below.
+
+**Hotspots of the `lib/ir` engine** (#141)
+
+Measured at 3ee6e40 with `BENCH=Calls BENCHTIME=2s make profile`, which times one generator call per example system and leaves out loading and flow solving. The baseline is #112's, at eab772f, before #116 moved the engine onto `lib/ir`.
+
+| Benchmark | Before #116 | 3ee6e40 native | 3ee6e40 wasm |
+|---|---|---|---|
+| `uber_modern/baseline` | 33 µs native, 220 µs wasm | 13.5 µs, 241 allocs | 93.8 µs |
+| `uber_mvp/baseline` | 2.2 ms, 36,904 allocs | 2.0 ms, 36,742 allocs | 10.2 ms |
+
+*   **#116 and #117 removed `NewEnv`**, one of the three top allocators before. A call is a slot frame now, so calls whose time goes to SDL bodies got 17-46% faster (#164). `RateMap` copies, another of the three, belong to flow solving, which this run leaves out.
+*   **GC and the scheduler still take most of the CPU.** `kevent`, `madvise`, the `pthread_cond` waits, `pthread_kill` and `usleep` are about 71% of samples, and `SimpleEval.Exec` is 18% cumulative. So allocation sets the speed.
+*   **Outcome distributions in the native components** allocate 58% of the bytes: `core.Outcomes.Add`, `And`, `Map` and `Split`, under `HashIndex`, `SortedFile` and `ResourcePool`. `uber_mvp`, `bitly` and the `twitter` calls spend their time here, which is why #164 barely moved them.
+*   **`delay()` builds an error on every call.** `Native_delay` tries `GetInt()` before `GetFloat()`, and a duration is a float, so each call allocates an error through `fmt.Errorf`. That's 6% of the bytes.
+*   **Native method calls look up the method by name on each call.** `InvokeMethod` calls `reflect.Value.MethodByName`, which allocates through `reflect.FuncOf` and `reflect.New`. That's about 13% of the bytes, and `reflect.Value.call` is 10% of CPU.
+*   **`CallPath` splits the generator's target path on every call**, 1.5% of the bytes. A generator could keep the component and method it resolved when the system started.
+
+#179 has the fixes for the last three, and for outcome allocation.
 
 **Key Dependencies:**
 
-*   `decl`: For all AST nodes, the `Value` type system, and `Env`.
-*   `loader`: To get validated `FileDecl` objects.
-*   `core`: For core types like `core.Duration`.
+*   `ir`: The linked program the engine runs (#116).
+*   `value`: `Value`, the type system and `Env`.
+*   `core`: For core types like `core.Duration` and `core.Outcomes`.
 *   `components/decl`: For the native component wrappers.
