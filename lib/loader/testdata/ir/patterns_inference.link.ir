@@ -1,0 +1,20 @@
+module 0 @stdlib/common.sdl
+module 1 @patterns/edge.sdl
+module 2 @patterns/compute.sdl
+module 3 @patterns/messaging.sdl
+module 4 examples/patterns/inference.sdl
+system examples/patterns/inference.sdl:Inference
+component 0 @stdlib/common.sdl:ResourcePool
+component 1 @patterns/edge.sdl:LoadBalancer
+component 2 @patterns/compute.sdl:AppServer
+component 3 @patterns/compute.sdl:ModelServer
+component 4 @patterns/messaging.sdl:Log
+component 5 examples/patterns/inference.sdl:InferenceService
+method 0 @stdlib/common.sdl:ResourcePool.Acquire
+method 1 @stdlib/common.sdl:delay
+method 2 @patterns/edge.sdl:LoadBalancer.Route
+method 3 @patterns/compute.sdl:AppServer.Handle
+method 4 @patterns/compute.sdl:ModelServer.Infer
+method 5 @patterns/messaging.sdl:Log.Append
+method 6 @patterns/messaging.sdl:Log.Read
+method 7 examples/patterns/inference.sdl:InferenceService.Complete

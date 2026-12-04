@@ -1,0 +1,32 @@
+// An inference service built from @patterns (#154): a load balancer in front
+// of an API tier, which calls a model server and logs each request. The
+// patterns hold capacity and latency; this file only wires them.
+
+import LoadBalancer from "@patterns/edge.sdl"
+import AppServer, ModelServer from "@patterns/compute.sdl"
+import Log from "@patterns/messaging.sdl"
+
+component InferenceService {
+  uses lb LoadBalancer(AddedLatency = 1ms)
+  uses api AppServer(Instances = 4, Concurrency = 32, ServiceTime = 5ms)
+  uses model ModelServer(Devices = 8, ConcurrencyPerDevice = 4, RequestLatency = 400ms)
+  uses requests Log(Partitions = 6, AppendLatency = 3ms)
+
+  method Complete() Bool {
+    self.lb.Route()
+    let accepted = self.api.Handle()
+    if not accepted {
+      return false
+    }
+    let answered = self.model.Infer()
+    if not answered {
+      return false
+    }
+    return self.requests.Append()
+  }
+}
+
+system Inference(svc InferenceService) {
+  generator("completions", svc.Complete, rate(50))
+  metric("completion_latency", svc.Complete, "latency", "p95", 5s)
+}

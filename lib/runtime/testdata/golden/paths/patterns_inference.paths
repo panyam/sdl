@@ -1,0 +1,18 @@
+system Inference
+
+paths svc.Complete
+  InferenceService.Complete
+    edge edge_1 calls
+      LoadBalancer.Route
+    edge edge_3 calls
+      AppServer.Handle
+        edge edge_2 calls
+          ResourcePool.Acquire
+    edge edge_5 calls
+      ModelServer.Infer
+        edge edge_4 calls
+          ResourcePool.Acquire
+    edge edge_7 calls
+      Log.Append
+        edge edge_6 calls
+          ResourcePool.Acquire

@@ -1,0 +1,21 @@
+system Inference
+
+svc InferenceService.Complete
+  svc.api AppServer.Handle
+  svc.lb LoadBalancer.Route
+  svc.model ModelServer.Infer
+  svc.requests Log.Append
+
+svc.api AppServer.Handle
+  svc.api.pool ResourcePool.Acquire
+
+svc.lb LoadBalancer.Route
+
+svc.model ModelServer.Infer
+  svc.model.devices ResourcePool.Acquire
+
+svc.requests Log.Append
+  svc.requests.partitions ResourcePool.Acquire
+
+svc.requests Log.Read
+  svc.requests.partitions ResourcePool.Acquire

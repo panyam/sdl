@@ -1,0 +1,515 @@
+system Inference seed=1 calls=20
+
+generator completions svc.Complete
+call 0 ret=RV(bool: true) t=0.40900000000000003
+  1<0 enter InferenceService.Complete ts=0
+  2<1 enter LoadBalancer.Route ts=0
+  3<2 enter .delay ts=0 args=RV(float: 0.001)
+  4<2 exit .delay ts=0.001 dur=0.001 ret=RV(float: 0.001)
+  5<1 exit LoadBalancer.Route ts=0.001 dur=0.001 ret=RV(bool: true)
+  6<1 enter AppServer.Handle ts=0.001
+  7<6 enter ResourcePool.Acquire ts=0.001
+  8<6 exit ResourcePool.Acquire ts=0.001 dur=0 ret=RV(bool: true)
+  9<6 enter .delay ts=0.001 args=RV(float: 0.005)
+  10<6 exit .delay ts=0.006 dur=0.005 ret=RV(float: 0.005)
+  11<1 exit AppServer.Handle ts=0.006 dur=0.005 ret=RV(bool: true)
+  12<1 enter ModelServer.Infer ts=0.006
+  13<12 enter ResourcePool.Acquire ts=0.006
+  14<12 exit ResourcePool.Acquire ts=0.006 dur=0 ret=RV(bool: true)
+  15<12 enter .delay ts=0.006 args=RV(float: 0.4)
+  16<12 exit .delay ts=0.406 dur=0.4 ret=RV(float: 0.4)
+  17<1 exit ModelServer.Infer ts=0.406 dur=0.4 ret=RV(bool: true)
+  18<1 enter Log.Append ts=0.406
+  19<18 enter ResourcePool.Acquire ts=0.406
+  20<18 exit ResourcePool.Acquire ts=0.406 dur=0 ret=RV(bool: true)
+  21<18 enter .delay ts=0.406 args=RV(float: 0.003)
+  22<18 exit .delay ts=0.40900000000000003 dur=0.0030000000000000027 ret=RV(float: 0.003)
+  23<1 exit Log.Append ts=0.40900000000000003 dur=0.0030000000000000027 ret=RV(bool: true)
+  24<0 exit InferenceService.Complete ts=0.40900000000000003 dur=0.40900000000000003 ret=RV(bool: true)
+call 1 ret=RV(bool: true) t=0.40900000000000003
+  25<0 enter InferenceService.Complete ts=0
+  26<25 enter LoadBalancer.Route ts=0
+  27<26 enter .delay ts=0 args=RV(float: 0.001)
+  28<26 exit .delay ts=0.001 dur=0.001 ret=RV(float: 0.001)
+  29<25 exit LoadBalancer.Route ts=0.001 dur=0.001 ret=RV(bool: true)
+  30<25 enter AppServer.Handle ts=0.001
+  31<30 enter ResourcePool.Acquire ts=0.001
+  32<30 exit ResourcePool.Acquire ts=0.001 dur=0 ret=RV(bool: true)
+  33<30 enter .delay ts=0.001 args=RV(float: 0.005)
+  34<30 exit .delay ts=0.006 dur=0.005 ret=RV(float: 0.005)
+  35<25 exit AppServer.Handle ts=0.006 dur=0.005 ret=RV(bool: true)
+  36<25 enter ModelServer.Infer ts=0.006
+  37<36 enter ResourcePool.Acquire ts=0.006
+  38<36 exit ResourcePool.Acquire ts=0.006 dur=0 ret=RV(bool: true)
+  39<36 enter .delay ts=0.006 args=RV(float: 0.4)
+  40<36 exit .delay ts=0.406 dur=0.4 ret=RV(float: 0.4)
+  41<25 exit ModelServer.Infer ts=0.406 dur=0.4 ret=RV(bool: true)
+  42<25 enter Log.Append ts=0.406
+  43<42 enter ResourcePool.Acquire ts=0.406
+  44<42 exit ResourcePool.Acquire ts=0.406 dur=0 ret=RV(bool: true)
+  45<42 enter .delay ts=0.406 args=RV(float: 0.003)
+  46<42 exit .delay ts=0.40900000000000003 dur=0.0030000000000000027 ret=RV(float: 0.003)
+  47<25 exit Log.Append ts=0.40900000000000003 dur=0.0030000000000000027 ret=RV(bool: true)
+  48<0 exit InferenceService.Complete ts=0.40900000000000003 dur=0.40900000000000003 ret=RV(bool: true)
+call 2 ret=RV(bool: true) t=0.40900000000000003
+  49<0 enter InferenceService.Complete ts=0
+  50<49 enter LoadBalancer.Route ts=0
+  51<50 enter .delay ts=0 args=RV(float: 0.001)
+  52<50 exit .delay ts=0.001 dur=0.001 ret=RV(float: 0.001)
+  53<49 exit LoadBalancer.Route ts=0.001 dur=0.001 ret=RV(bool: true)
+  54<49 enter AppServer.Handle ts=0.001
+  55<54 enter ResourcePool.Acquire ts=0.001
+  56<54 exit ResourcePool.Acquire ts=0.001 dur=0 ret=RV(bool: true)
+  57<54 enter .delay ts=0.001 args=RV(float: 0.005)
+  58<54 exit .delay ts=0.006 dur=0.005 ret=RV(float: 0.005)
+  59<49 exit AppServer.Handle ts=0.006 dur=0.005 ret=RV(bool: true)
+  60<49 enter ModelServer.Infer ts=0.006
+  61<60 enter ResourcePool.Acquire ts=0.006
+  62<60 exit ResourcePool.Acquire ts=0.006 dur=0 ret=RV(bool: true)
+  63<60 enter .delay ts=0.006 args=RV(float: 0.4)
+  64<60 exit .delay ts=0.406 dur=0.4 ret=RV(float: 0.4)
+  65<49 exit ModelServer.Infer ts=0.406 dur=0.4 ret=RV(bool: true)
+  66<49 enter Log.Append ts=0.406
+  67<66 enter ResourcePool.Acquire ts=0.406
+  68<66 exit ResourcePool.Acquire ts=0.406 dur=0 ret=RV(bool: true)
+  69<66 enter .delay ts=0.406 args=RV(float: 0.003)
+  70<66 exit .delay ts=0.40900000000000003 dur=0.0030000000000000027 ret=RV(float: 0.003)
+  71<49 exit Log.Append ts=0.40900000000000003 dur=0.0030000000000000027 ret=RV(bool: true)
+  72<0 exit InferenceService.Complete ts=0.40900000000000003 dur=0.40900000000000003 ret=RV(bool: true)
+call 3 ret=RV(bool: true) t=0.40900000000000003
+  73<0 enter InferenceService.Complete ts=0
+  74<73 enter LoadBalancer.Route ts=0
+  75<74 enter .delay ts=0 args=RV(float: 0.001)
+  76<74 exit .delay ts=0.001 dur=0.001 ret=RV(float: 0.001)
+  77<73 exit LoadBalancer.Route ts=0.001 dur=0.001 ret=RV(bool: true)
+  78<73 enter AppServer.Handle ts=0.001
+  79<78 enter ResourcePool.Acquire ts=0.001
+  80<78 exit ResourcePool.Acquire ts=0.001 dur=0 ret=RV(bool: true)
+  81<78 enter .delay ts=0.001 args=RV(float: 0.005)
+  82<78 exit .delay ts=0.006 dur=0.005 ret=RV(float: 0.005)
+  83<73 exit AppServer.Handle ts=0.006 dur=0.005 ret=RV(bool: true)
+  84<73 enter ModelServer.Infer ts=0.006
+  85<84 enter ResourcePool.Acquire ts=0.006
+  86<84 exit ResourcePool.Acquire ts=0.006 dur=0 ret=RV(bool: true)
+  87<84 enter .delay ts=0.006 args=RV(float: 0.4)
+  88<84 exit .delay ts=0.406 dur=0.4 ret=RV(float: 0.4)
+  89<73 exit ModelServer.Infer ts=0.406 dur=0.4 ret=RV(bool: true)
+  90<73 enter Log.Append ts=0.406
+  91<90 enter ResourcePool.Acquire ts=0.406
+  92<90 exit ResourcePool.Acquire ts=0.406 dur=0 ret=RV(bool: true)
+  93<90 enter .delay ts=0.406 args=RV(float: 0.003)
+  94<90 exit .delay ts=0.40900000000000003 dur=0.0030000000000000027 ret=RV(float: 0.003)
+  95<73 exit Log.Append ts=0.40900000000000003 dur=0.0030000000000000027 ret=RV(bool: true)
+  96<0 exit InferenceService.Complete ts=0.40900000000000003 dur=0.40900000000000003 ret=RV(bool: true)
+call 4 ret=RV(bool: true) t=0.40900000000000003
+  97<0 enter InferenceService.Complete ts=0
+  98<97 enter LoadBalancer.Route ts=0
+  99<98 enter .delay ts=0 args=RV(float: 0.001)
+  100<98 exit .delay ts=0.001 dur=0.001 ret=RV(float: 0.001)
+  101<97 exit LoadBalancer.Route ts=0.001 dur=0.001 ret=RV(bool: true)
+  102<97 enter AppServer.Handle ts=0.001
+  103<102 enter ResourcePool.Acquire ts=0.001
+  104<102 exit ResourcePool.Acquire ts=0.001 dur=0 ret=RV(bool: true)
+  105<102 enter .delay ts=0.001 args=RV(float: 0.005)
+  106<102 exit .delay ts=0.006 dur=0.005 ret=RV(float: 0.005)
+  107<97 exit AppServer.Handle ts=0.006 dur=0.005 ret=RV(bool: true)
+  108<97 enter ModelServer.Infer ts=0.006
+  109<108 enter ResourcePool.Acquire ts=0.006
+  110<108 exit ResourcePool.Acquire ts=0.006 dur=0 ret=RV(bool: true)
+  111<108 enter .delay ts=0.006 args=RV(float: 0.4)
+  112<108 exit .delay ts=0.406 dur=0.4 ret=RV(float: 0.4)
+  113<97 exit ModelServer.Infer ts=0.406 dur=0.4 ret=RV(bool: true)
+  114<97 enter Log.Append ts=0.406
+  115<114 enter ResourcePool.Acquire ts=0.406
+  116<114 exit ResourcePool.Acquire ts=0.406 dur=0 ret=RV(bool: true)
+  117<114 enter .delay ts=0.406 args=RV(float: 0.003)
+  118<114 exit .delay ts=0.40900000000000003 dur=0.0030000000000000027 ret=RV(float: 0.003)
+  119<97 exit Log.Append ts=0.40900000000000003 dur=0.0030000000000000027 ret=RV(bool: true)
+  120<0 exit InferenceService.Complete ts=0.40900000000000003 dur=0.40900000000000003 ret=RV(bool: true)
+call 5 ret=RV(bool: true) t=0.40900000000000003
+  121<0 enter InferenceService.Complete ts=0
+  122<121 enter LoadBalancer.Route ts=0
+  123<122 enter .delay ts=0 args=RV(float: 0.001)
+  124<122 exit .delay ts=0.001 dur=0.001 ret=RV(float: 0.001)
+  125<121 exit LoadBalancer.Route ts=0.001 dur=0.001 ret=RV(bool: true)
+  126<121 enter AppServer.Handle ts=0.001
+  127<126 enter ResourcePool.Acquire ts=0.001
+  128<126 exit ResourcePool.Acquire ts=0.001 dur=0 ret=RV(bool: true)
+  129<126 enter .delay ts=0.001 args=RV(float: 0.005)
+  130<126 exit .delay ts=0.006 dur=0.005 ret=RV(float: 0.005)
+  131<121 exit AppServer.Handle ts=0.006 dur=0.005 ret=RV(bool: true)
+  132<121 enter ModelServer.Infer ts=0.006
+  133<132 enter ResourcePool.Acquire ts=0.006
+  134<132 exit ResourcePool.Acquire ts=0.006 dur=0 ret=RV(bool: true)
+  135<132 enter .delay ts=0.006 args=RV(float: 0.4)
+  136<132 exit .delay ts=0.406 dur=0.4 ret=RV(float: 0.4)
+  137<121 exit ModelServer.Infer ts=0.406 dur=0.4 ret=RV(bool: true)
+  138<121 enter Log.Append ts=0.406
+  139<138 enter ResourcePool.Acquire ts=0.406
+  140<138 exit ResourcePool.Acquire ts=0.406 dur=0 ret=RV(bool: true)
+  141<138 enter .delay ts=0.406 args=RV(float: 0.003)
+  142<138 exit .delay ts=0.40900000000000003 dur=0.0030000000000000027 ret=RV(float: 0.003)
+  143<121 exit Log.Append ts=0.40900000000000003 dur=0.0030000000000000027 ret=RV(bool: true)
+  144<0 exit InferenceService.Complete ts=0.40900000000000003 dur=0.40900000000000003 ret=RV(bool: true)
+call 6 ret=RV(bool: true) t=0.40900000000000003
+  145<0 enter InferenceService.Complete ts=0
+  146<145 enter LoadBalancer.Route ts=0
+  147<146 enter .delay ts=0 args=RV(float: 0.001)
+  148<146 exit .delay ts=0.001 dur=0.001 ret=RV(float: 0.001)
+  149<145 exit LoadBalancer.Route ts=0.001 dur=0.001 ret=RV(bool: true)
+  150<145 enter AppServer.Handle ts=0.001
+  151<150 enter ResourcePool.Acquire ts=0.001
+  152<150 exit ResourcePool.Acquire ts=0.001 dur=0 ret=RV(bool: true)
+  153<150 enter .delay ts=0.001 args=RV(float: 0.005)
+  154<150 exit .delay ts=0.006 dur=0.005 ret=RV(float: 0.005)
+  155<145 exit AppServer.Handle ts=0.006 dur=0.005 ret=RV(bool: true)
+  156<145 enter ModelServer.Infer ts=0.006
+  157<156 enter ResourcePool.Acquire ts=0.006
+  158<156 exit ResourcePool.Acquire ts=0.006 dur=0 ret=RV(bool: true)
+  159<156 enter .delay ts=0.006 args=RV(float: 0.4)
+  160<156 exit .delay ts=0.406 dur=0.4 ret=RV(float: 0.4)
+  161<145 exit ModelServer.Infer ts=0.406 dur=0.4 ret=RV(bool: true)
+  162<145 enter Log.Append ts=0.406
+  163<162 enter ResourcePool.Acquire ts=0.406
+  164<162 exit ResourcePool.Acquire ts=0.406 dur=0 ret=RV(bool: true)
+  165<162 enter .delay ts=0.406 args=RV(float: 0.003)
+  166<162 exit .delay ts=0.40900000000000003 dur=0.0030000000000000027 ret=RV(float: 0.003)
+  167<145 exit Log.Append ts=0.40900000000000003 dur=0.0030000000000000027 ret=RV(bool: true)
+  168<0 exit InferenceService.Complete ts=0.40900000000000003 dur=0.40900000000000003 ret=RV(bool: true)
+call 7 ret=RV(bool: true) t=0.40900000000000003
+  169<0 enter InferenceService.Complete ts=0
+  170<169 enter LoadBalancer.Route ts=0
+  171<170 enter .delay ts=0 args=RV(float: 0.001)
+  172<170 exit .delay ts=0.001 dur=0.001 ret=RV(float: 0.001)
+  173<169 exit LoadBalancer.Route ts=0.001 dur=0.001 ret=RV(bool: true)
+  174<169 enter AppServer.Handle ts=0.001
+  175<174 enter ResourcePool.Acquire ts=0.001
+  176<174 exit ResourcePool.Acquire ts=0.001 dur=0 ret=RV(bool: true)
+  177<174 enter .delay ts=0.001 args=RV(float: 0.005)
+  178<174 exit .delay ts=0.006 dur=0.005 ret=RV(float: 0.005)
+  179<169 exit AppServer.Handle ts=0.006 dur=0.005 ret=RV(bool: true)
+  180<169 enter ModelServer.Infer ts=0.006
+  181<180 enter ResourcePool.Acquire ts=0.006
+  182<180 exit ResourcePool.Acquire ts=0.006 dur=0 ret=RV(bool: true)
+  183<180 enter .delay ts=0.006 args=RV(float: 0.4)
+  184<180 exit .delay ts=0.406 dur=0.4 ret=RV(float: 0.4)
+  185<169 exit ModelServer.Infer ts=0.406 dur=0.4 ret=RV(bool: true)
+  186<169 enter Log.Append ts=0.406
+  187<186 enter ResourcePool.Acquire ts=0.406
+  188<186 exit ResourcePool.Acquire ts=0.406 dur=0 ret=RV(bool: true)
+  189<186 enter .delay ts=0.406 args=RV(float: 0.003)
+  190<186 exit .delay ts=0.40900000000000003 dur=0.0030000000000000027 ret=RV(float: 0.003)
+  191<169 exit Log.Append ts=0.40900000000000003 dur=0.0030000000000000027 ret=RV(bool: true)
+  192<0 exit InferenceService.Complete ts=0.40900000000000003 dur=0.40900000000000003 ret=RV(bool: true)
+call 8 ret=RV(bool: true) t=0.40900000000000003
+  193<0 enter InferenceService.Complete ts=0
+  194<193 enter LoadBalancer.Route ts=0
+  195<194 enter .delay ts=0 args=RV(float: 0.001)
+  196<194 exit .delay ts=0.001 dur=0.001 ret=RV(float: 0.001)
+  197<193 exit LoadBalancer.Route ts=0.001 dur=0.001 ret=RV(bool: true)
+  198<193 enter AppServer.Handle ts=0.001
+  199<198 enter ResourcePool.Acquire ts=0.001
+  200<198 exit ResourcePool.Acquire ts=0.001 dur=0 ret=RV(bool: true)
+  201<198 enter .delay ts=0.001 args=RV(float: 0.005)
+  202<198 exit .delay ts=0.006 dur=0.005 ret=RV(float: 0.005)
+  203<193 exit AppServer.Handle ts=0.006 dur=0.005 ret=RV(bool: true)
+  204<193 enter ModelServer.Infer ts=0.006
+  205<204 enter ResourcePool.Acquire ts=0.006
+  206<204 exit ResourcePool.Acquire ts=0.006 dur=0 ret=RV(bool: true)
+  207<204 enter .delay ts=0.006 args=RV(float: 0.4)
+  208<204 exit .delay ts=0.406 dur=0.4 ret=RV(float: 0.4)
+  209<193 exit ModelServer.Infer ts=0.406 dur=0.4 ret=RV(bool: true)
+  210<193 enter Log.Append ts=0.406
+  211<210 enter ResourcePool.Acquire ts=0.406
+  212<210 exit ResourcePool.Acquire ts=0.406 dur=0 ret=RV(bool: true)
+  213<210 enter .delay ts=0.406 args=RV(float: 0.003)
+  214<210 exit .delay ts=0.40900000000000003 dur=0.0030000000000000027 ret=RV(float: 0.003)
+  215<193 exit Log.Append ts=0.40900000000000003 dur=0.0030000000000000027 ret=RV(bool: true)
+  216<0 exit InferenceService.Complete ts=0.40900000000000003 dur=0.40900000000000003 ret=RV(bool: true)
+call 9 ret=RV(bool: true) t=0.40900000000000003
+  217<0 enter InferenceService.Complete ts=0
+  218<217 enter LoadBalancer.Route ts=0
+  219<218 enter .delay ts=0 args=RV(float: 0.001)
+  220<218 exit .delay ts=0.001 dur=0.001 ret=RV(float: 0.001)
+  221<217 exit LoadBalancer.Route ts=0.001 dur=0.001 ret=RV(bool: true)
+  222<217 enter AppServer.Handle ts=0.001
+  223<222 enter ResourcePool.Acquire ts=0.001
+  224<222 exit ResourcePool.Acquire ts=0.001 dur=0 ret=RV(bool: true)
+  225<222 enter .delay ts=0.001 args=RV(float: 0.005)
+  226<222 exit .delay ts=0.006 dur=0.005 ret=RV(float: 0.005)
+  227<217 exit AppServer.Handle ts=0.006 dur=0.005 ret=RV(bool: true)
+  228<217 enter ModelServer.Infer ts=0.006
+  229<228 enter ResourcePool.Acquire ts=0.006
+  230<228 exit ResourcePool.Acquire ts=0.006 dur=0 ret=RV(bool: true)
+  231<228 enter .delay ts=0.006 args=RV(float: 0.4)
+  232<228 exit .delay ts=0.406 dur=0.4 ret=RV(float: 0.4)
+  233<217 exit ModelServer.Infer ts=0.406 dur=0.4 ret=RV(bool: true)
+  234<217 enter Log.Append ts=0.406
+  235<234 enter ResourcePool.Acquire ts=0.406
+  236<234 exit ResourcePool.Acquire ts=0.406 dur=0 ret=RV(bool: true)
+  237<234 enter .delay ts=0.406 args=RV(float: 0.003)
+  238<234 exit .delay ts=0.40900000000000003 dur=0.0030000000000000027 ret=RV(float: 0.003)
+  239<217 exit Log.Append ts=0.40900000000000003 dur=0.0030000000000000027 ret=RV(bool: true)
+  240<0 exit InferenceService.Complete ts=0.40900000000000003 dur=0.40900000000000003 ret=RV(bool: true)
+call 10 ret=RV(bool: true) t=0.40900000000000003
+  241<0 enter InferenceService.Complete ts=0
+  242<241 enter LoadBalancer.Route ts=0
+  243<242 enter .delay ts=0 args=RV(float: 0.001)
+  244<242 exit .delay ts=0.001 dur=0.001 ret=RV(float: 0.001)
+  245<241 exit LoadBalancer.Route ts=0.001 dur=0.001 ret=RV(bool: true)
+  246<241 enter AppServer.Handle ts=0.001
+  247<246 enter ResourcePool.Acquire ts=0.001
+  248<246 exit ResourcePool.Acquire ts=0.001 dur=0 ret=RV(bool: true)
+  249<246 enter .delay ts=0.001 args=RV(float: 0.005)
+  250<246 exit .delay ts=0.006 dur=0.005 ret=RV(float: 0.005)
+  251<241 exit AppServer.Handle ts=0.006 dur=0.005 ret=RV(bool: true)
+  252<241 enter ModelServer.Infer ts=0.006
+  253<252 enter ResourcePool.Acquire ts=0.006
+  254<252 exit ResourcePool.Acquire ts=0.006 dur=0 ret=RV(bool: true)
+  255<252 enter .delay ts=0.006 args=RV(float: 0.4)
+  256<252 exit .delay ts=0.406 dur=0.4 ret=RV(float: 0.4)
+  257<241 exit ModelServer.Infer ts=0.406 dur=0.4 ret=RV(bool: true)
+  258<241 enter Log.Append ts=0.406
+  259<258 enter ResourcePool.Acquire ts=0.406
+  260<258 exit ResourcePool.Acquire ts=0.406 dur=0 ret=RV(bool: true)
+  261<258 enter .delay ts=0.406 args=RV(float: 0.003)
+  262<258 exit .delay ts=0.40900000000000003 dur=0.0030000000000000027 ret=RV(float: 0.003)
+  263<241 exit Log.Append ts=0.40900000000000003 dur=0.0030000000000000027 ret=RV(bool: true)
+  264<0 exit InferenceService.Complete ts=0.40900000000000003 dur=0.40900000000000003 ret=RV(bool: true)
+call 11 ret=RV(bool: true) t=0.40900000000000003
+  265<0 enter InferenceService.Complete ts=0
+  266<265 enter LoadBalancer.Route ts=0
+  267<266 enter .delay ts=0 args=RV(float: 0.001)
+  268<266 exit .delay ts=0.001 dur=0.001 ret=RV(float: 0.001)
+  269<265 exit LoadBalancer.Route ts=0.001 dur=0.001 ret=RV(bool: true)
+  270<265 enter AppServer.Handle ts=0.001
+  271<270 enter ResourcePool.Acquire ts=0.001
+  272<270 exit ResourcePool.Acquire ts=0.001 dur=0 ret=RV(bool: true)
+  273<270 enter .delay ts=0.001 args=RV(float: 0.005)
+  274<270 exit .delay ts=0.006 dur=0.005 ret=RV(float: 0.005)
+  275<265 exit AppServer.Handle ts=0.006 dur=0.005 ret=RV(bool: true)
+  276<265 enter ModelServer.Infer ts=0.006
+  277<276 enter ResourcePool.Acquire ts=0.006
+  278<276 exit ResourcePool.Acquire ts=0.006 dur=0 ret=RV(bool: true)
+  279<276 enter .delay ts=0.006 args=RV(float: 0.4)
+  280<276 exit .delay ts=0.406 dur=0.4 ret=RV(float: 0.4)
+  281<265 exit ModelServer.Infer ts=0.406 dur=0.4 ret=RV(bool: true)
+  282<265 enter Log.Append ts=0.406
+  283<282 enter ResourcePool.Acquire ts=0.406
+  284<282 exit ResourcePool.Acquire ts=0.406 dur=0 ret=RV(bool: true)
+  285<282 enter .delay ts=0.406 args=RV(float: 0.003)
+  286<282 exit .delay ts=0.40900000000000003 dur=0.0030000000000000027 ret=RV(float: 0.003)
+  287<265 exit Log.Append ts=0.40900000000000003 dur=0.0030000000000000027 ret=RV(bool: true)
+  288<0 exit InferenceService.Complete ts=0.40900000000000003 dur=0.40900000000000003 ret=RV(bool: true)
+call 12 ret=RV(bool: true) t=0.40900000000000003
+  289<0 enter InferenceService.Complete ts=0
+  290<289 enter LoadBalancer.Route ts=0
+  291<290 enter .delay ts=0 args=RV(float: 0.001)
+  292<290 exit .delay ts=0.001 dur=0.001 ret=RV(float: 0.001)
+  293<289 exit LoadBalancer.Route ts=0.001 dur=0.001 ret=RV(bool: true)
+  294<289 enter AppServer.Handle ts=0.001
+  295<294 enter ResourcePool.Acquire ts=0.001
+  296<294 exit ResourcePool.Acquire ts=0.001 dur=0 ret=RV(bool: true)
+  297<294 enter .delay ts=0.001 args=RV(float: 0.005)
+  298<294 exit .delay ts=0.006 dur=0.005 ret=RV(float: 0.005)
+  299<289 exit AppServer.Handle ts=0.006 dur=0.005 ret=RV(bool: true)
+  300<289 enter ModelServer.Infer ts=0.006
+  301<300 enter ResourcePool.Acquire ts=0.006
+  302<300 exit ResourcePool.Acquire ts=0.006 dur=0 ret=RV(bool: true)
+  303<300 enter .delay ts=0.006 args=RV(float: 0.4)
+  304<300 exit .delay ts=0.406 dur=0.4 ret=RV(float: 0.4)
+  305<289 exit ModelServer.Infer ts=0.406 dur=0.4 ret=RV(bool: true)
+  306<289 enter Log.Append ts=0.406
+  307<306 enter ResourcePool.Acquire ts=0.406
+  308<306 exit ResourcePool.Acquire ts=0.406 dur=0 ret=RV(bool: true)
+  309<306 enter .delay ts=0.406 args=RV(float: 0.003)
+  310<306 exit .delay ts=0.40900000000000003 dur=0.0030000000000000027 ret=RV(float: 0.003)
+  311<289 exit Log.Append ts=0.40900000000000003 dur=0.0030000000000000027 ret=RV(bool: true)
+  312<0 exit InferenceService.Complete ts=0.40900000000000003 dur=0.40900000000000003 ret=RV(bool: true)
+call 13 ret=RV(bool: true) t=0.40900000000000003
+  313<0 enter InferenceService.Complete ts=0
+  314<313 enter LoadBalancer.Route ts=0
+  315<314 enter .delay ts=0 args=RV(float: 0.001)
+  316<314 exit .delay ts=0.001 dur=0.001 ret=RV(float: 0.001)
+  317<313 exit LoadBalancer.Route ts=0.001 dur=0.001 ret=RV(bool: true)
+  318<313 enter AppServer.Handle ts=0.001
+  319<318 enter ResourcePool.Acquire ts=0.001
+  320<318 exit ResourcePool.Acquire ts=0.001 dur=0 ret=RV(bool: true)
+  321<318 enter .delay ts=0.001 args=RV(float: 0.005)
+  322<318 exit .delay ts=0.006 dur=0.005 ret=RV(float: 0.005)
+  323<313 exit AppServer.Handle ts=0.006 dur=0.005 ret=RV(bool: true)
+  324<313 enter ModelServer.Infer ts=0.006
+  325<324 enter ResourcePool.Acquire ts=0.006
+  326<324 exit ResourcePool.Acquire ts=0.006 dur=0 ret=RV(bool: true)
+  327<324 enter .delay ts=0.006 args=RV(float: 0.4)
+  328<324 exit .delay ts=0.406 dur=0.4 ret=RV(float: 0.4)
+  329<313 exit ModelServer.Infer ts=0.406 dur=0.4 ret=RV(bool: true)
+  330<313 enter Log.Append ts=0.406
+  331<330 enter ResourcePool.Acquire ts=0.406
+  332<330 exit ResourcePool.Acquire ts=0.406 dur=0 ret=RV(bool: true)
+  333<330 enter .delay ts=0.406 args=RV(float: 0.003)
+  334<330 exit .delay ts=0.40900000000000003 dur=0.0030000000000000027 ret=RV(float: 0.003)
+  335<313 exit Log.Append ts=0.40900000000000003 dur=0.0030000000000000027 ret=RV(bool: true)
+  336<0 exit InferenceService.Complete ts=0.40900000000000003 dur=0.40900000000000003 ret=RV(bool: true)
+call 14 ret=RV(bool: true) t=0.40900000000000003
+  337<0 enter InferenceService.Complete ts=0
+  338<337 enter LoadBalancer.Route ts=0
+  339<338 enter .delay ts=0 args=RV(float: 0.001)
+  340<338 exit .delay ts=0.001 dur=0.001 ret=RV(float: 0.001)
+  341<337 exit LoadBalancer.Route ts=0.001 dur=0.001 ret=RV(bool: true)
+  342<337 enter AppServer.Handle ts=0.001
+  343<342 enter ResourcePool.Acquire ts=0.001
+  344<342 exit ResourcePool.Acquire ts=0.001 dur=0 ret=RV(bool: true)
+  345<342 enter .delay ts=0.001 args=RV(float: 0.005)
+  346<342 exit .delay ts=0.006 dur=0.005 ret=RV(float: 0.005)
+  347<337 exit AppServer.Handle ts=0.006 dur=0.005 ret=RV(bool: true)
+  348<337 enter ModelServer.Infer ts=0.006
+  349<348 enter ResourcePool.Acquire ts=0.006
+  350<348 exit ResourcePool.Acquire ts=0.006 dur=0 ret=RV(bool: true)
+  351<348 enter .delay ts=0.006 args=RV(float: 0.4)
+  352<348 exit .delay ts=0.406 dur=0.4 ret=RV(float: 0.4)
+  353<337 exit ModelServer.Infer ts=0.406 dur=0.4 ret=RV(bool: true)
+  354<337 enter Log.Append ts=0.406
+  355<354 enter ResourcePool.Acquire ts=0.406
+  356<354 exit ResourcePool.Acquire ts=0.406 dur=0 ret=RV(bool: true)
+  357<354 enter .delay ts=0.406 args=RV(float: 0.003)
+  358<354 exit .delay ts=0.40900000000000003 dur=0.0030000000000000027 ret=RV(float: 0.003)
+  359<337 exit Log.Append ts=0.40900000000000003 dur=0.0030000000000000027 ret=RV(bool: true)
+  360<0 exit InferenceService.Complete ts=0.40900000000000003 dur=0.40900000000000003 ret=RV(bool: true)
+call 15 ret=RV(bool: true) t=0.40900000000000003
+  361<0 enter InferenceService.Complete ts=0
+  362<361 enter LoadBalancer.Route ts=0
+  363<362 enter .delay ts=0 args=RV(float: 0.001)
+  364<362 exit .delay ts=0.001 dur=0.001 ret=RV(float: 0.001)
+  365<361 exit LoadBalancer.Route ts=0.001 dur=0.001 ret=RV(bool: true)
+  366<361 enter AppServer.Handle ts=0.001
+  367<366 enter ResourcePool.Acquire ts=0.001
+  368<366 exit ResourcePool.Acquire ts=0.001 dur=0 ret=RV(bool: true)
+  369<366 enter .delay ts=0.001 args=RV(float: 0.005)
+  370<366 exit .delay ts=0.006 dur=0.005 ret=RV(float: 0.005)
+  371<361 exit AppServer.Handle ts=0.006 dur=0.005 ret=RV(bool: true)
+  372<361 enter ModelServer.Infer ts=0.006
+  373<372 enter ResourcePool.Acquire ts=0.006
+  374<372 exit ResourcePool.Acquire ts=0.006 dur=0 ret=RV(bool: true)
+  375<372 enter .delay ts=0.006 args=RV(float: 0.4)
+  376<372 exit .delay ts=0.406 dur=0.4 ret=RV(float: 0.4)
+  377<361 exit ModelServer.Infer ts=0.406 dur=0.4 ret=RV(bool: true)
+  378<361 enter Log.Append ts=0.406
+  379<378 enter ResourcePool.Acquire ts=0.406
+  380<378 exit ResourcePool.Acquire ts=0.406 dur=0 ret=RV(bool: true)
+  381<378 enter .delay ts=0.406 args=RV(float: 0.003)
+  382<378 exit .delay ts=0.40900000000000003 dur=0.0030000000000000027 ret=RV(float: 0.003)
+  383<361 exit Log.Append ts=0.40900000000000003 dur=0.0030000000000000027 ret=RV(bool: true)
+  384<0 exit InferenceService.Complete ts=0.40900000000000003 dur=0.40900000000000003 ret=RV(bool: true)
+call 16 ret=RV(bool: true) t=0.40900000000000003
+  385<0 enter InferenceService.Complete ts=0
+  386<385 enter LoadBalancer.Route ts=0
+  387<386 enter .delay ts=0 args=RV(float: 0.001)
+  388<386 exit .delay ts=0.001 dur=0.001 ret=RV(float: 0.001)
+  389<385 exit LoadBalancer.Route ts=0.001 dur=0.001 ret=RV(bool: true)
+  390<385 enter AppServer.Handle ts=0.001
+  391<390 enter ResourcePool.Acquire ts=0.001
+  392<390 exit ResourcePool.Acquire ts=0.001 dur=0 ret=RV(bool: true)
+  393<390 enter .delay ts=0.001 args=RV(float: 0.005)
+  394<390 exit .delay ts=0.006 dur=0.005 ret=RV(float: 0.005)
+  395<385 exit AppServer.Handle ts=0.006 dur=0.005 ret=RV(bool: true)
+  396<385 enter ModelServer.Infer ts=0.006
+  397<396 enter ResourcePool.Acquire ts=0.006
+  398<396 exit ResourcePool.Acquire ts=0.006 dur=0 ret=RV(bool: true)
+  399<396 enter .delay ts=0.006 args=RV(float: 0.4)
+  400<396 exit .delay ts=0.406 dur=0.4 ret=RV(float: 0.4)
+  401<385 exit ModelServer.Infer ts=0.406 dur=0.4 ret=RV(bool: true)
+  402<385 enter Log.Append ts=0.406
+  403<402 enter ResourcePool.Acquire ts=0.406
+  404<402 exit ResourcePool.Acquire ts=0.406 dur=0 ret=RV(bool: true)
+  405<402 enter .delay ts=0.406 args=RV(float: 0.003)
+  406<402 exit .delay ts=0.40900000000000003 dur=0.0030000000000000027 ret=RV(float: 0.003)
+  407<385 exit Log.Append ts=0.40900000000000003 dur=0.0030000000000000027 ret=RV(bool: true)
+  408<0 exit InferenceService.Complete ts=0.40900000000000003 dur=0.40900000000000003 ret=RV(bool: true)
+call 17 ret=RV(bool: true) t=0.40900000000000003
+  409<0 enter InferenceService.Complete ts=0
+  410<409 enter LoadBalancer.Route ts=0
+  411<410 enter .delay ts=0 args=RV(float: 0.001)
+  412<410 exit .delay ts=0.001 dur=0.001 ret=RV(float: 0.001)
+  413<409 exit LoadBalancer.Route ts=0.001 dur=0.001 ret=RV(bool: true)
+  414<409 enter AppServer.Handle ts=0.001
+  415<414 enter ResourcePool.Acquire ts=0.001
+  416<414 exit ResourcePool.Acquire ts=0.001 dur=0 ret=RV(bool: true)
+  417<414 enter .delay ts=0.001 args=RV(float: 0.005)
+  418<414 exit .delay ts=0.006 dur=0.005 ret=RV(float: 0.005)
+  419<409 exit AppServer.Handle ts=0.006 dur=0.005 ret=RV(bool: true)
+  420<409 enter ModelServer.Infer ts=0.006
+  421<420 enter ResourcePool.Acquire ts=0.006
+  422<420 exit ResourcePool.Acquire ts=0.006 dur=0 ret=RV(bool: true)
+  423<420 enter .delay ts=0.006 args=RV(float: 0.4)
+  424<420 exit .delay ts=0.406 dur=0.4 ret=RV(float: 0.4)
+  425<409 exit ModelServer.Infer ts=0.406 dur=0.4 ret=RV(bool: true)
+  426<409 enter Log.Append ts=0.406
+  427<426 enter ResourcePool.Acquire ts=0.406
+  428<426 exit ResourcePool.Acquire ts=0.406 dur=0 ret=RV(bool: true)
+  429<426 enter .delay ts=0.406 args=RV(float: 0.003)
+  430<426 exit .delay ts=0.40900000000000003 dur=0.0030000000000000027 ret=RV(float: 0.003)
+  431<409 exit Log.Append ts=0.40900000000000003 dur=0.0030000000000000027 ret=RV(bool: true)
+  432<0 exit InferenceService.Complete ts=0.40900000000000003 dur=0.40900000000000003 ret=RV(bool: true)
+call 18 ret=RV(bool: true) t=0.40900000000000003
+  433<0 enter InferenceService.Complete ts=0
+  434<433 enter LoadBalancer.Route ts=0
+  435<434 enter .delay ts=0 args=RV(float: 0.001)
+  436<434 exit .delay ts=0.001 dur=0.001 ret=RV(float: 0.001)
+  437<433 exit LoadBalancer.Route ts=0.001 dur=0.001 ret=RV(bool: true)
+  438<433 enter AppServer.Handle ts=0.001
+  439<438 enter ResourcePool.Acquire ts=0.001
+  440<438 exit ResourcePool.Acquire ts=0.001 dur=0 ret=RV(bool: true)
+  441<438 enter .delay ts=0.001 args=RV(float: 0.005)
+  442<438 exit .delay ts=0.006 dur=0.005 ret=RV(float: 0.005)
+  443<433 exit AppServer.Handle ts=0.006 dur=0.005 ret=RV(bool: true)
+  444<433 enter ModelServer.Infer ts=0.006
+  445<444 enter ResourcePool.Acquire ts=0.006
+  446<444 exit ResourcePool.Acquire ts=0.006 dur=0 ret=RV(bool: true)
+  447<444 enter .delay ts=0.006 args=RV(float: 0.4)
+  448<444 exit .delay ts=0.406 dur=0.4 ret=RV(float: 0.4)
+  449<433 exit ModelServer.Infer ts=0.406 dur=0.4 ret=RV(bool: true)
+  450<433 enter Log.Append ts=0.406
+  451<450 enter ResourcePool.Acquire ts=0.406
+  452<450 exit ResourcePool.Acquire ts=0.406 dur=0 ret=RV(bool: true)
+  453<450 enter .delay ts=0.406 args=RV(float: 0.003)
+  454<450 exit .delay ts=0.40900000000000003 dur=0.0030000000000000027 ret=RV(float: 0.003)
+  455<433 exit Log.Append ts=0.40900000000000003 dur=0.0030000000000000027 ret=RV(bool: true)
+  456<0 exit InferenceService.Complete ts=0.40900000000000003 dur=0.40900000000000003 ret=RV(bool: true)
+call 19 ret=RV(bool: true) t=0.40900000000000003
+  457<0 enter InferenceService.Complete ts=0
+  458<457 enter LoadBalancer.Route ts=0
+  459<458 enter .delay ts=0 args=RV(float: 0.001)
+  460<458 exit .delay ts=0.001 dur=0.001 ret=RV(float: 0.001)
+  461<457 exit LoadBalancer.Route ts=0.001 dur=0.001 ret=RV(bool: true)
+  462<457 enter AppServer.Handle ts=0.001
+  463<462 enter ResourcePool.Acquire ts=0.001
+  464<462 exit ResourcePool.Acquire ts=0.001 dur=0 ret=RV(bool: true)
+  465<462 enter .delay ts=0.001 args=RV(float: 0.005)
+  466<462 exit .delay ts=0.006 dur=0.005 ret=RV(float: 0.005)
+  467<457 exit AppServer.Handle ts=0.006 dur=0.005 ret=RV(bool: true)
+  468<457 enter ModelServer.Infer ts=0.006
+  469<468 enter ResourcePool.Acquire ts=0.006
+  470<468 exit ResourcePool.Acquire ts=0.006 dur=0 ret=RV(bool: true)
+  471<468 enter .delay ts=0.006 args=RV(float: 0.4)
+  472<468 exit .delay ts=0.406 dur=0.4 ret=RV(float: 0.4)
+  473<457 exit ModelServer.Infer ts=0.406 dur=0.4 ret=RV(bool: true)
+  474<457 enter Log.Append ts=0.406
+  475<474 enter ResourcePool.Acquire ts=0.406
+  476<474 exit ResourcePool.Acquire ts=0.406 dur=0 ret=RV(bool: true)
+  477<474 enter .delay ts=0.406 args=RV(float: 0.003)
+  478<474 exit .delay ts=0.40900000000000003 dur=0.0030000000000000027 ret=RV(float: 0.003)
+  479<457 exit Log.Append ts=0.40900000000000003 dur=0.0030000000000000027 ret=RV(bool: true)
+  480<0 exit InferenceService.Complete ts=0.40900000000000003 dur=0.40900000000000003 ret=RV(bool: true)
+
+flows
+status=converged iterations=10
+rate svc.Complete 50
+rate svc.api.Handle 49.9989
+rate svc.lb.Route 49.9989
+rate svc.model.Infer 49.9989
+rate svc.requests.Append 49.9989
+edge svc.Complete -> svc.api.Handle 50
+edge svc.Complete -> svc.lb.Route 50
+edge svc.Complete -> svc.model.Infer 50
+edge svc.Complete -> svc.requests.Append 50
