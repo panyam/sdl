@@ -27,7 +27,7 @@ report() {
 matching() { grep -E "$1" <<<"$2" | sed 's/^/        /'; }
 
 echo "== 1. golden traces, error positions and ir snapshots"
-go test ./lib/runtime/ -run Golden -count=1 && go test ./lib/loader/ -run 'CompileErrorPositions|Lower|Link' -count=1
+go test ./lib/runtime/ -run Golden -count=1 && go test ./lib/loader/ -run 'CompileErrorPositions|Lower|Link|LiteralValues|ValidateLeavesTheASTAlone' -count=1
 report "goldens" $?
 
 echo "== 2. lib/runtime imports no AST, front-end, proto models or grpc"
@@ -44,6 +44,14 @@ HITS="$(matching "$IR_BANNED" "$DEPS")"
 [ -n "$HITS" ] && echo "$HITS"
 [ -z "$HITS" ]
 report "ir imports" $?
+
+# The parse tree imports no values, no ir and no engine (#131).
+DECL_BANNED='^github.com/panyam/sdl/lib/(value|ir|runtime|loader|parser)$'
+DEPS="$(go list -deps ./lib/decl)"
+HITS="$(matching "$DECL_BANNED" "$DEPS")"
+[ -n "$HITS" ] && echo "$HITS"
+[ -z "$HITS" ]
+report "decl imports" $?
 
 echo "== 3. wasm worker imports no grpc, connect or net/http"
 DEPS="$(go list -deps ./lib/loader)"

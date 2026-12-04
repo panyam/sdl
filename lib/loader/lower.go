@@ -273,7 +273,7 @@ func (lw *lowerer) layout() {
 					dep := lw.declRef(lw.facts.Uses.Of(it), it)
 					f = &ir.Field{
 						Slot: len(c.Fields), Name: it.Name.Value, Kind: ir.FieldUses, Component: dep,
-						Type: lw.typ(decl.ComponentType(lw.facts.Uses.Of(it))), Construct: it.Overrides != nil, Span: lw.span(it),
+						Type: lw.typ(ComponentType(lw.facts.Uses.Of(it))), Construct: it.Overrides != nil, Span: lw.span(it),
 					}
 				default:
 					continue
@@ -609,7 +609,7 @@ func (lw *lowerer) typ(t *value.Type) *value.Type {
 	out := t
 	switch t.Tag {
 	case value.TypeTagEnum:
-		d := t.Info.(*decl.EnumDecl)
+		d := t.Info.(*EnumTypeInfo).Decl
 		if e := lw.enums[d]; e != nil {
 			out = e.Type
 		} else {
@@ -617,21 +617,21 @@ func (lw *lowerer) typ(t *value.Type) *value.Type {
 			out = ir.NewEnumType(ref, lw.ifaceOf(ref.Module, d).Enum(ref.Name).Variants)
 		}
 	case value.TypeTagComponent:
-		d := t.Info.(*decl.ComponentDecl)
+		d := t.Info.(*ComponentTypeInfo).Decl
 		if c := lw.comps[d]; c != nil {
 			out = c.Type
 		} else {
 			out = ir.NewComponentType(lw.declRef(d, d))
 		}
 	case value.TypeTagMethod:
-		info := t.Info.(*decl.MethodTypeInfo)
+		info := t.Info.(*MethodTypeInfo)
 		if info.Aggregator != nil {
 			out = &value.Type{Tag: value.TypeTagMethod, Info: &ir.MethodTypeInfo{Method: lw.declRef(info.Aggregator, info.Aggregator), Aggregator: true}}
 		} else {
 			out = &value.Type{Tag: value.TypeTagMethod, Info: &ir.MethodTypeInfo{Method: lw.declRef(info.Method, info.Method)}}
 		}
 	case value.TypeTagRef:
-		info := t.Info.(*decl.RefTypeInfo)
+		info := t.Info.(*RefTypeInfo)
 		out = &value.Type{Tag: value.TypeTagRef, Info: &ir.RefTypeInfo{Component: lw.declRef(info.Component, info.Component), ParamType: lw.typ(info.ParamType)}}
 	case value.TypeTagTuple, value.TypeTagUnion:
 		elems := t.Info.([]*value.Type)
@@ -754,10 +754,11 @@ func (lw *lowerer) expr(e decl.Expr) ir.Expr {
 	switch n := e.(type) {
 	case *decl.LiteralExpr:
 		b := lw.base(n)
+		v := *LiteralValue(n)
 		if b.T == nil {
-			b.T = lw.typ(n.Value.Type)
+			b.T = lw.typ(v.Type)
 		}
-		return &ir.Const{ExprBase: b, Value: n.Value}
+		return &ir.Const{ExprBase: b, Value: v}
 	case *decl.IdentifierExpr:
 		return lw.ident(n)
 	case *decl.MemberAccessExpr:

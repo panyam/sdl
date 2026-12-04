@@ -25,7 +25,7 @@ Loaded when a session works in `lib/`. The root CLAUDE.md covers builds and repo
 - Each file lowers to its own `ir.Module` after inference (`Loader.LowerModules`). Names in other files are symbolic `ir.Ref`s; `ir.Link` keeps what a system's targets reach and assigns program-wide ids (#115).
 - Lowering never reads another module's AST, only its `ir.Interface`, so a body change can't change a dependent module (`TestLowerBodyChangeKeepsDependents`).
 - Snapshots: `go test ./lib/loader -run Lower -update` rewrites `testdata/ir/`.
-- The AST is read-only after parsing (#131). What the loader learns lives in each `FileStatus.Facts`: types, `uses` targets, resolved imports and system specs. A lookup there falls back to the other loaded files' tables. `TestValidateLeavesTheASTAlone` checks it. Enums, top-level functions, components and aggregators record their file (`ParentFileDecl`), which `declRef` uses for a declaration the file doesn't import by name.
+- The AST is read-only after parsing (#131). What the loader learns lives in each `FileStatus.Facts`: types, `uses` targets, resolved imports and system specs. A lookup there falls back to the other loaded files' tables. `TestValidateLeavesTheASTAlone` checks it. `lib/decl` holds only the parse tree and imports only `lib/core` (enginecheck's "decl imports"): a literal keeps its kind and text, `loader.LiteralValue` builds its value, and the types inference uses (`EnumType`, `ComponentType`, ...) live in `lib/loader/typeinfo.go`. Enums, top-level functions, components and aggregators record their file (`ParentFileDecl`), which `declRef` uses for a declaration the file doesn't import by name.
 
 ## Runtime (lib/runtime)
 
