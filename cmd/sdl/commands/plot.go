@@ -285,7 +285,11 @@ func plotFromLiveRun(systemName, instanceName, methodName, outputFile, title str
 		fmt.Fprintf(os.Stderr, "Error loading SDL file '%s': %v\n", dslFilePath, err)
 		os.Exit(1)
 	}
-	system, _ := fi.NewSystem(systemName, true)
+	system, _, err := fi.NewSystem(systemName, true)
+	if err != nil {
+		fmt.Fprintf(os.Stderr, "Error initializing system '%s': %v\n", systemName, err)
+		os.Exit(1)
+	}
 	if system == nil {
 		fmt.Fprintf(os.Stderr, "System '%s' not found in file '%s'.\n", systemName, dslFilePath)
 		os.Exit(1)

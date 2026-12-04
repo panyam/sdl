@@ -60,7 +60,11 @@ saved to a JSON file for further analysis by commands like 'sdl plot'.`,
 
 		rt := runtime.NewRuntime(sdlLoader.FileSource())
 		fileInstance, _ := rt.LoadFile(dslFilePath)
-		system, _ := fileInstance.NewSystem(systemName, true)
+		system, _, err := fileInstance.NewSystem(systemName, true)
+	if err != nil {
+		fmt.Fprintf(os.Stderr, "Error initializing system '%s': %v\n", systemName, err)
+		os.Exit(1)
+	}
 		if system == nil {
 			fmt.Fprintf(os.Stderr, "System '%s' not found in file '%s'.\n", systemName, dslFilePath)
 			os.Exit(1)

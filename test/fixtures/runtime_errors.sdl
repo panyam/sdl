@@ -1,0 +1,56 @@
+import delay from "@stdlib/common.sdl"
+
+component Store {
+    method Get() Int { return 1 }
+}
+
+component Unwired {
+    uses store Store
+    method Get() Int { return store.Get() }
+}
+
+component Divider {
+    method Divide() Int {
+        let zero = 0
+        return 1 / zero
+    }
+    method Ok() Int { return 1 }
+}
+
+system UnwiredDependency(app Unwired) {
+    generator("reads", app.Get, rate(10))
+}
+
+system DivideByZero(app Divider) {
+    generator("divide", app.Divide, rate(200))
+    generator("ok", app.Ok, rate(200))
+}
+
+enum Color { Red, Green }
+
+component Ops {
+    method Arith() Float { return 1 + 2 * 3.5 }
+    method IntDiv() Int { return 7 / 2 }
+    method Mod() Int { return 7 % 3 }
+    method Less() Bool { return 2 < 3.5 }
+    method Join() String { return "a" + "b" }
+    method EnumEq() Bool {
+        let c = Color.Green
+        return c == Color.Green
+    }
+    method EnumNe() Bool {
+        let c = Color.Green
+        return c != Color.Green
+    }
+    method Slow() Bool {
+        delay(10ms)
+        return true
+    }
+    method ShortAnd() Bool { return false && self.Slow() }
+    method ShortOr() Bool { return true || self.Slow() }
+    method FullAnd() Bool { return true && self.Slow() }
+}
+
+system Operators(ops Ops) {
+    generator("arith", ops.Arith, rate(1))
+}

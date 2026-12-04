@@ -25,17 +25,22 @@ func (f *FileInstance) Env() *Env[Value] {
 // Returns nil if system name is invalid
 // If init is true then the initializer commands are also run for the system along with a new env
 // that is created and set for the System as it's "initial" environment which will be used for
-// all further system/method invocations
-func (f *FileInstance) NewSystem(systemName string, init bool) (*SystemInstance, core.Duration) {
+// all further system/method invocations. An error from initializing, such as
+// a uses dependency nothing wires, returns a nil system and the error (#120).
+func (f *FileInstance) NewSystem(systemName string, init bool) (sysInst *SystemInstance, currTime core.Duration, err error) {
 	sysIR := f.system(systemName)
 	if sysIR == nil {
 		log.Println("error getting system: ", systemName, " not found")
-		return nil, 0
+		return nil, 0, nil
 	}
 
-	sysInst := NewSystemInstance(f, sysIR)
-	var currTime core.Duration
+	sysInst = NewSystemInstance(f, sysIR)
 	if init {
+		defer func() {
+			if r := recover(); r != nil {
+				sysInst, err = nil, panicError(r)
+			}
+		}()
 		// Initialize the system — wire components
 		se := NewSimpleEval(f, nil)
 		env := f.Env()
@@ -44,7 +49,7 @@ func (f *FileInstance) NewSystem(systemName string, init bool) (*SystemInstance,
 		sysInst.ResolveGenerators()
 		sysInst.ResolveMetrics()
 	}
-	return sysInst, currTime
+	return sysInst, currTime, nil
 }
 
 func (f *FileInstance) system(name string) *ir.System {

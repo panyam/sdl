@@ -68,6 +68,25 @@ func (d *DevEnv) GetSimulationStartTime() time.Time { return d.simulationStartTi
 func (d *DevEnv) IsSimulationStarted() bool         { return d.simulationStarted }
 func (d *DevEnv) GetSimulationTime() float64        { return 0 } // TODO: virtual time tracking
 
+// GeneratorFailed stops g, logs its failed call to the page's console and
+// shows g stopped (#120). It runs on g's goroutine, so it leaves the flow
+// rates alone: DevEnv's flow state assumes one caller at a time, and the next
+// generator or flow action recomputes them.
+func (d *DevEnv) GeneratorFailed(g *runtime.Generator, err error) {
+	d.generatorsLock.Lock()
+	current := d.generators[g.Name] == g
+	if current {
+		g.Stop(false)
+	}
+	d.generatorsLock.Unlock()
+	if page := d.getPage(); page != nil {
+		page.LogMessage("error", fmt.Sprintf("generator '%s' stopped: %v", g.Name, err), "generator")
+		if current {
+			page.UpdateGenerator(g.Name, d.generatorProto(g))
+		}
+	}
+}
+
 // Page handler management
 
 // SetPage attaches a WorkspacePage that will receive all panel updates.
@@ -259,12 +278,11 @@ func (d *DevEnv) AddGenerator(gen *runtime.Generator) error {
 		return fmt.Errorf("generator '%s' already exists", gen.Name)
 	}
 	d.generators[gen.Name] = gen
+	gen.Start()
 	d.generatorsLock.Unlock()
 
-	gen.Start()
-
 	if page := d.getPage(); page != nil {
-		page.UpdateGenerator(gen.Name, ToProtoGenerator(gen.GeneratorConfig))
+		page.UpdateGenerator(gen.Name, d.generatorProto(gen))
 	}
 
 	return nil
@@ -275,26 +293,26 @@ func (d *DevEnv) AddGenerator(gen *runtime.Generator) error {
 func (d *DevEnv) UpdateGenerator(name string, rate float64) error {
 	d.generatorsLock.Lock()
 	gen, ok := d.generators[name]
-	d.generatorsLock.Unlock()
 	if !ok {
+		d.generatorsLock.Unlock()
 		return fmt.Errorf("generator '%s' not found", name)
 	}
-
 	wasRunning := gen.IsRunning()
 	if wasRunning {
-		if err := gen.Stop(true); err != nil {
-			return err
-		}
+		gen.Stop(true)
 	}
 	gen.Rate = rate
+	var err error
 	if wasRunning {
-		if err := gen.Start(); err != nil {
-			return err
-		}
+		err = gen.Start()
+	}
+	d.generatorsLock.Unlock()
+	if err != nil {
+		return err
 	}
 
 	if page := d.getPage(); page != nil {
-		page.UpdateGenerator(name, ToProtoGenerator(gen.GeneratorConfig))
+		page.UpdateGenerator(name, d.generatorProto(gen))
 	}
 	return d.recomputeSystemFlows()
 }
@@ -308,9 +326,8 @@ func (d *DevEnv) RemoveGenerator(name string) error {
 		return fmt.Errorf("generator '%s' not found", name)
 	}
 	delete(d.generators, name)
-	d.generatorsLock.Unlock()
-
 	gen.Stop(false)
+	d.generatorsLock.Unlock()
 
 	if page := d.getPage(); page != nil {
 		page.RemoveGenerator(name)
@@ -318,16 +335,27 @@ func (d *DevEnv) RemoveGenerator(name string) error {
 	return nil
 }
 
+// generatorProto snapshots gen for the page under the generators lock, since a
+// failed call can stop gen from a generator's goroutine (#120).
+func (d *DevEnv) generatorProto(gen *runtime.Generator) *protos.Generator {
+	d.generatorsLock.RLock()
+	defer d.generatorsLock.RUnlock()
+	return ToProtoGenerator(gen.GeneratorConfig)
+}
+
 // StartGenerator starts a generator by name.
 func (d *DevEnv) StartGenerator(name string) error {
-	d.generatorsLock.RLock()
+	d.generatorsLock.Lock()
 	gen, ok := d.generators[name]
-	d.generatorsLock.RUnlock()
+	var err error
+	if ok {
+		err = gen.Start()
+	}
+	d.generatorsLock.Unlock()
 	if !ok {
 		return fmt.Errorf("generator '%s' not found", name)
 	}
-
-	if err := gen.Start(); err != nil {
+	if err != nil {
 		return err
 	}
 
@@ -338,26 +366,25 @@ func (d *DevEnv) StartGenerator(name string) error {
 	}
 
 	if page := d.getPage(); page != nil {
-		page.UpdateGenerator(name, ToProtoGenerator(gen.GeneratorConfig))
+		page.UpdateGenerator(name, d.generatorProto(gen))
 	}
 	return d.recomputeSystemFlows()
 }
 
 // StopGenerator stops a generator by name.
 func (d *DevEnv) StopGenerator(name string) error {
-	d.generatorsLock.RLock()
+	d.generatorsLock.Lock()
 	gen, ok := d.generators[name]
-	d.generatorsLock.RUnlock()
+	if ok {
+		gen.Stop(false)
+	}
+	d.generatorsLock.Unlock()
 	if !ok {
 		return fmt.Errorf("generator '%s' not found", name)
 	}
 
-	if err := gen.Stop(false); err != nil {
-		return err
-	}
-
 	if page := d.getPage(); page != nil {
-		page.UpdateGenerator(name, ToProtoGenerator(gen.GeneratorConfig))
+		page.UpdateGenerator(name, d.generatorProto(gen))
 	}
 	return d.recomputeSystemFlows()
 }
@@ -365,32 +392,35 @@ func (d *DevEnv) StopGenerator(name string) error {
 // StartAllGenerators starts all registered generators and reports how many
 // it started and how many were already running.
 func (d *DevEnv) StartAllGenerators() (total, started, alreadyRunning int, err error) {
-	d.generatorsLock.RLock()
-	gens := make([]*runtime.Generator, 0, len(d.generators))
-	for _, gen := range d.generators {
-		gens = append(gens, gen)
-	}
-	d.generatorsLock.RUnlock()
-
-	if !d.simulationStarted && len(gens) > 0 {
+	d.generatorsLock.Lock()
+	total = len(d.generators)
+	if !d.simulationStarted && total > 0 {
 		d.simulationStarted = true
 		d.simulationStartTime = time.Now()
 	}
-
-	for _, gen := range gens {
+	var updates []*protos.Generator
+	for _, gen := range d.generators {
 		if gen.IsRunning() {
 			alreadyRunning++
 			continue
 		}
-		if err := gen.Start(); err != nil {
-			return len(gens), started, alreadyRunning, err
+		if err = gen.Start(); err != nil {
+			break
 		}
 		started++
-		if page := d.getPage(); page != nil {
-			page.UpdateGenerator(gen.Name, ToProtoGenerator(gen.GeneratorConfig))
+		updates = append(updates, ToProtoGenerator(gen.GeneratorConfig))
+	}
+	d.generatorsLock.Unlock()
+
+	if page := d.getPage(); page != nil {
+		for _, g := range updates {
+			page.UpdateGenerator(g.Name, g)
 		}
 	}
-	return len(gens), started, alreadyRunning, d.recomputeSystemFlows()
+	if err != nil {
+		return total, started, alreadyRunning, err
+	}
+	return total, started, alreadyRunning, d.recomputeSystemFlows()
 }
 
 // StopAllGenerators stops all registered generators and reports how many
@@ -401,25 +431,26 @@ func (d *DevEnv) StopAllGenerators() (total, stopped, alreadyStopped int, err er
 }
 
 func (d *DevEnv) stopAllGeneratorsInternal() (total, stopped, alreadyStopped int) {
-	d.generatorsLock.RLock()
-	gens := make([]*runtime.Generator, 0, len(d.generators))
+	d.generatorsLock.Lock()
+	total = len(d.generators)
+	var updates []*protos.Generator
 	for _, gen := range d.generators {
-		gens = append(gens, gen)
-	}
-	d.generatorsLock.RUnlock()
-
-	for _, gen := range gens {
 		if !gen.IsRunning() {
 			alreadyStopped++
 			continue
 		}
 		gen.Stop(false)
 		stopped++
-		if page := d.getPage(); page != nil {
-			page.UpdateGenerator(gen.Name, ToProtoGenerator(gen.GeneratorConfig))
+		updates = append(updates, ToProtoGenerator(gen.GeneratorConfig))
+	}
+	d.generatorsLock.Unlock()
+
+	if page := d.getPage(); page != nil {
+		for _, g := range updates {
+			page.UpdateGenerator(g.Name, g)
 		}
 	}
-	return len(gens), stopped, alreadyStopped
+	return total, stopped, alreadyStopped
 }
 
 // Metric management
@@ -678,7 +709,9 @@ func (d *DevEnv) ExecuteTrace(componentName, methodName string) (*runtime.TraceD
 	env := d.activeSystem.Env.Push()
 	var currTime core.Duration = 0
 
-	eval.CallPath(env, componentName, methodName, &currTime)
+	if _, err := eval.Call(env, componentName, methodName, &currTime); err != nil {
+		return nil, fmt.Errorf("trace %s.%s: %w", componentName, methodName, err)
+	}
 
 	return &runtime.TraceData{
 		System:     d.activeSystem.GetSystemName(),

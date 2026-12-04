@@ -108,6 +108,28 @@ func (s *SimpleEval) newInstance(ref ir.Ref, currTime *core.Duration) Value {
 	return result
 }
 
+// Call is CallPath for callers that must outlive a failing call, such as a
+// generator or the server. The evaluator stops at its first error by
+// panicking; Call recovers that panic, or any other from the call, and
+// returns it as the error (#120).
+func (s *SimpleEval) Call(env *Env[Value], path, method string, currTime *core.Duration) (result Value, err error) {
+	defer func() {
+		if r := recover(); r != nil {
+			err = panicError(r)
+		}
+	}()
+	result, _ = s.CallPath(env, path, method, currTime)
+	return result, nil
+}
+
+// panicError turns a recovered panic value into an error.
+func panicError(r any) error {
+	if err, ok := r.(error); ok {
+		return err
+	}
+	return fmt.Errorf("%v", r)
+}
+
 // CallPath calls method on the component at the dotted path from env, such
 // as "arch.app" and "Shorten", the way generators and the CLI call a target.
 func (s *SimpleEval) CallPath(env *Env[Value], path, method string, currTime *core.Duration) (result Value, returned bool) {
@@ -196,10 +218,7 @@ func (s *SimpleEval) Exec(node ir.Node, env *Env[Value], currTime *core.Duration
 	case *ir.FieldRef:
 		return s.evalField(n, env, currTime), false
 	case *ir.Binary:
-		// TODO - Evaluate based on the operator (#116's comment: it returns nil today).
-		s.Exec(n.Left, env, currTime)
-		s.Exec(n.Right, env, currTime)
-		return
+		return s.evalBinary(n, env, currTime), false
 	case *ir.Unary:
 		return s.evalUnary(n, env, currTime), false
 	case *ir.Sample:
@@ -327,6 +346,135 @@ func (s *SimpleEval) evalUnary(u *ir.Unary, env *Env[Value], currTime *core.Dura
 		panic(fmt.Sprintf("Unary operator not supported for type: %s", lr.Type))
 	}
 	return lr
+}
+
+// evalBinary applies b's operator, with the rules inference checks: Int with
+// Int stays Int, Int with Float is Float, and + joins strings. && and || skip
+// the right operand once the left decides, so a call there adds no time.
+// Dividing by zero is an evaluation error (#120).
+func (s *SimpleEval) evalBinary(b *ir.Binary, env *Env[Value], currTime *core.Duration) Value {
+	l := s.sampled(b, s.execValue(b.Left, env, currTime), currTime)
+	if b.Op == "&&" || b.Op == "||" {
+		if l.IsTrue() == (b.Op == "||") {
+			return BoolValue(l.IsTrue())
+		}
+		r := s.sampled(b, s.execValue(b.Right, env, currTime), currTime)
+		return BoolValue(r.IsTrue())
+	}
+	r := s.sampled(b, s.execValue(b.Right, env, currTime), currTime)
+
+	lInt, rInt := l.Type.Equals(IntType), r.Type.Equals(IntType)
+	numeric := (lInt || l.Type.Equals(FloatType)) && (rInt || r.Type.Equals(FloatType))
+	switch b.Op {
+	case "+", "-", "*", "/", "%":
+		if (b.Op == "/" || b.Op == "%") && numeric && numberOf(r) == 0 {
+			s.binaryError(b, "division by zero")
+		}
+		switch {
+		case lInt && rInt:
+			return IntValue(intOp(b.Op, l.IntVal(), r.IntVal()))
+		case numeric && b.Op != "%":
+			return FloatValue(floatOp(b.Op, numberOf(l), numberOf(r)))
+		case b.Op == "+" && l.Type.Equals(StrType) && r.Type.Equals(StrType):
+			return StringValue(l.StringVal() + r.StringVal())
+		}
+	case "<", "<=", ">", ">=":
+		if numeric {
+			x, y := numberOf(l), numberOf(r)
+			switch b.Op {
+			case "<":
+				return BoolValue(x < y)
+			case "<=":
+				return BoolValue(x <= y)
+			case ">":
+				return BoolValue(x > y)
+			default:
+				return BoolValue(x >= y)
+			}
+		}
+	case "==", "!=":
+		var eq bool
+		switch {
+		case numeric:
+			eq = numberOf(l) == numberOf(r)
+		case l.Type.Equals(r.Type) && comparable(l):
+			eq = l.Value == r.Value
+		default:
+			s.binaryError(b, fmt.Sprintf("cannot compare %s and %s", l.Type, r.Type))
+		}
+		return BoolValue(eq == (b.Op == "=="))
+	}
+	s.binaryError(b, fmt.Sprintf("operator '%s' does not apply to %s and %s", b.Op, l.Type, r.Type))
+	return Value{}
+}
+
+func (s *SimpleEval) execValue(e ir.Expr, env *Env[Value], currTime *core.Duration) Value {
+	v, _ := s.Exec(e, env, currTime)
+	return v
+}
+
+// sampled draws a value from an Outcomes operand, adding the draw's time, so
+// a binary operator sees the drawn value as unary not does.
+func (s *SimpleEval) sampled(b *ir.Binary, v Value, currTime *core.Duration) Value {
+	if v.Type == nil || v.Type.Tag != value.TypeTagOutcomes {
+		return v
+	}
+	drawn, ok := v.OutcomesVal().Sample(s.Rand)
+	if !ok {
+		s.binaryError(b, "could not sample an operand")
+	}
+	*currTime += drawn.Time
+	return drawn
+}
+
+func (s *SimpleEval) binaryError(b *ir.Binary, msg string) {
+	start := b.Pos().Start
+	s.AddErrors(fmt.Errorf("Line %d, Col %d: %s: %s", start.Line, start.Col, b.Op, msg))
+}
+
+func intOp(op string, x, y int64) int64 {
+	switch op {
+	case "+":
+		return x + y
+	case "-":
+		return x - y
+	case "*":
+		return x * y
+	case "/":
+		return x / y
+	default:
+		return x % y
+	}
+}
+
+func floatOp(op string, x, y float64) float64 {
+	switch op {
+	case "+":
+		return x + y
+	case "-":
+		return x - y
+	case "*":
+		return x * y
+	default:
+		return x / y
+	}
+}
+
+func numberOf(v Value) float64 {
+	if v.Type.Equals(IntType) {
+		return float64(v.IntVal())
+	}
+	return v.FloatVal()
+}
+
+// comparable reports whether == can compare v's Go value: bools, strings,
+// numbers and enum variants, but not lists, tuples or components.
+func comparable(v Value) bool {
+	switch v.Value.(type) {
+	case bool, string, int, int64, float64:
+		return true
+	}
+	return false
 }
 
 // evalDist evaluates each case's weight and then its body, case by case, so

@@ -1,0 +1,1 @@
+missing_return.sdl: panic: Line 2, Col 12: method 'App.Get' declares return type Int but can end without returning a value

@@ -151,7 +151,10 @@ func (r *Runtime) NewSystem(systemName string) (sysInst *SystemInstance, err err
 		if finst.system(systemName) == nil {
 			continue
 		}
-		sysInst, _ = finst.NewSystem(systemName, true)
+		sysInst, _, err = finst.NewSystem(systemName, true)
+		if err != nil {
+			return nil, err
+		}
 		if sysInst != nil {
 			return sysInst, nil
 		}
