@@ -11,7 +11,7 @@ import (
 )
 
 type Aggregator interface {
-	Eval(eval *SimpleEval, env *Env[Value], currTime *core.Duration, futures []Value) (result Value, returned bool)
+	Eval(eval *SimpleEval, currTime *core.Duration, futures []Value) (result Value, returned bool)
 }
 
 type WaitAll struct {
@@ -19,7 +19,7 @@ type WaitAll struct {
 	SuccessResultCodes []Value
 }
 
-func (t *WaitAll) Eval(eval *SimpleEval, env *Env[Value], currTime *core.Duration, futures []Value) (result Value, returned bool) {
+func (t *WaitAll) Eval(eval *SimpleEval, currTime *core.Duration, futures []Value) (result Value, returned bool) {
 	maxLatency := 0.0
 	allFuturesSucceeded := true
 
@@ -99,10 +99,10 @@ type WaitAny struct {
 	SuccessResultCodes []Value
 }
 
-func (t *WaitAny) Eval(eval *SimpleEval, env *Env[Value], currTime *core.Duration, futures []Value) (result Value, returned bool) {
+func (t *WaitAny) Eval(eval *SimpleEval, currTime *core.Duration, futures []Value) (result Value, returned bool) {
 	// TODO: Implement WaitAny. For now, it can behave like WaitAll for placeholder purposes.
 	wa := &WaitAll{SuccessResultCodes: t.SuccessResultCodes, TimeoutValue: t.TimeoutValue}
-	return wa.Eval(eval, env, currTime, futures)
+	return wa.Eval(eval, currTime, futures)
 }
 
 func (r *Runtime) CreateAggregator(name string, aggParams []Value) Aggregator {

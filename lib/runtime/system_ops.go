@@ -105,7 +105,7 @@ func (s *SystemInstance) ComponentPaths() map[*ComponentInstance]string {
 			if dep.Kind != ir.FieldUses {
 				continue
 			}
-			binding, ok := ci.Env.Get(dep.Name)
+			binding, ok := ci.Get(dep.Name)
 			if !ok {
 				continue
 			}

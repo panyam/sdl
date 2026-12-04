@@ -50,7 +50,7 @@ import (
 // Taking a middle ground - we have now added a Time member to the Value type - this is only used by native functions.
 // If this works well we can port the rest too
 
-func InvokeMethod(nativeValue any, methodName string, args []Value, env *Env[Value], currTime *core.Duration, rnd *rand.Rand, shouldSample bool) (val Value, err error) {
+func InvokeMethod(nativeValue any, methodName string, args []Value, currTime *core.Duration, rnd *rand.Rand, shouldSample bool) (val Value, err error) {
 	// 1. Find the method on the GoInstance using reflection.
 	instanceVal := reflect.ValueOf(nativeValue)
 	methodVal := instanceVal.MethodByName(methodName)

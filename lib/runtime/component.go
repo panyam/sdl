@@ -21,6 +21,13 @@ type ComponentInstance struct {
 	Component *ir.Component
 	Ref       ir.Ref
 
+	// fields holds an SDL instance's field values, indexed by ir.Field.Slot.
+	// A native instance keeps its fields in its Go object instead.
+	fields []Value
+
+	// self is the component value that holds this instance.
+	self Value
+
 	// Arrival rates for SDL components (native components handle their own)
 	arrivalRates map[string]float64
 
@@ -47,7 +54,6 @@ func NewComponentInstance(id string, file *FileInstance, ref ir.Ref) (comp *Comp
 		ObjectInstance: ObjectInstance{
 			File:           file,
 			IsNative:       irComp.Native,
-			Env:            value.NewEnv[Value](nil),
 			NativeInstance: nativeValue,
 		},
 		Component: irComp,
@@ -56,10 +62,10 @@ func NewComponentInstance(id string, file *FileInstance, ref ir.Ref) (comp *Comp
 	}
 	compValue, err := NewValue(irComp.Type, compInst)
 	ensureNoErr(err)
-	compInst.Env.Set("self", compValue)
+	compInst.self = compValue
 
 	if !compInst.IsNative {
-		compInst.params = make(map[string]Value) // Evaluated parameter Values (override or default)
+		compInst.fields = make([]Value, len(irComp.Fields))
 		compInst.arrivalRates = make(map[string]float64)
 	}
 	return compInst, compValue, nil
@@ -69,32 +75,73 @@ func NewComponentInstance(id string, file *FileInstance, ref ir.Ref) (comp *Comp
 // on how they're declared: every param with a default, in declaration order;
 // then a new instance for every uses field that constructs one, each
 // initialized as it's made; then every override on those new instances.
-// Defaults and override values are evaluated in the instance's scope. A uses
-// field without Construct stays unset for the instance's owner to wire.
+// Defaults and override values are evaluated in the instance's scope, a
+// frame with no locals. A uses field without Construct stays unset for the
+// instance's owner to wire.
 func (ci *ComponentInstance) initialize(s *SimpleEval, currTime *core.Duration) {
+	scope := &frame{self: ci.self}
 	for _, f := range ci.Component.Fields {
 		if f.Kind == ir.FieldParam && f.Default != nil {
-			v, _ := s.Exec(f.Default, ci.Env, currTime)
-			ci.Set(f.Name, v)
+			ci.fields[f.Slot], _ = s.Exec(f.Default, scope, currTime)
 		}
 	}
 	var constructed []*ir.Field
 	for _, f := range ci.Component.Fields {
 		if f.Kind == ir.FieldUses && f.Construct {
 			constructed = append(constructed, f)
-			ci.Set(f.Name, s.newInstance(f.Component, currTime))
+			ci.fields[f.Slot] = s.newInstance(f.Component, currTime)
 		}
 	}
 	for _, f := range constructed {
+		dep := componentOf(ci.fields[f.Slot])
 		for _, o := range f.Overrides {
-			v, _ := s.Exec(o.Value, ci.Env, currTime)
-			dep, ok := ci.Env.Get(f.Name)
-			if !ok {
-				panic(fmt.Errorf("identifier not found '%s'", f.Name))
-			}
-			componentOf(dep).Set(o.Name, v)
+			v, _ := s.Exec(o.Value, scope, currTime)
+			dep.Set(o.Name, v)
 		}
 	}
+}
+
+// Set sets the field named name. A native instance sets its Go field; an SDL
+// instance sets the field's slot, and a name it doesn't declare is an error.
+func (ci *ComponentInstance) Set(name string, v Value) error {
+	if ci.IsNative {
+		return ci.NativeInstance.Set(name, v)
+	}
+	f := ci.Component.Field(name)
+	if f == nil {
+		return fmt.Errorf("component %s has no field %s", ci.Component.Name, name)
+	}
+	ci.fields[f.Slot] = v
+	return nil
+}
+
+// Get returns the field named name, and false when the instance doesn't
+// declare it or it was never set.
+func (ci *ComponentInstance) Get(name string) (Value, bool) {
+	if ci.IsNative {
+		return ci.NativeInstance.Get(name)
+	}
+	f := ci.Component.Field(name)
+	if f == nil {
+		return Value{}, false
+	}
+	v := ci.fields[f.Slot]
+	return v, v.Type != nil
+}
+
+// Fields returns an SDL instance's set fields by name, and nothing for a
+// native instance.
+func (ci *ComponentInstance) Fields() map[string]Value {
+	out := map[string]Value{}
+	if ci.IsNative {
+		return out
+	}
+	for _, f := range ci.Component.Fields {
+		if v := ci.fields[f.Slot]; v.Type != nil {
+			out[f.Name] = v
+		}
+	}
+	return out
 }
 
 // SetArrivalRate sets the arrival rate for a specific method on this component.
@@ -217,10 +264,7 @@ func (ci *ComponentInstance) collectUtilization(path string, out *[]ownedUtiliza
 		if dep.Kind != ir.FieldUses {
 			continue
 		}
-		binding, ok := ci.Env.Get(dep.Name)
-		if !ok {
-			continue
-		}
+		binding := ci.fields[dep.Slot]
 		childComp, ok := binding.Value.(*ComponentInstance)
 		if !ok || childComp == nil {
 			continue

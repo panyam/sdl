@@ -31,10 +31,8 @@ type Tracer interface {
 	PopParent()
 }
 
-// SimpleEval runs ir method bodies (#116). Names resolve through Env frames,
-// as they did on the AST: a block pushes a frame, `let` binds in the current
-// one, and a `go` body captures its frame and reads it when the future runs.
-// Slots replace the frames in #117.
+// SimpleEval runs ir method bodies (#116). A method call gets a frame with
+// one slot per local (#117); fields are read from the instance's slots.
 type SimpleEval struct {
 	ErrorCollector
 	idgen    SimpleIDGen
@@ -61,8 +59,32 @@ func NewSimpleEvalWithSeed(fi *FileInstance, tracer Tracer, seed int64) *SimpleE
 	return out
 }
 
-// irCode wraps an ir node so a future can carry it as value.Code.
-type irCode struct{ node ir.Node }
+// frame holds a running method's locals, indexed by ir.Local.Slot, and the
+// instance it runs on.
+type frame struct {
+	locals []Value
+	self   Value
+}
+
+// local reads a local's slot.
+func (f *frame) local(l *ir.Local) Value {
+	v := f.locals[l.Slot]
+	if v.Type == nil {
+		panic(fmt.Errorf("identifier not found '%s'", l.Name))
+	}
+	return v
+}
+
+// copy returns a frame with the same locals, for a go body to keep.
+func (f *frame) copy() *frame {
+	return &frame{locals: slices.Clone(f.locals), self: f.self}
+}
+
+// irCode carries a future's body and the frame it captured, as value.Code.
+type irCode struct {
+	node  ir.Node
+	frame *frame
+}
 
 func (c irCode) String() string { return fmt.Sprintf("%T", c.node) }
 
@@ -126,7 +148,7 @@ func (s *SimpleEval) CallPath(env *Env[Value], path, method string, currTime *co
 		s.AddErrors(err)
 		panic(err)
 	}
-	return s.invoke(compInst, m, nil, env, currTime)
+	return s.invoke(compInst, m, nil, currTime)
 }
 
 // dependency returns the instance in compInst's uses field name.
@@ -152,31 +174,30 @@ func componentOf(v Value) *ComponentInstance {
 	return compInst
 }
 
-// Exec runs an ir statement or evaluates an ir expression in env. returned
+// Exec runs an ir statement or evaluates an ir expression in frame fr. returned
 // reports that a return statement ran.
-func (s *SimpleEval) Exec(node ir.Node, env *Env[Value], currTime *core.Duration) (result Value, returned bool) {
+func (s *SimpleEval) Exec(node ir.Node, fr *frame, currTime *core.Duration) (result Value, returned bool) {
 	switch n := node.(type) {
 	// --- Statements ---
 	case *ir.Block:
-		// A block gets its own frame, so its lets go when it ends.
-		return s.execBlock(n, env.Push(), currTime)
+		return s.execBlock(n, fr, currTime)
 	case *ir.Let:
-		return s.execLet(n, env, currTime)
+		return s.execLet(n, fr, currTime)
 	case *ir.For:
-		return s.execFor(n, env, currTime)
+		return s.execFor(n, fr, currTime)
 	case *ir.Return:
 		if n.Value != nil {
-			result, _ = s.Exec(n.Value, env, currTime)
+			result, _ = s.Exec(n.Value, fr, currTime)
 		}
 		return result, true
 	case *ir.ExprStmt:
-		return s.Exec(n.X, env, currTime)
+		return s.Exec(n.X, fr, currTime)
 	case *ir.If:
-		cond, _ := s.Exec(n.Cond, env, currTime)
+		cond, _ := s.Exec(n.Cond, fr, currTime)
 		if cond.IsTrue() {
-			return s.Exec(n.Then, env, currTime)
+			return s.Exec(n.Then, fr, currTime)
 		} else if n.Else != nil {
-			return s.Exec(n.Else, env, currTime)
+			return s.Exec(n.Else, fr, currTime)
 		}
 		return
 	case *ir.Assign:
@@ -190,53 +211,45 @@ func (s *SimpleEval) Exec(node ir.Node, env *Env[Value], currTime *core.Duration
 		ensureNoErr(err, "Error creating enum value: %v", err)
 		return result, false
 	case *ir.LocalRef:
-		return s.lookup(env, n.Local.Name), false
+		return fr.local(n.Local), false
 	case *ir.SelfRef:
-		return s.lookup(env, "self"), false
+		return fr.self, false
 	case *ir.FieldRef:
-		return s.evalField(n, env, currTime), false
+		return s.evalField(n, fr, currTime), false
 	case *ir.Binary:
 		// TODO - Evaluate based on the operator (#116's comment: it returns nil today).
-		s.Exec(n.Left, env, currTime)
-		s.Exec(n.Right, env, currTime)
+		s.Exec(n.Left, fr, currTime)
+		s.Exec(n.Right, fr, currTime)
 		return
 	case *ir.Unary:
-		return s.evalUnary(n, env, currTime), false
+		return s.evalUnary(n, fr, currTime), false
 	case *ir.Sample:
-		from, _ := s.Exec(n.From, env, currTime)
+		from, _ := s.Exec(n.From, fr, currTime)
 		result, _ = from.OutcomesVal().Sample(s.Rand)
 		return result, false
 	case *ir.Dist:
-		return s.evalDist(n, env, currTime), false
+		return s.evalDist(n, fr, currTime), false
 	case *ir.Tuple:
 		var vals []Value
 		for _, el := range n.Elems {
-			v, _ := s.Exec(el, env, currTime)
+			v, _ := s.Exec(el, fr, currTime)
 			vals = append(vals, v)
 		}
 		return TupleValue(vals...), false
 	case *ir.Call:
-		return s.evalCall(n, env, currTime)
+		return s.evalCall(n, fr, currTime)
 	case *ir.Go:
-		return s.evalGo(n, env, currTime), false
+		return s.evalGo(n, fr, currTime), false
 	case *ir.Wait:
-		return s.evalWait(n, env, currTime), false
+		return s.evalWait(n, fr, currTime), false
 	default:
 		panic(fmt.Errorf("Eval not implemented for node type %T", node))
 	}
 }
 
-func (s *SimpleEval) lookup(env *Env[Value], name string) Value {
-	v, ok := env.Get(name)
-	if !ok {
-		panic(fmt.Errorf("identifier not found '%s'", name))
-	}
-	return v
-}
-
-func (s *SimpleEval) execBlock(b *ir.Block, env *Env[Value], currTime *core.Duration) (result Value, returned bool) {
+func (s *SimpleEval) execBlock(b *ir.Block, fr *frame, currTime *core.Duration) (result Value, returned bool) {
 	for _, stmt := range b.Stmts {
-		result, returned = s.Exec(stmt, env, currTime)
+		result, returned = s.Exec(stmt, fr, currTime)
 		if returned {
 			break
 		}
@@ -244,25 +257,25 @@ func (s *SimpleEval) execBlock(b *ir.Block, env *Env[Value], currTime *core.Dura
 	return
 }
 
-func (s *SimpleEval) execLet(l *ir.Let, env *Env[Value], currTime *core.Duration) (result Value, returned bool) {
-	result, returned = s.Exec(l.Value, env, currTime)
+func (s *SimpleEval) execLet(l *ir.Let, fr *frame, currTime *core.Duration) (result Value, returned bool) {
+	result, returned = s.Exec(l.Value, fr, currTime)
 	if len(l.Locals) == 1 {
-		env.Set(l.Locals[0].Name, result)
+		fr.locals[l.Locals[0].Slot] = result
 	} else {
 		tupleValues, err := result.GetTuple()
 		ensureNoErr(err)
 		for i, val := range tupleValues {
-			env.Set(l.Locals[i].Name, val)
+			fr.locals[l.Locals[i].Slot] = val
 		}
 	}
 	return
 }
 
-func (s *SimpleEval) execFor(f *ir.For, env *Env[Value], currTime *core.Duration) (result Value, returned bool) {
+func (s *SimpleEval) execFor(f *ir.For, fr *frame, currTime *core.Duration) (result Value, returned bool) {
 	var err error
 	counter := int64(0)
 	for {
-		condVal, _ := s.Exec(f.Cond, env, currTime)
+		condVal, _ := s.Exec(f.Cond, fr, currTime)
 		isCondInt := condVal.Type.Equals(IntType)
 		condIntVal := int64(0)
 		condBoolVal := true
@@ -279,7 +292,7 @@ func (s *SimpleEval) execFor(f *ir.For, env *Env[Value], currTime *core.Duration
 		} else if !condBoolVal {
 			return
 		}
-		bodyRes, bodyReturned := s.Exec(f.Body, env, currTime)
+		bodyRes, bodyReturned := s.Exec(f.Body, fr, currTime)
 		if bodyReturned {
 			return bodyRes, bodyReturned
 		}
@@ -287,24 +300,34 @@ func (s *SimpleEval) execFor(f *ir.For, env *Env[Value], currTime *core.Duration
 	}
 }
 
-// evalField reads a field of the instance Recv evaluates to.
-func (s *SimpleEval) evalField(f *ir.FieldRef, env *Env[Value], currTime *core.Duration) Value {
-	recv, _ := s.Exec(f.Recv, env, currTime)
+// evalField reads a field of the instance Recv evaluates to, by its slot.
+// An unwired uses field is an error.
+func (s *SimpleEval) evalField(f *ir.FieldRef, fr *frame, currTime *core.Duration) Value {
+	recv, _ := s.Exec(f.Recv, fr, currTime)
 	compInst := componentOf(recv)
-	if field := compInst.Component.Field(f.Name); field != nil && field.Kind == ir.FieldUses {
-		s.dependency(compInst, f.Name)
-		v, _ := compInst.Get(f.Name)
+	if compInst.IsNative {
+		v, ok := compInst.NativeInstance.Get(f.Name)
+		if !ok {
+			panic(fmt.Errorf("identifier not found '%s'", f.Name))
+		}
 		return v
 	}
-	v, ok := compInst.Get(f.Name)
-	if !ok {
-		panic(fmt.Errorf("identifier not found '%s'", f.Name))
+	v := compInst.fields[f.Slot]
+	if v.IsNil() {
+		if compInst.Component.Fields[f.Slot].Kind == ir.FieldUses {
+			err := fmt.Errorf("Dependency %s not set. Either override it or set it", f.Name)
+			s.AddErrors(err)
+			panic(err)
+		}
+		if v.Type == nil {
+			panic(fmt.Errorf("identifier not found '%s'", f.Name))
+		}
 	}
 	return v
 }
 
-func (s *SimpleEval) evalUnary(u *ir.Unary, env *Env[Value], currTime *core.Duration) Value {
-	lr, _ := s.Exec(u.X, env, currTime)
+func (s *SimpleEval) evalUnary(u *ir.Unary, fr *frame, currTime *core.Duration) Value {
+	lr, _ := s.Exec(u.X, fr, currTime)
 	if u.Op != "not" {
 		panic(fmt.Sprintf("Unary operator not supported: %s", u.Op))
 	}
@@ -331,20 +354,20 @@ func (s *SimpleEval) evalUnary(u *ir.Unary, env *Env[Value], currTime *core.Dura
 
 // evalDist evaluates each case's weight and then its body, case by case, so
 // any draws inside them happen in source order.
-func (s *SimpleEval) evalDist(dist *ir.Dist, env *Env[Value], currTime *core.Duration) Value {
+func (s *SimpleEval) evalDist(dist *ir.Dist, fr *frame, currTime *core.Duration) Value {
 	totalProb := 0.0
 	if dist.Total != nil {
-		totalValue, _ := s.Exec(dist.Total, env, currTime)
+		totalValue, _ := s.Exec(dist.Total, fr, currTime)
 		totalProb = probability(totalValue)
 	}
 	totalCasesProb := 0.0
 	outcomes := &core.Outcomes[Value]{}
 	var outcomeType *value.Type
 	for idx, c := range dist.Cases {
-		condVal, _ := s.Exec(c.Weight, env, currTime)
+		condVal, _ := s.Exec(c.Weight, fr, currTime)
 		condProb := probability(condVal)
 		totalCasesProb += condProb
-		bodyVal, _ := s.Exec(c.Body, env, currTime)
+		bodyVal, _ := s.Exec(c.Body, fr, currTime)
 		if idx == 0 {
 			outcomeType = bodyVal.Type
 		} else if !bodyVal.Type.Equals(outcomeType) {
@@ -356,7 +379,7 @@ func (s *SimpleEval) evalDist(dist *ir.Dist, env *Env[Value], currTime *core.Dur
 		if dist.Total == nil {
 			panic("Default cannot exist when total prob exists - type checker cannot check this??")
 		}
-		defaultValue, _ := s.Exec(dist.Default, env, currTime)
+		defaultValue, _ := s.Exec(dist.Default, fr, currTime)
 		if !defaultValue.Type.Equals(outcomeType) {
 			panic("type mismatch - should have been checked by type checker")
 		}
@@ -379,10 +402,10 @@ func probability(v Value) float64 {
 }
 
 // evalCall evaluates the receiver, then the arguments, then runs the method.
-func (s *SimpleEval) evalCall(c *ir.Call, env *Env[Value], currTime *core.Duration) (result Value, returned bool) {
+func (s *SimpleEval) evalCall(c *ir.Call, fr *frame, currTime *core.Duration) (result Value, returned bool) {
 	var compInst *ComponentInstance
 	if c.Recv != nil {
-		recv, _ := s.Exec(c.Recv, env, currTime)
+		recv, _ := s.Exec(c.Recv, fr, currTime)
 		compInst = componentOf(recv)
 	}
 	m, _ := s.RootFile.Program.Method(c.Method)
@@ -391,15 +414,14 @@ func (s *SimpleEval) evalCall(c *ir.Call, env *Env[Value], currTime *core.Durati
 	}
 	args := make([]Value, len(c.Args))
 	for i, a := range c.Args {
-		args[i], _ = s.Exec(a, env, currTime)
+		args[i], _ = s.Exec(a, fr, currTime)
 	}
-	return s.invoke(compInst, m, args, env, currTime)
+	return s.invoke(compInst, m, args, currTime)
 }
 
 // invoke runs m on compInst, or as a file-level function when compInst is
-// nil, with its parameters bound by name in a new frame. env is the
-// caller's, which native component methods receive.
-func (s *SimpleEval) invoke(compInst *ComponentInstance, m *ir.Method, args []Value, env *Env[Value], currTime *core.Duration) (result Value, returned bool) {
+// nil, in a new frame with its parameters in their slots.
+func (s *SimpleEval) invoke(compInst *ComponentInstance, m *ir.Method, args []Value, currTime *core.Duration) (result Value, returned bool) {
 	if s.Tracer != nil {
 		argStrings := make([]string, len(args))
 		for i, v := range args {
@@ -412,19 +434,9 @@ func (s *SimpleEval) invoke(compInst *ComponentInstance, m *ir.Method, args []Va
 		}()
 	}
 
-	var newenv *Env[Value]
-	if compInst != nil {
-		newenv = compInst.Env.Push().Push()
-	} else {
-		newenv = value.NewEnv[Value](nil)
-	}
-	for i, p := range m.Params() {
-		newenv.Set(p.Name, args[i])
-	}
-
 	if m.Native {
 		if compInst != nil {
-			result, err := InvokeMethod(compInst.NativeInstance, m.Name, args, env, currTime, s.Rand, true)
+			result, err := InvokeMethod(compInst.NativeInstance, m.Name, args, currTime, s.Rand, true)
 			ensureNoErr(err, "Error calling method: ", err)
 			return result, false
 		}
@@ -432,17 +444,23 @@ func (s *SimpleEval) invoke(compInst *ComponentInstance, m *ir.Method, args []Va
 		if !found {
 			panic(fmt.Sprintf("Global native method '%s' not found in runtime registry", m.Name))
 		}
-		return nativeFunc(s, newenv, currTime, args...)
+		return nativeFunc(s, currTime, args...)
 	}
-	result, _ = s.Exec(m.Body, newenv, currTime)
+
+	callee := &frame{locals: make([]Value, len(m.Locals))}
+	if compInst != nil {
+		callee.self = compInst.self
+	}
+	copy(callee.locals, args)
+	result, _ = s.Exec(m.Body, callee, currTime)
 	return
 }
 
-// evalGo starts a future. Its body runs at wait time, in a frame pushed on
-// this one, so it sees what this frame holds then.
-func (s *SimpleEval) evalGo(g *ir.Go, env *Env[Value], currTime *core.Duration) Value {
+// evalGo starts a future. Its body runs at wait time, in a copy of this
+// frame taken now, so it sees the locals as they are when the go runs (#117).
+func (s *SimpleEval) evalGo(g *ir.Go, fr *frame, currTime *core.Duration) Value {
 	var traceID int64
-	loopValue, _ := s.Exec(g.Loop, env, currTime)
+	loopValue, _ := s.Exec(g.Loop, fr, currTime)
 	if s.Tracer != nil {
 		loopCount := "1"
 		if !loopValue.IsNil() {
@@ -456,8 +474,7 @@ func (s *SimpleEval) evalGo(g *ir.Go, env *Env[Value], currTime *core.Duration) 
 		LoopValue: loopValue,
 		StartedAt: *currTime,
 		Body: ThunkValue{
-			Stmt:     irCode{g.Body},
-			SavedEnv: env.Push(),
+			Stmt: irCode{node: g.Body, frame: fr.copy()},
 		},
 		TraceID: traceID,
 	})
@@ -467,27 +484,28 @@ func (s *SimpleEval) evalGo(g *ir.Go, env *Env[Value], currTime *core.Duration) 
 
 // evalWait evaluates the futures, then the aggregator's arguments, and
 // lets the aggregator run the futures and combine their results.
-func (s *SimpleEval) evalWait(w *ir.Wait, env *Env[Value], currTime *core.Duration) Value {
+func (s *SimpleEval) evalWait(w *ir.Wait, fr *frame, currTime *core.Duration) Value {
 	var aggName string
 	if w.Aggregator != nil {
 		aggName = w.Aggregator.Name
 	}
 	var futureValues []Value
 	for _, f := range w.Futures {
-		v, _ := s.Exec(f, env, currTime)
+		v, _ := s.Exec(f, fr, currTime)
 		futureValues = append(futureValues, v)
 	}
 	var aggParams []Value
 	for _, a := range w.Args {
-		v, _ := s.Exec(a.Value, env, currTime)
+		v, _ := s.Exec(a.Value, fr, currTime)
 		aggParams = append(aggParams, v)
 	}
 	aggregator := s.RootFile.Runtime.CreateAggregator(aggName, aggParams)
-	result, _ := aggregator.Eval(s, env, currTime, futureValues)
+	result, _ := aggregator.Eval(s, currTime, futureValues)
 	return result
 }
 
-// runFuture runs a future's body in its saved frame.
+// runFuture runs a future's body in the frame it captured.
 func (s *SimpleEval) runFuture(body ThunkValue, currTime *core.Duration) (Value, bool) {
-	return s.Exec(body.Stmt.(irCode).node, body.SavedEnv, currTime)
+	c := body.Stmt.(irCode)
+	return s.Exec(c.node, c.frame, currTime)
 }

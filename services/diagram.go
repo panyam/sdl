@@ -368,17 +368,12 @@ func buildInstancePaths(system *runtime.SystemInstance, instancePaths map[*runti
 		item := queue[0]
 		queue = queue[1:]
 
-		if item.instance.Env != nil {
-			for varName, value := range item.instance.Env.All() {
-				if varName == "self" {
-					continue
-				}
-				if subInst, ok := value.Value.(*runtime.ComponentInstance); ok {
-					subPath := fmt.Sprintf("%s.%s", item.path, varName)
-					queue = append(queue, queueItem{instance: subInst, path: subPath})
-					instancePaths[subInst] = append(instancePaths[subInst], subPath)
-					pathToInstance[subPath] = subInst
-				}
+		for varName, value := range item.instance.Fields() {
+			if subInst, ok := value.Value.(*runtime.ComponentInstance); ok {
+				subPath := fmt.Sprintf("%s.%s", item.path, varName)
+				queue = append(queue, queueItem{instance: subInst, path: subPath})
+				instancePaths[subInst] = append(instancePaths[subInst], subPath)
+				pathToInstance[subPath] = subInst
 			}
 		}
 	}
