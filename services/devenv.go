@@ -451,6 +451,68 @@ func (d *DevEnv) RemoveMetric(id string) error {
 
 // Parameter management
 
+// GetParameters returns parameter values from the active system, keyed by dotted
+// path. path names one parameter ("arch.server.pool.Size"), a component
+// ("arch.server.pool", listing its parameters), or nothing (every component's
+// parameters). A component reached by several paths is listed once, under its
+// shortest path. Natives list the fields their wrapper can convert. A path that
+// matches nothing wraps runtime.ErrPathNotFound, and no active system wraps
+// runtime.ErrNoActiveSystem.
+func (d *DevEnv) GetParameters(path string) (map[string]string, error) {
+	if d.activeSystem == nil || d.activeSystem.Env == nil {
+		return nil, runtime.ErrNoActiveSystem
+	}
+	out := map[string]string{}
+	if path == "" {
+		for ci, compPath := range d.activeSystem.ComponentPaths() {
+			addComponentParams(out, ci, compPath)
+		}
+		return out, nil
+	}
+	if ci := d.activeSystem.FindComponent(path); ci != nil {
+		addComponentParams(out, ci, path)
+		return out, nil
+	}
+	if i := strings.LastIndex(path, "."); i > 0 {
+		if ci := d.activeSystem.FindComponent(path[:i]); ci != nil {
+			if v, ok := ci.Get(path[i+1:]); ok {
+				out[path] = formatParamValue(v)
+				return out, nil
+			}
+		}
+	}
+	return nil, fmt.Errorf("%w: %s", runtime.ErrPathNotFound, path)
+}
+
+func addComponentParams(out map[string]string, ci *runtime.ComponentInstance, compPath string) {
+	var names []string
+	if ci.IsNative {
+		if lister, ok := ci.NativeInstance.(interface{ ParamNames() []string }); ok {
+			names = lister.ParamNames()
+		}
+	} else if ci.ComponentDecl != nil {
+		params, _ := ci.ComponentDecl.Params()
+		for _, p := range params {
+			names = append(names, p.Name.Value)
+		}
+	}
+	for _, name := range names {
+		if v, ok := ci.Get(name); ok {
+			out[compPath+"."+name] = formatParamValue(v)
+		}
+	}
+}
+
+// formatParamValue prints simple values the way `sdl set` takes them (20, 0.5,
+// true), and anything else, such as a distribution, in Value's own format.
+func formatParamValue(v value.Value) string {
+	switch v.Type {
+	case value.IntType, value.FloatType, value.BoolType, value.StrType:
+		return fmt.Sprint(v.Value)
+	}
+	return v.String()
+}
+
 // SetParameter modifies a component parameter at runtime.
 func (d *DevEnv) SetParameter(path string, val any) error {
 	if d.activeSystem == nil || d.activeSystem.Env == nil {
