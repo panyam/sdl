@@ -27,7 +27,7 @@ report() {
 matching() { grep -E "$1" <<<"$2" | sed 's/^/        /'; }
 
 echo "== 1. golden traces, error positions and ir snapshots"
-go test ./lib/runtime/ -run Golden -count=1 && go test ./lib/loader/ -run 'CompileErrorPositions|LowerSnapshots|LowerSpans|LowerSlots' -count=1
+go test ./lib/runtime/ -run Golden -count=1 && go test ./lib/loader/ -run 'CompileErrorPositions|Lower|Link' -count=1
 report "goldens" $?
 
 echo "== 2. lib/runtime imports no front-end, proto models or grpc"
