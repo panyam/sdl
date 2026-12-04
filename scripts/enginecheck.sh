@@ -1,14 +1,14 @@
 #!/usr/bin/env bash
 # Exercise for the engine boundary mission (#113). It runs each check, prints
-# PASS or FAIL for it, and exits non-zero if any failed. The import checks
-# fail until the engine drops its front-end and transport imports (#116, #111).
+# PASS or FAIL for it, and exits non-zero if any failed.
 set -uo pipefail
 
 cd "$(dirname "$0")/.."
 
-# Gzipped wasm ceiling in KiB: the size after #127's loader fetcher (4573)
-# plus about 5%. Lower it when a cut lands; raise it only with a reason in the PR.
-WASM_GZ_CEILING_KIB=4800
+# Gzipped wasm ceiling in KiB: the size after #127 took out connect and
+# net/http (3340) plus about 5%. Lower it when a cut lands; raise it only with
+# a reason in the PR.
+WASM_GZ_CEILING_KIB=3500
 
 WORKDIR="$(mktemp -d)"
 trap 'rm -rf "$WORKDIR"' EXIT

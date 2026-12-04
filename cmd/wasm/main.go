@@ -7,10 +7,11 @@ package main
 
 import (
 	"github.com/panyam/goapplib/wasmhost"
+	"github.com/panyam/sdl/lib/loader"
 	"github.com/panyam/sdl/services/presenterhost"
 )
 
 func main() {
 	h := wasmhost.New("sdl")
-	h.Serve(presenterhost.Handler(h, jsFetcher{}))
+	h.Serve(presenterhost.Handler(h, loader.FetchFunc(wasmhost.Fetch)))
 }
