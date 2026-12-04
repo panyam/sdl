@@ -10,7 +10,7 @@ Maintained by /checkpoint: one thread per branch, pruned when the branch merges.
 - Design open on #130: value vs reference fields, plus interface types for `uses` (structural, with `Disk & Log` intersections).
 - sdl's first tag is v0.1.0; goapplib and tsappkit are at 0.7.53. #105 and #68 wait on their triggers.
 - GitHub lists 4 Go Dependabot alerts (grpc, x/net) for versions go.mod is already past; not rescanned since 2026-09-02.
-- This run: no open threads. Merged branches still on the remote: `golden-118`, `local-ci-56`, `remove-canvas-ws`, `stale-docs-108`, `wasm-cuts-111`.
+- This run: no open threads; merged remote branches deleted. `pr-assets` holds screenshots for PR bodies.
 
 ## Across threads
 
