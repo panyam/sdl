@@ -1,0 +1,54 @@
+// Coordination patterns (#159). Design and parameters: docs/PATTERNS.md.
+// Durations are seconds, written as 1ms. Coordinator waits for a quorum wait
+// (#152), and WorkflowEngine for loop counts in flow analysis (#150).
+
+import ResourcePool, delay from "@stdlib/common.sdl"
+
+// IdAllocator hands out unique IDs from Instances servers. Each server
+// reserves a block at a time, so only one ID in BlockSize pays
+// CoordinationLatency.
+component IdAllocator {
+  param Instances Int = 2
+  param Concurrency Int = 256
+  param AllocLatency Float = 100us
+  param BlockSize Int = 1000
+  param CoordinationLatency Float = 10ms
+
+  uses servers ResourcePool(Size = self.Instances * self.Concurrency, AvgHoldTime = self.AllocLatency)
+
+  method Next() Bool {
+    let ok = self.servers.Acquire()
+    if not ok {
+      return false
+    }
+    delay(self.AllocLatency)
+    let refill = sample dist {
+      1.0 => true
+      self.BlockSize * 1.0 - 1.0 => false
+    }
+    if refill {
+      delay(self.CoordinationLatency)
+    }
+    return true
+  }
+}
+
+// Membership tracks which of Members nodes are alive. Each sends a
+// heartbeat every HeartbeatInterval, so a problem's heartbeat generator runs
+// at Members / HeartbeatInterval. A failure is noticed DetectionDelay later.
+component Membership {
+  param Members Int = 100
+  param HeartbeatInterval Float = 1s
+  param HeartbeatLatency Float = 1ms
+  param DetectionDelay Float = 5s
+
+  method Heartbeat() Bool {
+    delay(self.HeartbeatLatency)
+    return true
+  }
+
+  method DetectFailure() Bool {
+    delay(self.DetectionDelay)
+    return true
+  }
+}

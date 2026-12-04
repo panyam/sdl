@@ -1,7 +1,8 @@
-// Edge and routing patterns (#155; LoadBalancer landed with #154). Design and
-// parameters: docs/PATTERNS.md. Durations are seconds, written as 1ms.
+// Edge and routing patterns (#155). Design and parameters: docs/PATTERNS.md.
+// Durations are seconds, written as 1ms. ShardRouter waits for loop counts,
+// batching and quorum waits (#150, #151, #152).
 
-import delay from "@stdlib/common.sdl"
+import Cache, ResourcePool, delay from "@stdlib/common.sdl"
 
 // LoadBalancer spreads requests over a stateless tier and adds
 // AddedLatency. The tier's own capacity lives in the component a problem
@@ -11,6 +12,137 @@ component LoadBalancer {
 
   method Route() Bool {
     delay(self.AddedLatency)
+    return true
+  }
+}
+
+// CDN serves objects from edge caches. A hit takes EdgeLatency; a miss also
+// goes to the origin, then sends ObjectSize bytes at EgressRate bytes per
+// second.
+component CDN {
+  param HitRate Float = 0.9
+  param EdgeLatency Float = 5ms
+  param OriginLatency Float = 80ms
+  param ObjectSize Float = 100000.0
+  param EgressRate Float = 10000000.0
+
+  uses edge Cache(HitRate = self.HitRate)
+
+  method Get() Bool {
+    delay(self.EdgeLatency)
+    let hit = self.edge.Read()
+    if not hit {
+      delay(self.OriginLatency)
+    }
+    delay(self.ObjectSize / self.EgressRate)
+    return true
+  }
+}
+
+// ApiGateway authenticates, rate-limits and routes each request on
+// Instances servers. Past LimitPerWindow requests per Window it rejects.
+component ApiGateway {
+  param Instances Int = 2
+  param Concurrency Int = 64
+  param AddedLatency Float = 2ms
+  param LimitPerWindow Int = 10000
+  param Window Float = 1s
+
+  uses limiter RateLimiter(LimitPerWindow = self.LimitPerWindow, Window = self.Window)
+  uses servers ResourcePool(Size = self.Instances * self.Concurrency, AvgHoldTime = self.AddedLatency)
+
+  method Handle() Bool {
+    let allowed = self.limiter.Allow()
+    if not allowed {
+      return false
+    }
+    let ok = self.servers.Acquire()
+    if not ok {
+      return false
+    }
+    delay(self.AddedLatency)
+    return true
+  }
+}
+
+// ConnectionGateway holds long-lived client connections on Servers and
+// pushes messages down them. A connection holds a slot for ConnectionTime.
+component ConnectionGateway {
+  param Servers Int = 4
+  param ConnectionsPerServer Int = 10000
+  param ConnectionTime Float = 600s
+  param PushersPerServer Int = 64
+  param PushLatency Float = 5ms
+
+  uses connections ResourcePool(Size = self.Servers * self.ConnectionsPerServer, AvgHoldTime = self.ConnectionTime)
+  uses pushers ResourcePool(Size = self.Servers * self.PushersPerServer, AvgHoldTime = self.PushLatency)
+
+  method Connect() Bool {
+    return self.connections.Acquire()
+  }
+
+  method Push() Bool {
+    let ok = self.pushers.Acquire()
+    if not ok {
+      return false
+    }
+    delay(self.PushLatency)
+    return true
+  }
+}
+
+// RateLimiter allows LimitPerWindow requests per Window. It's a pool of
+// LimitPerWindow slots, each held for Window, so it admits up to
+// LimitPerWindow / Window requests per second. Over that the pool is
+// overloaded and every check fails, after CheckLatency: it models "over the
+// limit", not the exact share an ideal limiter would admit.
+component RateLimiter {
+  param LimitPerWindow Int = 100
+  param Window Float = 1s
+  param CheckLatency Float = 1ms
+
+  uses tokens ResourcePool(Size = self.LimitPerWindow, AvgHoldTime = self.Window, AcquireTimeout = self.CheckLatency)
+
+  method Allow() Bool {
+    delay(self.CheckLatency)
+    return self.tokens.Acquire()
+  }
+}
+
+// DnsServer answers queries from an in-memory copy of its zones on
+// ServersPerSite servers.
+component DnsServer {
+  param ServersPerSite Int = 4
+  param Concurrency Int = 1000
+  param AnswerLatency Float = 1ms
+
+  uses servers ResourcePool(Size = self.ServersPerSite * self.Concurrency, AvgHoldTime = self.AnswerLatency)
+
+  method Resolve() Bool {
+    let ok = self.servers.Acquire()
+    if not ok {
+      return false
+    }
+    delay(self.AnswerLatency)
+    return true
+  }
+}
+
+// MediaForwarder copies each real-time packet from a sender to its
+// receivers without decoding it, on Servers servers.
+component MediaForwarder {
+  param Servers Int = 4
+  param ForwardersPerServer Int = 256
+  param ForwardingDelay Float = 2ms
+
+  uses forwarders ResourcePool(Size = self.Servers * self.ForwardersPerServer, AvgHoldTime = self.ForwardingDelay)
+
+  method Forward() Bool {
+    let ok = self.forwarders.Acquire()
+    if not ok {
+      return false
+    }
+    delay(self.ForwardingDelay)
     return true
   }
 }
