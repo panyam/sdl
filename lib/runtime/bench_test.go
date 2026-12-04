@@ -22,11 +22,10 @@ func BenchmarkCalls(b *testing.B) {
 				b.Run(ex.name+"/"+gen.Name, func(b *testing.B) {
 					eval := NewSimpleEvalWithSeed(sys.File, nil, goldenSeed)
 					env := sys.Env.Push()
-					call := generatorCall(gen)
 					b.ReportAllocs()
 					for b.Loop() {
 						var currTime core.Duration
-						eval.Eval(call, env, &currTime)
+						eval.CallPath(env, gen.Component, gen.Method, &currTime)
 					}
 				})
 			}

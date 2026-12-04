@@ -13,7 +13,6 @@ import (
 
 	protos "github.com/panyam/sdl/gen/go/sdl/v1/models"
 	"github.com/panyam/sdl/lib/core"
-	"github.com/panyam/sdl/lib/decl"
 	"github.com/panyam/sdl/lib/loader"
 	"github.com/panyam/sdl/lib/runtime"
 	"github.com/panyam/sdl/lib/value"
@@ -680,23 +679,7 @@ func (d *DevEnv) ExecuteTrace(componentName, methodName string) (*runtime.TraceD
 	env := d.activeSystem.Env.Push()
 	var currTime core.Duration = 0
 
-	// Build expression for dotted component paths like "app.server.HandleRequest"
-	parts := strings.Split(componentName, ".")
-	var receiver decl.Expr = &decl.IdentifierExpr{Value: parts[0]}
-	for _, part := range parts[1:] {
-		receiver = &decl.MemberAccessExpr{
-			Receiver: receiver,
-			Member:   &decl.IdentifierExpr{Value: part},
-		}
-	}
-	callExpr := &decl.CallExpr{
-		Function: &decl.MemberAccessExpr{
-			Receiver: receiver,
-			Member:   &decl.IdentifierExpr{Value: methodName},
-		},
-	}
-
-	eval.Eval(callExpr, env, &currTime)
+	eval.CallPath(env, componentName, methodName, &currTime)
 
 	return &runtime.TraceData{
 		System:     d.activeSystem.System.Name.Value,

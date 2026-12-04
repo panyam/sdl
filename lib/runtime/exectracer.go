@@ -4,6 +4,7 @@ import (
 	"sync"
 
 	"github.com/panyam/sdl/lib/core"
+	"github.com/panyam/sdl/lib/ir"
 )
 
 // ExecutionTracer records the execution flow of a single simulation run.
@@ -57,7 +58,7 @@ func (t *ExecutionTracer) currentParentID() int64 {
 
 // Enter logs the entry into a function or block.
 // It returns the ID of the newly created event.
-func (t *ExecutionTracer) Enter(ts core.Duration, kind TraceEventKind, comp *ComponentInstance, method *MethodDecl, args ...string) int64 {
+func (t *ExecutionTracer) Enter(ts core.Duration, kind TraceEventKind, comp *ComponentInstance, method *ir.Method, args ...string) int64 {
 	t.mu.Lock()
 	defer t.mu.Unlock()
 
@@ -90,7 +91,7 @@ func (t *ExecutionTracer) Enter(ts core.Duration, kind TraceEventKind, comp *Com
 }
 
 // Exit logs the exit from a function or block.
-func (t *ExecutionTracer) Exit(ts core.Duration, duration core.Duration, comp *ComponentInstance, method *MethodDecl, retVal Value, err error) {
+func (t *ExecutionTracer) Exit(ts core.Duration, duration core.Duration, comp *ComponentInstance, method *ir.Method, retVal Value, err error) {
 	t.mu.Lock()
 	defer t.mu.Unlock()
 

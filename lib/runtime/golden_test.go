@@ -87,11 +87,6 @@ func newExampleSystem(tb testing.TB, fi *FileInstance, name string) *SystemInsta
 	return sys
 }
 
-// generatorCall builds the call a generator makes on each tick.
-func generatorCall(gen *Generator) *CallExpr {
-	return &CallExpr{Function: buildMemberAccessExpr(append(strings.Split(gen.Component, "."), gen.Method))}
-}
-
 // generatorConfigs gives the flow solver the system's generators and rates.
 func generatorConfigs(sys *SystemInstance) (gens []GeneratorConfigAPI) {
 	for _, gen := range sys.Generators {
@@ -126,9 +121,8 @@ func writeGeneratorTrace(b *strings.Builder, sys *SystemInstance, gen *Generator
 	env := sys.Env.Push()
 	for i := range goldenCalls {
 		var currTime core.Duration
-		call := generatorCall(gen)
 		start := len(tracer.Events)
-		res, _ := eval.Eval(call, env, &currTime)
+		res, _ := eval.CallPath(env, gen.Component, gen.Method, &currTime)
 		fmt.Fprintf(b, "call %d ret=%s t=%v\n", i, res.String(), currTime)
 		for _, ev := range tracer.Events[start:] {
 			writeEvent(b, ev)

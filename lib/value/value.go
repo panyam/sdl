@@ -459,9 +459,8 @@ type RefValue struct {
 	Deref    func() *Value
 }
 
-// Code is a body the engine runs later: a method declaration or a statement.
-// Today it holds an AST node from lib/decl, and the evaluator asserts it back to
-// the node type it expects. #116 swaps it for an ir node.
+// Code is a body the engine runs later, such as a future's statement. The
+// runtime stores an ir node in it and asserts it back when the future runs.
 type Code interface {
 	String() string
 }

@@ -45,7 +45,7 @@ func TestNativeParamsMatchGoFields(t *testing.T) {
 
 	for _, name := range names {
 		t.Run(name, func(t *testing.T) {
-			native := rt.CreateNativeComponent(comps[name])
+			native := rt.CreateNativeComponent(name)
 			lister, ok := native.(interface{ ParamNames() []string })
 			if !ok {
 				t.Fatalf("%T does not list its params", native)

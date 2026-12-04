@@ -2,6 +2,7 @@ package runtime
 
 import (
 	"github.com/panyam/sdl/lib/core"
+	"github.com/panyam/sdl/lib/ir"
 )
 
 // TraceEventKind defines the type of a trace event.
@@ -22,7 +23,7 @@ type TraceEvent struct {
 	Timestamp    core.Duration      `json:"ts"`            // Virtual time in simulation
 	Duration     core.Duration      `json:"dur,omitempty"` // Duration in virtual time
 	Component    *ComponentInstance `json:"-"`             // Component instance (nil for native/global methods)
-	Method       *MethodDecl        `json:"-"`             // Method declaration
+	Method       *ir.Method         `json:"-"`             // Method that ran
 	Arguments    []string           `json:"args,omitempty"`
 	ReturnValue  string             `json:"ret,omitempty"`
 	ErrorMessage string             `json:"err,omitempty"`
@@ -34,7 +35,7 @@ type TraceEvent struct {
 // GetComponentName returns the component name for metrics/display
 func (e *TraceEvent) GetComponentName() string {
 	if e.Component != nil {
-		return e.Component.ComponentDecl.Name.Value
+		return e.Component.Component.Name
 	}
 	return ""
 }
@@ -42,7 +43,7 @@ func (e *TraceEvent) GetComponentName() string {
 // GetMethodName returns the method name for metrics/display
 func (e *TraceEvent) GetMethodName() string {
 	if e.Method != nil {
-		return e.Method.Name.Value
+		return e.Method.Name
 	}
 	return ""
 }

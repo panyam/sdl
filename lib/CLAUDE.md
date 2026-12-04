@@ -27,7 +27,8 @@ Loaded when a session works in `lib/`. The root CLAUDE.md covers builds and repo
 
 ## Runtime (lib/runtime)
 
-- The runtime imports no loader, parser or proto models (enginecheck check 2). It reads files through a `FileSource` (`loader.FileSource()`), and `services/conversions.go` converts its `GeneratorConfig`, `MetricConfig` and path traces to protos (#116).
+- The runtime imports no loader, parser or proto models (enginecheck check 2). `loader.FileSource()` gives it a file's linked `*ir.Program`, and `services/conversions.go` converts its `GeneratorConfig`, `MetricConfig` and path traces to protos (#116).
+- `SimpleEval.Exec` runs ir nodes; `CallPath(env, "arch.app", "Shorten", ...)` calls a target. Names still resolve through `Env` frames, which keeps `go` bodies binding late; slots come with #117. Instances keep `ComponentDecl` only for the flow solver, path traversal and diagram, until #116's last part.
 - Goldens pin engine behavior (#113): `go test ./lib/runtime -run Golden -update` and `go test ./lib/loader -run CompileErrorPositions -update` rewrite them. A golden changes only with a reason in the PR body, in its own commit. `NewSimpleEvalWithSeed` gives reproducible runs.
 - Benchmarks (`bench_test.go`) run the golden workloads through the goldens' helpers, so a port updates both (#112). `make profile` writes native and wasm numbers and CPU and allocation profiles to `dist/profile/`. An engine PR pastes the `make benchcmp` table (base `origin/main`, same machine); CI only runs each benchmark once.
 - Natives declare their settable Go fields as params in `lib/stdlib/common.sdl`, with no defaults so the Go constructor's values apply. `TestNativeParamsMatchGoFields` fails when the two drift, so a new Go field needs a param (#136). An override naming no field is dropped at runtime (`simpleeval.go` ignores `Set`'s error) until #117 makes it a compile error.

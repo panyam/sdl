@@ -9,7 +9,7 @@ import (
 	"time"
 
 	"github.com/panyam/sdl/lib/core"
-	"github.com/panyam/sdl/lib/decl"
+	"github.com/panyam/sdl/lib/ir"
 	"github.com/panyam/sdl/lib/value"
 )
 
@@ -179,7 +179,7 @@ func (mt *MetricTracer) GetMetricByID(id string) *MetricConfig {
 }
 
 // Main Tracer interface methods
-func (mt *MetricTracer) Exit(ts core.Duration, duration core.Duration, comp *ComponentInstance, method *decl.MethodDecl, retVal value.Value, err error) {
+func (mt *MetricTracer) Exit(ts core.Duration, duration core.Duration, comp *ComponentInstance, method *ir.Method, retVal value.Value, err error) {
 	// Only care about events on exit
 	mt.seriesLock.RLock()
 	defer mt.seriesLock.RUnlock()
@@ -190,7 +190,7 @@ func (mt *MetricTracer) Exit(ts core.Duration, duration core.Duration, comp *Com
 	}
 }
 
-func (mt *MetricTracer) Enter(ts core.Duration, kind TraceEventKind, comp *ComponentInstance, method *decl.MethodDecl, args ...string) int64 {
+func (mt *MetricTracer) Enter(ts core.Duration, kind TraceEventKind, comp *ComponentInstance, method *ir.Method, args ...string) int64 {
 	return 0
 }
 

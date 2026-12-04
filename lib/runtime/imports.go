@@ -78,6 +78,4 @@ var FloatValue = value.FloatValue
 var TupleValue = value.TupleValue
 var Nil = value.Nil
 
-var NewNewExpr = decl.NewNewExpr
-
 var TypeTagFuture = value.TypeTagFuture

@@ -7,7 +7,9 @@ import (
 	"slices"
 
 	"github.com/panyam/sdl/lib/components"
+	"github.com/panyam/sdl/lib/core"
 	"github.com/panyam/sdl/lib/decl"
+	"github.com/panyam/sdl/lib/ir"
 	"github.com/panyam/sdl/lib/value"
 )
 
@@ -15,7 +17,12 @@ import (
 type ComponentInstance struct {
 	ObjectInstance
 
-	// The specs about the component
+	// Component is what the engine runs, and Ref names it in the program.
+	Component *ir.Component
+	Ref       ir.Ref
+
+	// ComponentDecl is the same component's AST, for the flow solver, the
+	// path traversal and the diagram until #116 moves them to ir.
 	ComponentDecl *ComponentDecl
 
 	// Arrival rates for SDL components (native components handle their own)
@@ -28,95 +35,71 @@ func (c *ComponentInstance) ID() string {
 	return c.id
 }
 
-// NewComponentInstance creates a new component instanceof the given type.
-func NewComponentInstance(id string, file *FileInstance, compDecl *ComponentDecl) (comp *ComponentInstance, result Value, err error) {
-	// Create the component instance
+// NewComponentInstance creates an instance of the component ref names in
+// file's program. Its fields are unset until initialize runs.
+func NewComponentInstance(id string, file *FileInstance, ref ir.Ref) (comp *ComponentInstance, result Value, err error) {
+	irComp, _ := file.Program.Component(ref)
+	if irComp == nil {
+		return nil, result, fmt.Errorf("component %s is not in the program", ref)
+	}
 	var nativeValue NativeObject
-	if compDecl.IsNative {
-		nativeValue = file.Runtime.CreateNativeComponent(compDecl)
+	if irComp.Native {
+		nativeValue = file.Runtime.CreateNativeComponent(irComp.Name)
 	}
 
-	originFile, err := file.Runtime.LoadFile(compDecl.ParentFileDecl.FullPath)
-	if err != nil {
-		return
-	}
 	compInst := &ComponentInstance{
 		ObjectInstance: ObjectInstance{
-			File:           originFile,
-			IsNative:       compDecl.IsNative,
-			Env:            originFile.Env(), // should parent be File.Env?
+			File:           file,
+			IsNative:       irComp.Native,
+			Env:            value.NewEnv[Value](nil),
 			NativeInstance: nativeValue,
 		},
-		ComponentDecl: compDecl,
+		Component:     irComp,
+		Ref:           ref,
+		ComponentDecl: file.componentDecls[ref],
 		id:            id,
 	}
-	compType := decl.ComponentType(compDecl)
-	compValue, err := NewValue(compType, compInst)
+	compValue, err := NewValue(irComp.Type, compInst)
 	ensureNoErr(err)
 	compInst.Env.Set("self", compValue)
 
-	// Initialize the runtime based on whether it is native or user-defined
 	if !compInst.IsNative {
-		// Create a ComponentInstance instance
 		compInst.params = make(map[string]Value) // Evaluated parameter Values (override or default)
 		compInst.arrivalRates = make(map[string]float64)
 	}
 	return compInst, compValue, nil
 }
 
-// A component declaration contains instantiations of components, params, methods etc
-// Specifically when a component is initialized in initializers it is important to not be bound by order.
-// This method compiles the System into a set of statements that can be executed so that
-// all components are intantiated first and then their properties/params are set.
-func (ci *ComponentInstance) Initializer() (blockStmt *BlockStmt, err error) {
-	var stmts []Stmt
-	var usesDecls []*decl.UsesDecl
-
-	// Phase 1 - Create all dependencies that have overrides on them
-	params, _ := ci.ComponentDecl.Params()
-	for _, param := range params {
-		if param.DefaultValue != nil {
-			stmts = append(stmts, &decl.SetStmt{
-				TargetExpr: &MemberAccessExpr{
-					Receiver: decl.NewIdent("self"),
-					Member:   param.Name,
-				},
-				Value: param.DefaultValue,
-			})
+// initialize sets an SDL instance's fields, in an order that doesn't depend
+// on how they're declared: every param with a default, in declaration order;
+// then a new instance for every uses field that constructs one, each
+// initialized as it's made; then every override on those new instances.
+// Defaults and override values are evaluated in the instance's scope. A uses
+// field without Construct stays unset for the instance's owner to wire.
+func (ci *ComponentInstance) initialize(s *SimpleEval, currTime *core.Duration) {
+	for _, f := range ci.Component.Fields {
+		if f.Kind == ir.FieldParam && f.Default != nil {
+			v, _ := s.Exec(f.Default, ci.Env, currTime)
+			ci.Set(f.Name, v)
 		}
 	}
-
-	deps, _ := ci.ComponentDecl.Dependencies()
-	for _, usesdecl := range deps {
-		if usesdecl.Overrides == nil {
-			// For a dependency that is not overridden - it is not meant to be constructed
-			// If a dependency is not initialized it will be reporeted when a system is initialized
-			continue
-		}
-
-		usesDecls = append(usesDecls, usesdecl)
-		stmts = append(stmts, &decl.SetStmt{
-			TargetExpr: &MemberAccessExpr{
-				Receiver: decl.NewIdent("self"),
-				Member:   usesdecl.Name,
-			},
-			Value: NewNewExpr(usesdecl.ResolvedComponent),
-		})
-	}
-
-	// Phase 2 - For each dependency that was created (it had overrides), set parameters too
-	for _, it := range usesDecls {
-		for _, assign := range it.Overrides {
-			stmts = append(stmts, &decl.SetStmt{
-				TargetExpr: &MemberAccessExpr{
-					Receiver: it.Name,
-					Member:   assign.Var,
-				},
-				Value: assign.Value,
-			})
+	var constructed []*ir.Field
+	for _, f := range ci.Component.Fields {
+		if f.Kind == ir.FieldUses && f.Construct {
+			constructed = append(constructed, f)
+			ci.Set(f.Name, s.newInstance(f.Component, currTime))
 		}
 	}
-	return &BlockStmt{Statements: stmts}, nil
+	for _, f := range constructed {
+		for _, o := range f.Overrides {
+			v, _ := s.Exec(o.Value, ci.Env, currTime)
+			dep, ok := ci.Env.Get(f.Name)
+			if !ok {
+				panic(fmt.Errorf("identifier not found '%s'", f.Name))
+			}
+			componentOf(dep).Set(o.Name, v)
+		}
+	}
 }
 
 // SetArrivalRate sets the arrival rate for a specific method on this component.
@@ -235,12 +218,11 @@ func (ci *ComponentInstance) collectUtilization(path string, out *[]ownedUtiliza
 		}
 		return
 	}
-	if ci.ComponentDecl == nil {
-		return
-	}
-	deps, _ := ci.ComponentDecl.Dependencies()
-	for _, dep := range deps {
-		binding, ok := ci.Env.Get(dep.Name.Value)
+	for _, dep := range ci.Component.Fields {
+		if dep.Kind != ir.FieldUses {
+			continue
+		}
+		binding, ok := ci.Env.Get(dep.Name)
 		if !ok {
 			continue
 		}
@@ -248,7 +230,7 @@ func (ci *ComponentInstance) collectUtilization(path string, out *[]ownedUtiliza
 		if !ok || childComp == nil {
 			continue
 		}
-		childPath := dep.Name.Value
+		childPath := dep.Name
 		if path != "" {
 			childPath = path + "." + childPath
 		}

@@ -69,19 +69,8 @@ func TestUnifiedSystemMethodExecution(t *testing.T) {
 	se := NewSimpleEval(sys.File, nil)
 	env := sys.Env
 
-	// Build call expression: app.server.HandleRequest()
-	callExpr := &CallExpr{
-		Function: &MemberAccessExpr{
-			Receiver: &MemberAccessExpr{
-				Receiver: &IdentifierExpr{Value: "app"},
-				Member:   &IdentifierExpr{Value: "server"},
-			},
-			Member: &IdentifierExpr{Value: "HandleRequest"},
-		},
-	}
-
 	var currTime float64
-	result, _ := se.Eval(callExpr, env, &currTime)
+	result, _ := se.CallPath(env, "app.server", "HandleRequest", &currTime)
 	// The method should return a Bool value (true or false depending on pool)
 	assert.NotNil(t, result)
 }
