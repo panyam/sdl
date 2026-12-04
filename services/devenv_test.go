@@ -298,12 +298,11 @@ func TestDevEnvReloadResetsSystems(t *testing.T) {
 	assert.Equal(t, 3.0, dev.GetUtilization()[0].Infos[0].Capacity, "reload should restore the declared Size")
 }
 
-func TestDevEnvUseReportsAnUnwiredDependency(t *testing.T) {
+func TestDevEnvLoadFileReportsAnUnwiredDependency(t *testing.T) {
 	dev := newTestDevEnv()
+	err := dev.LoadFile(testFixturePath("unwired_dependency.sdl"))
+	require.ErrorContains(t, err, "Line 8, Col 5: dependency 'store' of component 'Unwired' is never wired")
 	require.NoError(t, dev.LoadFile(testFixturePath("runtime_errors.sdl")))
-
-	err := dev.Use("UnwiredDependency")
-	require.ErrorContains(t, err, "Uninitialized Dependency: Unwired.store")
 	require.NoError(t, dev.Use("DivideByZero"))
 }
 
@@ -338,5 +337,5 @@ func TestDevEnvGeneratorStopsOnAFailedCall(t *testing.T) {
 			errs = append(errs, e)
 		}
 	}
-	require.Equal(t, []LogEntry{{"error", "generator 'divide' stopped: Line 15, Col 16: /: division by zero", "generator"}}, errs)
+	require.Equal(t, []LogEntry{{"error", "generator 'divide' stopped: Line 6, Col 16: /: division by zero", "generator"}}, errs)
 }

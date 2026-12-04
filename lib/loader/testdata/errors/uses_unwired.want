@@ -1,0 +1,1 @@
+uses_unwired.sdl: panic: Line 6, Col 5: dependency 'store' of component 'Unwired' is never wired: system UnwiredDependency creates app as a parameter, which can't set app.store

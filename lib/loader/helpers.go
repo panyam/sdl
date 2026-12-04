@@ -39,7 +39,9 @@ func (l *Loader) FileSource() func(path string) (*ir.Program, string, error) {
 		if err != nil {
 			return nil, "", err
 		}
-		l.Validate(fs)
+		if err := l.validateReturningPanic(fs); err != nil {
+			return nil, "", err
+		}
 		if fs.HasErrors() {
 			log.Printf("\nError Validating File %s\n", fs.FullPath)
 			fs.PrintErrors()
@@ -60,4 +62,21 @@ func (l *Loader) FileSource() func(path string) (*ir.Program, string, error) {
 		}
 		return program, fs.FullPath, nil
 	}
+}
+
+// validateReturningPanic validates fs, and returns the inference error that
+// inference panics with on its first error (#110), so FileSource's callers,
+// such as the server, get an error back. Any other panic propagates.
+func (l *Loader) validateReturningPanic(fs *FileStatus) (err error) {
+	defer func() {
+		if r := recover(); r != nil {
+			ierr, ok := r.(*InferenceError)
+			if !ok {
+				panic(r)
+			}
+			err = ierr
+		}
+	}()
+	l.Validate(fs)
+	return nil
 }

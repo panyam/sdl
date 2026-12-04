@@ -1,0 +1,1 @@
+uses_unwired_by_parent.sdl: panic: Line 7, Col 5: dependency 'cache' of component 'Service' is never wired: system S reaches it as arch.service.cache, and the uses that creates arch.service doesn't set it

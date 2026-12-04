@@ -1,0 +1,18 @@
+component Store {
+    method Get() Int { return 1 }
+}
+
+component Service {
+    uses store Store
+    uses cache Store
+    method Get() Int { return store.Get() }
+}
+
+component Arch {
+    uses store Store()
+    uses service Service(store = store)
+}
+
+system S(arch Arch) {
+    generator("reads", arch.service.Get, rate(10))
+}
