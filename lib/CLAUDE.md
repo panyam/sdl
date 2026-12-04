@@ -18,6 +18,13 @@ Loaded when a session works in `lib/`. The root CLAUDE.md covers builds and repo
 - Inference panics on its first error (`inf.MaxErrors = 1` in `loader.go`), so the error never reaches `FileStatus.Errors` and `sdl validate` crashes on it (#110).
 - A `generator(...)` or `metric(...)` target must resolve to a method, from the system parameter through each `uses` (`checkSystemTarget`, #118).
 
+## IR and lowering (lib/ir, lib/loader/lower.go)
+
+- Each file lowers to its own `ir.Module` after inference (`Loader.LowerModules`). Names in other files are symbolic `ir.Ref`s; `ir.Link` keeps what a system's targets reach and assigns program-wide ids (#115).
+- Lowering never reads another module's AST, only its `ir.Interface`, so a body change can't change a dependent module (`TestLowerBodyChangeKeepsDependents`).
+- Snapshots: `go test ./lib/loader -run Lower -update` rewrites `testdata/ir/`.
+- `declRef` searches reachable interfaces for an enum or function the file doesn't import by name; two matches fail. #131 replaces the search with the declaring module on the type.
+
 ## Runtime (lib/runtime)
 
 - Goldens pin engine behavior (#113): `go test ./lib/runtime -run Golden -update` and `go test ./lib/loader -run CompileErrorPositions -update` rewrite them. A golden changes only with a reason in the PR body, in its own commit. `NewSimpleEvalWithSeed` gives reproducible runs.
