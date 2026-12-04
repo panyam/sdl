@@ -10,7 +10,9 @@ import (
 func TestGeneratorStopsAfterRapidRestarts(t *testing.T) {
 	defer QuietTest(t)()
 	var calls atomic.Int64
-	g := &Generator{GeneratorConfig: &GeneratorConfig{Name: "g", Rate: 500}}
+	// Rate 100 keeps the generator on runSimple, which calls GenFunc. Above
+	// 100 it runs batched and calls the system, which this generator lacks.
+	g := &Generator{GeneratorConfig: &GeneratorConfig{Name: "g", Rate: 100}}
 	g.GenFunc = func(int) { calls.Add(1) }
 
 	for range 20 {
