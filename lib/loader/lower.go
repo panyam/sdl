@@ -29,16 +29,17 @@ func LowerModule(fs *FileStatus, imports map[string]*ir.Interface) (mod *ir.Modu
 	}
 	f := fs.FileDecl
 	lw := &lowerer{
-		file:    f,
-		path:    f.FullPath,
-		imports: imports,
-		mod:     &ir.Module{Path: f.FullPath},
-		iface:   &ir.Interface{Path: f.FullPath},
-		enums:   map[*decl.EnumDecl]*ir.Enum{},
-		comps:   map[*decl.ComponentDecl]*ir.Component{},
-		methods: map[*decl.MethodDecl]*ir.Method{},
-		aggs:    map[*decl.AggregatorDecl]*ir.Aggregator{},
-		types:   map[*value.Type]*value.Type{},
+		inferred: fs.Types,
+		file:     f,
+		path:     f.FullPath,
+		imports:  imports,
+		mod:      &ir.Module{Path: f.FullPath},
+		iface:    &ir.Interface{Path: f.FullPath},
+		enums:    map[*decl.EnumDecl]*ir.Enum{},
+		comps:    map[*decl.ComponentDecl]*ir.Component{},
+		methods:  map[*decl.MethodDecl]*ir.Method{},
+		aggs:     map[*decl.AggregatorDecl]*ir.Aggregator{},
+		types:    map[*value.Type]*value.Type{},
 	}
 	defer func() {
 		if r := recover(); r != nil {
@@ -153,16 +154,17 @@ type global struct {
 }
 
 type lowerer struct {
-	file    *decl.FileDecl
-	path    string
-	imports map[string]*ir.Interface
-	mod     *ir.Module
-	iface   *ir.Interface
-	enums   map[*decl.EnumDecl]*ir.Enum
-	comps   map[*decl.ComponentDecl]*ir.Component
-	methods map[*decl.MethodDecl]*ir.Method
-	aggs    map[*decl.AggregatorDecl]*ir.Aggregator
-	types   map[*value.Type]*value.Type
+	inferred *Types
+	file     *decl.FileDecl
+	path     string
+	imports  map[string]*ir.Interface
+	mod      *ir.Module
+	iface    *ir.Interface
+	enums    map[*decl.EnumDecl]*ir.Enum
+	comps    map[*decl.ComponentDecl]*ir.Component
+	methods  map[*decl.MethodDecl]*ir.Method
+	aggs     map[*decl.AggregatorDecl]*ir.Aggregator
+	types    map[*value.Type]*value.Type
 
 	// The component and method being lowered.
 	comp   *ir.Component
@@ -321,9 +323,9 @@ func (lw *lowerer) paramType(p *decl.ParamDecl) *value.Type {
 		return lw.typ(p.TypeDecl.ResolvedType())
 	}
 	if p.DefaultValue != nil {
-		return lw.typ(p.DefaultValue.InferredType())
+		return lw.typ(lw.inferred.Get(p.DefaultValue))
 	}
-	return lw.typ(p.Name.InferredType())
+	return lw.typ(lw.inferred.Get(p.Name))
 }
 
 // lowerBodies lowers param defaults, dependency overrides and method bodies.
@@ -648,7 +650,7 @@ func (lw *lowerer) typ(t *value.Type) *value.Type {
 }
 
 func (lw *lowerer) base(n decl.Expr) ir.ExprBase {
-	return ir.ExprBase{Span: lw.span(n), T: lw.typ(n.InferredType())}
+	return ir.ExprBase{Span: lw.span(n), T: lw.typ(lw.inferred.Get(n))}
 }
 
 // --- Statements ---
@@ -678,7 +680,7 @@ func (lw *lowerer) stmt(s decl.Stmt) ir.Stmt {
 		val := lw.expr(n.Value)
 		let := &ir.Let{StmtBase: sb, Value: val}
 		for _, v := range n.Variables {
-			local := &ir.Local{Slot: len(lw.method.Locals), Name: v.Value, Type: lw.typ(v.InferredType()), Span: lw.span(v)}
+			local := &ir.Local{Slot: len(lw.method.Locals), Name: v.Value, Type: lw.typ(lw.inferred.Get(v)), Span: lw.span(v)}
 			lw.method.Locals = append(lw.method.Locals, local)
 			lw.scopes[len(lw.scopes)-1][v.Value] = local
 			let.Locals = append(let.Locals, local)
@@ -801,7 +803,7 @@ func (lw *lowerer) ident(n *decl.IdentifierExpr) ir.Expr {
 	case ir.Ref:
 		return lw.self(n, false)
 	case *ir.FieldSig:
-		return lw.selfField(n, r, lw.typ(n.InferredType()))
+		return lw.selfField(n, r, lw.typ(lw.inferred.Get(n)))
 	}
 	return &ir.UnsupportedExpr{ExprBase: lw.base(n), What: "identifier " + n.Value}
 }
