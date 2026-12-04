@@ -92,11 +92,11 @@ func (f *FileInstance) GetComponentDecl(name string) (*ComponentDecl, error) {
 		// see if it is an import
 		importDecl, ok := def.(*decl.ImportDecl)
 		if ok {
-			importedFS, err := f.Runtime.Loader.LoadFile(importDecl.ResolvedFullPath, f.Decl.FullPath, 0)
+			imported, err := f.Runtime.files(importDecl.ResolvedFullPath, f.Decl.FullPath)
 			if err != nil {
 				return nil, err
 			}
-			def, _ = importedFS.FileDecl.GetDefinition(importDecl.ImportedItem.Value)
+			def, _ = imported.GetDefinition(importDecl.ImportedItem.Value)
 			compDecl, _ = def.(*decl.ComponentDecl)
 		}
 	}
@@ -121,11 +121,11 @@ func (f *FileInstance) GetEnumDecl(name string) (*EnumDecl, error) {
 		// see if it is an import
 		importDecl, ok := def.(*decl.ImportDecl)
 		if ok {
-			importedFS, err := f.Runtime.Loader.LoadFile(importDecl.ResolvedFullPath, f.Decl.FullPath, 0)
+			imported, err := f.Runtime.files(importDecl.ResolvedFullPath, f.Decl.FullPath)
 			if err != nil {
 				return nil, err
 			}
-			def, _ = importedFS.FileDecl.GetDefinition(importDecl.ImportedItem.Value)
+			def, _ = imported.GetDefinition(importDecl.ImportedItem.Value)
 			enumDecl, _ = def.(*decl.EnumDecl)
 		}
 	}

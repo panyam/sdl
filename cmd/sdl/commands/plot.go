@@ -279,7 +279,7 @@ func plotFromLiveRun(systemName, instanceName, methodName, outputFile, title str
 	}
 
 	l := loader.NewLoader(nil, nil, 10)
-	rt := runtime.NewRuntime(l)
+	rt := runtime.NewRuntime(l.FileSource())
 	fi, err := rt.LoadFile(dslFilePath)
 	if err != nil {
 		fmt.Fprintf(os.Stderr, "Error loading SDL file '%s': %v\n", dslFilePath, err)

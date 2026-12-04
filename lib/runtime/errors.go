@@ -32,3 +32,26 @@ func ensureNoErr(err error, args ...any) error {
 	}
 	return err
 }
+
+// ErrorCollector keeps the errors an evaluation hit. With MaxErrors above 0,
+// the error that reaches MaxErrors panics; SimpleEval sets 1, so its first
+// error panics (#120).
+type ErrorCollector struct {
+	Errors    []error
+	MaxErrors int
+}
+
+// HasErrors reports whether any error was added.
+func (c *ErrorCollector) HasErrors() bool {
+	return len(c.Errors) > 0
+}
+
+// AddErrors appends errs, and panics with the one that reaches MaxErrors.
+func (c *ErrorCollector) AddErrors(errs ...error) {
+	for _, err := range errs {
+		c.Errors = append(c.Errors, err)
+		if c.MaxErrors > 0 && len(c.Errors) >= c.MaxErrors {
+			panic(err)
+		}
+	}
+}

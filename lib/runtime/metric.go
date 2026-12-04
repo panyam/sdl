@@ -5,7 +5,6 @@ import (
 	"sync/atomic"
 	"time"
 
-	protos "github.com/panyam/sdl/gen/go/sdl/v1/models"
 	"github.com/panyam/sdl/lib/core"
 	"github.com/panyam/sdl/lib/decl"
 	"github.com/panyam/sdl/lib/value"
@@ -18,11 +17,31 @@ const (
 	MetricUtilization = "utilization"
 )
 
-// Metric represents a metric bound to a system.
-// Embeds the proto Metric for transport and adds runtime collection state.
-// This consolidates the old runtime.Metric + services.MetricSpec into one type.
+// MetricConfig is what a metric measures: MetricType ("count", "latency" or
+// "utilization") of calls to Component's Methods, aggregated by Aggregation
+// over AggregationWindow seconds. MatchResult and MatchResultType keep only
+// calls that returned that value. The last three fields are filled only in
+// the copies MetricTracer.ListMetrics returns. services converts it to and
+// from the wire's sdl.v1.Metric.
+type MetricConfig struct {
+	Name              string
+	Component         string
+	Methods           []string
+	Enabled           bool
+	MetricType        string
+	Aggregation       string
+	AggregationWindow float64
+	MatchResult       string
+	MatchResultType   string
+	OldestTimestamp   float64
+	NewestTimestamp   float64
+	NumDataPoints     int64
+}
+
+// Metric represents a metric bound to a system: its config plus the state
+// of its collection.
 type Metric struct {
-	*protos.Metric // Embed proto (Id, Name, Component, Methods, MetricType, Aggregation, etc.)
+	*MetricConfig
 
 	// Resolved references
 	System            *SystemInstance
@@ -46,7 +65,7 @@ func NewMetricFromSpec(spec *MetricSpec) *Metric {
 		methods = []string{spec.MethodName}
 	}
 	return &Metric{
-		Metric: &protos.Metric{
+		MetricConfig: &MetricConfig{
 
 			Name:              spec.Name,
 			Component:         spec.ComponentPath,
@@ -201,7 +220,7 @@ func (m *Metric) flushAggregatedWindow(ctx context.Context, values []float64, wi
 		Value:     aggregatedValue,
 		Tags:      make(map[string]string),
 	}
-	m.store.WritePoint(ctx, m.Metric, point)
+	m.store.WritePoint(ctx, m.MetricConfig, point)
 }
 
 func (m *Metric) computeAggregation(values []float64) float64 {
@@ -325,7 +344,7 @@ func (m *Metric) collectUtilizationMetrics(ctx context.Context) {
 			Value:     utilValue,
 			Tags:      make(map[string]string),
 		}
-		m.store.WritePoint(ctx, m.Metric, point)
+		m.store.WritePoint(ctx, m.MetricConfig, point)
 	}
 }
 

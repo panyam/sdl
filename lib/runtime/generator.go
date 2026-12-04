@@ -10,15 +10,24 @@ import (
 
 	"github.com/panyam/sdl/lib/core"
 	"github.com/panyam/sdl/lib/decl"
-
-	protos "github.com/panyam/sdl/gen/go/sdl/v1/models"
 )
 
-// Generator represents a traffic generator bound to a system.
-// Embeds the proto Generator for transport and adds runtime execution state.
-// This consolidates the old runtime.Generator + services.GeneratorInfo into one type.
+// GeneratorConfig is what a generator is set to do: drive Component.Method at
+// Rate calls per RateInterval, for Duration seconds (0 = until stopped).
+// services converts it to and from the wire's sdl.v1.Generator.
+type GeneratorConfig struct {
+	Name      string
+	Component string
+	Method    string
+	Rate      float64
+	Duration  float64
+	Enabled   bool
+}
+
+// Generator represents a traffic generator bound to a system: its config
+// plus the state of its run loop.
 type Generator struct {
-	*protos.Generator // Embed proto (Id, Name, Component, Method, Rate, Duration, Enabled)
+	*GeneratorConfig
 
 	// Rate configuration not in proto
 	RateInterval core.Duration // Interval in seconds (default 1.0 = per second)
@@ -49,14 +58,14 @@ func (g *Generator) RPS() float64 {
 // NewGeneratorFromSpec creates a Generator from a compile-time GeneratorSpec.
 func NewGeneratorFromSpec(spec *GeneratorSpec) *Generator {
 	return &Generator{
-		Generator: &protos.Generator{
-			
-			Name:     spec.Name,
+		GeneratorConfig: &GeneratorConfig{
+
+			Name:      spec.Name,
 			Component: spec.ComponentPath,
-			Method:   spec.MethodName,
-			Rate:     spec.Rate,
-			Duration: spec.Duration,
-			Enabled:  true,
+			Method:    spec.MethodName,
+			Rate:      spec.Rate,
+			Duration:  spec.Duration,
+			Enabled:   true,
 		},
 		RateInterval: spec.RateInterval,
 	}

@@ -56,7 +56,7 @@ func (s *WorkspaceService) AddGenerator(_ context.Context, req *protos.AddGenera
 	if gen == nil {
 		return nil, fmt.Errorf("generator is required")
 	}
-	genInfo := &runtime.Generator{Generator: gen}
+	genInfo := &runtime.Generator{GeneratorConfig: services.FromProtoGenerator(gen)}
 	if err := s.DevEnv.AddGenerator(genInfo); err != nil {
 		return nil, err
 	}
@@ -139,7 +139,7 @@ func (s *WorkspaceService) AddMetric(_ context.Context, req *protos.AddMetricReq
 	if m == nil {
 		return nil, fmt.Errorf("metric is required")
 	}
-	spec := &runtime.Metric{Metric: m}
+	spec := &runtime.Metric{MetricConfig: services.FromProtoMetric(m)}
 	if err := s.DevEnv.AddMetric(spec); err != nil {
 		return nil, services.RPCError(err)
 	}
@@ -264,7 +264,7 @@ func (s *WorkspaceService) TraceAllPaths(_ context.Context, req *protos.TraceAll
 	}
 	// Convert runtime AllPathsTraceData to proto
 	return &protos.TraceAllPathsResponse{
-		TraceData: data.ToProto(),
+		TraceData: services.ToProtoAllPathsTraceData(data),
 	}, nil
 }
 

@@ -8,7 +8,6 @@ import (
 	"sync"
 	"time"
 
-	protos "github.com/panyam/sdl/gen/go/sdl/v1/models"
 	"github.com/panyam/sdl/lib/core"
 	"github.com/panyam/sdl/lib/decl"
 	"github.com/panyam/sdl/lib/value"
@@ -134,15 +133,15 @@ func (mt *MetricTracer) RemoveMetric(specId string) {
 }
 
 // ListMetrics returns all configured metrics with statistics
-func (mt *MetricTracer) ListMetrics() []*protos.Metric {
+func (mt *MetricTracer) ListMetrics() []*MetricConfig {
 	mt.seriesLock.RLock()
 	defer mt.seriesLock.RUnlock()
 
-	metrics := make([]*protos.Metric, 0, len(mt.seriesMap))
+	metrics := make([]*MetricConfig, 0, len(mt.seriesMap))
 	for _, spec := range mt.seriesMap {
-		if spec.Metric != nil {
+		if spec.MetricConfig != nil {
 			// Create a copy of the metric with updated statistics
-			metricCopy := &protos.Metric{
+			metricCopy := &MetricConfig{
 				Name:              spec.Name,
 				Component:         spec.Component,
 				Methods:           spec.Methods,
@@ -156,7 +155,7 @@ func (mt *MetricTracer) ListMetrics() []*protos.Metric {
 
 			// Get statistics from the store
 			if mt.store != nil {
-				stats := mt.store.GetMetricStats(spec.Metric)
+				stats := mt.store.GetMetricStats(spec.MetricConfig)
 				metricCopy.NumDataPoints = stats.TotalPoints
 				metricCopy.OldestTimestamp = stats.OldestTimestamp
 				metricCopy.NewestTimestamp = stats.NewestTimestamp
@@ -169,12 +168,12 @@ func (mt *MetricTracer) ListMetrics() []*protos.Metric {
 }
 
 // GetMetricByID finds a metric by its ID
-func (mt *MetricTracer) GetMetricByID(id string) *protos.Metric {
+func (mt *MetricTracer) GetMetricByID(id string) *MetricConfig {
 	mt.seriesLock.RLock()
 	defer mt.seriesLock.RUnlock()
 
-	if spec, ok := mt.seriesMap[id]; ok && spec.Metric != nil {
-		return spec.Metric
+	if spec, ok := mt.seriesMap[id]; ok && spec.MetricConfig != nil {
+		return spec.MetricConfig
 	}
 	return nil
 }
@@ -224,7 +223,7 @@ func (mt *MetricTracer) QueryMetrics(ctx context.Context, specId string, opts Qu
 		return QueryResult{}, fmt.Errorf("no metric store configured")
 	}
 
-	return store.Query(ctx, spec.Metric, opts)
+	return store.Query(ctx, spec.MetricConfig, opts)
 }
 
 // AggregateMetrics computes aggregations for a metric
@@ -242,7 +241,7 @@ func (mt *MetricTracer) AggregateMetrics(ctx context.Context, specId string, opt
 		return AggregateResult{}, fmt.Errorf("no metric store configured")
 	}
 
-	return store.Aggregate(ctx, spec.Metric, opts)
+	return store.Aggregate(ctx, spec.MetricConfig, opts)
 }
 
 // ResultMatcher, ExactMatcher, NotMatcher, CreateResultMatcher are in metric.go

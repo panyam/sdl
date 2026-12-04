@@ -2,7 +2,6 @@ package runtime
 
 import (
 	"github.com/panyam/sdl/lib/decl"
-	"github.com/panyam/sdl/lib/loader"
 	"github.com/panyam/sdl/lib/value"
 )
 
@@ -78,8 +77,6 @@ var IntValue = value.IntValue
 var FloatValue = value.FloatValue
 var TupleValue = value.TupleValue
 var Nil = value.Nil
-
-type ErrorCollector = loader.ErrorCollector
 
 var NewNewExpr = decl.NewNewExpr
 

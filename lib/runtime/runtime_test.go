@@ -11,7 +11,7 @@ import (
 
 func RunLoadTest(sdlfile, systemName, componentName, methodName string) {
 	l := loader.NewLoader(nil, nil, 10) // Max depth 10
-	rt := NewRuntime(l)
+	rt := NewRuntime(l.FileSource())
 	fi, err := rt.LoadFile(sdlfile)
 	if err != nil {
 		panic(err)

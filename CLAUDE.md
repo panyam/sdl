@@ -67,7 +67,7 @@ system Twitter(arch TwitterArch) {
 - `make run` - To start the server (go run cmd/sdl/main.go serve)
 - `make install` - Install the `sdl` CLI into GOBIN (or GOPATH/bin); `make setup` is the first-time deps + full build
 - `make webtest` - Run web unit tests (vitest)
-- `make enginecheck` - Engine boundary exercise (#113): goldens, import checks, wasm size, `make exercise`. Its import checks fail until #116 and #127 land
+- `make enginecheck` - Engine boundary exercise (#113): goldens, import checks, wasm size, `make exercise`. Its wasm import check fails until #127
 - `make exercise` - End-to-end check of the simulation loop (`scripts/exercise.sh`: serve, load Uber MVP, drive traffic, check metrics and that utilization rises)
 - `make recipes` - Run every demo recipe non-interactively against a fresh server (`scripts/check-recipes.sh`)
 - `make dashcheck` - Load the dashboard pages in Playwright, light and dark, and fail on console errors (`scripts/dashcheck.sh`). Needs `make wasmbin dash` and, once per Playwright version, `cd web && npx playwright install chromium` (#82)

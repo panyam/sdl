@@ -41,7 +41,7 @@ func parseAndLoadSystem(sdlContent string) (*SystemInstance, error) {
 	}
 	defer os.Remove(tmpFile)
 
-	rt := NewRuntime(l)
+	rt := NewRuntime(l.FileSource())
 	fileInst, err := rt.LoadFile(tmpFile)
 	if err != nil {
 		return nil, err
@@ -69,7 +69,7 @@ func loadSystem(t *testing.T, sdlFile string, systemName string) (*SystemInstanc
 	defer QuietTest(t)()
 
 	l := newTestLoader()
-	rt := NewRuntime(l)
+	rt := NewRuntime(l.FileSource())
 
 	// Get file instance
 	fileInst, err := rt.LoadFile(sdlFile)
