@@ -89,4 +89,5 @@ rules:
       - "echo '📦 Regenerating Protocol Buffers...'"
       - "rm -Rf gen"
       - "buf generate"
+      - "go run ./tools/plaingen"
       - "echo '✅ Protobuf generation complete'"

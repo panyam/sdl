@@ -3,7 +3,7 @@
 #
 #   scripts/ci.sh go|dash|all
 #
-# go:   workflow check, parser regen check, go vet, go test, go test -race (lib, services), benchmarks once, make exercise,
+# go:   workflow check, parser and plain-struct regen checks, go vet, go test, go test -race (lib, services), benchmarks once, make exercise,
 #       make recipes
 # dash: wasm build, dashboard build, make webtest, Playwright's chromium, make dashcheck
 #
@@ -36,6 +36,14 @@ group_go() {
     echo "lib/parser/parser.go is stale. Regenerate it with: cd lib/parser && make parser.go"
     exit 1
   }
+
+  echo "=== Regenerate the plain structs and check they match the committed ones"
+  go run ./tools/plaingen
+  if [ -n "$(git status --porcelain gen/go/sdl/v1/plain)" ]; then
+    git status --short gen/go/sdl/v1/plain
+    echo "gen/go/sdl/v1/plain is stale. Regenerate it with: go run ./tools/plaingen"
+    exit 1
+  fi
 
   echo "=== go vet"
   go vet ./...

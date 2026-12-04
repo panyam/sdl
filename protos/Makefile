@@ -3,6 +3,7 @@ buf: ensureenv clean
 	buf dep update
 	buf generate
 	goimports -w `find ../gen ../web/gen | grep "\.go"`
+	cd .. && go run ./tools/plaingen
 
 clean:
 	rm -Rf ../gen
