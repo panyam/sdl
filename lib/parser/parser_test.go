@@ -65,19 +65,18 @@ func firstDecl(t *testing.T, f *FileDecl) Node {
 	return f.Declarations[0]
 }
 
-// --- NEW/UPDATED Assertion Helper for Literals ---
+// assertLiteralWithValue checks a literal's kind and source text. The parser
+// keeps literals as text since #131; the loader's literal tests check the
+// values they stand for.
 func assertLiteralWithValue(t *testing.T, node Node, expectedType *Type, expectedGoValue any) {
 	t.Helper()
 	litExpr, ok := node.(*LiteralExpr)
 	require.True(t, ok, "Expected *LiteralExpr, got %T", node)
-	require.NotNil(t, litExpr.Value, "LiteralExpr.Value is nil")
-	require.NotNil(t, litExpr.Value.Type, "LiteralExpr.Value.Type is nil")
-
-	// Check Type
-	assert.True(t, expectedType.Equals(litExpr.Value.Type), "Literal type mismatch: expected %s, got %s", expectedType, litExpr.Value.Type)
-
-	// Check underlying Go Value
-	assert.Equal(t, expectedGoValue, litExpr.Value.Value, "Literal Go value mismatch")
+	kinds := map[*Type]LiteralKind{IntType: IntLiteralKind, FloatType: FloatLiteralKind, StrType: StringLiteralKind, BoolType: BoolLiteralKind}
+	want, known := kinds[expectedType]
+	require.True(t, known, "no literal kind for type %s", expectedType)
+	assert.Equal(t, want, litExpr.Kind, "Literal kind mismatch")
+	assert.Equal(t, fmt.Sprint(expectedGoValue), litExpr.Text, "Literal text mismatch")
 }
 
 // --- Test Cases ---

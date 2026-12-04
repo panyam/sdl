@@ -2,10 +2,10 @@ package decl
 
 import (
 	"fmt"
+	"strconv"
 	"strings"
 
 	gfn "github.com/panyam/goutils/fn"
-	"github.com/panyam/sdl/lib/value"
 )
 
 // Expr represents an expression node (evaluates to a value/state).
@@ -13,21 +13,10 @@ type Expr interface {
 	Stmt
 	exprNode() // Marker method for expressions
 	PrettyPrint(cp CodePrinter)
-	DeclaredType() *value.Type
-	SetDeclaredType(*value.Type)
 }
 
 type ExprBase struct {
 	NodeInfo
-	declaredType *value.Type
-}
-
-func (e *ExprBase) SetDeclaredType(t *value.Type) {
-	e.declaredType = t
-}
-
-func (e *ExprBase) DeclaredType() *value.Type {
-	return e.declaredType
 }
 
 func (me *ExprBase) stmtNode() {}
@@ -104,21 +93,40 @@ func (e *UnaryExpr) PrettyPrint(cp CodePrinter) {
 	cp.Print(e.String())
 }
 
-// LiteralExpr represents literal values
+// LiteralKind says what kind of literal a LiteralExpr is.
+type LiteralKind int
+
+const (
+	IntLiteral LiteralKind = iota
+	FloatLiteral
+	BoolLiteral
+	StringLiteral
+	DurationLiteral
+)
+
+// LiteralExpr is a literal as the source wrote it (#131). Text is the
+// digits of a number, "true" or "false", or a string's content without its
+// quotes. A duration's Text is its number and Unit its unit, such as "ms".
+// The loader turns a literal into a value (loader.LiteralValue).
 type LiteralExpr struct {
 	ExprBase
-	Value value.Value
-	// Duration specific fields could be added if needed after parsing
-	// DurationUnit string
-	// NumericValue float64
+	Kind LiteralKind
+	Text string
+	Unit string
 }
 
 func (l *LiteralExpr) Equals(another *LiteralExpr) bool {
-	return l.Value.Equals(&another.Value)
+	return l.Kind == another.Kind && l.Text == another.Text && l.Unit == another.Unit
 }
 
 func (l *LiteralExpr) String() string {
-	return l.Value.String()
+	switch l.Kind {
+	case StringLiteral:
+		return strconv.Quote(l.Text)
+	case DurationLiteral:
+		return l.Text + l.Unit
+	}
+	return l.Text
 }
 func (l *LiteralExpr) PrettyPrint(cp CodePrinter) {
 	cp.Print(l.String())

@@ -395,8 +395,7 @@ func (l *Lexer) Lex(lval *SDLSymType) int {
 		case IDENTIFIER:
 			lval.ident = NewIdentExpr(text, startPosSnapshot, endPos)
 		case BOOL_LITERAL:
-			boolVal, _ := NewValue(BoolType, text == "true")
-			lval.expr = NewLiteralExpr(boolVal, startPosSnapshot, endPos)
+			lval.expr = NewLiteralExpr(BoolLiteralKind, text, "", startPosSnapshot, endPos)
 		case INT, FLOAT, BOOL, STRING, DURATION: // Type keywords
 			lval.node = NewTokenNode(startPosSnapshot, endPos, text)
 		default: // Other keywords
@@ -440,26 +439,22 @@ func (l *Lexer) Lex(lval *SDLSymType) int {
 					l.read()
 				}
 				l.tokenText += unit
-				dur := parseDuration(numText, unit)
-				durVal, _ := NewValue(FloatType, dur)
-				lval.expr = NewLiteralExpr(durVal, startPosSnapshot, l.location)
+				lval.expr = NewLiteralExpr(DurationLiteralKind, numText, unit, startPosSnapshot, l.location)
 				return DURATION_LITERAL
 			}
 		}
 		// Still consume the numeric part
 		if numTok == INT_LITERAL {
-			intVal, err := strconv.ParseInt(numText, 10, 64)
-			if err != nil {
+			if _, err := strconv.ParseInt(numText, 10, 64); err != nil {
 				l.Error(fmt.Sprintf("Invalid integer: %s", numText))
 			}
-			lval.expr = NewLiteralExpr(IntValue(intVal), startPosSnapshot, numEndPos)
+			lval.expr = NewLiteralExpr(IntLiteralKind, numText, "", startPosSnapshot, numEndPos)
 			return INT_LITERAL
 		} else if numTok == FLOAT_LITERAL {
-			floatVal, err := strconv.ParseFloat(numText, 64)
-			if err != nil {
+			if _, err := strconv.ParseFloat(numText, 64); err != nil {
 				l.Error(fmt.Sprintf("Invalid float: %s", numText))
 			}
-			lval.expr = NewLiteralExpr(FloatValue(floatVal), startPosSnapshot, numEndPos)
+			lval.expr = NewLiteralExpr(FloatLiteralKind, numText, "", startPosSnapshot, numEndPos)
 			return FLOAT_LITERAL
 		} else {
 			l.Error(fmt.Sprintf("Invalid numeric literal: %s", numText))
@@ -470,8 +465,7 @@ func (l *Lexer) Lex(lval *SDLSymType) int {
 	if r == '"' {
 		_, content := l.scanString()
 		// l.tokenText = content
-		strVal, _ := NewValue(StrType, content)
-		lval.expr = NewLiteralExpr(strVal, startPosSnapshot, l.location)
+		lval.expr = NewLiteralExpr(StringLiteralKind, content, "", startPosSnapshot, l.location)
 		return STRING_LITERAL
 	}
 

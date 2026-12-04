@@ -16,7 +16,7 @@ type expectedToken struct {
 	endPos     int    // Expected end byte offset
 	startLine  int    // Expected start line
 	startCol   int    // Expected start column
-	literalVal Value  // For LiteralExpr: The parsed value
+	lit        *litWant // For LiteralExpr: its kind, text and unit
 	identName  string // For IdentifierExpr: The name
 }
 
@@ -41,11 +41,12 @@ func runLexerTest(t *testing.T, input string, expectedTokens []expectedToken, ig
 		assert.Equal(t, exp.startCol, tokenStart.Col, "Test %d: Token startCol mismatch for %s.", i, expTokStr)
 
 		// Check literal/identifier specific values if provided in expectation
-		if !exp.literalVal.IsNil() {
+		if exp.lit != nil {
 			litExpr, ok := lval.expr.(*LiteralExpr)
 			require.True(t, ok, "Test %d: Expected LiteralExpr for token %s, got %T", i, expTokStr, lval.expr)
-			assert.Equal(t, exp.literalVal.Type.Tag, litExpr.Value.Type.Tag, "Test %d: Literal value type  mismatch for %s.", i, exp.tok)
-			assert.Equal(t, exp.literalVal.Value, litExpr.Value.Value, "Test %d: Literal value type  mismatch for %s.", i, exp.tok)
+			assert.Equal(t, exp.lit.kind, litExpr.Kind, "Test %d: Literal kind mismatch for %s.", i, exp.tok)
+			assert.Equal(t, exp.lit.text, litExpr.Text, "Test %d: Literal text mismatch for %s.", i, exp.tok)
+			assert.Equal(t, exp.lit.unit, litExpr.Unit, "Test %d: Literal unit mismatch for %s.", i, exp.tok)
 			assert.Equal(t, exp.startPos, litExpr.Pos().Pos, "Test %d: LiteralExpr startPos mismatch for %s.", i, expTokStr)
 			assert.Equal(t, exp.endPos, litExpr.End().Pos, "Test %d: LiteralExpr endPos mismatch for %s.", i, expTokStr)
 		}
@@ -87,12 +88,12 @@ func runLexerTest(t *testing.T, input string, expectedTokens []expectedToken, ig
 func TestLexer_KeywordsAndIdentifiers(t *testing.T) {
 	input := "component MyComp system _sys1 let foo_bar123"
 	expected := []expectedToken{
-		{COMPONENT, "component", 0, 9, 1, 1, Nil, ""},
-		{IDENTIFIER, "MyComp", 10, 16, 1, 11, Nil, "MyComp"},
-		{SYSTEM, "system", 17, 23, 1, 18, Nil, ""},
-		{IDENTIFIER, "_sys1", 24, 29, 1, 25, Nil, "_sys1"},
-		{LET, "let", 30, 33, 1, 31, Nil, ""},
-		{IDENTIFIER, "foo_bar123", 34, 44, 1, 35, Nil, "foo_bar123"},
+		{COMPONENT, "component", 0, 9, 1, 1, nil, ""},
+		{IDENTIFIER, "MyComp", 10, 16, 1, 11, nil, "MyComp"},
+		{SYSTEM, "system", 17, 23, 1, 18, nil, ""},
+		{IDENTIFIER, "_sys1", 24, 29, 1, 25, nil, "_sys1"},
+		{LET, "let", 30, 33, 1, 31, nil, ""},
+		{IDENTIFIER, "foo_bar123", 34, 44, 1, 35, nil, "foo_bar123"},
 	}
 	runLexerTest(t, input, expected, false)
 }
@@ -100,16 +101,16 @@ func TestLexer_KeywordsAndIdentifiers(t *testing.T) {
 func TestLexer_Literals(t *testing.T) {
 	input := `123 45.67 "hello world" true false 10ms 5s 100us 20ns 1.5s`
 	expected := []expectedToken{
-		{INT_LITERAL, "123", 0, 3, 1, 1, IntValue(123), ""},
-		{FLOAT_LITERAL, "45.67", 4, 9, 1, 5, FloatValue(45.67), ""},
-		{STRING_LITERAL, `"hello world"`, 10, 23, 1, 11, StringValue("hello world"), ""},
-		{BOOL_LITERAL, "true", 24, 28, 1, 25, BoolValue(true), ""},
-		{BOOL_LITERAL, "false", 29, 34, 1, 30, BoolValue(false), ""},
-		{DURATION_LITERAL, "10ms", 35, 39, 1, 36, FloatValue(parseDuration("10", "ms")), ""},
-		{DURATION_LITERAL, "5s", 40, 42, 1, 41, FloatValue(parseDuration("5", "s")), ""},
-		{DURATION_LITERAL, "100us", 43, 48, 1, 44, FloatValue(parseDuration("100", "us")), ""},
-		{DURATION_LITERAL, "20ns", 49, 53, 1, 50, FloatValue(parseDuration("20", "ns")), ""},
-		{DURATION_LITERAL, "1.5s", 54, 58, 1, 55, FloatValue(parseDuration("1.5", "s")), ""},
+		{INT_LITERAL, "123", 0, 3, 1, 1, lit(IntLiteralKind, "123"), ""},
+		{FLOAT_LITERAL, "45.67", 4, 9, 1, 5, lit(FloatLiteralKind, "45.67"), ""},
+		{STRING_LITERAL, `"hello world"`, 10, 23, 1, 11, lit(StringLiteralKind, "hello world"), ""},
+		{BOOL_LITERAL, "true", 24, 28, 1, 25, lit(BoolLiteralKind, "true"), ""},
+		{BOOL_LITERAL, "false", 29, 34, 1, 30, lit(BoolLiteralKind, "false"), ""},
+		{DURATION_LITERAL, "10ms", 35, 39, 1, 36, litDur("10", "ms"), ""},
+		{DURATION_LITERAL, "5s", 40, 42, 1, 41, litDur("5", "s"), ""},
+		{DURATION_LITERAL, "100us", 43, 48, 1, 44, litDur("100", "us"), ""},
+		{DURATION_LITERAL, "20ns", 49, 53, 1, 50, litDur("20", "ns"), ""},
+		{DURATION_LITERAL, "1.5s", 54, 58, 1, 55, litDur("1.5", "s"), ""},
 	}
 	runLexerTest(t, input, expected, false)
 }
@@ -121,34 +122,34 @@ func TestLexer_OperatorsAndPunctuation(t *testing.T) {
 	// Single ops like +, -, *, /, %, <, > will also be BINARY_OP.
 	input := `:= = == != < <= > >= + - * / % => . , ; : ( ) { } || && !`
 	expected := []expectedToken{
-		{LET_ASSIGN, ":=", 0, 2, 1, 1, Nil, ""}, // Keep as is, it has a specific token type in grammar.y
-		{ASSIGN, "=", 3, 4, 1, 4, Nil, ""},
+		{LET_ASSIGN, ":=", 0, 2, 1, 1, nil, ""}, // Keep as is, it has a specific token type in grammar.y
+		{ASSIGN, "=", 3, 4, 1, 4, nil, ""},
 		// All subsequent operators are now BINARY_OP
-		{BINARY_OP, "==", 5, 7, 1, 6, Nil, ""},
-		{BINARY_OP, "!=", 8, 10, 1, 9, Nil, ""},
-		{BINARY_OP, "<", 11, 12, 1, 12, Nil, ""},
-		{BINARY_OP, "<=", 13, 15, 1, 14, Nil, ""},
-		{BINARY_OP, ">", 16, 17, 1, 17, Nil, ""},
-		{BINARY_OP, ">=", 18, 20, 1, 19, Nil, ""},
-		{BINARY_OP, "+", 21, 22, 1, 22, Nil, ""},
-		{MINUS, "-", 23, 24, 1, 24, Nil, ""},
-		{BINARY_OP, "*", 25, 26, 1, 26, Nil, ""},
-		{BINARY_OP, "/", 27, 28, 1, 28, Nil, ""},
-		{BINARY_OP, "%", 29, 30, 1, 30, Nil, ""},
-		{ARROW, "=>", 31, 33, 1, 32, Nil, ""}, // Keep as is, it has a specific token type
+		{BINARY_OP, "==", 5, 7, 1, 6, nil, ""},
+		{BINARY_OP, "!=", 8, 10, 1, 9, nil, ""},
+		{BINARY_OP, "<", 11, 12, 1, 12, nil, ""},
+		{BINARY_OP, "<=", 13, 15, 1, 14, nil, ""},
+		{BINARY_OP, ">", 16, 17, 1, 17, nil, ""},
+		{BINARY_OP, ">=", 18, 20, 1, 19, nil, ""},
+		{BINARY_OP, "+", 21, 22, 1, 22, nil, ""},
+		{MINUS, "-", 23, 24, 1, 24, nil, ""},
+		{BINARY_OP, "*", 25, 26, 1, 26, nil, ""},
+		{BINARY_OP, "/", 27, 28, 1, 28, nil, ""},
+		{BINARY_OP, "%", 29, 30, 1, 30, nil, ""},
+		{ARROW, "=>", 31, 33, 1, 32, nil, ""}, // Keep as is, it has a specific token type
 		// Punctuation remains the same
-		{DOT, ".", 34, 35, 1, 35, Nil, ""},
-		{COMMA, ",", 36, 37, 1, 37, Nil, ""},
-		{SEMICOLON, ";", 38, 39, 1, 39, Nil, ""},
-		{COLON, ":", 40, 41, 1, 41, Nil, ""},
-		{LPAREN, "(", 42, 43, 1, 43, Nil, ""},
-		{RPAREN, ")", 44, 45, 1, 45, Nil, ""},
-		{LBRACE, "{", 46, 47, 1, 47, Nil, ""},
-		{RBRACE, "}", 48, 49, 1, 49, Nil, ""},
+		{DOT, ".", 34, 35, 1, 35, nil, ""},
+		{COMMA, ",", 36, 37, 1, 37, nil, ""},
+		{SEMICOLON, ";", 38, 39, 1, 39, nil, ""},
+		{COLON, ":", 40, 41, 1, 41, nil, ""},
+		{LPAREN, "(", 42, 43, 1, 43, nil, ""},
+		{RPAREN, ")", 44, 45, 1, 45, nil, ""},
+		{LBRACE, "{", 46, 47, 1, 47, nil, ""},
+		{RBRACE, "}", 48, 49, 1, 49, nil, ""},
 		// Logical operators are also BINARY_OP now
-		{BINARY_OP, "||", 50, 52, 1, 51, Nil, ""},
-		{BINARY_OP, "&&", 53, 55, 1, 54, Nil, ""},
-		{BINARY_OP, "!", 56, 57, 1, 57, Nil, ""}, // NOT could be UNARY_OP if lexer distinguishes
+		{BINARY_OP, "||", 50, 52, 1, 51, nil, ""},
+		{BINARY_OP, "&&", 53, 55, 1, 54, nil, ""},
+		{BINARY_OP, "!", 56, 57, 1, 57, nil, ""}, // NOT could be UNARY_OP if lexer distinguishes
 	}
 	runLexerTest(t, input, expected, false)
 }
@@ -164,15 +165,15 @@ component Abc // another comment
 } // final
 `
 	expected := []expectedToken{
-		{COMPONENT, "component", 22, 31, 3, 1, Nil, ""},
-		{IDENTIFIER, "Abc", 32, 35, 3, 11, Nil, "Abc"},
-		{LBRACE, "{", 83, 84, 5, 15, Nil, ""},
-		{PARAM, "param", 86, 91, 6, 2, Nil, ""},
-		{IDENTIFIER, "X", 92, 93, 6, 8, Nil, "X"},
-		{COLON, ":", 93, 94, 6, 9, Nil, ""},
-		{IDENTIFIER, "int", 95, 98, 6, 11, Nil, "int"}, // Corrected: INT keyword is lexed as IDENTIFIER
-		{SEMICOLON, ";", 98, 99, 6, 14, Nil, ""},
-		{RBRACE, "}", 125, 126, 8, 1, Nil, ""},
+		{COMPONENT, "component", 22, 31, 3, 1, nil, ""},
+		{IDENTIFIER, "Abc", 32, 35, 3, 11, nil, "Abc"},
+		{LBRACE, "{", 83, 84, 5, 15, nil, ""},
+		{PARAM, "param", 86, 91, 6, 2, nil, ""},
+		{IDENTIFIER, "X", 92, 93, 6, 8, nil, "X"},
+		{COLON, ":", 93, 94, 6, 9, nil, ""},
+		{IDENTIFIER, "int", 95, 98, 6, 11, nil, "int"}, // Corrected: INT keyword is lexed as IDENTIFIER
+		{SEMICOLON, ";", 98, 99, 6, 14, nil, ""},
+		{RBRACE, "}", 125, 126, 8, 1, nil, ""},
 	}
 	runLexerTest(t, input, expected, false)
 }
@@ -180,8 +181,8 @@ component Abc // another comment
 func TestLexer_StringEscapes(t *testing.T) {
 	input := `"hello world" "hello\nworld\"\\\t"`
 	expected := []expectedToken{
-		{STRING_LITERAL, `"hello world"`, 0, 13, 1, 1, StringValue("hello world"), ""},
-		{STRING_LITERAL, `"hello\nworld\"\\\t"`, 14, 34, 1, 15, StringValue("hello\nworld\"\\\t"), ""},
+		{STRING_LITERAL, `"hello world"`, 0, 13, 1, 1, lit(StringLiteralKind, "hello world"), ""},
+		{STRING_LITERAL, `"hello\nworld\"\\\t"`, 14, 34, 1, 15, lit(StringLiteralKind, "hello\nworld\"\\\t"), ""},
 	}
 	runLexerTest(t, input, expected, false)
 }
@@ -240,16 +241,16 @@ func TestLexer_InvalidEscape(t *testing.T) {
 	require.Error(t, lexer.lastError)     // But Error() should have been called
 	assert.Contains(t, lexer.lastError.Error(), "invalid escape sequence \\x")
 	litExpr := lval.expr.(*LiteralExpr)
-	assert.Equal(t, StringValue("helloxworld"), litExpr.Value)
+	assert.Equal(t, "helloxworld", litExpr.Text)
 }
 
 func TestLexer_ComplexDurations(t *testing.T) {
 	input := `10 10.5ms 1s2 `
 	expected := []expectedToken{
-		{INT_LITERAL, "10", 0, 2, 1, 1, IntValue(10), ""},
-		{DURATION_LITERAL, "10.5ms", 3, 9, 1, 4, FloatValue(parseDuration("10.5", "ms")), ""},
-		{INT_LITERAL, "1", 10, 11, 1, 11, IntValue(1), ""},
-		{IDENTIFIER, "s2", 11, 13, 1, 12, Nil, "s2"},
+		{INT_LITERAL, "10", 0, 2, 1, 1, lit(IntLiteralKind, "10"), ""},
+		{DURATION_LITERAL, "10.5ms", 3, 9, 1, 4, litDur("10.5", "ms"), ""},
+		{INT_LITERAL, "1", 10, 11, 1, 11, lit(IntLiteralKind, "1"), ""},
+		{IDENTIFIER, "s2", 11, 13, 1, 12, nil, "s2"},
 	}
 	lexer := runLexerTest(t, input, expected, true)
 	require.Error(t, lexer.lastError)
@@ -257,8 +258,8 @@ func TestLexer_ComplexDurations(t *testing.T) {
 
 	input2 := `1msident`
 	expected2 := []expectedToken{
-		{INT_LITERAL, "1", 0, 1, 1, 1, IntValue(1), ""},
-		{IDENTIFIER, "msident", 1, 8, 1, 2, Nil, "msident"},
+		{INT_LITERAL, "1", 0, 1, 1, 1, lit(IntLiteralKind, "1"), ""},
+		{IDENTIFIER, "msident", 1, 8, 1, 2, nil, "msident"},
 	}
 	runLexerTest(t, input2, expected2, true)
 }
@@ -266,12 +267,12 @@ func TestLexer_ComplexDurations(t *testing.T) {
 func TestLexer_DivisionAndMultilineComments(t *testing.T) {
 	input := "a / b /* comment * test */ c /**/ d"
 	expected := []expectedToken{
-		{IDENTIFIER, "a", 0, 1, 1, 1, Nil, "a"},
+		{IDENTIFIER, "a", 0, 1, 1, 1, nil, "a"},
 		// Since / is an opchar, it will be BINARY_OP
-		{BINARY_OP, "/", 2, 3, 1, 3, Nil, ""},
-		{IDENTIFIER, "b", 4, 5, 1, 5, Nil, "b"},
-		{IDENTIFIER, "c", 27, 28, 1, 28, Nil, "c"},
-		{IDENTIFIER, "d", 34, 35, 1, 35, Nil, "d"},
+		{BINARY_OP, "/", 2, 3, 1, 3, nil, ""},
+		{IDENTIFIER, "b", 4, 5, 1, 5, nil, "b"},
+		{IDENTIFIER, "c", 27, 28, 1, 28, nil, "c"},
+		{IDENTIFIER, "d", 34, 35, 1, 35, nil, "d"},
 	}
 	runLexerTest(t, input, expected, false)
 
@@ -284,10 +285,22 @@ func TestLexer_DivisionAndMultilineComments(t *testing.T) {
 
 	input3 := "a * /* b */ c"
 	expected3 := []expectedToken{
-		{IDENTIFIER, "a", 0, 1, 1, 1, Nil, "a"},
+		{IDENTIFIER, "a", 0, 1, 1, 1, nil, "a"},
 		// Since * is an opchar, it will be BINARY_OP
-		{BINARY_OP, "*", 2, 3, 1, 3, Nil, ""},
-		{IDENTIFIER, "c", 12, 13, 1, 13, Nil, "c"},
+		{BINARY_OP, "*", 2, 3, 1, 3, nil, ""},
+		{IDENTIFIER, "c", 12, 13, 1, 13, nil, "c"},
 	}
 	runLexerTest(t, input3, expected3, false)
+}
+
+// litWant is a LiteralExpr's expected kind, text and unit.
+type litWant struct {
+	kind       LiteralKind
+	text, unit string
+}
+
+func lit(kind LiteralKind, text string) *litWant { return &litWant{kind: kind, text: text} }
+
+func litDur(text, unit string) *litWant {
+	return &litWant{kind: DurationLiteralKind, text: text, unit: unit}
 }

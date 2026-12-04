@@ -67,17 +67,12 @@ type IndexExpr = decl.IndexExpr
 
 var BoolType = value.BoolType
 var StrType = value.StrType
-var EnumType = decl.EnumType
 var IntType = value.IntType
 var NilType = value.NilType
 var FloatType = value.FloatType
 var ListType = value.ListType
 var TupleType = value.TupleType
 var OutcomesType = value.OutcomesType
-var ComponentType = decl.ComponentType
-var AggregatorType = decl.AggregatorType
-var MethodType = decl.MethodType
-var RefType = decl.RefType
 var UnionType = value.UnionType
 var FutureType = value.FutureType
 

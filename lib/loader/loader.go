@@ -178,12 +178,12 @@ func (l *Loader) LoadFile(filePath string, importerPath string, depth int) (*Fil
 	}
 
 	for _, importDecl := range imports { // Assuming FileDecl has an Imports() method
-		if importDecl.Path == nil || importDecl.Path.Value.IsNil() {
+		if importDecl.Path == nil || LiteralValue(importDecl.Path).IsNil() {
 			err := fmt.Errorf("invalid import statement (missing path) in '%s' at pos %d", canonicalPath, importDecl.Pos())
 			fileStatus.Errors = append(fileStatus.Errors, err)
 			return fileStatus, err
 		}
-		importPathStr, ok := importDecl.Path.Value.Value.(string)
+		importPathStr, ok := LiteralValue(importDecl.Path).Value.(string)
 		if !ok {
 			err := fmt.Errorf("import path is not a string literal in '%s' at pos %d", canonicalPath, importDecl.Pos())
 			fileStatus.Errors = append(fileStatus.Errors, err)
@@ -264,7 +264,7 @@ func (l *Loader) validateFileDecl(fs *FileStatus, fileDecl *decl.FileDecl, visit
 
 	for alias, importDeclNode := range resolvedImports {
 		// Ensure import path is valid string
-		importPathValue := importDeclNode.Path.Value
+		importPathValue := LiteralValue(importDeclNode.Path)
 		if importPathValue.IsNil() {
 			err := fmt.Errorf("in file %s: import for alias '%s' has nil path value", fs.FullPath, alias)
 			fs.AddErrors(err)
@@ -308,7 +308,7 @@ func (l *Loader) validateFileDecl(fs *FileStatus, fileDecl *decl.FileDecl, visit
 	l.AddImportedAliasesToScope(fs, currentScope)
 
 	// then add fileDecl's internal decls
-	errs := fileDecl.AddToScope(currentScope)
+	errs := addFileToScope(fileDecl, currentScope)
 	fs.AddErrors(errs...)
 
 	// If any errors were added during scope population, bail before inference.
@@ -344,7 +344,7 @@ func (l *Loader) AddImportedAliasesToScope(fs *FileStatus, currentScope *value.E
 
 	for aliasName, importDeclNode := range resolvedImportsAfterLocal {
 		importedItemOriginalName := importDeclNode.ImportedItem.Value
-		importPathValue := importDeclNode.Path.Value
+		importPathValue := LiteralValue(importDeclNode.Path)
 		importPathStr, _ := importPathValue.Value.(string) // Already checked validity
 
 		importedFS := l.GetFileStatus(importPathStr, fs.FullPath)
