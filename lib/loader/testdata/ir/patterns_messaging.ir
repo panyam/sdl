@@ -1,159 +1,324 @@
 module @patterns/messaging.sdl
   import @stdlib/common.sdl
-component Log @9:1-34:1
-  field 0 Partitions param int @10:3-10:28
+component Log @8:1-33:1
+  field 0 Partitions param int @9:3-9:28
     default
-      const RV(int: 12) : int @10:26-10:28
-  field 1 ConcurrencyPerPartition param int @11:3-11:40
+      const RV(int: 12) : int @9:26-9:28
+  field 1 ConcurrencyPerPartition param int @10:3-10:40
     default
-      const RV(int: 8) : int @11:39-11:40
-  field 2 AppendLatency param float @12:3-12:34
+      const RV(int: 8) : int @10:39-10:40
+  field 2 AppendLatency param float @11:3-11:34
     default
-      const RV(float: 0.005) : float @12:31-12:34
-  field 3 ReadLatency param float @13:3-13:32
+      const RV(float: 0.005) : float @11:31-11:34
+  field 3 ReadLatency param float @12:3-12:32
     default
-      const RV(float: 0.002) : float @13:29-13:32
-  field 4 partitions uses @stdlib/common.sdl:ResourcePool constructed @15:3-15:119
-    override field 0 Size @15:32-15:85
-      binary * : int @15:39-15:85
-        field 0 Partitions : ref Log.int @15:39-15:54
-          self : Log @15:39-15:43
-        field 1 ConcurrencyPerPartition : ref Log.int @15:57-15:85
-          self : Log @15:57-15:61
-    override field 2 AvgHoldTime @15:87-15:119
-      field 2 AppendLatency : ref Log.float @15:101-15:119
-        self : Log @15:101-15:105
-  method Append() bool @17:10-24:3
-    local 0 ok bool @18:9-18:11
-    block @17:24-24:3
-      let 0 ok @18:5-18:38
-        call @stdlib/common.sdl:ResourcePool.Acquire : bool @18:14-18:38
+      const RV(float: 0.002) : float @12:29-12:32
+  field 4 partitions uses @stdlib/common.sdl:ResourcePool constructed @14:3-14:119
+    override field 0 Size @14:32-14:85
+      binary * : int @14:39-14:85
+        field 0 Partitions : ref Log.int @14:39-14:54
+          self : Log @14:39-14:43
+        field 1 ConcurrencyPerPartition : ref Log.int @14:57-14:85
+          self : Log @14:57-14:61
+    override field 2 AvgHoldTime @14:87-14:119
+      field 2 AppendLatency : ref Log.float @14:101-14:119
+        self : Log @14:101-14:105
+  method Append() bool @16:10-23:3
+    local 0 ok bool @17:9-17:11
+    block @16:24-23:3
+      let 0 ok @17:5-17:38
+        call @stdlib/common.sdl:ResourcePool.Acquire : bool @17:14-17:38
           on
-            field 4 partitions : ref Log.@stdlib/common.sdl:ResourcePool @18:14-18:29
-              self : Log @18:14-18:18
-      if @19:5-21:5
-        unary not : bool @19:8-19:14
-          local 0 ok : bool @19:12-19:14
-        block @19:15-21:5
-          return @20:7-20:19
-            const RV(bool: false) : bool @20:14-20:19
-      expr @22:5-22:29
-        call @stdlib/common.sdl:delay : nil @22:5-22:29
-          field 2 AppendLatency : ref Log.float @22:11-22:29
-            self : Log @22:11-22:15
-      return @23:5-23:16
-        const RV(bool: true) : bool @23:12-23:16
-  method Read() bool @26:10-33:3
-    local 0 ok bool @27:9-27:11
-    block @26:22-33:3
-      let 0 ok @27:5-27:38
-        call @stdlib/common.sdl:ResourcePool.Acquire : bool @27:14-27:38
+            field 4 partitions : ref Log.@stdlib/common.sdl:ResourcePool @17:14-17:29
+              self : Log @17:14-17:18
+      if @18:5-20:5
+        unary not : bool @18:8-18:14
+          local 0 ok : bool @18:12-18:14
+        block @18:15-20:5
+          return @19:7-19:19
+            const RV(bool: false) : bool @19:14-19:19
+      expr @21:5-21:29
+        call @stdlib/common.sdl:delay : nil @21:5-21:29
+          field 2 AppendLatency : ref Log.float @21:11-21:29
+            self : Log @21:11-21:15
+      return @22:5-22:16
+        const RV(bool: true) : bool @22:12-22:16
+  method Read() bool @25:10-32:3
+    local 0 ok bool @26:9-26:11
+    block @25:22-32:3
+      let 0 ok @26:5-26:38
+        call @stdlib/common.sdl:ResourcePool.Acquire : bool @26:14-26:38
           on
-            field 4 partitions : ref Log.@stdlib/common.sdl:ResourcePool @27:14-27:29
-              self : Log @27:14-27:18
-      if @28:5-30:5
-        unary not : bool @28:8-28:14
-          local 0 ok : bool @28:12-28:14
-        block @28:15-30:5
-          return @29:7-29:19
-            const RV(bool: false) : bool @29:14-29:19
-      expr @31:5-31:27
-        call @stdlib/common.sdl:delay : nil @31:5-31:27
-          field 3 ReadLatency : ref Log.float @31:11-31:27
-            self : Log @31:11-31:15
-      return @32:5-32:16
-        const RV(bool: true) : bool @32:12-32:16
-component BatchJob @38:1-45:1
-  field 0 RunTime param float @39:3-39:28
+            field 4 partitions : ref Log.@stdlib/common.sdl:ResourcePool @26:14-26:29
+              self : Log @26:14-26:18
+      if @27:5-29:5
+        unary not : bool @27:8-27:14
+          local 0 ok : bool @27:12-27:14
+        block @27:15-29:5
+          return @28:7-28:19
+            const RV(bool: false) : bool @28:14-28:19
+      expr @30:5-30:27
+        call @stdlib/common.sdl:delay : nil @30:5-30:27
+          field 3 ReadLatency : ref Log.float @30:11-30:27
+            self : Log @30:11-30:15
+      return @31:5-31:16
+        const RV(bool: true) : bool @31:12-31:16
+component BatchJob @37:1-44:1
+  field 0 RunTime param float @38:3-38:28
     default
-      const RV(float: 10) : float @39:25-39:28
-  method Run() bool @41:10-44:3
-    block @41:21-44:3
-      expr @42:5-42:23
-        call @stdlib/common.sdl:delay : nil @42:5-42:23
-          field 0 RunTime : ref BatchJob.float @42:11-42:23
-            self : BatchJob @42:11-42:15
-      return @43:5-43:16
-        const RV(bool: true) : bool @43:12-43:16
-component StreamProcessor @49:1-65:1
-  field 0 Workers param int @50:3-50:24
+      const RV(float: 10) : float @38:25-38:28
+  method Run() bool @40:10-43:3
+    block @40:21-43:3
+      expr @41:5-41:23
+        call @stdlib/common.sdl:delay : nil @41:5-41:23
+          field 0 RunTime : ref BatchJob.float @41:11-41:23
+            self : BatchJob @41:11-41:15
+      return @42:5-42:16
+        const RV(bool: true) : bool @42:12-42:16
+component StreamProcessor @48:1-64:1
+  field 0 Workers param int @49:3-49:24
     default
-      const RV(int: 8) : int @50:23-50:24
-  field 1 ProcessTime param float @51:3-51:32
+      const RV(int: 8) : int @49:23-49:24
+  field 1 ProcessTime param float @50:3-50:32
     default
-      const RV(float: 0.002) : float @51:29-51:32
-  field 2 OutputDelay param float @52:3-52:31
+      const RV(float: 0.002) : float @50:29-50:32
+  field 2 OutputDelay param float @51:3-51:31
     default
-      const RV(float: 1) : float @52:29-52:31
-  field 3 workers uses @stdlib/common.sdl:ResourcePool constructed @54:3-54:80
-    override field 0 Size @54:29-54:48
-      field 0 Workers : ref StreamProcessor.int @54:36-54:48
-        self : StreamProcessor @54:36-54:40
-    override field 2 AvgHoldTime @54:50-54:80
-      field 1 ProcessTime : ref StreamProcessor.float @54:64-54:80
-        self : StreamProcessor @54:64-54:68
-  method Process() bool @56:10-64:3
-    local 0 ok bool @57:9-57:11
-    block @56:25-64:3
-      let 0 ok @57:5-57:35
-        call @stdlib/common.sdl:ResourcePool.Acquire : bool @57:14-57:35
+      const RV(float: 1) : float @51:29-51:31
+  field 3 workers uses @stdlib/common.sdl:ResourcePool constructed @53:3-53:80
+    override field 0 Size @53:29-53:48
+      field 0 Workers : ref StreamProcessor.int @53:36-53:48
+        self : StreamProcessor @53:36-53:40
+    override field 2 AvgHoldTime @53:50-53:80
+      field 1 ProcessTime : ref StreamProcessor.float @53:64-53:80
+        self : StreamProcessor @53:64-53:68
+  method Process() bool @55:10-63:3
+    local 0 ok bool @56:9-56:11
+    block @55:25-63:3
+      let 0 ok @56:5-56:35
+        call @stdlib/common.sdl:ResourcePool.Acquire : bool @56:14-56:35
           on
-            field 3 workers : ref StreamProcessor.@stdlib/common.sdl:ResourcePool @57:14-57:26
-              self : StreamProcessor @57:14-57:18
-      if @58:5-60:5
-        unary not : bool @58:8-58:14
-          local 0 ok : bool @58:12-58:14
-        block @58:15-60:5
-          return @59:7-59:19
-            const RV(bool: false) : bool @59:14-59:19
+            field 3 workers : ref StreamProcessor.@stdlib/common.sdl:ResourcePool @56:14-56:26
+              self : StreamProcessor @56:14-56:18
+      if @57:5-59:5
+        unary not : bool @57:8-57:14
+          local 0 ok : bool @57:12-57:14
+        block @57:15-59:5
+          return @58:7-58:19
+            const RV(bool: false) : bool @58:14-58:19
+      expr @60:5-60:27
+        call @stdlib/common.sdl:delay : nil @60:5-60:27
+          field 1 ProcessTime : ref StreamProcessor.float @60:11-60:27
+            self : StreamProcessor @60:11-60:15
       expr @61:5-61:27
         call @stdlib/common.sdl:delay : nil @61:5-61:27
-          field 1 ProcessTime : ref StreamProcessor.float @61:11-61:27
+          field 2 OutputDelay : ref StreamProcessor.float @61:11-61:27
             self : StreamProcessor @61:11-61:15
-      expr @62:5-62:27
-        call @stdlib/common.sdl:delay : nil @62:5-62:27
-          field 2 OutputDelay : ref StreamProcessor.float @62:11-62:27
-            self : StreamProcessor @62:11-62:15
-      return @63:5-63:16
-        const RV(bool: true) : bool @63:12-63:16
-component DelayQueue @69:1-86:1
-  field 0 Workers param int @70:3-70:24
+      return @62:5-62:16
+        const RV(bool: true) : bool @62:12-62:16
+component DelayQueue @68:1-85:1
+  field 0 Workers param int @69:3-69:24
     default
-      const RV(int: 4) : int @70:23-70:24
-  field 1 Precision param float @71:3-71:32
+      const RV(int: 4) : int @69:23-69:24
+  field 1 Precision param float @70:3-70:32
     default
-      const RV(float: 0.1) : float @71:27-71:32
-  field 2 ReleaseTime param float @72:3-72:32
+      const RV(float: 0.1) : float @70:27-70:32
+  field 2 ReleaseTime param float @71:3-71:32
     default
-      const RV(float: 0.005) : float @72:29-72:32
-  field 3 queue uses @stdlib/common.sdl:MMCKQueue constructed @74:3-74:81
-    override field 2 Servers @74:24-74:46
-      field 0 Workers : ref DelayQueue.int @74:34-74:46
-        self : DelayQueue @74:34-74:38
-    override field 1 AvgServiceTime @74:48-74:81
-      field 2 ReleaseTime : ref DelayQueue.float @74:65-74:81
-        self : DelayQueue @74:65-74:69
-  method Schedule() bool @76:10-78:3
-    block @76:26-78:3
-      return @77:5-77:31
-        call @stdlib/common.sdl:MMCKQueue.Enqueue : bool @77:12-77:31
+      const RV(float: 0.005) : float @71:29-71:32
+  field 3 queue uses @stdlib/common.sdl:MMCKQueue constructed @73:3-73:81
+    override field 2 Servers @73:24-73:46
+      field 0 Workers : ref DelayQueue.int @73:34-73:46
+        self : DelayQueue @73:34-73:38
+    override field 1 AvgServiceTime @73:48-73:81
+      field 2 ReleaseTime : ref DelayQueue.float @73:65-73:81
+        self : DelayQueue @73:65-73:69
+  method Schedule() bool @75:10-77:3
+    block @75:26-77:3
+      return @76:5-76:31
+        call @stdlib/common.sdl:MMCKQueue.Enqueue : bool @76:12-76:31
           on
-            field 3 queue : ref DelayQueue.@stdlib/common.sdl:MMCKQueue @77:12-77:22
-              self : DelayQueue @77:12-77:16
-  method Release() bool @80:10-85:3
-    block @80:25-85:3
-      expr @81:5-81:24
-        call @stdlib/common.sdl:MMCKQueue.Dequeue : bool @81:5-81:24
+            field 3 queue : ref DelayQueue.@stdlib/common.sdl:MMCKQueue @76:12-76:22
+              self : DelayQueue @76:12-76:16
+  method Release() bool @79:10-84:3
+    block @79:25-84:3
+      expr @80:5-80:24
+        call @stdlib/common.sdl:MMCKQueue.Dequeue : bool @80:5-80:24
           on
-            field 3 queue : ref DelayQueue.@stdlib/common.sdl:MMCKQueue @81:5-81:15
-              self : DelayQueue @81:5-81:9
-      expr @82:5-82:25
-        call @stdlib/common.sdl:delay : nil @82:5-82:25
-          field 1 Precision : ref DelayQueue.float @82:11-82:25
+            field 3 queue : ref DelayQueue.@stdlib/common.sdl:MMCKQueue @80:5-80:15
+              self : DelayQueue @80:5-80:9
+      expr @81:5-81:25
+        call @stdlib/common.sdl:delay : nil @81:5-81:25
+          field 1 Precision : ref DelayQueue.float @81:11-81:25
+            self : DelayQueue @81:11-81:15
+      expr @82:5-82:27
+        call @stdlib/common.sdl:delay : nil @82:5-82:27
+          field 2 ReleaseTime : ref DelayQueue.float @82:11-82:27
             self : DelayQueue @82:11-82:15
-      expr @83:5-83:27
-        call @stdlib/common.sdl:delay : nil @83:5-83:27
-          field 2 ReleaseTime : ref DelayQueue.float @83:11-83:27
-            self : DelayQueue @83:11-83:15
-      return @84:5-84:16
-        const RV(bool: true) : bool @84:12-84:16
+      return @83:5-83:16
+        const RV(bool: true) : bool @83:12-83:16
+component PubSub @90:1-118:1
+  field 0 Topics param int @91:3-91:24
+    default
+      const RV(int: 16) : int @91:22-91:24
+  field 1 ConcurrencyPerTopic param int @92:3-92:36
+    default
+      const RV(int: 8) : int @92:35-92:36
+  field 2 SubscribersPerTopic param int @93:3-93:37
+    default
+      const RV(int: 10) : int @93:35-93:37
+  field 3 Deliverers param int @94:3-94:29
+    default
+      const RV(int: 256) : int @94:26-94:29
+  field 4 PublishLatency param float @95:3-95:35
+    default
+      const RV(float: 0.002) : float @95:32-95:35
+  field 5 DeliveryLatency param float @96:3-96:36
+    default
+      const RV(float: 0.005) : float @96:33-96:36
+  field 6 topics uses @stdlib/common.sdl:ResourcePool constructed @98:3-98:108
+    override field 0 Size @98:28-98:73
+      binary * : int @98:35-98:73
+        field 0 Topics : ref PubSub.int @98:35-98:46
+          self : PubSub @98:35-98:39
+        field 1 ConcurrencyPerTopic : ref PubSub.int @98:49-98:73
+          self : PubSub @98:49-98:53
+    override field 2 AvgHoldTime @98:75-98:108
+      field 4 PublishLatency : ref PubSub.float @98:89-98:108
+        self : PubSub @98:89-98:93
+  field 7 deliverers uses @stdlib/common.sdl:ResourcePool constructed @99:3-99:90
+    override field 0 Size @99:32-99:54
+      field 3 Deliverers : ref PubSub.int @99:39-99:54
+        self : PubSub @99:39-99:43
+    override field 2 AvgHoldTime @99:56-99:90
+      field 5 DeliveryLatency : ref PubSub.float @99:70-99:90
+        self : PubSub @99:70-99:74
+  method Publish() bool @101:10-117:3
+    local 0 stored bool @102:9-102:15
+    local 1 ok bool @108:11-108:13
+    local 2 deliveries Future[enum @stdlib/common.sdl:HttpStatusCode x int] @107:9-107:19
+    local 3 done enum @stdlib/common.sdl:HttpStatusCode @115:9-115:13
+    block @101:25-117:3
+      let 0 stored @102:5-102:38
+        call @stdlib/common.sdl:ResourcePool.Acquire : bool @102:18-102:38
+          on
+            field 6 topics : ref PubSub.@stdlib/common.sdl:ResourcePool @102:18-102:29
+              self : PubSub @102:18-102:22
+      if @103:5-105:5
+        unary not : bool @103:8-103:18
+          local 0 stored : bool @103:12-103:18
+        block @103:19-105:5
+          return @104:7-104:19
+            const RV(bool: false) : bool @104:14-104:19
+      expr @106:5-106:30
+        call @stdlib/common.sdl:delay : nil @106:5-106:30
+          field 4 PublishLatency : ref PubSub.float @106:11-106:30
+            self : PubSub @106:11-106:15
+      let 2 deliveries @107:5-114:5
+        go : Future[enum @stdlib/common.sdl:HttpStatusCode x int] @107:22-114:5
+          loop
+            field 2 SubscribersPerTopic : ref PubSub.int @107:30-107:54
+              self : PubSub @107:30-107:34
+          block @107:55-114:5
+            let 1 ok @108:7-108:40
+              call @stdlib/common.sdl:ResourcePool.Acquire : bool @108:16-108:40
+                on
+                  field 7 deliverers : ref PubSub.@stdlib/common.sdl:ResourcePool @108:16-108:31
+                    self : PubSub @108:16-108:20
+            if @109:7-111:7
+              unary not : bool @109:10-109:16
+                local 1 ok : bool @109:14-109:16
+              block @109:17-111:7
+                return @110:9-110:49
+                  enum @stdlib/common.sdl:HttpStatusCode.ServiceUnavailable (8) : enum @stdlib/common.sdl:HttpStatusCode @110:16-110:49
+            expr @112:7-112:33
+              call @stdlib/common.sdl:delay : nil @112:7-112:33
+                field 5 DeliveryLatency : ref PubSub.float @112:13-112:33
+                  self : PubSub @112:13-112:17
+            return @113:7-113:31
+              enum @stdlib/common.sdl:HttpStatusCode.Ok (0) : enum @stdlib/common.sdl:HttpStatusCode @113:14-113:31
+      let 3 done @115:5-115:31
+        wait using @stdlib/common.sdl:WaitAll : enum @stdlib/common.sdl:HttpStatusCode @115:16-115:31
+          local 2 deliveries : Future[enum @stdlib/common.sdl:HttpStatusCode x int] @115:21-115:31
+          arg 
+            enum @stdlib/common.sdl:HttpStatusCode.Ok (0) : enum @stdlib/common.sdl:HttpStatusCode @115:46-115:63
+      return @116:5-116:37
+        binary == : bool @116:12-116:37
+          local 3 done : enum @stdlib/common.sdl:HttpStatusCode @116:12-116:16
+          enum @stdlib/common.sdl:HttpStatusCode.Ok (0) : enum @stdlib/common.sdl:HttpStatusCode @116:20-116:37
+component RelayTree @126:1-150:1
+  field 0 Regions param int @127:3-127:24
+    default
+      const RV(int: 1) : int @127:23-127:24
+  field 1 Relays param int @128:3-128:25
+    default
+      const RV(int: 100) : int @128:22-128:25
+  field 2 Children param int @129:3-129:26
+    default
+      const RV(int: 10) : int @129:24-129:26
+  field 3 Depth param int @130:3-130:22
+    default
+      const RV(int: 3) : int @130:21-130:22
+  field 4 ReceiversPerRegion param int @131:3-131:38
+    default
+      const RV(int: 1000) : int @131:34-131:38
+  field 5 HopLatency param float @132:3-132:32
+    default
+      const RV(float: 0.02) : float @132:28-132:32
+  field 6 sends uses @stdlib/common.sdl:ResourcePool constructed @134:3-134:107
+    override field 0 Size @134:27-134:76
+      binary * : int @134:34-134:76
+        binary * : int @134:34-134:60
+          field 0 Regions : ref RelayTree.int @134:34-134:46
+            self : RelayTree @134:34-134:38
+          field 1 Relays : ref RelayTree.int @134:49-134:60
+            self : RelayTree @134:49-134:53
+        field 2 Children : ref RelayTree.int @134:63-134:76
+          self : RelayTree @134:63-134:67
+    override field 2 AvgHoldTime @134:78-134:107
+      field 5 HopLatency : ref RelayTree.float @134:92-134:107
+        self : RelayTree @134:92-134:96
+  method Broadcast() bool @136:10-149:3
+    local 0 ok bool @138:11-138:13
+    local 1 copies Future[enum @stdlib/common.sdl:HttpStatusCode x int] @137:9-137:15
+    local 2 done enum @stdlib/common.sdl:HttpStatusCode @144:9-144:13
+    block @136:27-149:3
+      let 1 copies @137:5-143:5
+        go : Future[enum @stdlib/common.sdl:HttpStatusCode x int] @137:18-143:5
+          loop
+            binary * : int @137:26-137:64
+              field 0 Regions : ref RelayTree.int @137:26-137:38
+                self : RelayTree @137:26-137:30
+              field 4 ReceiversPerRegion : ref RelayTree.int @137:41-137:64
+                self : RelayTree @137:41-137:45
+          block @137:65-143:5
+            let 0 ok @138:7-138:35
+              call @stdlib/common.sdl:ResourcePool.Acquire : bool @138:16-138:35
+                on
+                  field 6 sends : ref RelayTree.@stdlib/common.sdl:ResourcePool @138:16-138:26
+                    self : RelayTree @138:16-138:20
+            if @139:7-141:7
+              unary not : bool @139:10-139:16
+                local 0 ok : bool @139:14-139:16
+              block @139:17-141:7
+                return @140:9-140:49
+                  enum @stdlib/common.sdl:HttpStatusCode.ServiceUnavailable (8) : enum @stdlib/common.sdl:HttpStatusCode @140:16-140:49
+            return @142:7-142:31
+              enum @stdlib/common.sdl:HttpStatusCode.Ok (0) : enum @stdlib/common.sdl:HttpStatusCode @142:14-142:31
+      let 2 done @144:5-144:27
+        wait using @stdlib/common.sdl:WaitAll : enum @stdlib/common.sdl:HttpStatusCode @144:16-144:27
+          local 1 copies : Future[enum @stdlib/common.sdl:HttpStatusCode x int] @144:21-144:27
+          arg 
+            enum @stdlib/common.sdl:HttpStatusCode.Ok (0) : enum @stdlib/common.sdl:HttpStatusCode @144:42-144:59
+      for @145:5-147:5
+        field 3 Depth : ref RelayTree.int @145:9-145:19
+          self : RelayTree @145:9-145:13
+        block @145:20-147:5
+          expr @146:7-146:28
+            call @stdlib/common.sdl:delay : nil @146:7-146:28
+              field 5 HopLatency : ref RelayTree.float @146:13-146:28
+                self : RelayTree @146:13-146:17
+      return @148:5-148:37
+        binary == : bool @148:12-148:37
+          local 2 done : enum @stdlib/common.sdl:HttpStatusCode @148:12-148:16
+          enum @stdlib/common.sdl:HttpStatusCode.Ok (0) : enum @stdlib/common.sdl:HttpStatusCode @148:20-148:37

@@ -1870,22 +1870,21 @@ call 19 ret=RV(enum HttpStatusCode { Ok, Conflict, NotFound, Unauthorized, BadRe
 
 flows
 status=converged iterations=10
-rate arch.eventBus.Publish 1149.66
+rate arch.eventBus.Publish 1099.66
 rate arch.gateway.RequestRide 100
 rate arch.gateway.UpdateDriverLocation 1000
 rate arch.locationService.FindNearbyDrivers 99.9688
 rate arch.locationService.UpdateLocation 999.977
 rate arch.matchingService.FindOptimalMatch 99.9977
 rate arch.notificationService.SendNotification 199.995
-rate arch.pricingService.CalculateFare 99.9688
+rate arch.pricingService.CalculateFare 99.9677
 rate arch.userService.GetUser 99.9977
-edge arch.gateway.RequestRide -> arch.eventBus.Publish 50
 edge arch.gateway.RequestRide -> arch.matchingService.FindOptimalMatch 100
 edge arch.gateway.RequestRide -> arch.notificationService.SendNotification 100
 edge arch.gateway.RequestRide -> arch.notificationService.SendNotification 100
 edge arch.gateway.RequestRide -> arch.userService.GetUser 100
 edge arch.gateway.UpdateDriverLocation -> arch.locationService.UpdateLocation 1000
 edge arch.locationService.UpdateLocation -> arch.eventBus.Publish 999.968
-edge arch.matchingService.FindOptimalMatch -> arch.eventBus.Publish 99.9968
+edge arch.matchingService.FindOptimalMatch -> arch.eventBus.Publish 99.9957
 edge arch.matchingService.FindOptimalMatch -> arch.locationService.FindNearbyDrivers 99.9968
-edge arch.matchingService.FindOptimalMatch -> arch.pricingService.CalculateFare 99.9968
+edge arch.matchingService.FindOptimalMatch -> arch.pricingService.CalculateFare 99.9957

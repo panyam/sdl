@@ -274,8 +274,9 @@ func (c *CacheWithContention) GetFlowPattern(methodName string, inputRate float6
 
 	switch methodName {
 	case "Read":
-		// Weighted average of hit and miss times
+		// Weighted average of hit and miss times. A miss reads as false.
 		baseServiceTime = c.HitRate*0.0001 + (1-c.HitRate)*0.0002
+		successRate *= c.HitRate
 	case "Write":
 		baseServiceTime = 0.00012
 	default:

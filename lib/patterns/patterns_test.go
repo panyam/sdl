@@ -100,6 +100,10 @@ func TestPatternsUnderLightLoad(t *testing.T) {
 		{"p.ids", "Next", 0.011, "p.ids.servers", 100},
 		{"p.members", "Heartbeat", 0.001, "", 0},
 		{"p.members", "DetectFailure", 5, "", 0},
+		{"p.fanout", "Send", 0.005, "p.fanout.writers", 145},
+		{"p.pubsub", "Publish", 0.007, "p.pubsub.deliverers", 200},
+		{"p.relays", "Broadcast", 0.060, "p.relays.sends", 2000},
+		{"p.workflows", "Run", 0.275, "p.workflows.workers", 50},
 	} {
 		ok, latency := call(t, sys, tc.comp, tc.method)
 		if !ok {
@@ -119,31 +123,45 @@ func TestPatternsUnderLightLoad(t *testing.T) {
 	}
 }
 
-// A pattern with a hot-key pool splits its rate between that pool and its
-// shards. Flow analysis splits an if on a sampled dist 50/50 rather than by
-// the dist's weights (#150), so only the total is checked here.
-func TestHotKeyPoolsShareTheirPatternsRate(t *testing.T) {
+// A pattern with a hot-key pool sends HotKeyShare of its rate to the hot
+// pool and the rest to its shards.
+func TestHotKeyPoolsSplitByHotKeyShare(t *testing.T) {
 	sys := loadAll(t)
 	for _, tc := range []struct {
-		comp, method string
-		pools        []string
+		comp, method, shards, hot string
 	}{
-		{"p.shard", "Op", []string{"p.shard.shards", "p.shard.hot"}},
-		{"p.kv", "Get", []string{"p.kv.shards", "p.kv.hot"}},
+		{"p.shard", "Op", "p.shard.shards", "p.shard.hot"},
+		{"p.kv", "Get", "p.kv.shards", "p.kv.hot"},
 	} {
-		gens := []runtime.GeneratorConfigAPI{{ID: "g", Component: tc.comp, Method: tc.method, Rate: 200}}
-		if _, err := runtime.EvaluateFlowStrategy(runtime.GetDefaultFlowStrategy(), sys, gens); err != nil {
-			t.Fatal(err)
+		for _, share := range []float64{0, 0.25} {
+			sys.FindComponent(tc.comp).Set("HotKeyShare", runtime.FloatValue(share))
+			gens := []runtime.GeneratorConfigAPI{{ID: "g", Component: tc.comp, Method: tc.method, Rate: 200}}
+			if _, err := runtime.EvaluateFlowStrategy(runtime.GetDefaultFlowStrategy(), sys, gens); err != nil {
+				t.Fatal(err)
+			}
+			for pool, want := range map[string]float64{tc.hot: 200 * share, tc.shards: 200 * (1 - share)} {
+				v, _ := sys.FindComponent(pool).Get("ArrivalRate")
+				got, _ := v.Value.(float64)
+				if math.Abs(got-want) > 2 {
+					t.Errorf("HotKeyShare %v: %s gets %v/s, want %v", share, pool, got, want)
+				}
+			}
 		}
-		total := 0.0
-		for _, pool := range tc.pools {
-			v, _ := sys.FindComponent(pool).Get("ArrivalRate")
-			r, _ := v.Value.(float64)
-			total += r
-		}
-		if math.Abs(total-200) > 2 {
-			t.Errorf("%s pools get %v/s together, want 200", tc.comp, total)
-		}
+	}
+}
+
+// TestFlowCountsRetriedWorkflowSteps checks that a step failing with chance
+// f runs 1/(1-f) times on average.
+func TestFlowCountsRetriedWorkflowSteps(t *testing.T) {
+	sys := loadAll(t)
+	sys.FindComponent("p.workflows").Set("StepFailure", runtime.FloatValue(0.5))
+	gens := []runtime.GeneratorConfigAPI{{ID: "g", Component: "p.workflows", Method: "Run", Rate: 10}}
+	if _, err := runtime.EvaluateFlowStrategy(runtime.GetDefaultFlowStrategy(), sys, gens); err != nil {
+		t.Fatal(err)
+	}
+	v, _ := sys.FindComponent("p.workflows.workers").Get("ArrivalRate")
+	if got, _ := v.Value.(float64); math.Abs(got-100) > 1 {
+		t.Errorf("workers get %v/s, want 100 (10/s, 5 steps, 2 tries each)", got)
 	}
 }
 

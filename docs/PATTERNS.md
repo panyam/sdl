@@ -131,7 +131,9 @@ component WorkerPool {
 }
 ```
 
-Retries are a `for` loop until success. The runtime runs it, but flow analysis doesn't multiply the rate by the expected number of tries (#150).
+Retries are a `for` loop. A loop on a sampled condition, such as `for sample self.Retry { ... }`, runs until the sample comes up false, and a `for` over a count with a `return` on success stops early. Flow analysis counts the expected number of tries either way (#150). `WorkflowEngine` retries its steps this way.
+
+A fan-out runs its writes in a `gobatch` and waits for them, so the event takes about one write's latency. Flow analysis multiplies the writes by the expected count, as it does a loop's. `Fanout` and `PubSub` work this way.
 
 A problem wires them by calling one after another. `examples/patterns/inference.sdl` puts a `LoadBalancer` in front of an `AppServer`, then calls a `ModelServer` and appends to a `Log`:
 
@@ -161,13 +163,12 @@ component InferenceService {
 
 | Ticket | What's missing | Patterns it blocks |
 |---|---|---|
-| #150 | Flow analysis ignores loop counts | `Fanout`, `WorkerPool` retries, `ShardRouter` and `SearchIndex` scatter-gather, `PubSub`, `RelayTree`, `WorkflowEngine` |
-| #151 | `Batcher` isn't reachable from SDL | `ModelServer`, `ShardRouter`'s batching delay |
+| #151 | `Batcher` isn't reachable from SDL. It waits for interfaces (#130), so its downstream can be any component | `ModelServer`, `ShardRouter`'s batching delay |
 | #152 | No k-of-n wait | `ShardRouter` quorum, `KVStore` and `StorageNode` replicas, `Coordinator` |
 | #27, #28 | Gauges: memory held, and levels that build up | `ModelServer` (GPU and KV-cache memory), `Log` (consumer lag), `Sandbox` (warm pool), `ConnectionGateway` (open connections) |
 | #88 | `delay()` has no jitter | Optional everywhere; tail latency looks too clean without it |
 
-An entry with nothing under "Waits on" below can be built as soon as `lib/patterns/` exists. That covers 30 of the 40 patterns, including `AppServer`, `LoadBalancer`, `CDN` and `RelationalDB`.
+Every entry is built except `ShardRouter` and `Coordinator`. The other open tickets add detail to a pattern that already runs, such as a gauge for `Log`'s consumer lag.
 
 ## Every catalog entry
 
@@ -181,12 +182,12 @@ An entry with nothing under "Waits on" below can be built as soon as `lib/patter
 | `ConnectionGateway` | 23 | tier | `ResourcePool` per server, `delay` | #28 for connections held |
 | `MediaForwarder` | 2 | tier | `ResourcePool`, `delay` | |
 | `RateLimiter` | 4 | front | a sampled reject share computed from limit and rate | |
-| `ShardRouter` | 14 | front | `delay`, shard pools, `WaitAll`/quorum | #150, #151, #152 |
+| `ShardRouter` | 14 | front | `delay`, shard pools, `WaitAll`/quorum | #151, #152 |
 | `DnsServer` | 2 | tier | `ResourcePool`, `delay` | |
 | `AppServer` | 95 | tier | `ResourcePool`, `delay` | |
-| `WorkerPool` | 52 | async | `MMCKQueue`, `delay` | #150 for retries |
+| `WorkerPool` | 52 | async | `MMCKQueue`, `delay` | |
 | `Placer` | 4 | tier | `ResourcePool`, `delay` per pass | |
-| `Fanout` | 10 | async | `for` over a sampled count | #150 |
+| `Fanout` | 10 | async | `gobatch` over a sampled count | |
 | `ModelServer` | 29 | tier | `ResourcePool` per device, `Batcher` | #151, #27, #28 |
 | `StatefulShard` | 13 | store | shard pool, hot-key pool | |
 | `ExternalService` | 24 | tier | `delay`, a success `dist`, `ResourcePool` as a rate limit | |
@@ -197,7 +198,7 @@ An entry with nothing under "Waits on" below can be built as soon as `lib/patter
 | `StorageNode` | 10 | store | `LSMTree`, `ResourcePool` | #152 for replicas |
 | `RelationalDB` | 43 | store | shard pool, `BTreeIndex`, `delay` per transaction | |
 | `ObjectStore` | 45 | store | `delay` for first byte plus size over throughput | |
-| `SearchIndex` | 13 | store | scatter over shards, `delay` | #150 |
+| `SearchIndex` | 13 | store | scatter over shards, `delay` | |
 | `GeoIndex` | 5 | store | `ResourcePool`, `delay` | |
 | `VectorIndex` | 10 | store | `ResourcePool`, `delay`, a recall `dist` | |
 | `TimeSeriesStore` | 2 | store | `ResourcePool`, `delay` | |
@@ -207,15 +208,15 @@ An entry with nothing under "Waits on" below can be built as soon as `lib/patter
 | `GraphIndex` | 2 | store | `ResourcePool`, `delay` | |
 | `Queue` | 42 | stdlib | `MMCKQueue` | |
 | `Log` | 42 | async | `ResourcePool` per partition, `delay` | #28 for consumer lag |
-| `PubSub` | 9 | async | `for` over subscribers | #150 |
-| `RelayTree` | 1 | async | `delay` per hop times depth | #150 |
+| `PubSub` | 9 | async | `gobatch` over subscribers | |
+| `RelayTree` | 1 | async | `gobatch` over receivers, `delay` per hop | |
 | `DelayQueue` | 12 | async | `MMCKQueue`, `delay` | |
 | `StreamProcessor` | 21 | async | `MMCKQueue`, `delay` for the window | |
 | `BatchJob` | 40 | async | a slow `generator` rate, `delay` for the run | |
 | `IdAllocator` | 6 | tier | `ResourcePool`, `delay` | |
 | `Coordinator` | 13 | store | `delay`, quorum over replicas | #152 |
 | `Membership` | 11 | tier | heartbeat rate computed from members and interval | |
-| `WorkflowEngine` | 4 | async | `for` over steps | #150 |
+| `WorkflowEngine` | 4 | async | `for` over steps, retried | |
 
 `Coordinator` models latency only. The simulation can't show consensus correctness, and the catalog says so too.
 
@@ -227,20 +228,22 @@ An entry with nothing under "Waits on" below can be built as soon as `lib/patter
 
 | File | Patterns | Still to come |
 |---|---|---|
-| `@patterns/compute.sdl` | `AppServer`, `WorkerPool`, `ExternalService`, `StatefulShard`, `Placer`, `Hsm`, `Sandbox`, `ModelServer` | `Fanout` (#150) |
-| `@patterns/messaging.sdl` | `Log`, `BatchJob`, `StreamProcessor`, `DelayQueue` | `PubSub`, `RelayTree` (#150) |
-| `@patterns/edge.sdl` | `LoadBalancer`, `CDN`, `ApiGateway`, `ConnectionGateway`, `RateLimiter`, `DnsServer`, `MediaForwarder` | `ShardRouter` (#150, #151, #152) |
+| `@patterns/compute.sdl` | `AppServer`, `WorkerPool`, `ExternalService`, `StatefulShard`, `Placer`, `Hsm`, `Sandbox`, `ModelServer`, `Fanout` | |
+| `@patterns/messaging.sdl` | `Log`, `BatchJob`, `StreamProcessor`, `DelayQueue`, `PubSub`, `RelayTree` | |
+| `@patterns/edge.sdl` | `LoadBalancer`, `CDN`, `ApiGateway`, `ConnectionGateway`, `RateLimiter`, `DnsServer`, `MediaForwarder` | `ShardRouter` (#151, #152) |
 | `@patterns/storage.sdl` | `KVStore`, `RelationalDB`, `ObjectStore`, `StorageNode`, `SearchIndex`, `GeoIndex`, `VectorIndex`, `TimeSeriesStore`, `OlapStore`, `SortedSet`, `PrefixIndex`, `GraphIndex` | replicas with a quorum (#152) |
-| `@patterns/coordination.sdl` | `IdAllocator`, `Membership` | `Coordinator` (#152), `WorkflowEngine` (#150) |
+| `@patterns/coordination.sdl` | `IdAllocator`, `Membership`, `WorkflowEngine` | `Coordinator` (#152) |
 
-With the stdlib's `Cache` and `Queue`, these cover 82 of the 123 leetcoach problems. The other 41 each need `ShardRouter`, `Coordinator`, `Fanout`, `PubSub`, `WorkflowEngine` or `RelayTree`.
+With the stdlib's `Cache` and `Queue`, these cover 102 of the 123 leetcoach problems. The other 21 each need `ShardRouter` or `Coordinator`.
 
 A few patterns approximate what they can't model yet:
 - `ModelServer` has no batching until #151, and `Sandbox` uses a warm-hit share until #28 gives it a pool level.
 - `KVStore` and `StorageNode` are single-replica until #152.
 - `SearchIndex` runs a query on every shard by holding its slot for `Shards` times the per-shard latency, which keeps utilization exact without a loop.
+- `Fanout` has no cap param. A problem caps it by giving a `Size` dist whose largest case is the cap, since a `let` can't be reassigned and a comparison of a sampled count splits 50/50 in flow analysis.
+- `RelayTree` takes `ReceiversPerRegion` as well as `Children` and `Depth`, since SDL has no power operator to work it out.
 - `RateLimiter` is a pool of `LimitPerWindow` slots held for `Window`. Past the limit the pool is overloaded and every check fails, so it shows "over the limit" rather than the share an ideal limiter would admit.
 
-Two flow-analysis gaps shape how patterns are written (#150). An `if` on a sampled `dist` splits 50/50, so a hot-key pool's rate is wrong though the total is right. And the solver doesn't follow a call to a component's own method, so a pattern acquires its pool in each method rather than through a helper.
+Flow analysis splits an `if` by its condition's chance when it knows it: a sampled `dist`'s weights, a call's success rate, or a param. Any other condition, such as a comparison of a call's result, splits 50/50, and a `return` under it doesn't reduce the rate after it (#150).
 
 `lib/patterns/patterns_test.go` checks each pattern's latency under light load and the rate its pool or queue receives.

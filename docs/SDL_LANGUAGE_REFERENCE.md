@@ -313,16 +313,21 @@ return  // Void return
 ```
 
 ### For Loop
-SDL supports simple condition-based loops:
+A `for` over an Int runs its body that many times. A `for` over a Bool checks the condition before each pass and stops when it's false. Locals can't be reassigned, so a Bool loop samples its condition fresh each time:
 ```sdl
-for retries < 3 {
+for self.MaxTries {
     let success = self.db.Connect()
     if success {
         return true
     }
-    retries = retries + 1
+}
+
+for sample dist { 0.1 => true  0.9 => false } {
+    self.db.Connect()   // a retry, 1 time in 10
 }
 ```
+
+Flow analysis multiplies the calls in a loop by its expected number of passes. A count gives its mean, and a `return` inside the loop ends it early with the chance its branch is taken. A Bool loop that is true with chance q runs q / (1 - q) times. A `go` or `gobatch` body counts the same way (#150).
 
 ### Switch Statement
 ```sdl

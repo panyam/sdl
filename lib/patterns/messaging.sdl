@@ -1,8 +1,7 @@
 // Messaging and stream patterns (#158). Design and parameters:
-// docs/PATTERNS.md. Durations are seconds, written as 20ms. PubSub and
-// RelayTree need flow analysis to count loops (#150).
+// docs/PATTERNS.md. Durations are seconds, written as 20ms.
 
-import ResourcePool, MMCKQueue, delay from "@stdlib/common.sdl"
+import ResourcePool, MMCKQueue, HttpStatusCode, WaitAll, delay from "@stdlib/common.sdl"
 
 // Log is a partitioned, replicated append-only log. Appends and reads share
 // each partition's capacity. Consumer lag becomes a gauge with #28.
@@ -82,5 +81,70 @@ component DelayQueue {
     delay(self.Precision)
     delay(self.ReleaseTime)
     return true
+  }
+}
+
+// PubSub stores each message on its topic, then delivers it to every one of
+// SubscribersPerTopic in parallel on Deliverers. Topics spread the stored
+// messages over that many partitions.
+component PubSub {
+  param Topics Int = 16
+  param ConcurrencyPerTopic Int = 8
+  param SubscribersPerTopic Int = 10
+  param Deliverers Int = 256
+  param PublishLatency Float = 2ms
+  param DeliveryLatency Float = 5ms
+
+  uses topics ResourcePool(Size = self.Topics * self.ConcurrencyPerTopic, AvgHoldTime = self.PublishLatency)
+  uses deliverers ResourcePool(Size = self.Deliverers, AvgHoldTime = self.DeliveryLatency)
+
+  method Publish() Bool {
+    let stored = self.topics.Acquire()
+    if not stored {
+      return false
+    }
+    delay(self.PublishLatency)
+    let deliveries = gobatch self.SubscribersPerTopic {
+      let ok = self.deliverers.Acquire()
+      if not ok {
+        return HttpStatusCode.ServiceUnavailable
+      }
+      delay(self.DeliveryLatency)
+      return HttpStatusCode.Ok
+    }
+    let done = wait deliveries using WaitAll(HttpStatusCode.Ok)
+    return done == HttpStatusCode.Ok
+  }
+}
+
+// RelayTree forwards each message down a tree of relays, Depth hops deep,
+// in each of Regions. A relay sends at most Children copies at once, so
+// Relays relays per region hold Relays * Children sends. Every one of
+// ReceiversPerRegion receives a copy, and the message reaches the last of
+// them Depth hops after it was sent. ReceiversPerRegion is about Children
+// to the power Depth; it's a param because SDL has no power operator.
+component RelayTree {
+  param Regions Int = 1
+  param Relays Int = 100
+  param Children Int = 10
+  param Depth Int = 3
+  param ReceiversPerRegion Int = 1000
+  param HopLatency Float = 20ms
+
+  uses sends ResourcePool(Size = self.Regions * self.Relays * self.Children, AvgHoldTime = self.HopLatency)
+
+  method Broadcast() Bool {
+    let copies = gobatch self.Regions * self.ReceiversPerRegion {
+      let ok = self.sends.Acquire()
+      if not ok {
+        return HttpStatusCode.ServiceUnavailable
+      }
+      return HttpStatusCode.Ok
+    }
+    let done = wait copies using WaitAll(HttpStatusCode.Ok)
+    for self.Depth {
+      delay(self.HopLatency)
+    }
+    return done == HttpStatusCode.Ok
   }
 }

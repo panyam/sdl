@@ -239,9 +239,9 @@ status=converged iterations=10
 rate arch.api.HandleRequest 100
 rate arch.backend.Process 99.9977
 rate arch.cache.Read 99.9688
-rate arch.cache.Write 99.9688
-rate arch.db.Query 99.9688
+rate arch.cache.Write 20.0737
+rate arch.db.Query 20.0737
 edge arch.api.HandleRequest -> arch.backend.Process 100
 edge arch.backend.Process -> arch.cache.Read 99.9968
-edge arch.backend.Process -> arch.cache.Write 99.9968
-edge arch.backend.Process -> arch.db.Query 99.9968
+edge arch.backend.Process -> arch.cache.Write 20.0794
+edge arch.backend.Process -> arch.db.Query 20.0794

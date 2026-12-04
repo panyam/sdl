@@ -616,7 +616,10 @@ func (s *SimpleEval) invoke(compInst *ComponentInstance, m *ir.Method, args []Va
 // frame taken now, so it sees the locals as they are when the go runs (#117).
 func (s *SimpleEval) evalGo(g *ir.Go, fr *frame, currTime *core.Duration) Value {
 	var traceID int64
-	loopValue, _ := s.Exec(g.Loop, fr, currTime)
+	var loopValue Value
+	if g.Loop != nil {
+		loopValue, _ = s.Exec(g.Loop, fr, currTime)
+	}
 	if s.Tracer != nil {
 		loopCount := "1"
 		if !loopValue.IsNil() {

@@ -1,6 +1,7 @@
 package components
 
 import (
+	"math"
 	"testing"
 
 	sc "github.com/panyam/sdl/lib/core"
@@ -159,5 +160,14 @@ func TestCache_Write_Metrics(t *testing.T) {
 	expectedMeanSuccLat := Nanos(150)
 	if !approxEqualTest(meanSuccLat, expectedMeanSuccLat, 1e-9) {
 		t.Errorf("Write Mean Success Latency mismatch: expected %.6f, got %.6f", expectedMeanSuccLat, meanSuccLat)
+	}
+}
+
+func TestCacheWithContentionReadSucceedsOnHitsOnly(t *testing.T) {
+	c := NewCacheWithContention("c")
+	c.HitRate = 0.6
+	got := c.GetFlowPattern("Read", 10).SuccessRate
+	if want := 0.6 * (1 - c.FailureProb); math.Abs(got-want) > 1e-9 {
+		t.Errorf("Read SuccessRate = %v, want %v", got, want)
 	}
 }

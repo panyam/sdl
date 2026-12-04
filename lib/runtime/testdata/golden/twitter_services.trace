@@ -489,4 +489,6 @@ status=converged iterations=10
 rate arch.fs.GetFollowerCount 50
 rate arch.tls.GetTimeline 50
 rate arch.ts.CreateTweet 10
+rate arch.ts.ListTweets 50
 edge arch.tls.GetTimeline -> arch.fs.GetFollowerCount 50
+edge arch.tls.GetTimeline -> arch.ts.ListTweets 50

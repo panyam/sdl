@@ -18,8 +18,9 @@ type FlowScope struct {
 	CallStack        []*ComponentInstance
 	FlowEdges        *FlowEdgeMap
 
-	// Variable outcome tracking for conditional flow analysis
-	VariableOutcomes map[string]float64
+	// VariableOutcomes holds each local's expectation: a Bool's chance of
+	// being true, or a number's mean. Conditions and loop counts read it.
+	VariableOutcomes map[string]expectation
 }
 
 // NewFlowScope creates a new root flow scope
@@ -35,7 +36,7 @@ func NewFlowScope(sysEnv *Env[Value]) *FlowScope {
 		SuccessRates:     NewRateMap(),
 		CallStack:        make([]*ComponentInstance, 0),
 		FlowEdges:        NewFlowEdgeMap(),
-		VariableOutcomes: make(map[string]float64),
+		VariableOutcomes: make(map[string]expectation),
 	}
 }
 
@@ -50,7 +51,7 @@ func (fs *FlowScope) Push(component *ComponentInstance, method *ir.Method) *Flow
 		SuccessRates:     fs.SuccessRates,
 		FlowEdges:        fs.FlowEdges, // Share flow edges with parent
 		CallStack:        append(fs.CallStack, component),
-		VariableOutcomes: make(map[string]float64), // Fresh variable tracking per method
+		VariableOutcomes: make(map[string]expectation), // Fresh variable tracking per method
 	}
 }
 
@@ -122,15 +123,10 @@ func (fs *FlowScope) SetVariable(name string, value Value) {
 	fs.SysEnv.Set(name, value)
 }
 
-// TrackVariableOutcome records the success rate of a variable (for conditional evaluation)
+// TrackVariableOutcome records the chance a Bool variable is true, such as
+// the success rate of the call it holds.
 func (fs *FlowScope) TrackVariableOutcome(varName string, successRate float64) {
-	fs.VariableOutcomes[varName] = successRate
-}
-
-// GetVariableOutcome retrieves the tracked success rate for a variable
-func (fs *FlowScope) GetVariableOutcome(varName string) (float64, bool) {
-	rate, exists := fs.VariableOutcomes[varName]
-	return rate, exists
+	fs.VariableOutcomes[varName] = expectation{Mean: successRate, Bool: true}
 }
 
 // ApplyToComponents applies the calculated arrival rates to the actual components
