@@ -5,12 +5,12 @@ Maintained by /checkpoint: one thread per branch, pruned when the branch merges.
 
 ## At a glance
 
-- Mission #113 (mission_engine_boundary) is at 17/18. #180 closed #141: `lib/runtime/SUMMARY.md` records the lib/ir engine's hotspots (uber_modern 33 → 13.5 µs native). Exercise @ 9223c52: every enginecheck check passes. Left: #135 (cache lowered modules). Off-mission: #179 (P2, engine hotspot fixes) and #173 (P2, `min` and `hr` durations aren't converted).
+- Mission #113 (mission_engine_boundary) is at 18/19. #182 closed #135: saving a design reloads it, and the loader caches lowered modules by source plus interface hashes. Exercise @ ee8e504: every enginecheck check passes, worker 2509 KiB gz. Left: #181 (pre-lowered stdlib, pinned URL imports with a lockfile, which needs a format design, and reloading designs that import a saved one). Off-mission: #179 (P2, engine hotspot fixes) and #173 (P2, `min` and `hr` durations aren't converted).
 - Mission #107 (mission_problems) is at 7/13; its content and its own mission issue (panyam/leetcoach#17) live in leetcoach. `@patterns/` now has 36 patterns (#170, #175), which with the stdlib cover 82 of the 123 problems, so leetcoach's L4 can build them. Exercise @ f24a8a0: built 0/123, as expected until leetcoach models land. Next: #150 (flow analysis counts loops, weights `dist` branches and follows self-method calls; then `Fanout`, `PubSub`, `RelayTree` and `WorkflowEngine`), then #152 (quorum; then `Coordinator` and replicas) and #151 (`Batcher`). `ShardRouter` needs all three. Design and what's built: `docs/PATTERNS.md`.
 - Design open on #130: value vs reference fields, plus interface types for `uses` (structural, with `Disk & Log` intersections).
 - sdl's first tag is v0.1.0; goapplib and tsappkit are at 0.8.0. #105 and #68 wait on their triggers.
 - GitHub lists 4 Go Dependabot alerts (grpc, x/net) for versions go.mod is already past; not rescanned since 2026-09-02.
-- This run: #180 merged; its worktree and branch are gone. `main` is protected: `test` and `dashcheck` must pass on an up-to-date branch. `pr-assets` holds screenshots for PR bodies.
+- This run: #182 merged; its worktree and branch are gone. `main` is protected: `test` and `dashcheck` must pass on an up-to-date branch. `pr-assets` holds screenshots for PR bodies.
 
 ## Across threads
 
