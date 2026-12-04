@@ -53,9 +53,11 @@ func MethodRef(comp Ref, method string) Ref {
 }
 
 // Module is one lowered .sdl file. Path is the loader's canonical path for
-// it, and identifies the module. Hash is reserved for a content hash, to key
-// a cache of lowered modules, and is empty for now. Imports lists the
-// canonical paths of the modules it imports, in source order.
+// it, and identifies the module. Hash identifies what the module was
+// lowered from: the loader sets it from the file's source and the hashes of
+// the interfaces it was lowered against, and keys its cache of lowered
+// modules with it (#135). Imports lists the canonical paths of the modules
+// it imports, in source order.
 type Module struct {
 	Path        string
 	Hash        string
@@ -81,8 +83,8 @@ func (m *Module) Component(name string) *Component {
 // Interface is what other modules may refer to in a module: its enums, its
 // components with their fields and method signatures, its functions and its
 // aggregators. It has no bodies, so a change inside a method body leaves it,
-// and every module lowered against it, unchanged. Hash is reserved, like
-// Module.Hash.
+// and every module lowered against it, unchanged. Hash is HashInterface's
+// result for it, set by the loader.
 type Interface struct {
 	Path        string
 	Hash        string

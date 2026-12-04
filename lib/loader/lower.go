@@ -1,7 +1,10 @@
 package loader
 
 import (
+	"crypto/sha256"
+	"encoding/hex"
 	"fmt"
+	"maps"
 	"slices"
 	"sort"
 	"strings"
@@ -63,6 +66,11 @@ func LowerModule(fs *FileStatus, imports map[string]*ir.Interface) (mod *ir.Modu
 // imports first, each against the interfaces of the modules it reaches. The
 // result is in that dependency order, ending with root, which is the order
 // ir.Link wants.
+//
+// A module's Hash comes from its file's source and the hashes of the
+// interfaces it reaches. When a file's last lowered module has the same
+// Hash, LowerModules returns that module and doesn't lower the file again
+// (#135).
 func (l *Loader) LowerModules(root *FileStatus) ([]*ir.Module, error) {
 	var order []*FileStatus
 	seen := map[string]bool{}
@@ -102,14 +110,34 @@ func (l *Loader) LowerModules(root *FileStatus) ([]*ir.Module, error) {
 			}
 		}
 		collect(fs.FullPath)
-		m, err := LowerModule(fs, reach)
-		if err != nil {
-			return nil, err
+		key := moduleHash(fs.SourceHash, reach)
+		m := l.lowered[fs.FullPath]
+		if m == nil || m.Hash != key {
+			l.lowerings++
+			var err error
+			if m, err = LowerModule(fs, reach); err != nil {
+				return nil, err
+			}
+			m.Hash = key
+			m.Interface.Hash = ir.HashInterface(m.Interface)
+			l.lowered[fs.FullPath] = m
 		}
 		ifaces[fs.FullPath] = m.Interface
 		mods = append(mods, m)
 	}
 	return mods, nil
+}
+
+// moduleHash hashes a file's source hash with the path and hash of each
+// interface it reaches, in path order.
+func moduleHash(sourceHash string, reach map[string]*ir.Interface) string {
+	h := sha256.New()
+	fmt.Fprintln(h, sourceHash)
+	paths := slices.Sorted(maps.Keys(reach))
+	for _, p := range paths {
+		fmt.Fprintln(h, p, reach[p].Hash)
+	}
+	return hex.EncodeToString(h.Sum(nil))
 }
 
 // importPaths lists the canonical paths fs imports, once each, in source order.

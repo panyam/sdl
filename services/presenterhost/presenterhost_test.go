@@ -24,10 +24,18 @@ import (
 // connect-go's own (#127). The client sends JSON, as the page does.
 func startHost(t *testing.T, designs map[string][]byte) sdlv1connect.WorkspacePresenterClient {
 	t.Helper()
+	client, _ := startHostWithFiles(t, designs)
+	return client
+}
+
+// startHostWithFiles is startHost, and also returns the host, so a test can
+// change the designs the way the page does.
+func startHostWithFiles(t *testing.T, designs map[string][]byte) (sdlv1connect.WorkspacePresenterClient, *wasmhost.Host) {
+	t.Helper()
 	h := wasmhost.New("sdl")
 	h.Handle(Handler(h, httpfetch.New()))
 	require.NoError(t, h.Mount(DesignsMount, designs))
-	return sdlv1connect.NewWorkspacePresenterClient(&http.Client{Transport: hostTransport{h}}, "http://worker", connect.WithProtoJSON())
+	return sdlv1connect.NewWorkspacePresenterClient(&http.Client{Transport: hostTransport{h}}, "http://worker", connect.WithProtoJSON()), h
 }
 
 // hostTransport sends each request through Host.DoStream, the path a page's
@@ -149,4 +157,27 @@ func TestDesignImportingAURLLoads(t *testing.T) {
 	_, err = client.FileSelected(context.Background(), &protos.FileSelectedRequest{FilePath: "/designs/UberMVP.sdl"})
 	require.NoError(t, err)
 	watch(t, client, loadedUberMVP)
+}
+
+// The page saves an edited design: it adds the new source to the designs
+// mount and calls FileSaved. The active system rebuilds from the new source
+// (#135).
+func TestSavedDesignReloads(t *testing.T) {
+	mvp, err := os.ReadFile("../../examples/uber/mvp.sdl")
+	require.NoError(t, err)
+	client, h := startHostWithFiles(t, map[string][]byte{"UberMVP.sdl": mvp})
+	ctx := context.Background()
+	_, err = client.FileSelected(ctx, &protos.FileSelectedRequest{FilePath: "/designs/UberMVP.sdl"})
+	require.NoError(t, err)
+	watch(t, client, loadedUberMVP)
+
+	edited := strings.ReplaceAll(string(mvp), `"baseline"`, `"surge"`)
+	require.NotEqual(t, string(mvp), edited)
+	require.NoError(t, h.Add(DesignsMount, map[string][]byte{"UberMVP.sdl": []byte(edited)}))
+	_, err = client.FileSaved(ctx, &protos.FileSavedRequest{FilePath: "/designs/UberMVP.sdl"})
+	require.NoError(t, err)
+
+	watch(t, client, func(events []*protos.WorkspaceEvent) bool {
+		return has(events, func(ev *protos.WorkspaceEvent) bool { return ev.GetUpdateGenerator().GetName() == "surge" })
+	})
 }

@@ -2,6 +2,7 @@ package loader
 
 import (
 	"log"
+	"slices"
 
 	"github.com/panyam/sdl/lib/ir"
 )
@@ -32,7 +33,8 @@ func (l *Loader) LoadFilesAndValidate(sourceFiles ...string) (success bool) {
 // with everything it imports (LowerModules), links every system it declares
 // (ir.Link), and returns the program with the file's canonical path.
 // Validation errors are logged, and a file that doesn't lower or link
-// returns the error.
+// returns the error. When none of the modules changed since the last call
+// for path, it returns the same program again (#135).
 func (l *Loader) FileSource() func(path string) (*ir.Program, string, error) {
 	return func(path string) (*ir.Program, string, error) {
 		fs, err := l.LoadFile(path, "", 0)
@@ -52,6 +54,9 @@ func (l *Loader) FileSource() func(path string) (*ir.Program, string, error) {
 		if err != nil {
 			return nil, "", err
 		}
+		if last, ok := l.linked[fs.FullPath]; ok && slices.Equal(last.mods, mods) {
+			return last.program, fs.FullPath, nil
+		}
 		var entries []ir.Ref
 		for _, s := range mods[len(mods)-1].Systems {
 			entries = append(entries, ir.Ref{Module: fs.FullPath, Name: s.Name})
@@ -60,6 +65,7 @@ func (l *Loader) FileSource() func(path string) (*ir.Program, string, error) {
 		if err != nil {
 			return nil, "", err
 		}
+		l.linked[fs.FullPath] = linkedProgram{mods: mods, program: program}
 		return program, fs.FullPath, nil
 	}
 }

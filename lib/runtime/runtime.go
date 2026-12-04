@@ -44,15 +44,17 @@ func (r *Runtime) RegisterNativeMethod(name string, f NativeMethod) {
 	r.nativeMethods[name] = f
 }
 
-// Gets the initial run time environment for a File which would include its parameters and component creators
+// LoadFile loads filePath through the runtime's FileSource, and returns its
+// FileInstance. It asks the FileSource every time, so an edited file loads
+// its new program. When the program is the one the file already has, it
+// returns the same FileInstance (#135).
 func (r *Runtime) LoadFile(filePath string) (*FileInstance, error) {
-	if inst, ok := r.fileInstances[filePath]; ok && inst != nil {
-		return inst, nil
-	}
-
 	program, root, err := r.files(filePath)
 	if err != nil {
 		return nil, err
+	}
+	if inst := r.fileInstances[root]; inst != nil && inst.Program == program {
+		return inst, nil
 	}
 	out := &FileInstance{Runtime: r, Program: program, Module: program.Module(root)}
 	r.fileInstances[root] = out
