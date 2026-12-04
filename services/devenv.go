@@ -149,7 +149,7 @@ func (d *DevEnv) ListGenerators() []*protos.Generator {
 	defer d.generatorsLock.RUnlock()
 	result := make([]*protos.Generator, 0, len(d.generators))
 	for _, gen := range d.generators {
-		result = append(result, gen.Generator)
+		result = append(result, ToProtoGenerator(gen.GeneratorConfig))
 	}
 	return result
 }
@@ -159,7 +159,11 @@ func (d *DevEnv) ListMetrics() []*protos.Metric {
 	if d.metricTracer == nil {
 		return nil
 	}
-	return d.metricTracer.ListMetrics()
+	var out []*protos.Metric
+	for _, m := range d.metricTracer.ListMetrics() {
+		out = append(out, ToProtoMetric(m))
+	}
+	return out
 }
 
 // Use activates a system by name. Creates the SystemInstance if needed,
@@ -210,14 +214,14 @@ func (d *DevEnv) Use(systemName string) error {
 		// Push generators
 		d.generatorsLock.RLock()
 		for name, gen := range d.generators {
-			page.UpdateGenerator(name, gen.Generator)
+			page.UpdateGenerator(name, ToProtoGenerator(gen.GeneratorConfig))
 		}
 		d.generatorsLock.RUnlock()
 
 		// Push metrics
 		if d.metricTracer != nil {
 			for _, m := range d.metricTracer.ListMetrics() {
-				page.UpdateMetric(m.Name, m)
+				page.UpdateMetric(m.Name, ToProtoMetric(m))
 			}
 		}
 	}
@@ -262,7 +266,7 @@ func (d *DevEnv) AddGenerator(gen *runtime.Generator) error {
 	gen.Start()
 
 	if page := d.getPage(); page != nil {
-		page.UpdateGenerator(gen.Name, gen.Generator)
+		page.UpdateGenerator(gen.Name, ToProtoGenerator(gen.GeneratorConfig))
 	}
 
 	return nil
@@ -292,7 +296,7 @@ func (d *DevEnv) UpdateGenerator(name string, rate float64) error {
 	}
 
 	if page := d.getPage(); page != nil {
-		page.UpdateGenerator(name, gen.Generator)
+		page.UpdateGenerator(name, ToProtoGenerator(gen.GeneratorConfig))
 	}
 	return d.recomputeSystemFlows()
 }
@@ -336,7 +340,7 @@ func (d *DevEnv) StartGenerator(name string) error {
 	}
 
 	if page := d.getPage(); page != nil {
-		page.UpdateGenerator(name, gen.Generator)
+		page.UpdateGenerator(name, ToProtoGenerator(gen.GeneratorConfig))
 	}
 	return d.recomputeSystemFlows()
 }
@@ -355,7 +359,7 @@ func (d *DevEnv) StopGenerator(name string) error {
 	}
 
 	if page := d.getPage(); page != nil {
-		page.UpdateGenerator(name, gen.Generator)
+		page.UpdateGenerator(name, ToProtoGenerator(gen.GeneratorConfig))
 	}
 	return d.recomputeSystemFlows()
 }
@@ -385,7 +389,7 @@ func (d *DevEnv) StartAllGenerators() (total, started, alreadyRunning int, err e
 		}
 		started++
 		if page := d.getPage(); page != nil {
-			page.UpdateGenerator(gen.Name, gen.Generator)
+			page.UpdateGenerator(gen.Name, ToProtoGenerator(gen.GeneratorConfig))
 		}
 	}
 	return len(gens), started, alreadyRunning, d.recomputeSystemFlows()
@@ -414,7 +418,7 @@ func (d *DevEnv) stopAllGeneratorsInternal() (total, stopped, alreadyStopped int
 		gen.Stop(false)
 		stopped++
 		if page := d.getPage(); page != nil {
-			page.UpdateGenerator(gen.Name, gen.Generator)
+			page.UpdateGenerator(gen.Name, ToProtoGenerator(gen.GeneratorConfig))
 		}
 	}
 	return len(gens), stopped, alreadyStopped
@@ -431,7 +435,7 @@ func (d *DevEnv) AddMetric(spec *runtime.Metric) error {
 		return err
 	}
 	if page := d.getPage(); page != nil {
-		page.UpdateMetric(spec.Name, spec.Metric)
+		page.UpdateMetric(spec.Name, ToProtoMetric(spec.MetricConfig))
 	}
 	return nil
 }
@@ -750,7 +754,7 @@ func (d *DevEnv) createDeclaredGenerators() error {
 
 	for _, gen := range d.activeSystem.Generators {
 		genInfo := &runtime.Generator{
-			Generator: &protos.Generator{
+			GeneratorConfig: &runtime.GeneratorConfig{
 				Name:      gen.Name,
 				Component: gen.Component,
 				Method:    gen.Method,
@@ -784,7 +788,7 @@ func (d *DevEnv) createDeclaredMetrics() error {
 	for _, m := range d.activeSystem.Metrics {
 		methods := m.Methods
 		metricSpec := &runtime.Metric{
-			Metric: &protos.Metric{
+			MetricConfig: &runtime.MetricConfig{
 				Name:              m.Name,
 				Component:         m.Component,
 				Methods:           methods,

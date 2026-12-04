@@ -97,7 +97,7 @@ func (p *WorkspacePresenter) AddGenerator(ctx context.Context, req *protos.AddGe
 		return nil, fmt.Errorf("generator is required")
 	}
 
-	genInfo := &runtime.Generator{Generator: gen}
+	genInfo := &runtime.Generator{GeneratorConfig: FromProtoGenerator(gen)}
 	if err := p.DevEnv.AddGenerator(genInfo); err != nil {
 		return nil, err
 	}
@@ -182,7 +182,7 @@ func (p *WorkspacePresenter) AddMetric(ctx context.Context, req *protos.AddMetri
 		return nil, fmt.Errorf("metric is required")
 	}
 
-	spec := &runtime.Metric{Metric: m}
+	spec := &runtime.Metric{MetricConfig: FromProtoMetric(m)}
 	if err := p.DevEnv.AddMetric(spec); err != nil {
 		return nil, RPCError(err)
 	}

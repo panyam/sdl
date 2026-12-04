@@ -6,8 +6,6 @@ import (
 	"sort"
 	"sync"
 	"time"
-
-	protos "github.com/panyam/sdl/gen/go/sdl/v1/models"
 )
 
 // RingBufferStore implements MetricStore using in-memory ring buffers
@@ -58,7 +56,7 @@ func NewRingBufferStore(config MetricStoreConfig) (*RingBufferStore, error) {
 }
 
 // WritePoint stores a single metric point
-func (s *RingBufferStore) WritePoint(ctx context.Context, metric *protos.Metric, point *MetricPoint) error {
+func (s *RingBufferStore) WritePoint(ctx context.Context, metric *MetricConfig, point *MetricPoint) error {
 	if s.closed {
 		return fmt.Errorf("store is closed")
 	}
@@ -76,7 +74,7 @@ func (s *RingBufferStore) WritePoint(ctx context.Context, metric *protos.Metric,
 }
 
 // WriteBatch stores multiple metric points efficiently
-func (s *RingBufferStore) WriteBatch(ctx context.Context, metric *protos.Metric, points []*MetricPoint) error {
+func (s *RingBufferStore) WriteBatch(ctx context.Context, metric *MetricConfig, points []*MetricPoint) error {
 	if s.closed {
 		return fmt.Errorf("store is closed")
 	}
@@ -96,7 +94,7 @@ func (s *RingBufferStore) WriteBatch(ctx context.Context, metric *protos.Metric,
 }
 
 // Query retrieves raw metric points
-func (s *RingBufferStore) Query(ctx context.Context, metric *protos.Metric, opts QueryOptions) (QueryResult, error) {
+func (s *RingBufferStore) Query(ctx context.Context, metric *MetricConfig, opts QueryOptions) (QueryResult, error) {
 	if s.closed {
 		return QueryResult{}, fmt.Errorf("store is closed")
 	}
@@ -132,7 +130,7 @@ func (s *RingBufferStore) Query(ctx context.Context, metric *protos.Metric, opts
 }
 
 // QueryMultiple retrieves points for multiple metrics
-func (s *RingBufferStore) QueryMultiple(ctx context.Context, metrics []*protos.Metric, opts QueryOptions) (map[string]QueryResult, error) {
+func (s *RingBufferStore) QueryMultiple(ctx context.Context, metrics []*MetricConfig, opts QueryOptions) (map[string]QueryResult, error) {
 	results := make(map[string]QueryResult)
 	for _, metric := range metrics {
 		result, err := s.Query(ctx, metric, opts)
@@ -145,7 +143,7 @@ func (s *RingBufferStore) QueryMultiple(ctx context.Context, metrics []*protos.M
 }
 
 // Aggregate computes aggregations over time windows
-func (s *RingBufferStore) Aggregate(ctx context.Context, metric *protos.Metric, opts AggregateOptions) (AggregateResult, error) {
+func (s *RingBufferStore) Aggregate(ctx context.Context, metric *MetricConfig, opts AggregateOptions) (AggregateResult, error) {
 	if s.closed {
 		return AggregateResult{}, fmt.Errorf("store is closed")
 	}
@@ -254,7 +252,7 @@ func (s *RingBufferStore) Subscribe(ctx context.Context, metricIDs []string) (<-
 }
 
 // GetMetricStats returns statistics for a specific metric
-func (s *RingBufferStore) GetMetricStats(metric *protos.Metric) MetricStats {
+func (s *RingBufferStore) GetMetricStats(metric *MetricConfig) MetricStats {
 	s.mu.RLock()
 	rb, ok := s.buffers[metric.Name]
 	s.mu.RUnlock()

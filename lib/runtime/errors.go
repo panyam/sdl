@@ -32,6 +32,7 @@ func ensureNoErr(err error, args ...any) error {
 	}
 	return err
 }
+
 // ErrorCollector keeps the errors an evaluation hit. With MaxErrors above 0,
 // the error that reaches MaxErrors panics; SimpleEval sets 1, so its first
 // error panics (#120).

@@ -27,6 +27,7 @@ Loaded when a session works in `lib/`. The root CLAUDE.md covers builds and repo
 
 ## Runtime (lib/runtime)
 
+- The runtime imports no loader, parser or proto models (enginecheck check 2). It reads files through a `FileSource` (`loader.FileSource()`), and `services/conversions.go` converts its `GeneratorConfig`, `MetricConfig` and path traces to protos (#116).
 - Goldens pin engine behavior (#113): `go test ./lib/runtime -run Golden -update` and `go test ./lib/loader -run CompileErrorPositions -update` rewrite them. A golden changes only with a reason in the PR body, in its own commit. `NewSimpleEvalWithSeed` gives reproducible runs.
 - Systems take parameters, so component paths are dotted (`arch.database`). Anything that splits a `"comp.method"` key must split on the last dot (#69).
 - `Generator.Enabled` means its loop is running. `Start()` is a no-op on an enabled generator, so declared generators are created stopped (#59, #68).

@@ -5,7 +5,6 @@ import (
 	"testing"
 	"time"
 
-	protos "github.com/panyam/sdl/gen/go/sdl/v1/models"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 )
@@ -24,7 +23,7 @@ func TestLatencyWindowStampedAtCallStart(t *testing.T) {
 	require.NoError(t, err)
 	start := time.Unix(1_800_000_000, 0)
 	m := &Metric{
-		Metric: &protos.Metric{Name: "lat", MetricType: MetricLatency, Aggregation: "avg", AggregationWindow: 60},
+		MetricConfig: &MetricConfig{Name: "lat", MetricType: MetricLatency, Aggregation: "avg", AggregationWindow: 60},
 		store:  store,
 		simCtx: fixedSimCtx{start: start},
 	}
@@ -35,7 +34,7 @@ func TestLatencyWindowStampedAtCallStart(t *testing.T) {
 
 	var points []*MetricPoint
 	require.Eventually(t, func() bool {
-		res, err := store.Query(context.Background(), m.Metric, QueryOptions{StartTime: start, EndTime: start.Add(time.Hour)})
+		res, err := store.Query(context.Background(), m.MetricConfig, QueryOptions{StartTime: start, EndTime: start.Add(time.Hour)})
 		points = res.Points
 		return err == nil && len(points) == 1
 	}, time.Second, 10*time.Millisecond)
@@ -50,7 +49,7 @@ func TestMetricStopKeepsQueuedEvents(t *testing.T) {
 	require.NoError(t, err)
 	start := time.Unix(1_800_000_000, 0)
 	m := &Metric{
-		Metric: &protos.Metric{Name: "calls", MetricType: MetricCount, Aggregation: "sum", AggregationWindow: 60},
+		MetricConfig: &MetricConfig{Name: "calls", MetricType: MetricCount, Aggregation: "sum", AggregationWindow: 60},
 		store:  store,
 		simCtx: fixedSimCtx{start: start},
 	}
@@ -62,7 +61,7 @@ func TestMetricStopKeepsQueuedEvents(t *testing.T) {
 
 	var points []*MetricPoint
 	require.Eventually(t, func() bool {
-		res, err := store.Query(context.Background(), m.Metric, QueryOptions{StartTime: start, EndTime: start.Add(time.Hour)})
+		res, err := store.Query(context.Background(), m.MetricConfig, QueryOptions{StartTime: start, EndTime: start.Add(time.Hour)})
 		points = res.Points
 		return err == nil && len(points) == 1
 	}, time.Second, 10*time.Millisecond)

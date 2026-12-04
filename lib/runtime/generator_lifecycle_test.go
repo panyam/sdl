@@ -5,13 +5,12 @@ import (
 	"testing"
 	"time"
 
-	protos "github.com/panyam/sdl/gen/go/sdl/v1/models"
 )
 
 func TestGeneratorStopsAfterRapidRestarts(t *testing.T) {
 	defer QuietTest(t)()
 	var calls atomic.Int64
-	g := &Generator{Generator: &protos.Generator{Name: "g", Rate: 500}}
+	g := &Generator{GeneratorConfig: &GeneratorConfig{Name: "g", Rate: 500}}
 	g.GenFunc = func(int) { calls.Add(1) }
 
 	for range 20 {

@@ -20,7 +20,7 @@ func newPresenterWithMetrics(t *testing.T) (*WorkspacePresenter, *DevEnv) {
 
 func writeLatencyPoints(t *testing.T, dev *DevEnv, metric string, start time.Time, values ...float64) {
 	ctx := context.Background()
-	m := &protos.Metric{Name: metric}
+	m := &runtime.MetricConfig{Name: metric}
 	for i, v := range values {
 		p := &runtime.MetricPoint{Timestamp: start.Add(time.Duration(i) * time.Second), Value: v}
 		require.NoError(t, dev.metricTracer.GetMetricStore().WritePoint(ctx, m, p))
