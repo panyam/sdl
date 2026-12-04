@@ -74,14 +74,14 @@ component UberIntermediateArch @66:1-77:1
   field 4 notificationService uses NotificationService constructed @76:3-76:48
 component UserService @87:1-149:1
   field 0 pool1 uses @stdlib/common.sdl:ResourcePool constructed @88:3-88:56
-    override undeclared Size @88:27-88:36
+    override field 0 Size @88:27-88:36
       const RV(int: 50) : int @88:34-88:36
-    override undeclared AvgHoldTime @88:38-88:56
+    override field 2 AvgHoldTime @88:38-88:56
       const RV(float: 0.02) : float @88:52-88:56
   field 1 pool2 uses @stdlib/common.sdl:ResourcePool constructed @89:3-89:56
-    override undeclared Size @89:27-89:36
+    override field 0 Size @89:27-89:36
       const RV(int: 20) : int @89:34-89:36
-    override undeclared AvgHoldTime @89:38-89:56
+    override field 2 AvgHoldTime @89:38-89:56
       const RV(float: 0.025) : float @89:52-89:56
   field 2 redis uses @stdlib/common.sdl:Cache constructed @91:3-91:56
     override field 0 HitRate @91:20-91:33
@@ -198,9 +198,9 @@ component UserService @87:1-149:1
         enum AuthResult.Failed (5) : enum AuthResult @147:12-147:29
 component DriverService @151:1-225:1
   field 0 pool uses @stdlib/common.sdl:ResourcePool constructed @152:3-152:55
-    override undeclared Size @152:26-152:35
+    override field 0 Size @152:26-152:35
       const RV(int: 50) : int @152:33-152:35
-    override undeclared AvgHoldTime @152:37-152:55
+    override field 2 AvgHoldTime @152:37-152:55
       const RV(float: 0.015) : float @152:51-152:55
   field 1 locationCache uses @stdlib/common.sdl:Cache constructed @154:3-154:65
     override field 0 HitRate @154:28-154:41
@@ -208,9 +208,9 @@ component DriverService @151:1-225:1
     override field 1 MaxThroughput @154:43-154:65
       const RV(int: 100000) : int @154:59-154:65
   field 2 pool2 uses @stdlib/common.sdl:ResourcePool constructed @156:3-156:56
-    override undeclared Size @156:27-156:36
+    override field 0 Size @156:27-156:36
       const RV(int: 20) : int @156:34-156:36
-    override undeclared AvgHoldTime @156:38-156:56
+    override field 2 AvgHoldTime @156:38-156:56
       const RV(float: 0.02) : float @156:52-156:56
   field 3 driverDB uses Database constructed @157:3-161:3
     override field 0 Pool @158:5-158:17
@@ -346,9 +346,9 @@ component DriverService @151:1-225:1
         local 3 cacheWritten : bool @223:12-223:24
 component MatchingService @227:1-273:1
   field 0 pool uses @stdlib/common.sdl:ResourcePool constructed @228:3-228:56
-    override undeclared Size @228:26-228:36
+    override field 0 Size @228:26-228:36
       const RV(int: 100) : int @228:33-228:36
-    override undeclared AvgHoldTime @228:38-228:56
+    override field 2 AvgHoldTime @228:38-228:56
       const RV(float: 0.03) : float @228:52-228:56
   field 1 routeCache uses @stdlib/common.sdl:Cache constructed @230:3-230:61
     override field 0 HitRate @230:25-230:38
@@ -356,9 +356,9 @@ component MatchingService @227:1-273:1
     override field 1 MaxThroughput @230:40-230:61
       const RV(int: 30000) : int @230:56-230:61
   field 2 mapsAPI uses @stdlib/common.sdl:ResourcePool constructed @232:3-232:59
-    override undeclared Size @232:29-232:38
+    override field 0 Size @232:29-232:38
       const RV(int: 30) : int @232:36-232:38
-    override undeclared AvgHoldTime @232:40-232:59
+    override field 2 AvgHoldTime @232:40-232:59
       const RV(float: 0.1) : float @232:54-232:59
   field 3 driverService uses DriverService wired by parent @234:3-234:35
   method MatchRider() enum MatchResult @236:10-266:3
@@ -432,14 +432,14 @@ component MatchingService @227:1-273:1
         const RV(bool: true) : bool @271:12-271:16
 component NotificationService @275:1-316:1
   field 0 pool uses @stdlib/common.sdl:ResourcePool constructed @276:3-276:56
-    override undeclared Size @276:26-276:36
+    override field 0 Size @276:26-276:36
       const RV(int: 200) : int @276:33-276:36
-    override undeclared AvgHoldTime @276:38-276:56
+    override field 2 AvgHoldTime @276:38-276:56
       const RV(float: 0.01) : float @276:52-276:56
   field 1 queue uses @stdlib/common.sdl:MM1Queue constructed @277:3-277:65
-    override undeclared ArrivalRate @277:23-277:42
+    override field 0 ArrivalRate @277:23-277:42
       const RV(float: 100) : float @277:37-277:42
-    override undeclared AvgServiceTime @277:44-277:65
+    override field 1 AvgServiceTime @277:44-277:65
       const RV(float: 0.05) : float @277:61-277:65
   method NotifyDriver() enum NotificationResult @279:10-291:3
     local 0 acquired bool @280:9-280:17
@@ -515,9 +515,9 @@ component NotificationService @275:1-316:1
         enum NotificationResult.Failed (2) : enum NotificationResult @314:12-314:37
 component APIGateway @318:1-393:1
   field 0 pool uses @stdlib/common.sdl:ResourcePool constructed @319:3-319:56
-    override undeclared Size @319:26-319:36
+    override field 0 Size @319:26-319:36
       const RV(int: 100) : int @319:33-319:36
-    override undeclared AvgHoldTime @319:38-319:56
+    override field 2 AvgHoldTime @319:38-319:56
       const RV(float: 0.015) : float @319:52-319:56
   field 1 userService uses UserService wired by parent @321:3-321:31
   field 2 driverService uses DriverService wired by parent @322:3-322:35

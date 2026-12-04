@@ -6,43 +6,90 @@ native func log(0 msg string) ? @19:15-19:29
 native func delay(0 duration float) ? @21:15-21:35
 native component NativeDisk @23:1-25:1
   native method Read() ? @24:10-24:15
-native component HashIndex @30:1-36:1
-  native method Find() bool @33:10-33:21
-  native method Insert() bool @34:10-34:23
-  native method Delete() bool @35:10-35:24
-native component SortedFile @38:1-47:1
-  field 0 ArrivalRate param float @39:3-39:26
-  field 1 NumRecords param int @40:3-40:23
-  field 2 RecordSize param int @41:3-41:23
-  field 3 PageSize param int @42:3-42:21
-  native method Find() bool @44:10-44:21
-  native method Scan() bool @45:10-45:21
-  native method Delete() bool @46:10-46:24
-native component BTreeIndex @49:1-54:1
-  native method Find() bool @50:10-50:21
-  native method Range() bool @51:10-51:22
-  native method Insert() bool @52:10-52:23
+native component HashIndex @32:1-43:1
+  field 0 NumRecords param int @33:3-33:23
+  field 1 RecordSize param int @34:3-34:23
+  field 2 PageSize param int @35:3-35:21
+  field 3 MaxOutcomeLen param int @36:3-36:26
+  field 4 AvgOverflowReads param float @37:3-37:31
+  field 5 ResizeCostFactor param float @38:3-38:31
+  native method Find() bool @40:10-40:21
+  native method Insert() bool @41:10-41:23
+  native method Delete() bool @42:10-42:24
+native component SortedFile @45:1-54:1
+  field 0 NumRecords param int @46:3-46:23
+  field 1 RecordSize param int @47:3-47:23
+  field 2 PageSize param int @48:3-48:21
+  field 3 MaxOutcomeLen param int @49:3-49:26
+  native method Find() bool @51:10-51:21
+  native method Scan() bool @52:10-52:21
   native method Delete() bool @53:10-53:24
-native component BitmapIndex @56:1-61:1
-  native method Find() bool @57:10-57:21
-  native method Insert() bool @58:10-58:23
-  native method Delete() bool @59:10-59:24
-  native method Update() bool @60:10-60:23
-native component Cache @63:1-69:1
-  field 0 HitRate param float @64:3-64:22
-  field 1 MaxThroughput param float @65:3-65:28
-  native method Read() bool @67:10-67:21
-  native method Write() bool @68:10-68:22
-native component LSMTree @71:1-74:1
-  native method Read() bool @72:10-72:21
-  native method Write() bool @73:10-73:22
-native component MM1Queue @76:1-79:1
-  native method Enqueue() bool @77:10-77:24
-  native method Dequeue() bool @78:10-78:24
-native component MMCKQueue @81:1-84:1
-  native method Enqueue() bool @82:10-82:24
-  native method Dequeue() bool @83:10-83:24
-native component ResourcePool @86:1-88:1
-  native method Acquire() bool @87:10-87:24
-native component Link @90:1-92:1
-  native method Transfer() bool @91:10-91:25
+native component BTreeIndex @56:1-70:1
+  field 0 NumRecords param int @57:3-57:23
+  field 1 RecordSize param int @58:3-58:23
+  field 2 PageSize param int @59:3-59:21
+  field 3 MaxOutcomeLen param int @60:3-60:26
+  field 4 Occupancy param float @61:3-61:24
+  field 5 NodeFanout param int @62:3-62:23
+  field 6 AvgSplitPropCost param float @63:3-63:31
+  field 7 AvgMergePropCost param float @64:3-64:31
+  native method Find() bool @66:10-66:21
+  native method Range() bool @67:10-67:22
+  native method Insert() bool @68:10-68:23
+  native method Delete() bool @69:10-69:24
+native component BitmapIndex @72:1-86:1
+  field 0 NumRecords param int @73:3-73:23
+  field 1 RecordSize param int @74:3-74:23
+  field 2 PageSize param int @75:3-75:21
+  field 3 MaxOutcomeLen param int @76:3-76:26
+  field 4 Cardinality param int @77:3-77:24
+  field 5 IsCompressed param bool @78:3-78:26
+  field 6 UpdateCostFactor param float @79:3-79:31
+  field 7 QuerySelectivity param float @80:3-80:31
+  native method Find() bool @82:10-82:21
+  native method Insert() bool @83:10-83:23
+  native method Delete() bool @84:10-84:24
+  native method Update() bool @85:10-85:23
+native component Cache @88:1-95:1
+  field 0 HitRate param float @89:3-89:22
+  field 1 MaxThroughput param float @90:3-90:28
+  field 2 FailureProb param float @91:3-91:26
+  native method Read() bool @93:10-93:21
+  native method Write() bool @94:10-94:22
+native component LSMTree @97:1-111:1
+  field 0 NumRecords param int @98:3-98:23
+  field 1 RecordSize param int @99:3-99:23
+  field 2 PageSize param int @100:3-100:21
+  field 3 MaxOutcomeLen param int @101:3-101:26
+  field 4 MemtableHitProb param float @102:3-102:30
+  field 5 Level0HitProb param float @103:3-103:28
+  field 6 Levels param int @104:3-104:19
+  field 7 ReadAmpFactor param float @105:3-105:28
+  field 8 WriteAmpFactor param float @106:3-106:29
+  field 9 CompactionImpactProb param float @107:3-107:35
+  native method Read() bool @109:10-109:21
+  native method Write() bool @110:10-110:22
+native component MM1Queue @113:1-119:1
+  field 0 ArrivalRate param float @114:3-114:26
+  field 1 AvgServiceTime param float @115:3-115:29
+  native method Enqueue() bool @117:10-117:24
+  native method Dequeue() bool @118:10-118:24
+native component MMCKQueue @121:1-129:1
+  field 0 ArrivalRate param float @122:3-122:26
+  field 1 AvgServiceTime param float @123:3-123:29
+  field 2 Servers param int @124:3-124:20
+  field 3 Capacity param int @125:3-125:21
+  native method Enqueue() bool @127:10-127:24
+  native method Dequeue() bool @128:10-128:24
+native component ResourcePool @131:1-138:1
+  field 0 Size param int @132:3-132:17
+  field 1 ArrivalRate param float @133:3-133:26
+  field 2 AvgHoldTime param float @134:3-134:26
+  field 3 AcquireTimeout param float @135:3-135:29
+  native method Acquire() bool @137:10-137:24
+native component Link @140:1-147:1
+  field 0 BaseLatency param float @141:3-141:26
+  field 1 MaxJitter param float @142:3-142:24
+  field 2 PacketLossProb param float @143:3-143:29
+  field 3 LatencyBuckets param int @144:3-144:27
+  native method Transfer() bool @146:10-146:25

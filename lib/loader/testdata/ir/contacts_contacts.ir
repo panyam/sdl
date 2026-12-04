@@ -2,7 +2,7 @@ module examples/contacts/contacts.sdl
   import @stdlib/common.sdl
 component ContactDatabase @7:1-32:1
   field 0 pool uses @stdlib/common.sdl:ResourcePool constructed @8:5-8:36
-    override undeclared Size @8:28-8:36
+    override field 0 Size @8:28-8:36
       const RV(int: 5) : int @8:35-8:36
   field 1 index uses @stdlib/common.sdl:HashIndex wired by parent @9:5-9:25
   method Insert() bool @11:12-19:5
@@ -53,7 +53,7 @@ component ContactAppServer @35:1-71:1
   field 0 db uses ContactDatabase wired by parent @36:5-36:28
   field 1 cache uses @stdlib/common.sdl:Cache wired by parent @37:5-37:21
   field 2 pool uses @stdlib/common.sdl:ResourcePool constructed @38:5-38:37
-    override undeclared Size @38:28-38:37
+    override field 0 Size @38:28-38:37
       const RV(int: 10) : int @38:35-38:37
   method Insert() bool @40:12-42:5
     block @40:26-42:5

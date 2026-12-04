@@ -2,9 +2,9 @@ module examples/uber/mvp.sdl
   import @stdlib/common.sdl
 component MapsAPI @9:1-24:1
   field 0 pool uses @stdlib/common.sdl:ResourcePool constructed @10:5-10:58
-    override undeclared Size @10:28-10:37
+    override field 0 Size @10:28-10:37
       const RV(int: 10) : int @10:35-10:37
-    override undeclared AvgHoldTime @10:39-10:58
+    override field 2 AvgHoldTime @10:39-10:58
       const RV(float: 0.1) : float @10:53-10:58
   method CalculateRoute() bool @12:12-23:5
     local 0 acquired bool @13:13-13:21
@@ -27,18 +27,18 @@ component MapsAPI @9:1-24:1
         const RV(bool: true) : bool @22:16-22:20
 component PostgresDatabase @27:1-79:1
   field 0 pool uses @stdlib/common.sdl:ResourcePool constructed @28:5-28:77
-    override undeclared Size @28:28-28:36
+    override field 0 Size @28:28-28:36
       const RV(int: 3) : int @28:35-28:36
-    override undeclared AvgHoldTime @28:38-28:56
+    override field 2 AvgHoldTime @28:38-28:56
       const RV(float: 0.05) : float @28:52-28:56
-    override undeclared AcquireTimeout @28:58-28:77
+    override field 3 AcquireTimeout @28:58-28:77
       const RV(float: 1) : float @28:75-28:77
   field 1 driverTable uses @stdlib/common.sdl:SortedFile constructed @29:5-33:5
-    override field 1 NumRecords @30:9-30:27
+    override field 0 NumRecords @30:9-30:27
       const RV(int: 10000) : int @30:22-30:27
-    override field 2 RecordSize @31:9-31:25
+    override field 1 RecordSize @31:9-31:25
       const RV(int: 500) : int @31:22-31:25
-    override field 3 PageSize @32:9-32:24
+    override field 2 PageSize @32:9-32:24
       const RV(int: 8192) : int @32:20-32:24
   method FindNearestDriver() bool @35:12-50:5
     local 0 acquired bool @36:13-36:21
