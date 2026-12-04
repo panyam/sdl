@@ -36,8 +36,7 @@ This package is responsible for the execution and evaluation of System Design La
     *   Defines the bridge to native Go components (from the `components` package). It uses reflection to invoke methods on Go objects, transparently converting between the runtime's `decl.Value` and standard Go types.
     *   **Enhanced InvokeMethod**: The `InvokeMethod` function now includes a `shouldSample` parameter to support future extensibility for `OutcomesEval`, preparing for more sophisticated probabilistic evaluation strategies.
 
-*   **Flow Evaluation System (`floweval.go`, `flowrteval.go`):**
-    *   **Dual Implementation**: String-based (legacy) and Runtime-based (current) flow evaluation
+*   **Flow Evaluation System (`flowrteval.go`):**
     *   **Runtime-Based FlowEval**: Uses actual ComponentInstance objects from SimpleEval, avoiding duplication
     *   **`SolveSystemFlowsRuntime()`**: Iterative fixed-point solver for system-wide flow analysis
     *   **`FlowAnalyzable` Interface**: Native components report traffic patterns; NWBase provides smart defaults

@@ -20,6 +20,9 @@ Given a component.method receiving a specific input rate, compute all outbound t
 ## 🏗️ **Architecture Overview**
 
 ### **Core FlowEval Signature:**
+
+The string-based `FlowEval` and `FlowContext` below are the original design and were deleted in #116. The solver today is `FlowEvalRuntime` and `SolveSystemFlowsRuntime` in `flowrteval.go`, which walk component instances.
+
 ```go
 // Given: component.method receiving inputRate
 // Return: map of {downstreamComponent.method: outputRate}
@@ -556,11 +559,8 @@ func (fc *FlowCache) GetFlowsIfValid(paramHash string) (map[string]map[string]fl
 - [x] Fixed-point iteration using runtime component references
 - [x] Smart wrapper pattern - NWBase provides default flow behavior for all components
 
-### **🔄 Phase 4: Migration & Cleanup (IN PROGRESS)**
-- [ ] Migrate existing tests from string-based to runtime-based API
-- [ ] Remove old string-based FlowContext.NativeComponents registry
-- [ ] Update Canvas integration to use runtime component instances
-- [ ] Complete removal of legacy string-based flow analysis code
+### **✅ Phase 4: Migration & Cleanup (COMPLETED)**
+- [x] The string-based solver (`floweval.go`, `FlowContext`) is deleted (#116). Its runtime assertions moved to `flowrteval_native_test.go`.
 
 ### **🔮 Phase 4: Advanced Flow Analysis**
 - [ ] Confidence bounds and uncertainty propagation
