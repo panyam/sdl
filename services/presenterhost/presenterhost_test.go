@@ -13,6 +13,7 @@ import (
 	"github.com/panyam/goapplib/wasmhost"
 	protos "github.com/panyam/sdl/gen/go/sdl/v1/models"
 	"github.com/panyam/sdl/gen/go/sdl/v1/services/sdlv1connect"
+	"github.com/panyam/sdl/lib/loader/httpfetch"
 	"github.com/panyam/sdl/lib/stdlib"
 	"github.com/stretchr/testify/require"
 )
@@ -20,7 +21,7 @@ import (
 func startHost(t *testing.T, designs map[string][]byte) sdlv1connect.WorkspacePresenterClient {
 	t.Helper()
 	h := wasmhost.New("sdl")
-	h.Handle(Handler(h))
+	h.Handle(Handler(h, httpfetch.New()))
 	require.NoError(t, h.Mount(DesignsMount, designs))
 	return sdlv1connect.NewWorkspacePresenterClient(&http.Client{Transport: hostTransport{h}}, "http://worker")
 }

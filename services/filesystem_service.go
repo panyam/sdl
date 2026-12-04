@@ -33,8 +33,9 @@ type FilesystemMeta struct {
 	Extensions []string
 }
 
-// NewFilesystemService creates a new FilesystemService with default filesystems mounted
-func NewFilesystemService() *FilesystemService {
+// NewFilesystemService creates a new FilesystemService with default filesystems
+// mounted. f fetches the GitHub and HTTP mounts' files.
+func NewFilesystemService(f loader.Fetcher) *FilesystemService {
 	svc := &FilesystemService{
 		fs:          loader.NewCompositeFS(),
 		filesystems: make(map[string]*FilesystemMeta),
@@ -45,14 +46,14 @@ func NewFilesystemService() *FilesystemService {
 	svc.MountLocal("demos", "./demos", true, []string{".sdl", ".recipe"})
 
 	// Mount GitHub and HTTP filesystems
-	svc.MountGitHub()
-	svc.MountHTTP()
+	svc.MountGitHub(f)
+	svc.MountHTTP(f)
 
 	return svc
 }
 
 // NewFilesystemServiceWithLoader creates a FilesystemService that wraps an existing loader's filesystem
-func NewFilesystemServiceWithLoader(l *loader.Loader) *FilesystemService {
+func NewFilesystemServiceWithLoader(l *loader.Loader, f loader.Fetcher) *FilesystemService {
 	svc := &FilesystemService{
 		fs:          loader.NewCompositeFS(),
 		filesystems: make(map[string]*FilesystemMeta),
@@ -61,8 +62,8 @@ func NewFilesystemServiceWithLoader(l *loader.Loader) *FilesystemService {
 	// For now, we mount defaults - this can be enhanced to read from the loader
 	svc.MountLocal("examples", "./examples", false, []string{".sdl", ".recipe"})
 	svc.MountLocal("demos", "./demos", true, []string{".sdl", ".recipe"})
-	svc.MountGitHub()
-	svc.MountHTTP()
+	svc.MountGitHub(f)
+	svc.MountHTTP(f)
 	return svc
 }
 
@@ -86,8 +87,8 @@ func (s *FilesystemService) MountLocal(id, basePath string, readOnly bool, exten
 }
 
 // MountGitHub mounts the GitHub filesystem
-func (s *FilesystemService) MountGitHub() {
-	s.fs.Mount("github.com/", loader.NewGitHubFS())
+func (s *FilesystemService) MountGitHub(f loader.Fetcher) {
+	s.fs.Mount("github.com/", loader.NewGitHubFS(f))
 	s.filesystems["github"] = &FilesystemMeta{
 		ID:       "github",
 		Prefix:   "github.com/",
@@ -97,8 +98,8 @@ func (s *FilesystemService) MountGitHub() {
 }
 
 // MountHTTP mounts the HTTP filesystem
-func (s *FilesystemService) MountHTTP() {
-	s.fs.Mount("https://", loader.NewHTTPFileSystem(""))
+func (s *FilesystemService) MountHTTP(f loader.Fetcher) {
+	s.fs.Mount("https://", loader.NewHTTPFileSystem("", f))
 	s.filesystems["https"] = &FilesystemMeta{
 		ID:       "https",
 		Prefix:   "https://",

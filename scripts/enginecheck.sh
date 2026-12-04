@@ -6,9 +6,9 @@ set -uo pipefail
 
 cd "$(dirname "$0")/.."
 
-# Gzipped wasm ceiling in KiB: the size after #111 (5456) plus about 5%.
-# Lower it when a cut lands; raise it only with a reason in the PR.
-WASM_GZ_CEILING_KIB=5730
+# Gzipped wasm ceiling in KiB: the size after #127's loader fetcher (4573)
+# plus about 5%. Lower it when a cut lands; raise it only with a reason in the PR.
+WASM_GZ_CEILING_KIB=4800
 
 WORKDIR="$(mktemp -d)"
 trap 'rm -rf "$WORKDIR"' EXIT
@@ -46,6 +46,12 @@ HITS="$(matching "$IR_BANNED" "$DEPS")"
 report "ir imports" $?
 
 echo "== 3. wasm worker imports no grpc, connect or net/http"
+DEPS="$(go list -deps ./lib/loader)"
+HITS="$(matching '^net/http$' "$DEPS")"
+[ -n "$HITS" ] && echo "$HITS"
+[ -z "$HITS" ]
+report "loader imports" $?
+
 WASM_BANNED='^google.golang.org/grpc(/|$)|^connectrpc.com/connect(/|$)|^net/http$'
 DEPS="$(GOOS=js GOARCH=wasm go list -deps ./cmd/wasm)"
 HITS="$(matching "$WASM_BANNED" "$DEPS")"

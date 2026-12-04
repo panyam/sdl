@@ -1,11 +1,10 @@
 package loader
 
 import (
+	"context"
 	"io/fs"
 	pathpkg "path"
 	"fmt"
-	"io"
-	"net/http"
 	"os"
 	"path/filepath"
 	"strings"
@@ -261,17 +260,27 @@ func (m *MemoryFS) PreloadFiles(files map[string][]byte) {
 	}
 }
 
+// Fetcher reads the body of a URL. It returns an error for a non-2xx status,
+// so a caller never mistakes an error page for a file. The server passes one
+// backed by http.Client (lib/loader/httpfetch), and the wasm worker one backed
+// by the browser's fetch, so the worker links no net/http (#127).
+type Fetcher interface {
+	Fetch(ctx context.Context, url string) ([]byte, error)
+}
+
 // HTTPFileSystem fetches files over HTTP
 type HTTPFileSystem struct {
 	baseURL string
-	client  *http.Client
+	fetcher Fetcher
 	cache   sync.Map // path -> []byte
 }
 
-func NewHTTPFileSystem(baseURL string) *HTTPFileSystem {
+// NewHTTPFileSystem reads paths under baseURL, or absolute http(s) URLs as
+// they are, through f, and caches each file it reads.
+func NewHTTPFileSystem(baseURL string, f Fetcher) *HTTPFileSystem {
 	return &HTTPFileSystem{
 		baseURL: strings.TrimSuffix(baseURL, "/"),
-		client:  &http.Client{},
+		fetcher: f,
 	}
 }
 
@@ -287,20 +296,9 @@ func (h *HTTPFileSystem) ReadFile(path string) ([]byte, error) {
 		url = h.baseURL + "/" + strings.TrimPrefix(path, "/")
 	}
 	
-	// Fetch from server
-	resp, err := h.client.Get(url)
+	data, err := h.fetcher.Fetch(context.Background(), url)
 	if err != nil {
 		return nil, fmt.Errorf("failed to fetch %s: %w", url, err)
-	}
-	defer resp.Body.Close()
-	
-	if resp.StatusCode != http.StatusOK {
-		return nil, fmt.Errorf("HTTP %d: %s", resp.StatusCode, resp.Status)
-	}
-	
-	data, err := io.ReadAll(resp.Body)
-	if err != nil {
-		return nil, fmt.Errorf("failed to read response: %w", err)
 	}
 	
 	// Cache the result
@@ -338,9 +336,11 @@ type GitHubFS struct {
 	httpFS *HTTPFileSystem
 }
 
-func NewGitHubFS() *GitHubFS {
+// NewGitHubFS reads github.com/<user>/<repo>/<file> from the repo's main
+// branch on raw.githubusercontent.com, through f.
+func NewGitHubFS(f Fetcher) *GitHubFS {
 	return &GitHubFS{
-		httpFS: NewHTTPFileSystem("https://raw.githubusercontent.com"),
+		httpFS: NewHTTPFileSystem("https://raw.githubusercontent.com", f),
 	}
 }
 
