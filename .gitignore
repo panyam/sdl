@@ -16,3 +16,6 @@ protos/buf.yaml
 protos/buf.gen.yaml
 coverage.out
 coverage.html
+
+# A go build ./cmd/wasm without -o writes this binary
+/wasm
