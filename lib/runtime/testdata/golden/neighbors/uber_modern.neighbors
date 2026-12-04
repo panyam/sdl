@@ -1,0 +1,159 @@
+system UberModern
+
+arch.analytics AnalyticsServiceV3.ProcessEvents
+  arch.analytics.analyticsDB Database.Write
+  arch.analytics.streamProcessor StreamProcessor.Clear
+  arch.analytics.streamProcessor StreamProcessor.GetBatch
+  arch.analytics.streamProcessor StreamProcessor.Process
+  arch.analytics.streamProcessor StreamProcessor.ShouldFlush
+  arch.eventBus EventBus.Subscribe
+
+arch.analytics AnalyticsServiceV3.GetRealTimeMetrics
+  arch.analytics.pool ResourcePool.Acquire
+
+arch.analytics AnalyticsServiceV3.GetHistoricalMetrics
+  arch.analytics.analyticsDB Database.Read
+  arch.analytics.pool ResourcePool.Acquire
+
+arch.analytics.analyticsDB Database.Read
+  arch.analytics.pool2 ResourcePool.Acquire
+
+arch.analytics.analyticsDB Database.Write
+  arch.analytics.pool2 ResourcePool.Acquire
+
+arch.analytics.streamProcessor StreamProcessor.Process
+  arch.analytics.streamProcessor.pool ResourcePool.Acquire
+
+arch.analytics.streamProcessor StreamProcessor.ShouldFlush
+
+arch.analytics.streamProcessor StreamProcessor.GetBatch
+
+arch.analytics.streamProcessor StreamProcessor.Clear
+
+arch.eventBus EventBus.Publish
+  arch.eventBus.pool ResourcePool.Acquire
+
+arch.eventBus EventBus.Subscribe
+  arch.eventBus.pool ResourcePool.Acquire
+
+arch.gateway APIGatewayV3.RequestRide
+  arch.eventBus EventBus.Publish
+  arch.gateway.pool ResourcePool.Acquire
+  arch.gateway.rateLimiter RateLimiter.Allow
+  arch.matchingService MatchingServiceV3.FindOptimalMatch
+  arch.notificationService NotificationServiceV3.SendNotification
+  arch.userService UserServiceV3.GetUser
+
+arch.gateway APIGatewayV3.UpdateDriverLocation
+  arch.gateway.pool ResourcePool.Acquire
+  arch.locationService LocationServiceV3.UpdateLocation
+
+arch.gateway APIGatewayV3.GetRideHistory
+  arch.gateway.pool ResourcePool.Acquire
+
+arch.gateway.rateLimiter RateLimiter.Allow
+  arch.gateway.rateLimiter.pool ResourcePool.Acquire
+
+arch.locationService LocationServiceV3.UpdateLocation
+  arch.eventBus EventBus.Publish
+  arch.locationService.geoCache GeoCache.SetLocation
+  arch.locationService.pool ResourcePool.Acquire
+
+arch.locationService LocationServiceV3.FindNearbyDrivers
+  arch.locationService.geoCache GeoCache.RadiusSearch
+  arch.locationService.pool ResourcePool.Acquire
+
+arch.locationService LocationServiceV3.GetDriverPath
+  arch.locationService.pool ResourcePool.Acquire
+  arch.locationService.timeSeriesDB Database.Read
+
+arch.locationService.geoCache GeoCache.SetLocation
+  arch.locationService.geoCache.pool ResourcePool.Acquire
+
+arch.locationService.geoCache GeoCache.RadiusSearch
+  arch.locationService.geoCache.pool ResourcePool.Acquire
+
+arch.locationService.timeSeriesDB Database.Read
+  arch.locationService.pool2 ResourcePool.Acquire
+
+arch.locationService.timeSeriesDB Database.Write
+  arch.locationService.pool2 ResourcePool.Acquire
+
+arch.matchingService MatchingServiceV3.FindOptimalMatch
+  arch.eventBus EventBus.Publish
+  arch.locationService LocationServiceV3.FindNearbyDrivers
+  arch.matchingService.featureStore Database.Read
+  arch.matchingService.modelCache Cache.Read
+  arch.matchingService.modelCache Cache.Write
+  arch.matchingService.pool ResourcePool.Acquire
+  arch.pricingService PricingServiceV3.CalculateFare
+
+arch.matchingService.featureStore Database.Read
+  arch.matchingService.pool2 ResourcePool.Acquire
+
+arch.matchingService.featureStore Database.Write
+  arch.matchingService.pool2 ResourcePool.Acquire
+
+arch.notificationService NotificationServiceV3.SendNotification
+  arch.notificationService.pool ResourcePool.Acquire
+  arch.notificationService.priorityQueue PriorityQueue.Enqueue
+
+arch.notificationService NotificationServiceV3.ProcessNotifications
+  arch.eventBus EventBus.Publish
+  arch.notificationService.priorityQueue PriorityQueue.Dequeue
+  arch.notificationService.pushService ExternalService.Send
+
+arch.notificationService.priorityQueue PriorityQueue.Enqueue
+  arch.notificationService.priorityQueue.pool ResourcePool.Acquire
+
+arch.notificationService.priorityQueue PriorityQueue.Dequeue
+  arch.notificationService.priorityQueue.pool ResourcePool.Acquire
+
+arch.notificationService.pushService ExternalService.Send
+  arch.notificationService.pool1 ResourcePool.Acquire
+
+arch.notificationService.smsService ExternalService.Send
+  arch.notificationService.pool2 ResourcePool.Acquire
+
+arch.pricingService PricingServiceV3.CalculateFare
+  arch.pricingService.pool ResourcePool.Acquire
+  arch.pricingService.pricingDB Database.Read
+  arch.pricingService.rulesCache Cache.Read
+  arch.pricingService.rulesCache Cache.Write
+
+arch.pricingService.pricingDB Database.Read
+  arch.pricingService.pool2 ResourcePool.Acquire
+
+arch.pricingService.pricingDB Database.Write
+  arch.pricingService.pool2 ResourcePool.Acquire
+
+arch.userService UserServiceV3.GetUser
+  arch.userService.cache Cache.Read
+  arch.userService.cache Cache.Write
+  arch.userService.circuitBreaker CircuitBreaker.Call
+  arch.userService.circuitBreaker CircuitBreaker.IsOpen
+  arch.userService.pool ResourcePool.Acquire
+  arch.userService.readDB Database.Read
+
+arch.userService UserServiceV3.UpdateUser
+  arch.eventBus EventBus.Publish
+  arch.userService.pool ResourcePool.Acquire
+  arch.userService.writeDB Database.Write
+
+arch.userService.circuitBreaker CircuitBreaker.IsOpen
+  arch.userService.circuitBreaker.pool ResourcePool.Acquire
+
+arch.userService.circuitBreaker CircuitBreaker.Call
+  arch.userService.circuitBreaker CircuitBreaker.IsOpen
+
+arch.userService.readDB Database.Read
+  arch.userService.pool3 ResourcePool.Acquire
+
+arch.userService.readDB Database.Write
+  arch.userService.pool3 ResourcePool.Acquire
+
+arch.userService.writeDB Database.Read
+  arch.userService.pool2 ResourcePool.Acquire
+
+arch.userService.writeDB Database.Write
+  arch.userService.pool2 ResourcePool.Acquire

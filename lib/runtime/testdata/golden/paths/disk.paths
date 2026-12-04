@@ -1,4 +1,6 @@
 system TestCapacitySystem
 
 paths arch.MyDisk.Read
-error panic
+  DiskWithCapacity.Read
+    edge edge_1 calls
+      ResourcePool.Acquire

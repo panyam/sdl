@@ -242,9 +242,8 @@ type NeighborMethod struct {
 // through an explicit receiver: `self.Foo()`, `db.Insert()` or
 // `self.cache.inner.Get()`. Each receiver field is followed from this
 // instance while it holds a component; a call with no receiver, such as
-// `delay(...)` or a bare `Foo()`, isn't a neighbor. It looks inside lets,
-// ifs, loops, returns, operators and call arguments, and panics on a node
-// it doesn't handle.
+// `delay(...)` or a bare `Foo()`, isn't a neighbor. It looks inside every
+// statement and expression, go bodies included.
 func (ci *ComponentInstance) NeighborsFromMethod(methodName string) []*NeighborMethod {
 	neighbors := map[string]*NeighborMethod{}
 
@@ -305,10 +304,52 @@ func (ci *ComponentInstance) NeighborsFromMethod(methodName string) []*NeighborM
 			if neighbors[neighKey] == nil {
 				neighbors[neighKey] = &NeighborMethod{Component: targetComponent, MethodName: methodName}
 			}
-		case *ir.LocalRef, *ir.SelfRef, *ir.FieldRef, *ir.Const, *ir.EnumConst, *ir.Sample:
-			// No calls to follow
+		case *ir.Sample:
+			appendNode(n.From)
+		case *ir.Dist:
+			if n.Total != nil {
+				appendNode(n.Total)
+			}
+			for _, c := range n.Cases {
+				appendNode(c.Weight)
+				appendNode(c.Body)
+			}
+			if n.Default != nil {
+				appendNode(n.Default)
+			}
+		case *ir.Tuple:
+			for _, el := range n.Elems {
+				appendNode(el)
+			}
+		case *ir.Index:
+			appendNode(n.Recv)
+			appendNode(n.Key)
+		case *ir.Go:
+			if n.Loop != nil {
+				appendNode(n.Loop)
+			}
+			appendNode(n.Body)
+		case *ir.Wait:
+			for _, f := range n.Futures {
+				appendNode(f)
+			}
+			for _, a := range n.Args {
+				appendNode(a.Value)
+			}
+		case *ir.Delay:
+			appendNode(n.Duration)
+		case *ir.Switch:
+			appendNode(n.X)
+			for _, c := range n.Cases {
+				appendNode(c.Cond)
+				appendNode(c.Body)
+			}
+			if n.Default != nil {
+				appendNode(n.Default)
+			}
 		default:
-			panic(fmt.Sprintf("Invalid node type: %T", n))
+			// Reads, constants and anything lowering couldn't handle have
+			// no calls to follow.
 		}
 	}
 

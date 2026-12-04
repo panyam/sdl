@@ -165,6 +165,13 @@ func (pt *PathTraversal) analyzeStatement(currentCompName string, currentComp *i
 		}
 
 	case *ir.If:
+		// The condition always runs, so its calls are unconditional edges.
+		condEdges, err := pt.analyzeExpression(currentCompName, currentComp, s.Cond, maxDepth, currentDepth)
+		if err != nil {
+			return nil, nil, err
+		}
+		edges = append(edges, condEdges...)
+
 		// Analyze both branches of the if statement
 		conditionStr := pt.expressionToString(s.Cond)
 		groupStart := int32(len(edges))
@@ -207,6 +214,13 @@ func (pt *PathTraversal) analyzeStatement(currentCompName string, currentComp *i
 		}
 
 	case *ir.For:
+		if s.Cond != nil {
+			condEdges, err := pt.analyzeExpression(currentCompName, currentComp, s.Cond, maxDepth, currentDepth)
+			if err != nil {
+				return nil, nil, err
+			}
+			edges = append(edges, condEdges...)
+		}
 		groupStart := int32(len(edges))
 		if s.Body != nil {
 			bodyEdges, bodyGroups, err := pt.analyzeStatement(currentCompName, currentComp, s.Body, maxDepth, currentDepth)
@@ -250,39 +264,139 @@ func (pt *PathTraversal) analyzeStatement(currentCompName string, currentComp *i
 		rightEdges, _ := pt.analyzeExpression(currentCompName, currentComp, s.Value, maxDepth, currentDepth)
 		edges = append(edges, rightEdges...)
 
+	case *ir.Delay:
+		durEdges, err := pt.analyzeExpression(currentCompName, currentComp, s.Duration, maxDepth, currentDepth)
+		if err != nil {
+			return nil, nil, err
+		}
+		edges = append(edges, durEdges...)
+
+	case *ir.Switch:
+		xEdges, err := pt.analyzeExpression(currentCompName, currentComp, s.X, maxDepth, currentDepth)
+		if err != nil {
+			return nil, nil, err
+		}
+		edges = append(edges, xEdges...)
+		for _, c := range s.Cases {
+			condEdges, err := pt.analyzeExpression(currentCompName, currentComp, c.Cond, maxDepth, currentDepth)
+			if err != nil {
+				return nil, nil, err
+			}
+			bodyEdges, bodyGroups, err := pt.analyzeStatement(currentCompName, currentComp, c.Body, maxDepth, currentDepth)
+			if err != nil {
+				return nil, nil, err
+			}
+			edges = append(append(edges, condEdges...), bodyEdges...)
+			groups = append(groups, bodyGroups...)
+		}
+		if s.Default != nil {
+			defEdges, defGroups, err := pt.analyzeStatement(currentCompName, currentComp, s.Default, maxDepth, currentDepth)
+			if err != nil {
+				return nil, nil, err
+			}
+			edges = append(edges, defEdges...)
+			groups = append(groups, defGroups...)
+		}
+
 	default:
-		panic(fmt.Sprintf("Statement Type not supported: %T", s))
+		return nil, nil, fmt.Errorf("path traversal can't analyze statement %T", s)
 	}
 
 	return edges, groups, nil
 }
 
-// analyzeExpression analyzes an expression for method calls and returns
-// edges. It follows calls, both sides of a binary operator, and nothing
-// else: it skips a constant and panics on any other expression.
+// analyzeExpression returns the edges for the calls in expr, in source
+// order. A call's receiver and arguments come before the call's own edge.
+// Reads and constants have no calls. Edges inside a go body are marked
+// IsAsync. An expression kind it can't analyze is an error.
 func (pt *PathTraversal) analyzeExpression(currentCompName string, currentComp *ir.Component, expr ir.Expr, maxDepth int32, currentDepth int32) ([]Edge, error) {
 	var edges []Edge
+	walk := func(es ...ir.Expr) error {
+		for _, e := range es {
+			if e == nil {
+				continue
+			}
+			sub, err := pt.analyzeExpression(currentCompName, currentComp, e, maxDepth, currentDepth)
+			if err != nil {
+				return err
+			}
+			edges = append(edges, sub...)
+		}
+		return nil
+	}
 
+	var err error
 	switch e := expr.(type) {
 	case *ir.Call:
-		edge, err := pt.createEdgeFromCall(currentCompName, currentComp, e, maxDepth, currentDepth)
-		if err == nil && edge != nil {
-			edges = append(edges, *edge)
+		if err = walk(e.Recv); err == nil {
+			err = walk(e.Args...)
+		}
+		if err == nil {
+			edge, callErr := pt.createEdgeFromCall(currentCompName, currentComp, e, maxDepth, currentDepth)
+			if callErr == nil && edge != nil {
+				edges = append(edges, *edge)
+			}
 		}
 
 	case *ir.Binary:
-		leftEdges, _ := pt.analyzeExpression(currentCompName, currentComp, e.Left, maxDepth, currentDepth)
-		rightEdges, _ := pt.analyzeExpression(currentCompName, currentComp, e.Right, maxDepth, currentDepth)
-		edges = append(edges, leftEdges...)
-		edges = append(edges, rightEdges...)
+		err = walk(e.Left, e.Right)
 
-	case *ir.Const:
-		// Constants have no calls in them
+	case *ir.Unary:
+		err = walk(e.X)
+
+	case *ir.Sample:
+		err = walk(e.From)
+
+	case *ir.Dist:
+		err = walk(e.Total)
+		for _, c := range e.Cases {
+			if err == nil {
+				err = walk(c.Weight, c.Body)
+			}
+		}
+		if err == nil {
+			err = walk(e.Default)
+		}
+
+	case *ir.Tuple:
+		err = walk(e.Elems...)
+
+	case *ir.Index:
+		err = walk(e.Recv, e.Key)
+
+	case *ir.Wait:
+		err = walk(e.Futures...)
+		for _, a := range e.Args {
+			if err == nil {
+				err = walk(a.Value)
+			}
+		}
+
+	case *ir.Go:
+		if err = walk(e.Loop); err != nil {
+			break
+		}
+		var body []Edge
+		switch b := e.Body.(type) {
+		case ir.Expr:
+			body, err = pt.analyzeExpression(currentCompName, currentComp, b, maxDepth, currentDepth)
+		case ir.Stmt:
+			body, _, err = pt.analyzeStatement(currentCompName, currentComp, b, maxDepth, currentDepth)
+		}
+		for i := range body {
+			body[i].IsAsync = true
+		}
+		edges = append(edges, body...)
+
+	case *ir.LocalRef, *ir.SelfRef, *ir.FieldRef, *ir.Const, *ir.EnumConst:
+		// Reads and constants have no calls in them
 
 	default:
-		panic(fmt.Sprintf("Expression Type not supported: %T", e))
+		err = fmt.Errorf("path traversal can't analyze expression %T", e)
 	}
-
+	if err != nil {
+		return nil, err
+	}
 	return edges, nil
 }
 

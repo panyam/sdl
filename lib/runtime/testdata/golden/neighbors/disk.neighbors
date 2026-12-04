@@ -1,0 +1,4 @@
+system TestCapacitySystem
+
+arch.MyDisk DiskWithCapacity.Read
+  arch.MyDisk._pool ResourcePool.Acquire

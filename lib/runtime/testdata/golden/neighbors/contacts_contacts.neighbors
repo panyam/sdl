@@ -1,0 +1,18 @@
+system ContactsSystem
+
+arch.database ContactDatabase.Insert
+  arch.database.pool ResourcePool.Acquire
+  arch.idx HashIndex.Insert
+
+arch.database ContactDatabase.LookupByPhone
+  arch.database.pool ResourcePool.Acquire
+  arch.idx HashIndex.Find
+
+arch.server ContactAppServer.Insert
+  arch.database ContactDatabase.Insert
+
+arch.server ContactAppServer.Lookup
+  arch.contactCache Cache.Read
+  arch.contactCache Cache.Write
+  arch.database ContactDatabase.LookupByPhone
+  arch.server.pool ResourcePool.Acquire

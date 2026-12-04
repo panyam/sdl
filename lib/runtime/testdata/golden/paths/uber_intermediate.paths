@@ -1,7 +1,80 @@
 system UberIntermediate
 
 paths arch.gateway.RequestRide
-error panic
+  APIGateway.RequestRide
+    edge edge_1 calls
+      ResourcePool.Acquire
+    edge edge_7 calls
+      UserService.AuthenticateUser
+        edge edge_2 calls
+          ResourcePool.Acquire
+        edge edge_3 calls
+          Cache.Read
+        edge edge_5 calls
+          Database.Read
+            edge edge_4 calls
+              ResourcePool.Acquire
+        edge edge_6 calls
+          Cache.Write
+    edge edge_18 calls
+      MatchingService.MatchRider
+        group 0-1 conditional "if unknown"
+        edge edge_8 calls
+          ResourcePool.Acquire
+        edge edge_14 calls
+          DriverService.FindNearbyDrivers
+            edge edge_9 calls
+              ResourcePool.Acquire
+            edge edge_10 calls
+              Cache.Read
+            edge edge_12 calls
+              Database.Read
+                edge edge_11 calls
+                  ResourcePool.Acquire
+            edge edge_13 calls
+              Cache.Write
+        edge edge_15 calls
+          Cache.Read
+        edge edge_16 calls if "unknown"
+          ResourcePool.Acquire
+        edge edge_17 calls if "unknown"
+          Cache.Write
+    edge edge_21 calls
+      NotificationService.NotifyDriver
+        edge edge_19 calls
+          ResourcePool.Acquire
+        edge edge_20 calls
+          MM1Queue.Enqueue
+    edge edge_24 calls
+      NotificationService.NotifyRider
+        edge edge_22 calls
+          ResourcePool.Acquire
+        edge edge_23 calls
+          MM1Queue.Enqueue
 
 paths arch.gateway.UpdateDriverLocation
-error panic
+  APIGateway.UpdateDriverLocation
+    edge edge_1 calls
+      ResourcePool.Acquire
+    edge edge_7 calls
+      UserService.AuthenticateUser
+        edge edge_2 calls
+          ResourcePool.Acquire
+        edge edge_3 calls
+          Cache.Read
+        edge edge_5 calls
+          Database.Read
+            edge edge_4 calls
+              ResourcePool.Acquire
+        edge edge_6 calls
+          Cache.Write
+    edge edge_12 calls
+      DriverService.UpdateLocation
+        edge edge_8 calls
+          ResourcePool.Acquire
+        edge edge_9 calls
+          Cache.Write
+        edge edge_11 calls
+          Database.Write
+            edge edge_10 calls
+              ResourcePool.Acquire

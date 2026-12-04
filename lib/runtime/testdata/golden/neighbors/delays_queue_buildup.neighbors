@@ -1,0 +1,3 @@
+system QueueBuildupDemo
+
+arch.processor SlowProcessor.Process

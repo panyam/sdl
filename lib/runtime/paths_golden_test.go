@@ -79,6 +79,9 @@ func writeTraceNode(b *strings.Builder, n *TraceNode, indent string) {
 		if e.IsConditional {
 			fmt.Fprintf(b, " if %q", e.Condition)
 		}
+		if e.IsAsync {
+			b.WriteString(" async")
+		}
 		b.WriteString("\n")
 		writeTraceNode(b, &e.NextNode, indent+"    ")
 	}

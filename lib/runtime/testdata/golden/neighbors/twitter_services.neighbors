@@ -1,0 +1,42 @@
+system Twitter
+
+arch.fdb Database.Create
+  arch.fdb.ItemList BTreeIndex.Insert
+  arch.fdb.ItemsById HashIndex.Insert
+
+arch.fdb Database.GetById
+  arch.fdb.ItemsById HashIndex.Find
+
+arch.fdb Database.ListItems
+  arch.fdb.ItemList BTreeIndex.Range
+
+arch.fs FollowsService.FollowUser
+  arch.fdb Database.Create
+
+arch.fs FollowsService.GetFollowers
+  arch.fdb Database.ListItems
+
+arch.fs FollowsService.GetFollowerCount
+
+arch.tdb Database.Create
+  arch.tdb.ItemList BTreeIndex.Insert
+  arch.tdb.ItemsById HashIndex.Insert
+
+arch.tdb Database.GetById
+  arch.tdb.ItemsById HashIndex.Find
+
+arch.tdb Database.ListItems
+  arch.tdb.ItemList BTreeIndex.Range
+
+arch.tls TimelineService.GetTimeline
+  arch.fs FollowsService.GetFollowerCount
+  arch.ts TweetService.ListTweets
+
+arch.ts TweetService.CreateTweet
+  arch.tdb Database.Create
+
+arch.ts TweetService.GetTweet
+  arch.tdb Database.GetById
+
+arch.ts TweetService.ListTweets
+  arch.tdb Database.ListItems

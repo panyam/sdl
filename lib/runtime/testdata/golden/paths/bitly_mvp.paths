@@ -1,4 +1,10 @@
 system Bitly
 
 paths arch.app.Shorten
-error panic
+  AppServer.Shorten
+    group 0-0 conditional "if unknown"
+    group 0-0 loop "for RetryCount"
+    edge edge_2 calls if "unknown"
+      Database.Insert
+        edge edge_1 calls
+          HashIndex.Insert

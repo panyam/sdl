@@ -1,7 +1,21 @@
 system ContactsSystem
 
 paths arch.server.Lookup
-error panic
+  ContactAppServer.Lookup
+    group 0-0 conditional "if result"
+    group 0-1 conditional "if cached"
+    edge edge_1 calls
+      ResourcePool.Acquire
+    edge edge_2 calls
+      Cache.Read
+    edge edge_5 calls if "!(cached)"
+      ContactDatabase.LookupByPhone
+        edge edge_3 calls
+          ResourcePool.Acquire
+        edge edge_4 calls
+          HashIndex.Find
+    edge edge_6 calls if "!(cached)"
+      Cache.Write
 
 paths arch.server.Insert
   ContactAppServer.Insert
