@@ -20,6 +20,16 @@ run:
 exercise:
 	./scripts/exercise.sh
 
+# Profile the engine benchmarks, native and wasm, into dist/profile/ (#112)
+.PHONY: profile
+profile:
+	./scripts/profile.sh
+
+# Compare the engine benchmarks against BASE (default origin/main) with benchstat (#112)
+.PHONY: benchcmp
+benchcmp:
+	./scripts/benchcmp.sh
+
 # Engine boundary mission exercise (#113): goldens, import checks, wasm size, exercise
 .PHONY: enginecheck
 enginecheck:

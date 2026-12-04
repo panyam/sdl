@@ -3,7 +3,7 @@
 #
 #   scripts/ci.sh go|dash|all
 #
-# go:   workflow check, parser regen check, go vet, go test, go test -race (lib, services), make exercise,
+# go:   workflow check, parser regen check, go vet, go test, go test -race (lib, services), benchmarks once, make exercise,
 #       make recipes
 # dash: wasm build, dashboard build, Playwright's chromium, make dashcheck
 #
@@ -48,6 +48,9 @@ group_go() {
 
   echo "=== go test -race (generators and batch runs share component state across goroutines, #125)"
   go test -race ./lib/... ./services/... -count=1 -timeout 10m
+
+  echo "=== engine benchmarks, once each, so they keep compiling and running (#112)"
+  go test ./lib/runtime -run '^$' -bench . -benchtime=1x >/dev/null
 
   echo "=== make exercise"
   with_ports make exercise
