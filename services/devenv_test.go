@@ -1,8 +1,10 @@
 package services
 
 import (
+	"os"
 	"path/filepath"
 	"runtime"
+	"strings"
 	"testing"
 	"time"
 
@@ -339,4 +341,23 @@ func TestDevEnvGeneratorStopsOnAFailedCall(t *testing.T) {
 		}
 	}
 	require.Equal(t, []LogEntry{{"error", "generator 'divide' stopped: Line 6, Col 16: /: division by zero", "generator"}}, errs)
+}
+
+// Loading a file again after it changed on disk loads the new source: a
+// renamed system replaces the old one, and the old one can't be used (#135).
+func TestDevEnvReloadSeesAnEditedFile(t *testing.T) {
+	src, err := os.ReadFile(testFixturePath("system_with_generators.sdl"))
+	require.NoError(t, err)
+	path := filepath.Join(t.TempDir(), "app.sdl")
+	require.NoError(t, os.WriteFile(path, src, 0o644))
+	dev := newTestDevEnv()
+	require.NoError(t, dev.LoadFile(path))
+	require.Equal(t, []string{"SimpleAppLoadTest"}, dev.AvailableSystems())
+	require.NoError(t, dev.Use("SimpleAppLoadTest"))
+
+	edited := strings.ReplaceAll(string(src), "system SimpleAppLoadTest", "system SimpleAppSoak")
+	require.NoError(t, os.WriteFile(path, []byte(edited), 0o644))
+	require.NoError(t, dev.LoadFile(path))
+	assert.Equal(t, []string{"SimpleAppSoak"}, dev.AvailableSystems())
+	assert.Error(t, dev.Use("SimpleAppLoadTest"))
 }

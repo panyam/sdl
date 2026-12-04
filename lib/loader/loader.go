@@ -1,13 +1,18 @@
 package loader
 
 import (
+	"bytes"
+	"crypto/sha256"
+	"encoding/hex"
 	"fmt"
+	"io"
 	"log"
 	"os"
 	"sync" // To handle potential concurrent loads if needed later, though starting sequential.
 	"time"
 
 	"github.com/panyam/sdl/lib/decl"
+	"github.com/panyam/sdl/lib/ir"
 	"github.com/panyam/sdl/lib/value"
 )
 
@@ -31,6 +36,13 @@ type FileStatus struct {
 
 	// Facts holds what the loader learned about this file's AST.
 	Facts *Facts
+
+	// SourceHash is a hash of the source this status was parsed from.
+	SourceHash string
+
+	// deps holds the status of each file this one imports, by canonical
+	// path, as they were when this one loaded.
+	deps map[string]*FileStatus
 }
 
 func (f *FileStatus) AddImports(imported ...string) {
@@ -53,6 +65,20 @@ type Loader struct {
 	fileStatuses map[string]*FileStatus
 	// loadedFiles  map[string]*decl.FileDecl
 	pending map[string]bool // Tracks files currently being loaded in the recursion stack for cycle detection
+
+	// lowered holds each file's last lowered module, by canonical path, and
+	// linked holds the last program FileSource linked for each root, with
+	// the modules it linked (#135).
+	lowered map[string]*ir.Module
+	linked  map[string]linkedProgram
+
+	// lowerings counts LowerModule calls, for tests.
+	lowerings int
+}
+
+type linkedProgram struct {
+	mods    []*ir.Module
+	program *ir.Program
 }
 
 // NewLoader creates a new SDL loader.
@@ -73,6 +99,8 @@ func NewLoader(parser Parser, resolver FileResolver, maxDepth int) *Loader {
 		maxDepth:     maxDepth,
 		fileStatuses: make(map[string]*FileStatus),
 		pending:      make(map[string]bool),
+		lowered:      make(map[string]*ir.Module),
+		linked:       make(map[string]linkedProgram),
 	}
 }
 
@@ -110,6 +138,11 @@ func (l *Loader) LoadFiles(paths ...string) (allValid bool, results map[string]*
 // LoadFile starts loading file as the root and then recursives loads all its imports.
 // Note that this stage the file is not validated.  It is only checked for parse errors.
 //
+// Each call reads the file and its imports again. A file whose source and
+// imports are unchanged since the last call, and which has no errors, keeps
+// its FileStatus, so it isn't parsed or validated again. Any other file gets
+// a new FileStatus (#135).
+//
 // Params:
 //
 // filePath - Path of root to be imported.  This can be an absolute or relative path.  A relative path would be relative
@@ -118,6 +151,12 @@ func (l *Loader) LoadFiles(paths ...string) (allValid bool, results map[string]*
 //
 // importerDir - Directory relative to which the filePath is resolved if it is a relative path.
 func (l *Loader) LoadFile(filePath string, importerPath string, depth int) (*FileStatus, error) {
+	return l.load(filePath, importerPath, depth, map[string]bool{})
+}
+
+// load is LoadFile. checked holds the files this LoadFile call has already
+// read, so each is read once.
+func (l *Loader) load(filePath string, importerPath string, depth int, checked map[string]bool) (*FileStatus, error) {
 	// 1. Check Max Depth
 	// Note: depth 0 is the root, depth 1 is its direct imports, etc.
 	// maxDepth 1 means only root file. maxDepth 2 means root + direct imports.
@@ -133,12 +172,22 @@ func (l *Loader) LoadFile(filePath string, importerPath string, depth int) (*Fil
 	defer contentReader.Close() // Ensure the reader is closed
 
 	// Use canonicalPath for all checks and storage from now on
-	// 3. Check if already loaded
-	fileStatus, found := l.fileStatuses[canonicalPath]
-	if found {
-		return fileStatus, nil
+	// 3. Check if already read in this call
+	if checked[canonicalPath] {
+		return l.fileStatuses[canonicalPath], nil
 	}
-	fileStatus = &FileStatus{FullPath: canonicalPath, Facts: newFacts(l.allFacts)}
+	checked[canonicalPath] = true
+	source, err := io.ReadAll(contentReader)
+	if err != nil {
+		return nil, fmt.Errorf("reading '%s': %w", canonicalPath, err)
+	}
+	sum := sha256.Sum256(source)
+	sourceHash := hex.EncodeToString(sum[:])
+	if old := l.fileStatuses[canonicalPath]; old != nil && old.SourceHash == sourceHash && !old.HasErrors() && l.importsUnchanged(old, depth, checked) {
+		return old, nil
+	}
+
+	fileStatus := &FileStatus{FullPath: canonicalPath, SourceHash: sourceHash, Facts: newFacts(l.allFacts)}
 	l.fileStatuses[canonicalPath] = fileStatus
 
 	// 4. Check for circular dependency
@@ -151,8 +200,7 @@ func (l *Loader) LoadFile(filePath string, importerPath string, depth int) (*Fil
 	defer delete(l.pending, canonicalPath) // Ensure cleanup on return
 
 	// 6. Parse the file content
-	// log.Printf("Parsing: %s (Importer: %s, Depth: %d)", canonicalPath, importerPath, depth) // VDebug
-	fileDecl, err := l.parser.Parse(contentReader, canonicalPath)
+	fileDecl, err := l.parser.Parse(bytes.NewReader(source), canonicalPath)
 	if err != nil {
 		fileStatus.Errors = append(fileStatus.Errors, err)
 		return fileStatus, fmt.Errorf("parsing error in '%s': %w", canonicalPath, err)
@@ -177,20 +225,15 @@ func (l *Loader) LoadFile(filePath string, importerPath string, depth int) (*Fil
 		return fileStatus, err
 	}
 
+	fileStatus.deps = map[string]*FileStatus{}
 	for _, importDecl := range imports { // Assuming FileDecl has an Imports() method
-		if importDecl.Path == nil || LiteralValue(importDecl.Path).IsNil() {
-			err := fmt.Errorf("invalid import statement (missing path) in '%s' at pos %d", canonicalPath, importDecl.Pos())
-			fileStatus.Errors = append(fileStatus.Errors, err)
-			return fileStatus, err
-		}
-		importPathStr, ok := LiteralValue(importDecl.Path).Value.(string)
-		if !ok {
-			err := fmt.Errorf("import path is not a string literal in '%s' at pos %d", canonicalPath, importDecl.Pos())
+		importPathStr, err := importPath(canonicalPath, importDecl)
+		if err != nil {
 			fileStatus.Errors = append(fileStatus.Errors, err)
 			return fileStatus, err
 		}
 
-		importedFS, err := l.LoadFile(importPathStr, canonicalPath, depth+1)
+		importedFS, err := l.load(importPathStr, canonicalPath, depth+1, checked)
 		if err != nil {
 			// Wrap the error to show the import chain
 			err := fmt.Errorf("failed to load import '%s' from '%s': \n    %w", importPathStr, canonicalPath, err)
@@ -200,10 +243,43 @@ func (l *Loader) LoadFile(filePath string, importerPath string, depth int) (*Fil
 		def, _ := importedFS.FileDecl.GetDefinition(importDecl.ImportedItem.Value)
 		fileStatus.Facts.Imports.Set(importDecl, ResolvedImport{Path: importedFS.FullPath, Item: def})
 		fileStatus.AddImports(importedFS.FullPath)
+		fileStatus.deps[importedFS.FullPath] = importedFS
 	}
 
 	// Once imports are loaded we can perform inference and other checks on this file
 	return fileStatus, nil
+}
+
+// importsUnchanged loads the files fs imports, and reports whether each
+// kept the status it had when fs loaded.
+func (l *Loader) importsUnchanged(fs *FileStatus, depth int, checked map[string]bool) bool {
+	imports, err := fs.FileDecl.Imports()
+	if err != nil {
+		return false
+	}
+	for _, importDecl := range imports {
+		path, err := importPath(fs.FullPath, importDecl)
+		if err != nil {
+			return false
+		}
+		dep, err := l.load(path, fs.FullPath, depth+1, checked)
+		if err != nil || dep == nil || fs.deps[dep.FullPath] != dep {
+			return false
+		}
+	}
+	return true
+}
+
+// importPath returns the path importDecl names, as written.
+func importPath(importer string, importDecl *decl.ImportDecl) (string, error) {
+	if importDecl.Path == nil || LiteralValue(importDecl.Path).IsNil() {
+		return "", fmt.Errorf("invalid import statement (missing path) in '%s' at pos %d", importer, importDecl.Pos())
+	}
+	path, ok := LiteralValue(importDecl.Path).Value.(string)
+	if !ok {
+		return "", fmt.Errorf("import path is not a string literal in '%s' at pos %d", importer, importDecl.Pos())
+	}
+	return path, nil
 }
 
 func (l *Loader) GetFileStatus(filePath string, importerPath string) *FileStatus {
@@ -244,6 +320,9 @@ func (l *Loader) validateFileDecl(fs *FileStatus, fileDecl *decl.FileDecl, visit
 	if fs.HasErrors() {
 		log.Printf("File %s has pre-existing errors. Cannot validate.", fs.FullPath)
 		return false
+	}
+	if !fs.LastValidated.IsZero() {
+		return true
 	}
 	if visitedFiles[fs.FullPath] {
 		err := fmt.Errorf("circular import detected involving %s during validation", fs.FullPath)

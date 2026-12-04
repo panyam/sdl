@@ -1,6 +1,8 @@
 package ir
 
 import (
+	"crypto/sha256"
+	"encoding/hex"
 	"fmt"
 	"sort"
 	"strings"
@@ -87,6 +89,14 @@ func DumpInterface(i *Interface, rel func(string) string) string {
 		}
 	}
 	return d.b.String()
+}
+
+// HashInterface returns a hash of everything DumpInterface prints for i.
+// The dump has no source positions, so a change inside a method body, even
+// one that moves later declarations, keeps the hash.
+func HashInterface(i *Interface) string {
+	sum := sha256.Sum256([]byte(DumpInterface(i, nil)))
+	return hex.EncodeToString(sum[:])
 }
 
 // DumpProgram prints the linked program: its modules, its entry systems and

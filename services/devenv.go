@@ -128,10 +128,17 @@ func (d *DevEnv) LoadFile(filePath string) error {
 		return err
 	}
 
-	// Drop this file's cached systems so the next Use builds them fresh (#62).
-	// An active system from this file is rebuilt now, with its generators stopped.
+	// Drop this file's cached systems so the next Use builds them fresh (#62),
+	// and any whose file no longer declares them (#135). An active system
+	// from this file is rebuilt now, with its generators stopped.
 	activeName := d.GetActiveSystemName()
 	rebuildActive := false
+	available := d.runtime.AvailableSystems()
+	for name := range d.loadedSystems {
+		if available[name] == nil {
+			delete(d.loadedSystems, name)
+		}
+	}
 	for _, sys := range fileInst.Module.Systems {
 		if _, ok := d.loadedSystems[sys.Name]; ok {
 			delete(d.loadedSystems, sys.Name)
