@@ -361,3 +361,63 @@ func TestDevEnvReloadSeesAnEditedFile(t *testing.T) {
 	assert.Equal(t, []string{"SimpleAppSoak"}, dev.AvailableSystems())
 	assert.Error(t, dev.Use("SimpleAppLoadTest"))
 }
+
+// writeImportingDesigns writes b.sdl, a Store whose Get returns 1, and a.sdl,
+// whose system A uses that Store, and returns their paths.
+func writeImportingDesigns(t *testing.T) (a, b string) {
+	dir := t.TempDir()
+	a, b = filepath.Join(dir, "a.sdl"), filepath.Join(dir, "b.sdl")
+	require.NoError(t, os.WriteFile(b, []byte("component Store {\n  method Get() Int { return 1 }\n}\n"), 0o644))
+	require.NoError(t, os.WriteFile(a, []byte("import Store from \"./b.sdl\"\ncomponent App {\n  uses s Store()\n  method Run() Int { return s.Get() }\n}\nsystem A(app App) {}\n"), 0o644))
+	return a, b
+}
+
+// Saving a file that another loaded file imports reloads the importer, and
+// its active system rebuilds against the new source (#181).
+func TestDevEnvSavingADependencyRebuildsItsImporter(t *testing.T) {
+	a, b := writeImportingDesigns(t)
+	dev := newTestDevEnv()
+	require.NoError(t, dev.LoadFile(a))
+	require.NoError(t, dev.LoadFile(b))
+	require.NoError(t, dev.Use("A"))
+	before := dev.ActiveSystem()
+
+	require.NoError(t, os.WriteFile(b, []byte("component Store {\n  method Get() Int { return 2 }\n}\n"), 0o644))
+	require.NoError(t, dev.LoadFile(b))
+	require.NotNil(t, dev.ActiveSystem())
+	assert.NotSame(t, before, dev.ActiveSystem())
+	assert.NotSame(t, before.File.Program, dev.ActiveSystem().File.Program)
+	assert.Equal(t, "A", dev.GetActiveSystemName())
+}
+
+// Saving a file so that an importer no longer type-checks stops the
+// importer's active system, drops its systems, and warns on the page. The
+// saved file itself still loads (#181).
+func TestDevEnvSavingABreakingDependencyStopsItsImporter(t *testing.T) {
+	a, b := writeImportingDesigns(t)
+	dev := newTestDevEnv()
+	page := NewConsoleWorkspacePage(false)
+	dev.SetPage(page)
+	require.NoError(t, dev.LoadFile(a))
+	require.NoError(t, dev.LoadFile(b))
+	require.NoError(t, dev.Use("A"))
+
+	require.NoError(t, os.WriteFile(b, []byte("component Store {\n  method Fetch() Int { return 2 }\n}\n"), 0o644))
+	require.NoError(t, dev.LoadFile(b))
+	assert.Nil(t, dev.ActiveSystem())
+	assert.Empty(t, dev.AvailableSystems())
+	assert.Error(t, dev.Use("A"))
+
+	page.mu.Lock()
+	defer page.mu.Unlock()
+	assert.Equal(t, "", page.ActiveSystem)
+	var warnings []LogEntry
+	for _, e := range page.LogEntries {
+		if e.Level == "warning" {
+			warnings = append(warnings, e)
+		}
+	}
+	require.Len(t, warnings, 1)
+	assert.Contains(t, warnings[0].Message, a)
+	assert.Contains(t, warnings[0].Message, "Get")
+}

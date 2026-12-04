@@ -3,6 +3,8 @@ package runtime
 import (
 	"fmt"
 	"log"
+	"maps"
+	"slices"
 	"strings"
 
 	cd "github.com/panyam/sdl/lib/components/decl"
@@ -59,6 +61,38 @@ func (r *Runtime) LoadFile(filePath string) (*FileInstance, error) {
 	out := &FileInstance{Runtime: r, Program: program, Module: program.Module(root)}
 	r.fileInstances[root] = out
 	return out, nil
+}
+
+// Refresh asks the FileSource again for every loaded file except the one at
+// canonical path except, usually the file just loaded. A file whose program
+// is unchanged keeps its FileInstance. A file with a new program, such as
+// one that imports a file that changed, gets a new FileInstance, and changed
+// lists those in path order. A file that no longer loads is dropped, so its
+// systems are no longer available, and failed holds its error by canonical
+// path (#181).
+func (r *Runtime) Refresh(except string) (changed []*FileInstance, failed map[string]error) {
+	for _, root := range slices.Sorted(maps.Keys(r.fileInstances)) {
+		if root == except {
+			continue
+		}
+		inst := r.fileInstances[root]
+		program, _, err := r.files(root)
+		if err != nil {
+			delete(r.fileInstances, root)
+			if failed == nil {
+				failed = map[string]error{}
+			}
+			failed[root] = err
+			continue
+		}
+		if program == inst.Program {
+			continue
+		}
+		out := &FileInstance{Runtime: r, Program: program, Module: program.Module(root)}
+		r.fileInstances[root] = out
+		changed = append(changed, out)
+	}
+	return changed, failed
 }
 
 // Gets the value of a parameter given by a path "comp1.comp2...compN.ParamName" starting at a given System
