@@ -17,3 +17,13 @@ func TestRunCallInBatchesDottedTarget(t *testing.T) {
 		}
 	}
 }
+
+func TestRunCallInBatchesKeepsEveryBatchAcrossWorkers(t *testing.T) {
+	sys, _ := loadSystem(t, "../../examples/contacts/contacts.sdl", "ContactsSystem")
+	defer QuietTest(t)()
+
+	results := RunCallInBatches(sys, "arch.server", "Lookup", 200, 2, 8, nil)
+	if len(results) != 200 {
+		t.Fatalf("expected 200 batches, got %d", len(results))
+	}
+}

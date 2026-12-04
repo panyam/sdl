@@ -14,6 +14,7 @@ func RunCallInBatches(system *SystemInstance, obj, method string, nbatches, batc
 	se := NewSimpleEval(fi, nil)
 	var totalSimTime core.Duration
 	var simTimeMutex sync.Mutex
+	var resultsMutex sync.Mutex
 
 	// Use the existing system environment if available, otherwise create new one
 	var env *Env[Value]
@@ -62,7 +63,9 @@ func RunCallInBatches(system *SystemInstance, obj, method string, nbatches, batc
 					workerSimTime += runLatency                         // Accumulate worker's simulation time
 					batchVals = append(batchVals, res)
 				}
+				resultsMutex.Lock()
 				results = append(results, batchVals)
+				resultsMutex.Unlock()
 				if onBatch != nil {
 					onBatch(batch, batchVals)
 				}

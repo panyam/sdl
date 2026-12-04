@@ -99,7 +99,6 @@ type Queue struct {
 	Capacity       uint    // K (Max items IN SYSTEM: queue + servers), 0 for infinite
 
 	// --- Computed Metrics (for observability) ---
-	lastUtilization float64 // Last calculated utilization (ρ)
 }
 
 // Init initializes the M/M/c/K Queue component with default configuration.
@@ -135,14 +134,9 @@ func (q *Queue) calculateMMCKMetrics() (float64, float64) {
 	if isBounded && q.Capacity < q.Servers {
 		// log.Printf("Warning: Queue '%s' has Capacity K (%d) < Servers c (%d).", q.Name, q.Capacity, q.Servers)
 	}
-	if q.AvgServiceTime < 1e-12 {
-		q.AvgServiceTime = 1e-12
-	}
-
-	serviceRate := 1.0 / q.AvgServiceTime
+	serviceRate := 1.0 / math.Max(q.AvgServiceTime, 1e-12)
 	offeredLoad := q.ArrivalRate / serviceRate
 	utilization := offeredLoad / float64(q.Servers)
-	q.lastUtilization = utilization // Store for observability
 	isStable := utilization < 1.0
 
 	calcK := float64(q.Capacity)
