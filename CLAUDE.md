@@ -98,7 +98,7 @@ system Twitter(arch TwitterArch) {
 
 - `~/.claude/skills/retriage/queue.sh` shows the active mission and what's next; conventions are in `~/.claude/skills/retriage/CONVENTIONS.md`.
 - A new issue gets a priority (P0–P3) and a `mission_<slug>` link, or `waiting` with its trigger.
-- Two missions are active, one per worktree: #107 (`mission_problems`) and #113 (`mission_engine_boundary`). Narrow the queue with `MISSION=mission_<slug> queue.sh`.
+- #107 (`mission_problems`) is the active mission. #113 (`mission_engine_boundary`) is closed; reopen it when the next engine port starts, and keep `make enginecheck` passing meanwhile. Narrow the queue with `MISSION=mission_<slug> queue.sh`.
 - `mission_problems` content (problems, examples, write-ups) lives in the private panyam/leetcoach. Only engine work comes here: stdlib, `lib/patterns/` (`@patterns/`) and language primitives.
 
 ## Where to Find Things
