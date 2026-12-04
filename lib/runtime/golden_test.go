@@ -76,9 +76,9 @@ func loadExample(tb testing.TB, file string) (*FileInstance, []string) {
 
 // newExampleSystem initializes a system from loadExample.
 func newExampleSystem(tb testing.TB, fi *FileInstance, name string) *SystemInstance {
-	sys, _ := fi.NewSystem(name, true)
+	sys, _, err := fi.NewSystem(name, true)
 	if sys == nil {
-		tb.Fatalf("system %s in %s did not initialize", name, fi.Module.Path)
+		tb.Fatalf("system %s in %s did not initialize: %v", name, fi.Module.Path, err)
 	}
 	return sys
 }

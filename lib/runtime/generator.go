@@ -37,6 +37,7 @@ type Generator struct {
 
 	// Runtime execution state
 	stopped         atomic.Bool
+	failed          atomic.Bool   // set by the first failing call; reset by Start
 	stopChan        chan bool     // closed by Stop; owned by Start/Stop, never touched by the run loop
 	done            chan struct{} // closed when the run loop exits
 	SimCtx          SimulationContext
@@ -90,6 +91,7 @@ func (g *Generator) Start() error {
 	}
 	g.Enabled = true
 	g.stopped.Store(false)
+	g.failed.Store(false)
 	g.stopChan = make(chan bool)
 	g.done = make(chan struct{})
 	go g.run(g.stopChan, g.done)
@@ -206,10 +208,18 @@ func (g *Generator) executeAtVirtualTime(virtualTime core.Duration) {
 	currTime := virtualTime
 
 	// Component may be a dotted path into system parameters, e.g. "arch.webserver"
-	result, _ := eval.CallPath(env, g.Component, g.Method, &currTime)
-	if eval.HasErrors() {
-		log.Printf("Generator %s error during eval", g.Name)
-	} else if result.IsNil() {
-		// Normal for void methods
+	if _, err := eval.Call(env, g.Component, g.Method, &currTime); err != nil {
+		g.fail(err)
 	}
+}
+
+// fail stops the run loop on a call's error. Calls already in flight may fail
+// too, but only the first is reported.
+func (g *Generator) fail(err error) {
+	if !g.failed.CompareAndSwap(false, true) {
+		return
+	}
+	g.stopped.Store(true)
+	log.Printf("Generator %s: stopped after a failed call: %v", g.Name, err)
+	g.SimCtx.GeneratorFailed(g, err)
 }

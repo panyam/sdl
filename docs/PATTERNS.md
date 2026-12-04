@@ -1,0 +1,212 @@
+# Patterns
+
+Leetcoach's problem library names 42 components in `problems/CATALOG.md` (panyam/leetcoach#20). Two of them are in the stdlib already: `Cache`, and `Queue` (as `MMCKQueue`). This page designs the other 40 as SDL components built from stdlib parts. It also lists what SDL has to gain before they can be built. #102 wrote it, and #103 builds it.
+
+## How a pattern looks
+
+A pattern is an ordinary SDL component. It lives in `lib/patterns/`, which is embedded, and it's imported as `@patterns/<file>.sdl`, the same way `@stdlib/` works (#35). There's one file per catalog section:
+
+| File | Catalog section |
+|---|---|
+| `@patterns/edge.sdl` | Edge and routing |
+| `@patterns/compute.sdl` | Compute |
+| `@patterns/storage.sdl` | Storage |
+| `@patterns/messaging.sdl` | Messaging and streams |
+| `@patterns/coordination.sdl` | Coordination |
+
+A problem imports what it uses: `import AppServer, KVStore from "@patterns/compute.sdl"`.
+
+The rules:
+
+- Names are the catalog's names, such as `KVStore` and `ShardRouter`. Leetcoach's problems already use them.
+- Every catalog parameter is a `param` with a default. Its name says the unit where one applies (`ServiceTime` in seconds, written as `20ms`; `HitRate` from 0 to 1). A problem overrides the ones its table gives.
+- Scale is a parameter rather than a component. Instances, shards, replicas and partitions size a `ResourcePool` or a queue, and the rate splits evenly across them. SDL has no arrays of components, and a pool of `Shards × ConcurrencyPerShard` slots under even load behaves the same as `Shards` pools under a split load. The catalog says the same thing: "Sharding, replication and region count are parameters of a component."
+- A hot key gets its own path. A sampled branch sends the hot share of traffic to a pool the size of one shard, so the hot shard saturates first, as it does in practice.
+- Other components come in through `uses x T`, with no parens. A CDN's origin, a worker's handler and the store behind a cache are all wired in by the problem. A pattern constructs only its own internals, such as its pools and indexes.
+
+## Four shapes
+
+Most patterns follow one of these four. Each sketch validates today, but runs wrong until the blockers below are fixed. All four need #149, since a parent sets their params, and the ones that compute a size need #148 too.
+
+A tier holds a pool sized by instances and concurrency for the service time. `AppServer` is the model, and `Hsm`, `DnsServer`, `Placer` and `IdAllocator` follow it.
+
+```
+component AppServer {
+  param Instances Int = 4
+  param Concurrency Int = 8
+  param ServiceTime Float = 20ms
+
+  uses pool ResourcePool(Size = self.Instances * self.Concurrency, AvgHoldTime = self.ServiceTime)
+
+  method Handle() Bool {
+    let ok = self.pool.Acquire()
+    if not ok {
+      return false
+    }
+    delay(self.ServiceTime)
+    return true
+  }
+}
+```
+
+Today `Instances * Concurrency` is nil (#148), so the pool keeps its Go default size of 1. And `Size = self.Instances` alone would get the default 4 even when the parent passes 10 (#149).
+
+A front puts a check or a cache in front of a backend the problem injects. `CDN` is the model, and `LoadBalancer`, `ApiGateway` and `RateLimiter` follow it.
+
+```
+component CDN {
+  param HitRate Float = 0.9
+  param EdgeLatency Float = 5ms
+  param OriginLatency Float = 80ms
+
+  uses edge Cache(HitRate = self.HitRate)
+  uses origin AppServer
+
+  method Get() Bool {
+    delay(self.EdgeLatency)
+    let hit = self.edge.Read()
+    if hit {
+      return true
+    }
+    delay(self.OriginLatency)
+    return self.origin.Handle()
+  }
+}
+```
+
+A store models its shards as one pool, adds a pool for the hot key, and uses a stdlib index for the access cost. `KVStore` is the model, and `RelationalDB`, `StorageNode` and the indexes follow it.
+
+```
+component KVStore {
+  param Shards Int = 8
+  param ConcurrencyPerShard Int = 16
+  param ReadLatency Float = 2ms
+
+  uses shards ResourcePool(Size = self.Shards * self.ConcurrencyPerShard, AvgHoldTime = self.ReadLatency)
+  uses hot ResourcePool(Size = self.ConcurrencyPerShard, AvgHoldTime = self.ReadLatency)
+  uses index HashIndex()
+
+  method Get() Bool {
+    let isHot = sample dist {
+      0.05 => true
+      0.95 => false
+    }
+    if isHot {
+      let ok = self.hot.Acquire()
+      if not ok {
+        return false
+      }
+    } else {
+      let ok = self.shards.Acquire()
+      if not ok {
+        return false
+      }
+    }
+    return self.index.Find()
+  }
+}
+```
+
+The hot share should be a `param HotKeyShare`, with the branch weights computed from it. That needs #148 inside a `dist`. Until then the weights are literals. Replicated writes add a quorum wait over the replicas (#152).
+
+An async stage puts a queue in front of workers, which call a handler the problem injects. `WorkerPool` is the model, and `DelayQueue`, `StreamProcessor` and `BatchJob` follow it.
+
+```
+component WorkerPool {
+  param Workers Int = 16
+  param ServiceTime Float = 30ms
+
+  uses queue MMCKQueue(Servers = self.Workers, AvgServiceTime = self.ServiceTime)
+  uses handler Handler
+
+  method Submit() Bool {
+    let queued = self.queue.Enqueue()
+    if not queued {
+      return false
+    }
+    return self.handler.Process()
+  }
+}
+```
+
+Retries are a `for` loop until success. The runtime runs it, but flow analysis doesn't multiply the handler's rate by the expected number of tries (#150).
+
+A problem wires them together:
+
+```
+component Demo {
+  uses origin AppServer(Instances = 10)
+  uses cdn CDN(origin = origin)
+  uses kv KVStore()
+  uses handler Handler()
+  uses jobs WorkerPool(handler = handler)
+}
+```
+
+## Blockers
+
+| Ticket | What's missing | Patterns it blocks |
+|---|---|---|
+| #148 | Binary operators evaluate to nil at runtime | Every pattern that computes a size, a rate or a share |
+| #149 | A parent's arguments arrive after a component's defaults and `uses` are built | Every pattern a parent sizes, which is all of them except `LoadBalancer` |
+| #150 | Flow analysis ignores loop counts | `Fanout`, `WorkerPool` retries, `ShardRouter` and `SearchIndex` scatter-gather, `PubSub`, `RelayTree`, `WorkflowEngine` |
+| #151 | `Batcher` isn't reachable from SDL | `ModelServer`, `ShardRouter`'s batching delay |
+| #152 | No k-of-n wait | `ShardRouter` quorum, `KVStore` and `StorageNode` replicas, `Coordinator` |
+| #27, #28 | Gauges: memory held, and levels that build up | `ModelServer` (GPU and KV-cache memory), `Log` (consumer lag), `Sandbox` (warm pool), `ConnectionGateway` (open connections) |
+| #88 | `delay()` has no jitter | Optional everywhere; tail latency looks too clean without it |
+
+`LoadBalancer` needs none of these: it adds a delay and calls an injected backend. So it's the first pattern #103 can build, once `lib/patterns/` exists.
+
+## Every catalog entry
+
+"Parts" lists the stdlib pieces a pattern composes. "Waits on" lists tickets beyond #148 and #149, which nearly every pattern needs.
+
+| Entry | Used by | Shape | Parts | Waits on |
+|---|---|---|---|---|
+| `LoadBalancer` | 80 | front | `delay`, injected backend | none, not even #148 or #149 |
+| `ApiGateway` | 14 | front | `delay`, `ResourcePool` as a rate limit | |
+| `CDN` | 23 | front | `Cache`, `delay`, injected origin | |
+| `ConnectionGateway` | 23 | tier | `ResourcePool` per server, `delay` | #28 for connections held |
+| `MediaForwarder` | 2 | tier | `ResourcePool`, `delay` | |
+| `RateLimiter` | 4 | front | a sampled reject share computed from limit and rate | |
+| `ShardRouter` | 14 | front | `delay`, injected shards, `WaitAll`/quorum | #150, #151, #152 |
+| `DnsServer` | 2 | tier | `ResourcePool`, `delay` | |
+| `AppServer` | 95 | tier | `ResourcePool`, `delay` | |
+| `WorkerPool` | 52 | async | `MMCKQueue`, injected handler | #150 for retries |
+| `Placer` | 4 | tier | `ResourcePool`, `delay` per pass | |
+| `Fanout` | 10 | async | `for` over a sampled count, injected recipient | #150 |
+| `ModelServer` | 29 | tier | `ResourcePool` per device, `Batcher` | #151, #27, #28 |
+| `StatefulShard` | 13 | store | shard pool, hot-key pool | |
+| `ExternalService` | 24 | tier | `delay`, a success `dist`, `ResourcePool` as a rate limit | |
+| `Hsm` | 1 | tier | `ResourcePool` per device, `delay` | |
+| `Sandbox` | 3 | tier | `ResourcePool`, warm and cold start `dist` | #28 for the warm pool |
+| `Cache` | 57 | stdlib | `Cache` | |
+| `KVStore` | 68 | store | shard pool, hot-key pool, `HashIndex` or `LSMTree` | #152 for replicas |
+| `StorageNode` | 10 | store | `LSMTree`, `ResourcePool` | #152 for replicas |
+| `RelationalDB` | 43 | store | shard pool, `BTreeIndex`, `delay` per transaction | |
+| `ObjectStore` | 45 | store | `delay` for first byte plus size over throughput | |
+| `SearchIndex` | 13 | store | scatter over shards, `delay` | #150 |
+| `GeoIndex` | 5 | store | `ResourcePool`, `delay` | |
+| `VectorIndex` | 10 | store | `ResourcePool`, `delay`, a recall `dist` | |
+| `TimeSeriesStore` | 2 | store | `ResourcePool`, `delay` | |
+| `OlapStore` | 3 | store | `ResourcePool`, `delay` | |
+| `SortedSet` | 5 | store | `ResourcePool`, `delay` | |
+| `PrefixIndex` | 1 | store | `delay` | |
+| `GraphIndex` | 2 | store | `ResourcePool`, `delay` | |
+| `Queue` | 42 | stdlib | `MMCKQueue` | |
+| `Log` | 42 | async | `ResourcePool` per partition, `delay` | #28 for consumer lag |
+| `PubSub` | 9 | async | `for` over subscribers | #150 |
+| `RelayTree` | 1 | async | `delay` per hop times depth | #150 |
+| `DelayQueue` | 12 | async | `MMCKQueue`, `delay` | |
+| `StreamProcessor` | 21 | async | `MMCKQueue`, `delay` for the window | |
+| `BatchJob` | 40 | async | a slow `generator` rate, `delay` for the run | |
+| `IdAllocator` | 6 | tier | `ResourcePool`, `delay` | |
+| `Coordinator` | 13 | store | `delay`, quorum over replicas | #152 |
+| `Membership` | 11 | tier | heartbeat rate computed from members and interval | |
+| `WorkflowEngine` | 4 | async | `for` over steps, injected step handler | #150 |
+
+`Coordinator` models latency only. The simulation can't show consensus correctness, and the catalog says so too.
+
+## Build order
+
+#103's sub-issues follow the catalog sections, ordered by how many problems each unblocks: compute (#154), edge and routing (#155), storage (#156), messaging and streams (#158), and coordination (#159). #154 also creates `lib/patterns/` and the `@patterns/` embed, so the others wait on it. Each sub-issue is blocked by #148 and #149, and by the extra tickets in its rows above. Every pattern gets a test that loads it, runs its generator and checks the flow rates, and the patterns used most get an example in `examples/`.

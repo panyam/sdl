@@ -52,8 +52,8 @@ func parseAndLoadSystem(sdlContent string) (*SystemInstance, error) {
 
 	// Find the first system
 	for _, s := range fileInst.Module.Systems {
-		sys, _ := fileInst.NewSystem(s.Name, true)
-		return sys, nil
+		sys, _, err := fileInst.NewSystem(s.Name, true)
+		return sys, err
 	}
 	return nil, fmt.Errorf("no systems found")
 }
@@ -74,7 +74,10 @@ func loadSystem(t *testing.T, sdlFile string, systemName string) (*SystemInstanc
 	}
 
 	// Create system instance
-	sys, currTime := fileInst.NewSystem(systemName, true)
+	sys, currTime, err := fileInst.NewSystem(systemName, true)
+	if err != nil {
+		t.Fatalf("Failed to initialize system %s: %v", systemName, err)
+	}
 	if sys == nil {
 		t.Fatalf("System %s not found in %s", systemName, sdlFile)
 	}
