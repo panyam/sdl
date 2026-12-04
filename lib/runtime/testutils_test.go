@@ -8,7 +8,7 @@ import (
 
 // QuietTest disables logging for the duration of a test
 // Usage: defer QuietTest(t)()
-func QuietTest(t *testing.T) func() {
+func QuietTest(t testing.TB) func() {
 	oldLevel := GetLogLevel()
 	SetLogLevel(LogLevelOff)
 	return func() {
