@@ -1,0 +1,340 @@
+// Storage patterns (#156). Design and parameters: docs/PATTERNS.md.
+// Latency comes from each pattern's params; pools give capacity, so a busy
+// store queues. Durations are seconds, written as 2ms. Replicas wait for a
+// quorum wait (#152); these stores are single-replica for now.
+
+import ResourcePool, delay from "@stdlib/common.sdl"
+
+// KVStore is a sharded key-value store. HotKeyShare of the traffic hits one
+// key, so its shard saturates first.
+component KVStore {
+  param Shards Int = 8
+  param ConcurrencyPerShard Int = 32
+  param ReadLatency Float = 2ms
+  param WriteLatency Float = 5ms
+  param HotKeyShare Float = 0.01
+
+  uses shards ResourcePool(Size = self.Shards * self.ConcurrencyPerShard, AvgHoldTime = self.ReadLatency)
+  uses hot ResourcePool(Size = self.ConcurrencyPerShard, AvgHoldTime = self.ReadLatency)
+
+  method Get() Bool {
+    let isHot = sample dist {
+      self.HotKeyShare => true
+      1.0 - self.HotKeyShare => false
+    }
+    if isHot {
+      let ok = self.hot.Acquire()
+      if not ok {
+        return false
+      }
+    } else {
+      let ok = self.shards.Acquire()
+      if not ok {
+        return false
+      }
+    }
+    delay(self.ReadLatency)
+    return true
+  }
+
+  method Put() Bool {
+    let isHot = sample dist {
+      self.HotKeyShare => true
+      1.0 - self.HotKeyShare => false
+    }
+    if isHot {
+      let ok = self.hot.Acquire()
+      if not ok {
+        return false
+      }
+    } else {
+      let ok = self.shards.Acquire()
+      if not ok {
+        return false
+      }
+    }
+    delay(self.WriteLatency)
+    return true
+  }
+}
+
+// RelationalDB is a sharded SQL database with ConnectionsPerShard
+// connections per shard.
+component RelationalDB {
+  param Shards Int = 1
+  param ConnectionsPerShard Int = 100
+  param ReadLatency Float = 5ms
+  param TransactionLatency Float = 20ms
+
+  uses connections ResourcePool(Size = self.Shards * self.ConnectionsPerShard, AvgHoldTime = self.ReadLatency)
+
+  method Query() Bool {
+    let ok = self.connections.Acquire()
+    if not ok {
+      return false
+    }
+    delay(self.ReadLatency)
+    return true
+  }
+
+  method Transact() Bool {
+    let ok = self.connections.Acquire()
+    if not ok {
+      return false
+    }
+    delay(self.TransactionLatency)
+    return true
+  }
+}
+
+// ObjectStore stores blobs. A read or write takes FirstByteLatency, then
+// ObjectSize bytes at Throughput bytes per second.
+component ObjectStore {
+  param FirstByteLatency Float = 30ms
+  param ObjectSize Float = 1000000.0
+  param Throughput Float = 100000000.0
+  param MaxConcurrent Int = 1000
+
+  uses requests ResourcePool(Size = self.MaxConcurrent, AvgHoldTime = self.FirstByteLatency + self.ObjectSize / self.Throughput)
+
+  method Get() Bool {
+    let ok = self.requests.Acquire()
+    if not ok {
+      return false
+    }
+    delay(self.FirstByteLatency + self.ObjectSize / self.Throughput)
+    return true
+  }
+
+  method Put() Bool {
+    let ok = self.requests.Acquire()
+    if not ok {
+      return false
+    }
+    delay(self.FirstByteLatency + self.ObjectSize / self.Throughput)
+    return true
+  }
+}
+
+// StorageNode is one of Nodes storage servers behind a distributed store,
+// each running ConcurrencyPerNode operations at a time.
+component StorageNode {
+  param Nodes Int = 6
+  param ConcurrencyPerNode Int = 64
+  param ReadLatency Float = 1ms
+  param WriteLatency Float = 3ms
+
+  uses nodes ResourcePool(Size = self.Nodes * self.ConcurrencyPerNode, AvgHoldTime = self.WriteLatency)
+
+  method Read() Bool {
+    let ok = self.nodes.Acquire()
+    if not ok {
+      return false
+    }
+    delay(self.ReadLatency)
+    return true
+  }
+
+  method Write() Bool {
+    let ok = self.nodes.Acquire()
+    if not ok {
+      return false
+    }
+    delay(self.WriteLatency)
+    return true
+  }
+}
+
+// SearchIndex is a sharded inverted index. A query runs on every shard in
+// parallel, so it takes QueryLatency and holds Shards slots' worth of time.
+// A document is searchable IndexingDelay after it's written.
+component SearchIndex {
+  param Shards Int = 8
+  param ConcurrencyPerShard Int = 16
+  param QueryLatency Float = 20ms
+  param IndexingDelay Float = 1s
+
+  uses shards ResourcePool(Size = self.Shards * self.ConcurrencyPerShard, AvgHoldTime = self.QueryLatency * self.Shards)
+
+  method Query() Bool {
+    let ok = self.shards.Acquire()
+    if not ok {
+      return false
+    }
+    delay(self.QueryLatency)
+    return true
+  }
+
+  method Index() Bool {
+    delay(self.IndexingDelay)
+    return true
+  }
+}
+
+// GeoIndex answers nearby-point queries and takes location updates.
+component GeoIndex {
+  param Nodes Int = 4
+  param ConcurrencyPerNode Int = 32
+  param QueryLatency Float = 10ms
+  param UpdateLatency Float = 2ms
+
+  uses nodes ResourcePool(Size = self.Nodes * self.ConcurrencyPerNode, AvgHoldTime = self.QueryLatency)
+
+  method Query() Bool {
+    let ok = self.nodes.Acquire()
+    if not ok {
+      return false
+    }
+    delay(self.QueryLatency)
+    return true
+  }
+
+  method Update() Bool {
+    let ok = self.nodes.Acquire()
+    if not ok {
+      return false
+    }
+    delay(self.UpdateLatency)
+    return true
+  }
+}
+
+// VectorIndex answers nearest-neighbor queries. A query finds the true
+// neighbors with Recall.
+component VectorIndex {
+  param Nodes Int = 4
+  param ConcurrencyPerNode Int = 16
+  param QueryLatency Float = 15ms
+  param Recall Float = 0.95
+
+  uses nodes ResourcePool(Size = self.Nodes * self.ConcurrencyPerNode, AvgHoldTime = self.QueryLatency)
+
+  method Query() Bool {
+    let ok = self.nodes.Acquire()
+    if not ok {
+      return false
+    }
+    delay(self.QueryLatency)
+    return sample dist {
+      self.Recall => true
+      1.0 - self.Recall => false
+    }
+  }
+}
+
+// TimeSeriesStore takes points and answers range queries over series.
+component TimeSeriesStore {
+  param Nodes Int = 4
+  param ConcurrencyPerNode Int = 64
+  param WriteLatency Float = 1ms
+  param QueryLatency Float = 50ms
+
+  uses nodes ResourcePool(Size = self.Nodes * self.ConcurrencyPerNode, AvgHoldTime = self.WriteLatency)
+
+  method Write() Bool {
+    let ok = self.nodes.Acquire()
+    if not ok {
+      return false
+    }
+    delay(self.WriteLatency)
+    return true
+  }
+
+  method Query() Bool {
+    let ok = self.nodes.Acquire()
+    if not ok {
+      return false
+    }
+    delay(self.QueryLatency)
+    return true
+  }
+}
+
+// OlapStore ingests rows and answers analytical queries.
+component OlapStore {
+  param Nodes Int = 4
+  param ConcurrencyPerNode Int = 8
+  param IngestLatency Float = 5ms
+  param QueryLatency Float = 500ms
+
+  uses nodes ResourcePool(Size = self.Nodes * self.ConcurrencyPerNode, AvgHoldTime = self.QueryLatency)
+
+  method Ingest() Bool {
+    delay(self.IngestLatency)
+    return true
+  }
+
+  method Query() Bool {
+    let ok = self.nodes.Acquire()
+    if not ok {
+      return false
+    }
+    delay(self.QueryLatency)
+    return true
+  }
+}
+
+// SortedSet keeps members ordered by score, as a leaderboard does.
+component SortedSet {
+  param Nodes Int = 1
+  param ConcurrencyPerNode Int = 64
+  param Latency Float = 1ms
+
+  uses nodes ResourcePool(Size = self.Nodes * self.ConcurrencyPerNode, AvgHoldTime = self.Latency)
+
+  method Update() Bool {
+    let ok = self.nodes.Acquire()
+    if not ok {
+      return false
+    }
+    delay(self.Latency)
+    return true
+  }
+
+  method Query() Bool {
+    let ok = self.nodes.Acquire()
+    if not ok {
+      return false
+    }
+    delay(self.Latency)
+    return true
+  }
+}
+
+// PrefixIndex is an in-memory trie for prefix lookups, rebuilt offline.
+component PrefixIndex {
+  param LookupLatency Float = 1ms
+
+  method Lookup() Bool {
+    delay(self.LookupLatency)
+    return true
+  }
+}
+
+// GraphIndex holds a graph in memory and answers traversal queries.
+component GraphIndex {
+  param Nodes Int = 4
+  param ConcurrencyPerNode Int = 16
+  param QueryLatency Float = 20ms
+  param UpdateLatency Float = 2ms
+
+  uses nodes ResourcePool(Size = self.Nodes * self.ConcurrencyPerNode, AvgHoldTime = self.QueryLatency)
+
+  method Query() Bool {
+    let ok = self.nodes.Acquire()
+    if not ok {
+      return false
+    }
+    delay(self.QueryLatency)
+    return true
+  }
+
+  method Update() Bool {
+    let ok = self.nodes.Acquire()
+    if not ok {
+      return false
+    }
+    delay(self.UpdateLatency)
+    return true
+  }
+}

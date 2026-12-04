@@ -1,6 +1,8 @@
 import AppServer, WorkerPool, ExternalService, StatefulShard, Placer, Hsm, Sandbox, ModelServer from "@patterns/compute.sdl"
 import Log, BatchJob, StreamProcessor, DelayQueue from "@patterns/messaging.sdl"
-import LoadBalancer from "@patterns/edge.sdl"
+import LoadBalancer, CDN, ApiGateway, ConnectionGateway, RateLimiter, DnsServer, MediaForwarder from "@patterns/edge.sdl"
+import KVStore, RelationalDB, ObjectStore, StorageNode, SearchIndex, GeoIndex, VectorIndex, TimeSeriesStore, OlapStore, SortedSet, PrefixIndex, GraphIndex from "@patterns/storage.sdl"
+import IdAllocator, Membership from "@patterns/coordination.sdl"
 
 component Patterns {
   uses lb LoadBalancer(AddedLatency = 2ms)
@@ -16,6 +18,26 @@ component Patterns {
   uses job BatchJob(RunTime = 10s)
   uses stream StreamProcessor(Workers = 8, ProcessTime = 2ms, OutputDelay = 1s)
   uses delayed DelayQueue(Workers = 4, Precision = 100ms, ReleaseTime = 5ms)
+  uses cdn CDN(HitRate = 1.0, EdgeLatency = 5ms, ObjectSize = 100000.0, EgressRate = 10000000.0)
+  uses gateway ApiGateway(Instances = 2, Concurrency = 64, AddedLatency = 2ms, LimitPerWindow = 10000, Window = 1s)
+  uses conns ConnectionGateway(Servers = 4, ConnectionsPerServer = 10000, ConnectionTime = 600s, PushLatency = 5ms)
+  uses limiter RateLimiter(LimitPerWindow = 100, Window = 1s, CheckLatency = 1ms)
+  uses dns DnsServer(ServersPerSite = 4, Concurrency = 1000, AnswerLatency = 1ms)
+  uses media MediaForwarder(Servers = 4, ForwardersPerServer = 256, ForwardingDelay = 2ms)
+  uses kv KVStore(Shards = 8, ConcurrencyPerShard = 32, ReadLatency = 2ms, WriteLatency = 5ms, HotKeyShare = 0.0)
+  uses db RelationalDB(Shards = 2, ConnectionsPerShard = 100, ReadLatency = 5ms, TransactionLatency = 20ms)
+  uses blobs ObjectStore(FirstByteLatency = 30ms, ObjectSize = 1000000.0, Throughput = 100000000.0)
+  uses nodes StorageNode(Nodes = 6, ConcurrencyPerNode = 64, ReadLatency = 1ms, WriteLatency = 3ms)
+  uses search SearchIndex(Shards = 8, ConcurrencyPerShard = 16, QueryLatency = 20ms)
+  uses geo GeoIndex(QueryLatency = 10ms, UpdateLatency = 2ms)
+  uses vectors VectorIndex(QueryLatency = 15ms, Recall = 1.0)
+  uses series TimeSeriesStore(WriteLatency = 1ms, QueryLatency = 50ms)
+  uses olap OlapStore(IngestLatency = 5ms, QueryLatency = 500ms)
+  uses ranks SortedSet(Latency = 1ms)
+  uses prefixes PrefixIndex(LookupLatency = 1ms)
+  uses graph GraphIndex(QueryLatency = 20ms, UpdateLatency = 2ms)
+  uses ids IdAllocator(AllocLatency = 1ms, BlockSize = 1, CoordinationLatency = 10ms)
+  uses members Membership(HeartbeatLatency = 1ms, DetectionDelay = 5s)
 }
 
 system All(p Patterns) {
@@ -34,4 +56,34 @@ system All(p Patterns) {
   generator("stream", p.stream.Process, rate(100))
   generator("schedule", p.delayed.Schedule, rate(20))
   generator("release", p.delayed.Release, rate(20))
+  generator("cdn", p.cdn.Get, rate(100))
+  generator("gateway", p.gateway.Handle, rate(100))
+  generator("connect", p.conns.Connect, rate(10))
+  generator("push", p.conns.Push, rate(100))
+  generator("limiter", p.limiter.Allow, rate(50))
+  generator("dns", p.dns.Resolve, rate(100))
+  generator("media", p.media.Forward, rate(100))
+  generator("kvGet", p.kv.Get, rate(200))
+  generator("kvPut", p.kv.Put, rate(50))
+  generator("dbQuery", p.db.Query, rate(100))
+  generator("dbTransact", p.db.Transact, rate(20))
+  generator("blobGet", p.blobs.Get, rate(10))
+  generator("nodeRead", p.nodes.Read, rate(100))
+  generator("nodeWrite", p.nodes.Write, rate(100))
+  generator("search", p.search.Query, rate(50))
+  generator("index", p.search.Index, rate(10))
+  generator("geo", p.geo.Query, rate(50))
+  generator("geoUpdate", p.geo.Update, rate(50))
+  generator("vectors", p.vectors.Query, rate(20))
+  generator("seriesWrite", p.series.Write, rate(100))
+  generator("seriesQuery", p.series.Query, rate(5))
+  generator("olapIngest", p.olap.Ingest, rate(100))
+  generator("olapQuery", p.olap.Query, rate(2))
+  generator("ranks", p.ranks.Update, rate(100))
+  generator("prefixes", p.prefixes.Lookup, rate(100))
+  generator("graph", p.graph.Query, rate(20))
+  generator("graphUpdate", p.graph.Update, rate(20))
+  generator("ids", p.ids.Next, rate(100))
+  generator("heartbeat", p.members.Heartbeat, rate(100))
+  generator("detect", p.members.DetectFailure, rate(1))
 }

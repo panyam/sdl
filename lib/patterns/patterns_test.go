@@ -70,6 +70,36 @@ func TestPatternsUnderLightLoad(t *testing.T) {
 		{"p.stream", "Process", 1.002, "p.stream.workers", 100},
 		{"p.delayed", "Schedule", 0, "p.delayed.queue", 20},
 		{"p.delayed", "Release", 0.105, "", 0},
+		{"p.cdn", "Get", 0.015, "", 0},
+		{"p.gateway", "Handle", 0.003, "p.gateway.servers", 100},
+		{"p.conns", "Connect", 0, "p.conns.connections", 10},
+		{"p.conns", "Push", 0.005, "p.conns.pushers", 100},
+		{"p.limiter", "Allow", 0.001, "p.limiter.tokens", 50},
+		{"p.dns", "Resolve", 0.001, "p.dns.servers", 100},
+		{"p.media", "Forward", 0.002, "p.media.forwarders", 100},
+		{"p.kv", "Get", 0.002, "", 0},
+		{"p.kv", "Put", 0.005, "", 0},
+		{"p.db", "Query", 0.005, "p.db.connections", 120},
+		{"p.db", "Transact", 0.020, "", 0},
+		{"p.blobs", "Get", 0.040, "p.blobs.requests", 10},
+		{"p.nodes", "Read", 0.001, "p.nodes.nodes", 200},
+		{"p.nodes", "Write", 0.003, "", 0},
+		{"p.search", "Query", 0.020, "p.search.shards", 50},
+		{"p.search", "Index", 1, "", 0},
+		{"p.geo", "Query", 0.010, "p.geo.nodes", 100},
+		{"p.geo", "Update", 0.002, "", 0},
+		{"p.vectors", "Query", 0.015, "p.vectors.nodes", 20},
+		{"p.series", "Write", 0.001, "p.series.nodes", 105},
+		{"p.series", "Query", 0.050, "", 0},
+		{"p.olap", "Ingest", 0.005, "", 0},
+		{"p.olap", "Query", 0.500, "p.olap.nodes", 2},
+		{"p.ranks", "Update", 0.001, "p.ranks.nodes", 100},
+		{"p.prefixes", "Lookup", 0.001, "", 0},
+		{"p.graph", "Query", 0.020, "p.graph.nodes", 40},
+		{"p.graph", "Update", 0.002, "", 0},
+		{"p.ids", "Next", 0.011, "p.ids.servers", 100},
+		{"p.members", "Heartbeat", 0.001, "", 0},
+		{"p.members", "DetectFailure", 5, "", 0},
 	} {
 		ok, latency := call(t, sys, tc.comp, tc.method)
 		if !ok {
@@ -89,23 +119,49 @@ func TestPatternsUnderLightLoad(t *testing.T) {
 	}
 }
 
-// StatefulShard's two pools share its rate. Flow analysis splits an if on a
-// sampled dist 50/50 rather than by the dist's weights (#150), so only the
-// total is checked here.
-func TestStatefulShardPoolsShareItsRate(t *testing.T) {
+// A pattern with a hot-key pool splits its rate between that pool and its
+// shards. Flow analysis splits an if on a sampled dist 50/50 rather than by
+// the dist's weights (#150), so only the total is checked here.
+func TestHotKeyPoolsShareTheirPatternsRate(t *testing.T) {
 	sys := loadAll(t)
-	gens := []runtime.GeneratorConfigAPI{{ID: "shard", Component: "p.shard", Method: "Op", Rate: 200}}
-	if _, err := runtime.EvaluateFlowStrategy(runtime.GetDefaultFlowStrategy(), sys, gens); err != nil {
-		t.Fatal(err)
+	for _, tc := range []struct {
+		comp, method string
+		pools        []string
+	}{
+		{"p.shard", "Op", []string{"p.shard.shards", "p.shard.hot"}},
+		{"p.kv", "Get", []string{"p.kv.shards", "p.kv.hot"}},
+	} {
+		gens := []runtime.GeneratorConfigAPI{{ID: "g", Component: tc.comp, Method: tc.method, Rate: 200}}
+		if _, err := runtime.EvaluateFlowStrategy(runtime.GetDefaultFlowStrategy(), sys, gens); err != nil {
+			t.Fatal(err)
+		}
+		total := 0.0
+		for _, pool := range tc.pools {
+			v, _ := sys.FindComponent(pool).Get("ArrivalRate")
+			r, _ := v.Value.(float64)
+			total += r
+		}
+		if math.Abs(total-200) > 2 {
+			t.Errorf("%s pools get %v/s together, want 200", tc.comp, total)
+		}
 	}
-	total := 0.0
-	for _, pool := range []string{"p.shard.shards", "p.shard.hot"} {
-		v, _ := sys.FindComponent(pool).Get("ArrivalRate")
-		r, _ := v.Value.(float64)
-		total += r
-	}
-	if math.Abs(total-200) > 2 {
-		t.Errorf("shard pools get %v/s together, want 200", total)
+}
+
+// TestRateLimiterRejectsPastItsLimit checks that RateLimiter admits load under
+// LimitPerWindow / Window (100/s here) and rejects load over it.
+func TestRateLimiterRejectsPastItsLimit(t *testing.T) {
+	sys := loadAll(t)
+	for _, tc := range []struct {
+		rate float64
+		ok   bool
+	}{{50, true}, {150, false}} {
+		gens := []runtime.GeneratorConfigAPI{{ID: "limiter", Component: "p.limiter", Method: "Allow", Rate: tc.rate}}
+		if _, err := runtime.EvaluateFlowStrategy(runtime.GetDefaultFlowStrategy(), sys, gens); err != nil {
+			t.Fatal(err)
+		}
+		if ok, _ := call(t, sys, "p.limiter", "Allow"); ok != tc.ok {
+			t.Errorf("at %v/s Allow = %v, want %v", tc.rate, ok, tc.ok)
+		}
 	}
 }
 
