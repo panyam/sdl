@@ -1,0 +1,7 @@
+component App {
+    method Get() Int {
+        if false {
+            return 1
+        }
+    }
+}

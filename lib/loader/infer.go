@@ -165,6 +165,9 @@ func (i *Inference) EvalForComponent(compDecl *ComponentDecl, rootScope *TypeSco
 		if method.Body != nil {
 			methodScope := rootScope.PushMethod(compDecl, method)
 			i.EvalForBlockStmt(method.Body, methodScope)
+			if method.ReturnType != nil && !alwaysReturns(method.Body) {
+				i.Errorf(method.Name.Pos(), "method '%s.%s' declares return type %s but can end without returning a value", compDecl.Name.Value, method.Name.Value, method.ReturnType.Name)
+			}
 		}
 	}
 	return
@@ -270,11 +273,7 @@ func (i *Inference) EvalForStmt(stmt Stmt, scope *TypeScope) (returnType *Type, 
 	case *ExprStmt:
 		return i.EvalForExprType(s.Expression, scope)
 	case *ReturnStmt:
-		var actualReturnType *Type = NilType
-		if s.ReturnValue != nil {
-			return i.EvalForExprType(s.ReturnValue, scope)
-		}
-		return actualReturnType, ok
+		return i.EvalForReturnStmt(s, scope)
 	case *IfStmt:
 		return i.EvalForIfStmt(s, scope)
 	case *ForStmt:
@@ -285,6 +284,35 @@ func (i *Inference) EvalForStmt(stmt Stmt, scope *TypeScope) (returnType *Type, 
 		i.Errorf(stmt.Pos(), "type inference for statement type %T not implemented yet: %v", stmt, stmt)
 	}
 	return
+}
+
+// EvalForReturnStmt infers the returned value's type and checks it against the
+// enclosing method's declared return type. An Int may return from a Float
+// method, as it may be passed to a Float parameter.
+func (i *Inference) EvalForReturnStmt(s *ReturnStmt, scope *TypeScope) (*Type, bool) {
+	var want *Type
+	var name string
+	if method := scope.Method(); method != nil && method.ReturnType != nil {
+		want = method.ReturnType.ResolvedType()
+		name = method.Name.Value
+		if comp := scope.Component(); comp != nil {
+			name = comp.Name.Value + "." + name
+		}
+	}
+	if s.ReturnValue == nil {
+		if want != nil {
+			return nil, i.Errorf(s.Pos(), "method '%s' must return a %s value", name, want)
+		}
+		return NilType, true
+	}
+	got, ok := i.EvalForExprType(s.ReturnValue, scope)
+	if !ok || got == nil || want == nil {
+		return got, ok
+	}
+	if !got.Equals(want) && !(got.Equals(IntType) && want.Equals(FloatType)) {
+		return nil, i.Errorf(s.Pos(), "method '%s' returns %s but declares %s", name, got, want)
+	}
+	return got, ok
 }
 
 // i.EvalForExprType recursively infers the type of an expression and sets its InferredType field.
@@ -1275,4 +1303,24 @@ func resolveMetricCall(call *CallExpr) (*MetricSpec, error) {
 	}
 
 	return spec, nil
+}
+
+// alwaysReturns reports whether every path through stmt ends in a return.
+func alwaysReturns(stmt Stmt) bool {
+	switch s := stmt.(type) {
+	case *ReturnStmt:
+		return true
+	case *BlockStmt:
+		if s == nil {
+			return false
+		}
+		for _, st := range s.Statements {
+			if alwaysReturns(st) {
+				return true
+			}
+		}
+	case *IfStmt:
+		return s.Else != nil && alwaysReturns(s.Then) && alwaysReturns(s.Else)
+	}
+	return false
 }
