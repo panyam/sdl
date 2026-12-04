@@ -23,7 +23,7 @@ Loaded when a session works in `lib/`. The root CLAUDE.md covers builds and repo
 - Each file lowers to its own `ir.Module` after inference (`Loader.LowerModules`). Names in other files are symbolic `ir.Ref`s; `ir.Link` keeps what a system's targets reach and assigns program-wide ids (#115).
 - Lowering never reads another module's AST, only its `ir.Interface`, so a body change can't change a dependent module (`TestLowerBodyChangeKeepsDependents`).
 - Snapshots: `go test ./lib/loader -run Lower -update` rewrites `testdata/ir/`.
-- `declRef` searches reachable interfaces for an enum or function the file doesn't import by name; two matches fail. #131 replaces the search with the declaring module on the type.
+- Inferred types live in each `FileStatus.Types` table, not on the AST (#131). Enums, top-level functions, components and aggregators record their file (`ParentFileDecl`), which `declRef` uses for a declaration the file doesn't import by name.
 
 ## Runtime (lib/runtime)
 
