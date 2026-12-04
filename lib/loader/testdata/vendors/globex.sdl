@@ -1,0 +1,7 @@
+enum Status { Ok, Fail }
+
+component GlobexQueue {
+  method Push() Status {
+    return Status.Fail
+  }
+}

@@ -1,0 +1,7 @@
+enum Status { Ok, Fail }
+
+component AcmeCache {
+  method Get() Status {
+    return Status.Ok
+  }
+}

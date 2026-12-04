@@ -268,6 +268,7 @@ func (f *FileDecl) RegisterEnum(c *EnumDecl) error {
 		return fmt.Errorf("enum definition '%s' already registered", c.Name.Value)
 	}
 	f.enums[c.Name.Value] = c
+	c.ParentFileDecl = f
 	return nil
 }
 
@@ -292,6 +293,7 @@ func (f *FileDecl) RegisterNativeMethod(c *MethodDecl) error {
 		panic(err)
 	}
 	f.nativeMethods[c.Name.Value] = c
+	c.ParentFileDecl = f
 	return nil
 }
 

@@ -1,0 +1,16 @@
+import AcmeCache from "./acme.sdl"
+import GlobexQueue from "./globex.sdl"
+
+component App {
+  uses cache AcmeCache()
+  uses queue GlobexQueue()
+
+  method Serve() Bool {
+    let s = cache.Get()
+    return true
+  }
+}
+
+system Shop(app App) {
+  generator("baseline", app.Serve, rate(5))
+}

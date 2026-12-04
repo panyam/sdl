@@ -63,6 +63,10 @@ type EnumDecl struct {
 	// Resolved values so we can work with processed/loaded values instead of resolving
 	// Identify expressions etc
 	values []string
+
+	// ParentFileDecl is the file that declares the enum, set when the file
+	// registers it.
+	ParentFileDecl *FileDecl
 }
 
 func (d *EnumDecl) IndexOfVariant(variant string) int {

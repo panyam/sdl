@@ -479,8 +479,7 @@ func (lw *lowerer) global(name string, n positioned) global {
 }
 
 // declRef names a declaration inference handed us, which may be in another
-// file: through the file it says it belongs to, this file's imports, or else
-// the one imported interface that declares a matching enum or function.
+// file: through the file it says it belongs to, or this file's imports.
 func (lw *lowerer) declRef(n decl.Node, at positioned) ir.Ref {
 	switch d := n.(type) {
 	case *decl.ComponentDecl:
@@ -503,12 +502,18 @@ func (lw *lowerer) declRef(n decl.Node, at positioned) ir.Ref {
 		if lw.enums[d] != nil {
 			return lw.ref(d.Name.Value)
 		}
+		if d.ParentFileDecl != nil {
+			return ir.Ref{Module: d.ParentFileDecl.FullPath, Name: d.Name.Value}
+		}
 	case *decl.MethodDecl:
 		if lw.methods[d] != nil && d.BoundComponent == nil {
 			return lw.ref(d.Name.Value)
 		}
 		if d.BoundComponent != nil {
 			return ir.MethodRef(lw.declRef(d.BoundComponent, at), d.Name.Value)
+		}
+		if d.ParentFileDecl != nil {
+			return ir.Ref{Module: d.ParentFileDecl.FullPath, Name: d.Name.Value}
 		}
 	default:
 		lw.fail(at, "can't name a %T", n)
@@ -518,31 +523,8 @@ func (lw *lowerer) declRef(n decl.Node, at positioned) ir.Ref {
 			return ir.Ref{Module: id.ResolvedFullPath, Name: id.ImportedItem.Value}
 		}
 	}
-	// A declaration this file doesn't import by name, such as the enum an
-	// imported method returns.
-	var found []ir.Ref
-	paths := make([]string, 0, len(lw.imports))
-	for p := range lw.imports {
-		paths = append(paths, p)
-	}
-	sort.Strings(paths)
-	for _, p := range paths {
-		i := lw.imports[p]
-		switch d := n.(type) {
-		case *decl.EnumDecl:
-			if e := i.Enum(d.Name.Value); e != nil && slices.Equal(e.Variants, d.Variants()) {
-				found = append(found, ir.Ref{Module: p, Name: d.Name.Value})
-			}
-		case *decl.MethodDecl:
-			if i.Func(d.Name.Value) != nil {
-				found = append(found, ir.Ref{Module: p, Name: d.Name.Value})
-			}
-		}
-	}
-	if len(found) != 1 {
-		lw.fail(at, "can't tell which module declares %v (%d candidates)", n, len(found))
-	}
-	return found[0]
+	lw.fail(at, "can't tell which module declares %v", n)
+	return ir.Ref{}
 }
 
 // resolve finds what name means where it is used, in the order inference
