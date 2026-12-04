@@ -1,0 +1,131 @@
+file 0 examples/delays/cascading_delays.sdl
+file 1 @stdlib/common.sdl
+enum HttpStatusCode {Ok, Conflict, NotFound, Unauthorized, BadRequest, TooManyRequests, InternalError, InternalServerError, ServiceUnavailable} @1:3:1-13:1
+aggregator WaitAll(0 statusCodes List[enum HttpStatusCode]) enum HttpStatusCode @1:16:1-16:75
+aggregator WaitAny(0 statusCodes List[enum HttpStatusCode]) enum HttpStatusCode @1:17:1-17:75
+native func log(0 msg string) ? @1:19:15-19:29
+native func delay(0 duration float) ? @1:21:15-21:35
+component APIGateway @0:7:1-20:1
+  field 0 backend uses Backend wired by parent @0:8:5-8:25
+  method HandleRequest() bool @0:10:12-19:5
+    local 0 result bool @0:15:13-15:19
+    block @0:10:33-19:5
+      expr @0:12:9-12:18
+        call delay : nil @0:12:9-12:18
+          const RV(float: 0.001) : float @0:12:15-12:18
+      let 0 result @0:15:9-15:43
+        call Backend.Process : bool @0:15:22-15:43
+          on
+            field 0 backend : ref APIGateway.Backend @0:15:22-15:34
+              self : APIGateway @0:15:22-15:26
+      return @0:18:9-18:22
+        local 0 result : bool @0:18:16-18:22
+component Backend @0:23:1-46:1
+  field 0 database uses Database wired by parent @0:24:5-24:27
+  field 1 cache uses Cache wired by parent @0:25:5-25:21
+  method Process() bool @0:27:12-45:5
+    local 0 cached bool @0:29:13-29:19
+    local 1 result bool @0:37:13-37:19
+    block @0:27:27-45:5
+      let 0 cached @0:29:9-29:38
+        call Cache.Read : bool @0:29:22-29:38
+          on
+            field 1 cache : ref Backend.Cache @0:29:22-29:32
+              self : Backend @0:29:22-29:26
+      if @0:30:9-33:9
+        local 0 cached : bool @0:30:12-30:18
+        block @0:30:19-33:9
+          expr @0:31:13-31:22
+            call delay : nil @0:31:13-31:22
+              const RV(float: 0.001) : float @0:31:19-31:22
+          return @0:32:13-32:24
+            const RV(bool: true) : bool @0:32:20-32:24
+      expr @0:36:9-36:18
+        call delay : nil @0:36:9-36:18
+          const RV(float: 0.005) : float @0:36:15-36:18
+      let 1 result @0:37:9-37:42
+        call Database.Query : bool @0:37:22-37:42
+          on
+            field 0 database : ref Backend.Database @0:37:22-37:35
+              self : Backend @0:37:22-37:26
+      if @0:39:9-42:9
+        local 1 result : bool @0:39:12-39:18
+        block @0:39:19-42:9
+          expr @0:41:13-41:30
+            call Cache.Write : bool @0:41:13-41:30
+              on
+                field 1 cache : ref Backend.Cache @0:41:13-41:23
+                  self : Backend @0:41:13-41:17
+      return @0:44:9-44:22
+        local 1 result : bool @0:44:16-44:22
+component Database @0:49:1-62:1
+  method Query() bool @0:50:12-61:5
+    block @0:50:25-61:5
+      expr @0:56:9-56:19
+        call delay : nil @0:56:9-56:19
+          const RV(float: 0.05) : float @0:56:15-56:19
+      return @0:60:9-60:20
+        const RV(bool: true) : bool @0:60:16-60:20
+component CascadingDelayDemoArch @0:68:1-73:1
+  field 0 cache uses Cache constructed @0:69:5-69:35
+    override field 0 HitRate @0:69:22-69:35
+      const RV(float: 0.8) : float @0:69:32-69:35
+  field 1 db uses Database constructed @0:70:5-70:22
+  field 2 backend uses Backend constructed @0:71:5-71:54
+    override field 0 database @0:71:26-71:39
+      field 1 db : Database @0:71:37-71:39
+        self (implicit) : CascadingDelayDemoArch @0:71:37-71:39
+    override field 1 cache @0:71:41-71:54
+      field 0 cache : Cache @0:71:49-71:54
+        self (implicit) : CascadingDelayDemoArch @0:71:49-71:54
+  field 3 api uses APIGateway constructed @0:72:5-72:42
+    override field 0 backend @0:72:25-72:42
+      field 2 backend : Backend @0:72:35-72:42
+        self (implicit) : CascadingDelayDemoArch @0:72:35-72:42
+native component NativeDisk @1:23:1-25:1
+  native method Read() ? @1:24:10-24:15
+native component HashIndex @1:30:1-36:1
+  native method Find() bool @1:33:10-33:21
+  native method Insert() bool @1:34:10-34:23
+  native method Delete() bool @1:35:10-35:24
+native component SortedFile @1:38:1-47:1
+  field 0 ArrivalRate param float @1:39:3-39:26
+  field 1 NumRecords param int @1:40:3-40:23
+  field 2 RecordSize param int @1:41:3-41:23
+  field 3 PageSize param int @1:42:3-42:21
+  native method Find() bool @1:44:10-44:21
+  native method Scan() bool @1:45:10-45:21
+  native method Delete() bool @1:46:10-46:24
+native component BTreeIndex @1:49:1-54:1
+  native method Find() bool @1:50:10-50:21
+  native method Range() bool @1:51:10-51:22
+  native method Insert() bool @1:52:10-52:23
+  native method Delete() bool @1:53:10-53:24
+native component BitmapIndex @1:56:1-61:1
+  native method Find() bool @1:57:10-57:21
+  native method Insert() bool @1:58:10-58:23
+  native method Delete() bool @1:59:10-59:24
+  native method Update() bool @1:60:10-60:23
+native component Cache @1:63:1-69:1
+  field 0 HitRate param float @1:64:3-64:22
+  field 1 MaxThroughput param float @1:65:3-65:28
+  native method Read() bool @1:67:10-67:21
+  native method Write() bool @1:68:10-68:22
+native component LSMTree @1:71:1-74:1
+  native method Read() bool @1:72:10-72:21
+  native method Write() bool @1:73:10-73:22
+native component MM1Queue @1:76:1-79:1
+  native method Enqueue() bool @1:77:10-77:24
+  native method Dequeue() bool @1:78:10-78:24
+native component MMCKQueue @1:81:1-84:1
+  native method Enqueue() bool @1:82:10-82:24
+  native method Dequeue() bool @1:83:10-83:24
+native component ResourcePool @1:86:1-88:1
+  native method Acquire() bool @1:87:10-87:24
+native component Link @1:90:1-92:1
+  native method Transfer() bool @1:91:10-91:25
+system CascadingDelayDemo @0:75:1-79:1
+  param 0 arch CascadingDelayDemoArch @0:75:27-75:54
+  generator "traffic" param 0 arch / field 3 api / method APIGateway.HandleRequest rate=100/1s duration=0s @0:76:5-76:58
+  metric "api_latency" param 0 arch / field 3 api / method APIGateway.HandleRequest latency p95 window=1s @0:77:5-77:71
+  metric "db_latency" param 0 arch / field 1 db / method Database.Query latency p95 window=1s @0:78:5-78:61

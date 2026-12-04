@@ -1,0 +1,129 @@
+file 0 examples/bitly/mvp.sdl
+file 1 @stdlib/common.sdl
+enum DBResult {FOUND, NOT_FOUND, INTERNAL_ERROR} @0:4:1-4:50
+enum DuplicateCheck {FOUND, NOTFOUND, ERROR} @0:5:1-5:46
+enum HttpStatusCode {Ok, Conflict, NotFound, Unauthorized, BadRequest, TooManyRequests, InternalError, InternalServerError, ServiceUnavailable} @1:3:1-13:1
+aggregator WaitAll(0 statusCodes List[enum HttpStatusCode]) enum HttpStatusCode @1:16:1-16:75
+aggregator WaitAny(0 statusCodes List[enum HttpStatusCode]) enum HttpStatusCode @1:17:1-17:75
+native func log(0 msg string) ? @1:19:15-19:29
+native func delay(0 duration float) ? @1:21:15-21:35
+component AppServer @0:7:1-41:1
+  field 0 db uses Database wired by parent @0:9:3-9:19
+  field 1 RetryCount param int @0:10:3-10:23
+    default
+      const RV(int: 3) : int @0:10:22-10:23
+  method Shorten() enum HttpStatusCode @0:12:10-31:3
+    local 0 foundDuplicate bool @0:15:11-15:25
+    block @0:12:35-31:3
+      for @0:13:5-27:5
+        field 1 RetryCount : int @0:13:9-13:19
+          self (implicit) : AppServer @0:13:9-13:19
+        block @0:13:20-27:5
+          let 0 foundDuplicate @0:15:7-18:7
+            sample : bool @0:15:28-18:7
+              dist : Outcomes[bool] @0:15:35-18:7
+                case @0:16:11-16:24
+                  const RV(int: 9999) : int @0:16:11-16:15
+                  const RV(bool: false) : bool @0:16:19-16:24
+                case @0:17:11-17:20
+                  const RV(int: 1) : int @0:17:11-17:12
+                  const RV(bool: true) : bool @0:17:16-17:20
+          if @0:20:7-26:7
+            unary not : bool @0:20:10-20:28
+              local 0 foundDuplicate : bool @0:20:14-20:28
+            block @0:20:29-26:7
+              if @0:21:9-25:9
+                call Database.Insert : bool @0:21:12-21:22
+                  on
+                    field 0 db : Database @0:21:12-21:14
+                      self (implicit) : AppServer @0:21:12-21:14
+                block @0:21:24-23:9
+                  return @0:22:11-22:35
+                    enum HttpStatusCode.Ok (0) : enum HttpStatusCode @0:22:18-22:35
+              else
+                block @0:23:16-25:9
+                  return @0:24:11-24:46
+                    enum HttpStatusCode.InternalError (6) : enum HttpStatusCode @0:24:18-24:46
+      return @0:30:5-30:35
+        enum HttpStatusCode.Conflict (1) : enum HttpStatusCode @0:30:12-30:35
+  method Redirect() enum HttpStatusCode @0:33:10-40:3
+    block @0:33:36-40:3
+      if @0:34:5-36:5
+        call Database.Select : bool @0:34:8-34:23
+          on
+            field 0 db : ref AppServer.Database @0:34:8-34:15
+              self : AppServer @0:34:8-34:12
+        block @0:34:25-36:5
+          return @0:35:7-35:31
+            enum HttpStatusCode.Ok (0) : enum HttpStatusCode @0:35:14-35:31
+      return @0:39:5-39:40
+        enum HttpStatusCode.InternalError (6) : enum HttpStatusCode @0:39:12-39:40
+component Database @0:43:1-53:1
+  field 0 itemsById uses HashIndex constructed @0:44:5-44:30
+  method Select() bool @0:46:12-48:5
+    block @0:46:26-48:5
+      return @0:47:7-47:29
+        call HashIndex.Find : bool @0:47:14-47:29
+          on
+            field 0 itemsById : HashIndex @0:47:14-47:23
+              self (implicit) : Database @0:47:14-47:23
+  method Insert() bool @0:50:12-52:5
+    block @0:50:26-52:5
+      return @0:51:8-51:32
+        call HashIndex.Insert : bool @0:51:15-51:32
+          on
+            field 0 itemsById : HashIndex @0:51:15-51:24
+              self (implicit) : Database @0:51:15-51:24
+component BitlyArch @0:55:1-60:1
+  field 0 app uses AppServer constructed @0:58:5-58:34
+    override field 0 db @0:58:26-58:33
+      field 1 db : Database @0:58:31-58:33
+        self (implicit) : BitlyArch @0:58:31-58:33
+  field 1 db uses Database constructed @0:59:5-59:22
+native component NativeDisk @1:23:1-25:1
+  native method Read() ? @1:24:10-24:15
+native component HashIndex @1:30:1-36:1
+  native method Find() bool @1:33:10-33:21
+  native method Insert() bool @1:34:10-34:23
+  native method Delete() bool @1:35:10-35:24
+native component SortedFile @1:38:1-47:1
+  field 0 ArrivalRate param float @1:39:3-39:26
+  field 1 NumRecords param int @1:40:3-40:23
+  field 2 RecordSize param int @1:41:3-41:23
+  field 3 PageSize param int @1:42:3-42:21
+  native method Find() bool @1:44:10-44:21
+  native method Scan() bool @1:45:10-45:21
+  native method Delete() bool @1:46:10-46:24
+native component BTreeIndex @1:49:1-54:1
+  native method Find() bool @1:50:10-50:21
+  native method Range() bool @1:51:10-51:22
+  native method Insert() bool @1:52:10-52:23
+  native method Delete() bool @1:53:10-53:24
+native component BitmapIndex @1:56:1-61:1
+  native method Find() bool @1:57:10-57:21
+  native method Insert() bool @1:58:10-58:23
+  native method Delete() bool @1:59:10-59:24
+  native method Update() bool @1:60:10-60:23
+native component Cache @1:63:1-69:1
+  field 0 HitRate param float @1:64:3-64:22
+  field 1 MaxThroughput param float @1:65:3-65:28
+  native method Read() bool @1:67:10-67:21
+  native method Write() bool @1:68:10-68:22
+native component LSMTree @1:71:1-74:1
+  native method Read() bool @1:72:10-72:21
+  native method Write() bool @1:73:10-73:22
+native component MM1Queue @1:76:1-79:1
+  native method Enqueue() bool @1:77:10-77:24
+  native method Dequeue() bool @1:78:10-78:24
+native component MMCKQueue @1:81:1-84:1
+  native method Enqueue() bool @1:82:10-82:24
+  native method Dequeue() bool @1:83:10-83:24
+native component ResourcePool @1:86:1-88:1
+  native method Acquire() bool @1:87:10-87:24
+native component Link @1:90:1-92:1
+  native method Transfer() bool @1:91:10-91:25
+system Bitly @0:62:1-66:1
+  param 0 arch BitlyArch @0:62:14-62:28
+  generator "baseline" param 0 arch / field 0 app / method AppServer.Shorten rate=5/1s duration=0s @0:63:5-63:51
+  metric "shorten_latency" param 0 arch / field 0 app / method AppServer.Shorten latency p90 window=1s @0:64:5-64:69
+  metric "redirect_latency" param 0 arch / field 0 app / method AppServer.Redirect latency p90 window=1s @0:65:5-65:71
