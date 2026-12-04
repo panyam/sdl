@@ -3,26 +3,32 @@ package services
 import (
 	"errors"
 
-	"connectrpc.com/connect"
 	"github.com/panyam/sdl/lib/runtime"
 )
 
-// RPCError gives a runtime error the RPC code callers expect. Errors that
-// wrap runtime.ErrInvalidMetric, ErrMetricExists, ErrNoActiveSystem or
-// ErrPathNotFound become InvalidArgument, AlreadyExists, FailedPrecondition
-// and NotFound. Any other error, and nil, comes back unchanged.
-func RPCError(err error) error {
+// ErrNoEventStream is returned by WatchWorkspace on a presenter built without
+// an event stream.
+var ErrNoEventStream = errors.New("this presenter has no event stream")
+
+// ErrorCode names the Connect code a caller should see for err: errors that
+// wrap runtime.ErrInvalidMetric, ErrMetricExists, ErrNoActiveSystem,
+// ErrPathNotFound or ErrNoEventStream become "invalid_argument",
+// "already_exists", "failed_precondition", "not_found" and "unimplemented".
+// Any other error is "unknown". It names the code rather than building a
+// connect error, so the wasm worker can map errors without linking connect
+// (#127).
+func ErrorCode(err error) string {
 	switch {
-	case err == nil:
-		return nil
 	case errors.Is(err, runtime.ErrInvalidMetric):
-		return connect.NewError(connect.CodeInvalidArgument, err)
+		return "invalid_argument"
 	case errors.Is(err, runtime.ErrMetricExists):
-		return connect.NewError(connect.CodeAlreadyExists, err)
+		return "already_exists"
 	case errors.Is(err, runtime.ErrNoActiveSystem):
-		return connect.NewError(connect.CodeFailedPrecondition, err)
+		return "failed_precondition"
 	case errors.Is(err, runtime.ErrPathNotFound):
-		return connect.NewError(connect.CodeNotFound, err)
+		return "not_found"
+	case errors.Is(err, ErrNoEventStream):
+		return "unimplemented"
 	}
-	return err
+	return "unknown"
 }
