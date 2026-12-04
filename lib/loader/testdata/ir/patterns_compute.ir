@@ -412,3 +412,70 @@ component ModelServer @176:1-191:1
             self : ModelServer @188:11-188:15
       return @189:5-189:16
         const RV(bool: true) : bool @189:12-189:16
+component Fanout @197:1-221:1
+  field 0 Size param Outcomes[int] @198:3-202:3
+    default
+      dist : Outcomes[int] @198:16-202:3
+        case @199:5-199:13
+          const RV(float: 0.5) : float @199:5-199:8
+          const RV(int: 1) : int @199:12-199:13
+        case @200:5-200:14
+          const RV(float: 0.4) : float @200:5-200:8
+          const RV(int: 10) : int @200:12-200:14
+        case @201:5-201:15
+          const RV(float: 0.1) : float @201:5-201:8
+          const RV(int: 100) : int @201:12-201:15
+  field 1 Writers param int @203:3-203:25
+    default
+      const RV(int: 64) : int @203:23-203:25
+  field 2 WriteLatency param float @204:3-204:33
+    default
+      const RV(float: 0.005) : float @204:30-204:33
+  field 3 writers uses @stdlib/common.sdl:ResourcePool constructed @206:3-206:81
+    override field 0 Size @206:29-206:48
+      field 1 Writers : ref Fanout.int @206:36-206:48
+        self : Fanout @206:36-206:40
+    override field 2 AvgHoldTime @206:50-206:81
+      field 2 WriteLatency : ref Fanout.float @206:64-206:81
+        self : Fanout @206:64-206:68
+  method Send() bool @208:10-220:3
+    local 0 n int @209:9-209:10
+    local 1 ok bool @211:11-211:13
+    local 2 writes Future[enum @stdlib/common.sdl:HttpStatusCode x int] @210:9-210:15
+    local 3 done enum @stdlib/common.sdl:HttpStatusCode @218:9-218:13
+    block @208:22-220:3
+      let 0 n @209:5-209:29
+        sample : int @209:13-209:29
+          field 0 Size : ref Fanout.Outcomes[int] @209:20-209:29
+            self : Fanout @209:20-209:24
+      let 2 writes @210:5-217:5
+        go : Future[enum @stdlib/common.sdl:HttpStatusCode x int] @210:18-217:5
+          loop
+            local 0 n : int @210:26-210:27
+          block @210:28-217:5
+            let 1 ok @211:7-211:37
+              call @stdlib/common.sdl:ResourcePool.Acquire : bool @211:16-211:37
+                on
+                  field 3 writers : ref Fanout.@stdlib/common.sdl:ResourcePool @211:16-211:28
+                    self : Fanout @211:16-211:20
+            if @212:7-214:7
+              unary not : bool @212:10-212:16
+                local 1 ok : bool @212:14-212:16
+              block @212:17-214:7
+                return @213:9-213:49
+                  enum @stdlib/common.sdl:HttpStatusCode.ServiceUnavailable (8) : enum @stdlib/common.sdl:HttpStatusCode @213:16-213:49
+            expr @215:7-215:30
+              call @stdlib/common.sdl:delay : nil @215:7-215:30
+                field 2 WriteLatency : ref Fanout.float @215:13-215:30
+                  self : Fanout @215:13-215:17
+            return @216:7-216:31
+              enum @stdlib/common.sdl:HttpStatusCode.Ok (0) : enum @stdlib/common.sdl:HttpStatusCode @216:14-216:31
+      let 3 done @218:5-218:27
+        wait using @stdlib/common.sdl:WaitAll : enum @stdlib/common.sdl:HttpStatusCode @218:16-218:27
+          local 2 writes : Future[enum @stdlib/common.sdl:HttpStatusCode x int] @218:21-218:27
+          arg 
+            enum @stdlib/common.sdl:HttpStatusCode.Ok (0) : enum @stdlib/common.sdl:HttpStatusCode @218:42-218:59
+      return @219:5-219:37
+        binary == : bool @219:12-219:37
+          local 3 done : enum @stdlib/common.sdl:HttpStatusCode @219:12-219:16
+          enum @stdlib/common.sdl:HttpStatusCode.Ok (0) : enum @stdlib/common.sdl:HttpStatusCode @219:20-219:37

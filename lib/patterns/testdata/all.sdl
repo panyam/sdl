@@ -1,8 +1,8 @@
-import AppServer, WorkerPool, ExternalService, StatefulShard, Placer, Hsm, Sandbox, ModelServer from "@patterns/compute.sdl"
-import Log, BatchJob, StreamProcessor, DelayQueue from "@patterns/messaging.sdl"
+import AppServer, WorkerPool, ExternalService, StatefulShard, Placer, Hsm, Sandbox, ModelServer, Fanout from "@patterns/compute.sdl"
+import Log, BatchJob, StreamProcessor, DelayQueue, PubSub, RelayTree from "@patterns/messaging.sdl"
 import LoadBalancer, CDN, ApiGateway, ConnectionGateway, RateLimiter, DnsServer, MediaForwarder from "@patterns/edge.sdl"
 import KVStore, RelationalDB, ObjectStore, StorageNode, SearchIndex, GeoIndex, VectorIndex, TimeSeriesStore, OlapStore, SortedSet, PrefixIndex, GraphIndex from "@patterns/storage.sdl"
-import IdAllocator, Membership from "@patterns/coordination.sdl"
+import IdAllocator, Membership, WorkflowEngine from "@patterns/coordination.sdl"
 
 component Patterns {
   uses lb LoadBalancer(AddedLatency = 2ms)
@@ -38,6 +38,10 @@ component Patterns {
   uses graph GraphIndex(QueryLatency = 20ms, UpdateLatency = 2ms)
   uses ids IdAllocator(AllocLatency = 1ms, BlockSize = 1, CoordinationLatency = 10ms)
   uses members Membership(HeartbeatLatency = 1ms, DetectionDelay = 5s)
+  uses fanout Fanout(Writers = 64, WriteLatency = 5ms)
+  uses pubsub PubSub(Topics = 16, SubscribersPerTopic = 10, Deliverers = 256, PublishLatency = 2ms, DeliveryLatency = 5ms)
+  uses relays RelayTree(Regions = 2, Relays = 100, Children = 10, Depth = 3, ReceiversPerRegion = 1000, HopLatency = 20ms)
+  uses workflows WorkflowEngine(Steps = 5, Workers = 32, StepLatency = 50ms, StepFailure = 0.0, CheckpointLatency = 5ms)
 }
 
 system All(p Patterns) {
@@ -86,4 +90,8 @@ system All(p Patterns) {
   generator("ids", p.ids.Next, rate(100))
   generator("heartbeat", p.members.Heartbeat, rate(100))
   generator("detect", p.members.DetectFailure, rate(1))
+  generator("fanout", p.fanout.Send, rate(10))
+  generator("publish", p.pubsub.Publish, rate(20))
+  generator("broadcast", p.relays.Broadcast, rate(1))
+  generator("workflows", p.workflows.Run, rate(10))
 }

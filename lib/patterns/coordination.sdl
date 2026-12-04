@@ -1,6 +1,6 @@
 // Coordination patterns (#159). Design and parameters: docs/PATTERNS.md.
 // Durations are seconds, written as 1ms. Coordinator waits for a quorum wait
-// (#152), and WorkflowEngine for loop counts in flow analysis (#150).
+// (#152).
 
 import ResourcePool, delay from "@stdlib/common.sdl"
 
@@ -49,6 +49,41 @@ component Membership {
 
   method DetectFailure() Bool {
     delay(self.DetectionDelay)
+    return true
+  }
+}
+
+// WorkflowEngine runs each workflow's Steps one after another on Workers.
+// A step fails with StepFailure and is retried until it succeeds, and each
+// finished step is checkpointed durably, taking CheckpointLatency.
+component WorkflowEngine {
+  param Steps Int = 5
+  param Workers Int = 32
+  param StepLatency Float = 50ms
+  param StepFailure Float = 0.01
+  param CheckpointLatency Float = 5ms
+
+  uses workers ResourcePool(Size = self.Workers, AvgHoldTime = self.StepLatency)
+
+  method Run() Bool {
+    for self.Steps {
+      let ok = self.workers.Acquire()
+      if not ok {
+        return false
+      }
+      delay(self.StepLatency)
+      for sample dist {
+        self.StepFailure => true
+        1.0 - self.StepFailure => false
+      } {
+        let retried = self.workers.Acquire()
+        if not retried {
+          return false
+        }
+        delay(self.StepLatency)
+      }
+      delay(self.CheckpointLatency)
+    }
     return true
   }
 }

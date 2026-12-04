@@ -2,7 +2,7 @@
 // Each pattern models its own capacity and service time; a problem chains
 // calls to wire them together. Durations are seconds, written as 20ms.
 
-import ResourcePool, MMCKQueue, delay from "@stdlib/common.sdl"
+import ResourcePool, MMCKQueue, HttpStatusCode, WaitAll, delay from "@stdlib/common.sdl"
 
 // AppServer is a stateless tier of Instances servers, each running
 // Concurrency requests at a time.
@@ -187,5 +187,35 @@ component ModelServer {
     }
     delay(self.RequestLatency)
     return true
+  }
+}
+
+// Fanout turns one event into one write per recipient. Size is the
+// distribution of recipients per event, and a problem caps it by giving a
+// dist whose largest case is the cap. The writes run in parallel on
+// Writers, so an event takes about one WriteLatency.
+component Fanout {
+  param Size = dist {
+    0.5 => 1
+    0.4 => 10
+    0.1 => 100
+  }
+  param Writers Int = 64
+  param WriteLatency Float = 5ms
+
+  uses writers ResourcePool(Size = self.Writers, AvgHoldTime = self.WriteLatency)
+
+  method Send() Bool {
+    let n = sample self.Size
+    let writes = gobatch n {
+      let ok = self.writers.Acquire()
+      if not ok {
+        return HttpStatusCode.ServiceUnavailable
+      }
+      delay(self.WriteLatency)
+      return HttpStatusCode.Ok
+    }
+    let done = wait writes using WaitAll(HttpStatusCode.Ok)
+    return done == HttpStatusCode.Ok
   }
 }
