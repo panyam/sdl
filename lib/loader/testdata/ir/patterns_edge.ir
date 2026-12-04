@@ -1,0 +1,14 @@
+module @patterns/edge.sdl
+  import @stdlib/common.sdl
+component LoadBalancer @9:1-16:1
+  field 0 AddedLatency param float @10:3-10:33
+    default
+      const RV(float: 0.001) : float @10:30-10:33
+  method Route() bool @12:10-15:3
+    block @12:23-15:3
+      expr @13:5-13:28
+        call @stdlib/common.sdl:delay : nil @13:5-13:28
+          field 0 AddedLatency : ref LoadBalancer.float @13:11-13:28
+            self : LoadBalancer @13:11-13:15
+      return @14:5-14:16
+        const RV(bool: true) : bool @14:12-14:16

@@ -25,6 +25,21 @@ component App {
 	assert.True(t, l.LoadFilesAndValidate(path), "a loader with no resolver should resolve @stdlib/")
 }
 
+func TestDefaultLoaderResolvesPatterns(t *testing.T) {
+	dir := t.TempDir()
+	path := filepath.Join(dir, "app.sdl")
+	src := `import AppServer from "@patterns/compute.sdl"
+
+component Arch {
+    uses app AppServer(Instances = 2)
+}
+`
+	require.NoError(t, os.WriteFile(path, []byte(src), 0o644))
+
+	l := NewLoader(nil, nil, 10)
+	assert.True(t, l.LoadFilesAndValidate(path), "a loader with no resolver should resolve @patterns/")
+}
+
 func TestMountPrefixOverridesStdlib(t *testing.T) {
 	override := NewMemoryFS()
 	override.PreloadFiles(map[string][]byte{"common.sdl": []byte("native component Only {\n  method Run() Bool\n}\n")})

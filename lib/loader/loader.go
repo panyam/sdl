@@ -57,8 +57,9 @@ type Loader struct {
 
 // NewLoader creates a new SDL loader.
 // maxDepth specifies the maximum import recursion depth (0 means no limit, 1 means root only, etc.).
-// Imports under "@stdlib/" resolve from the embedded standard library before resolver is
-// consulted, so callers don't need to mount it. Use MountPrefix to override.
+// Imports under "@stdlib/" and "@patterns/" resolve from the embedded standard and pattern
+// libraries before resolver is consulted, so callers don't need to mount them. Use
+// MountPrefix to override.
 func NewLoader(parser Parser, resolver FileResolver, maxDepth int) *Loader {
 	if parser == nil {
 		parser = &SDLParserAdapter{}

@@ -1,0 +1,16 @@
+// Edge and routing patterns (#155; LoadBalancer landed with #154). Design and
+// parameters: docs/PATTERNS.md. Durations are seconds, written as 1ms.
+
+import delay from "@stdlib/common.sdl"
+
+// LoadBalancer spreads requests over a stateless tier and adds
+// AddedLatency. The tier's own capacity lives in the component a problem
+// calls next, such as an AppServer.
+component LoadBalancer {
+  param AddedLatency Float = 1ms
+
+  method Route() Bool {
+    delay(self.AddedLatency)
+    return true
+  }
+}

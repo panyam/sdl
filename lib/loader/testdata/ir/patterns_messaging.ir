@@ -1,0 +1,159 @@
+module @patterns/messaging.sdl
+  import @stdlib/common.sdl
+component Log @9:1-34:1
+  field 0 Partitions param int @10:3-10:28
+    default
+      const RV(int: 12) : int @10:26-10:28
+  field 1 ConcurrencyPerPartition param int @11:3-11:40
+    default
+      const RV(int: 8) : int @11:39-11:40
+  field 2 AppendLatency param float @12:3-12:34
+    default
+      const RV(float: 0.005) : float @12:31-12:34
+  field 3 ReadLatency param float @13:3-13:32
+    default
+      const RV(float: 0.002) : float @13:29-13:32
+  field 4 partitions uses @stdlib/common.sdl:ResourcePool constructed @15:3-15:119
+    override field 0 Size @15:32-15:85
+      binary * : int @15:39-15:85
+        field 0 Partitions : ref Log.int @15:39-15:54
+          self : Log @15:39-15:43
+        field 1 ConcurrencyPerPartition : ref Log.int @15:57-15:85
+          self : Log @15:57-15:61
+    override field 2 AvgHoldTime @15:87-15:119
+      field 2 AppendLatency : ref Log.float @15:101-15:119
+        self : Log @15:101-15:105
+  method Append() bool @17:10-24:3
+    local 0 ok bool @18:9-18:11
+    block @17:24-24:3
+      let 0 ok @18:5-18:38
+        call @stdlib/common.sdl:ResourcePool.Acquire : bool @18:14-18:38
+          on
+            field 4 partitions : ref Log.@stdlib/common.sdl:ResourcePool @18:14-18:29
+              self : Log @18:14-18:18
+      if @19:5-21:5
+        unary not : bool @19:8-19:14
+          local 0 ok : bool @19:12-19:14
+        block @19:15-21:5
+          return @20:7-20:19
+            const RV(bool: false) : bool @20:14-20:19
+      expr @22:5-22:29
+        call @stdlib/common.sdl:delay : nil @22:5-22:29
+          field 2 AppendLatency : ref Log.float @22:11-22:29
+            self : Log @22:11-22:15
+      return @23:5-23:16
+        const RV(bool: true) : bool @23:12-23:16
+  method Read() bool @26:10-33:3
+    local 0 ok bool @27:9-27:11
+    block @26:22-33:3
+      let 0 ok @27:5-27:38
+        call @stdlib/common.sdl:ResourcePool.Acquire : bool @27:14-27:38
+          on
+            field 4 partitions : ref Log.@stdlib/common.sdl:ResourcePool @27:14-27:29
+              self : Log @27:14-27:18
+      if @28:5-30:5
+        unary not : bool @28:8-28:14
+          local 0 ok : bool @28:12-28:14
+        block @28:15-30:5
+          return @29:7-29:19
+            const RV(bool: false) : bool @29:14-29:19
+      expr @31:5-31:27
+        call @stdlib/common.sdl:delay : nil @31:5-31:27
+          field 3 ReadLatency : ref Log.float @31:11-31:27
+            self : Log @31:11-31:15
+      return @32:5-32:16
+        const RV(bool: true) : bool @32:12-32:16
+component BatchJob @38:1-45:1
+  field 0 RunTime param float @39:3-39:28
+    default
+      const RV(float: 10) : float @39:25-39:28
+  method Run() bool @41:10-44:3
+    block @41:21-44:3
+      expr @42:5-42:23
+        call @stdlib/common.sdl:delay : nil @42:5-42:23
+          field 0 RunTime : ref BatchJob.float @42:11-42:23
+            self : BatchJob @42:11-42:15
+      return @43:5-43:16
+        const RV(bool: true) : bool @43:12-43:16
+component StreamProcessor @49:1-65:1
+  field 0 Workers param int @50:3-50:24
+    default
+      const RV(int: 8) : int @50:23-50:24
+  field 1 ProcessTime param float @51:3-51:32
+    default
+      const RV(float: 0.002) : float @51:29-51:32
+  field 2 OutputDelay param float @52:3-52:31
+    default
+      const RV(float: 1) : float @52:29-52:31
+  field 3 workers uses @stdlib/common.sdl:ResourcePool constructed @54:3-54:80
+    override field 0 Size @54:29-54:48
+      field 0 Workers : ref StreamProcessor.int @54:36-54:48
+        self : StreamProcessor @54:36-54:40
+    override field 2 AvgHoldTime @54:50-54:80
+      field 1 ProcessTime : ref StreamProcessor.float @54:64-54:80
+        self : StreamProcessor @54:64-54:68
+  method Process() bool @56:10-64:3
+    local 0 ok bool @57:9-57:11
+    block @56:25-64:3
+      let 0 ok @57:5-57:35
+        call @stdlib/common.sdl:ResourcePool.Acquire : bool @57:14-57:35
+          on
+            field 3 workers : ref StreamProcessor.@stdlib/common.sdl:ResourcePool @57:14-57:26
+              self : StreamProcessor @57:14-57:18
+      if @58:5-60:5
+        unary not : bool @58:8-58:14
+          local 0 ok : bool @58:12-58:14
+        block @58:15-60:5
+          return @59:7-59:19
+            const RV(bool: false) : bool @59:14-59:19
+      expr @61:5-61:27
+        call @stdlib/common.sdl:delay : nil @61:5-61:27
+          field 1 ProcessTime : ref StreamProcessor.float @61:11-61:27
+            self : StreamProcessor @61:11-61:15
+      expr @62:5-62:27
+        call @stdlib/common.sdl:delay : nil @62:5-62:27
+          field 2 OutputDelay : ref StreamProcessor.float @62:11-62:27
+            self : StreamProcessor @62:11-62:15
+      return @63:5-63:16
+        const RV(bool: true) : bool @63:12-63:16
+component DelayQueue @69:1-86:1
+  field 0 Workers param int @70:3-70:24
+    default
+      const RV(int: 4) : int @70:23-70:24
+  field 1 Precision param float @71:3-71:32
+    default
+      const RV(float: 0.1) : float @71:27-71:32
+  field 2 ReleaseTime param float @72:3-72:32
+    default
+      const RV(float: 0.005) : float @72:29-72:32
+  field 3 queue uses @stdlib/common.sdl:MMCKQueue constructed @74:3-74:81
+    override field 2 Servers @74:24-74:46
+      field 0 Workers : ref DelayQueue.int @74:34-74:46
+        self : DelayQueue @74:34-74:38
+    override field 1 AvgServiceTime @74:48-74:81
+      field 2 ReleaseTime : ref DelayQueue.float @74:65-74:81
+        self : DelayQueue @74:65-74:69
+  method Schedule() bool @76:10-78:3
+    block @76:26-78:3
+      return @77:5-77:31
+        call @stdlib/common.sdl:MMCKQueue.Enqueue : bool @77:12-77:31
+          on
+            field 3 queue : ref DelayQueue.@stdlib/common.sdl:MMCKQueue @77:12-77:22
+              self : DelayQueue @77:12-77:16
+  method Release() bool @80:10-85:3
+    block @80:25-85:3
+      expr @81:5-81:24
+        call @stdlib/common.sdl:MMCKQueue.Dequeue : bool @81:5-81:24
+          on
+            field 3 queue : ref DelayQueue.@stdlib/common.sdl:MMCKQueue @81:5-81:15
+              self : DelayQueue @81:5-81:9
+      expr @82:5-82:25
+        call @stdlib/common.sdl:delay : nil @82:5-82:25
+          field 1 Precision : ref DelayQueue.float @82:11-82:25
+            self : DelayQueue @82:11-82:15
+      expr @83:5-83:27
+        call @stdlib/common.sdl:delay : nil @83:5-83:27
+          field 2 ReleaseTime : ref DelayQueue.float @83:11-83:27
+            self : DelayQueue @83:11-83:15
+      return @84:5-84:16
+        const RV(bool: true) : bool @84:12-84:16
