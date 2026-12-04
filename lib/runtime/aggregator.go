@@ -94,15 +94,108 @@ func (t *WaitAll) Eval(eval *SimpleEval, currTime *core.Duration, futures []Valu
 	return
 }
 
+// WaitAny returns at the first reply with a success code: a quorum of one.
 type WaitAny struct {
 	TimeoutValue       core.Duration
 	SuccessResultCodes []Value
 }
 
 func (t *WaitAny) Eval(eval *SimpleEval, currTime *core.Duration, futures []Value) (result Value, returned bool) {
-	// TODO: Implement WaitAny. For now, it can behave like WaitAll for placeholder purposes.
-	wa := &WaitAll{SuccessResultCodes: t.SuccessResultCodes, TimeoutValue: t.TimeoutValue}
-	return wa.Eval(eval, currTime, futures)
+	q := &WaitQuorum{Quorum: 1, SuccessResultCodes: t.SuccessResultCodes}
+	return q.Eval(eval, currTime, futures)
+}
+
+// WaitQuorum waits for Quorum replies with a success code. Every future
+// runs, and a gobatch future runs once per iteration, each from the wait's
+// start. The wait takes as long as the Quorum-th fastest success. If fewer
+// than Quorum can succeed, it fails when the reply that rules the quorum
+// out arrives, and returns InternalError.
+type WaitQuorum struct {
+	Quorum             int
+	SuccessResultCodes []Value
+}
+
+func (t *WaitQuorum) Eval(eval *SimpleEval, currTime *core.Duration, futures []Value) (result Value, returned bool) {
+	var successes, failures []float64
+	for _, futureVal := range futures {
+		if futureVal.Type.Tag != TypeTagFuture {
+			panic(fmt.Sprintf("wait expected a future, but got %s", futureVal.Type.String()))
+		}
+		fval := futureVal.Value.(*FutureValue)
+		if eval.Tracer != nil && fval.TraceID > 0 {
+			eval.Tracer.PushParentID(fval.TraceID)
+		}
+		count := int64(1)
+		if !fval.LoopValue.IsNil() {
+			if n, err := fval.LoopValue.GetInt(); err == nil {
+				count = n
+			}
+		}
+		var slowest core.Duration
+		var last Value
+		for range count {
+			var latency core.Duration
+			res, ret := eval.runFuture(fval.Body, &latency)
+			if ret && t.isSuccess(res) {
+				successes = append(successes, latency)
+			} else {
+				failures = append(failures, latency)
+			}
+			slowest = math.Max(slowest, latency)
+			last = res
+		}
+		if eval.Tracer != nil && fval.TraceID > 0 {
+			eval.Tracer.Exit(*currTime, slowest, nil, nil, last, nil)
+			eval.Tracer.PopParent()
+		}
+	}
+	slices.Sort(successes)
+	slices.Sort(failures)
+
+	var latency core.Duration
+	if t.Quorum <= len(successes) {
+		latency = successes[t.Quorum-1]
+		if len(t.SuccessResultCodes) > 0 {
+			result = t.SuccessResultCodes[0]
+		} else {
+			result = BoolValue(true)
+		}
+	} else {
+		// The quorum fails at the (n-k+1)-th failure, or when the last
+		// reply arrives if there were too few futures to reach it.
+		allowed := len(successes) + len(failures) - t.Quorum
+		if allowed >= 0 && allowed < len(failures) {
+			latency = failures[allowed]
+		} else {
+			latency = slices.Max(append(successes, failures...))
+		}
+		result = failureResult(t.SuccessResultCodes)
+	}
+	result.Time = latency
+	*currTime += latency
+	return
+}
+
+func (t *WaitQuorum) isSuccess(res Value) bool {
+	for _, code := range t.SuccessResultCodes {
+		if res.Equals(&code) {
+			return true
+		}
+	}
+	return len(t.SuccessResultCodes) == 0 && res.IsTrue()
+}
+
+// failureResult is the InternalError variant of the success codes' enum, or
+// false when there is none.
+func failureResult(codes []Value) Value {
+	if len(codes) > 0 && codes[0].Type.Tag == value.TypeTagEnum {
+		enumType := codes[0].Type
+		if i := slices.Index(enumType.Info.(*ir.EnumTypeInfo).Variants, "InternalError"); i >= 0 {
+			v, _ := NewValue(enumType, i)
+			return v
+		}
+	}
+	return BoolValue(false)
 }
 
 func (r *Runtime) CreateAggregator(name string, aggParams []Value) Aggregator {
@@ -111,6 +204,17 @@ func (r *Runtime) CreateAggregator(name string, aggParams []Value) Aggregator {
 	}
 	if name == "WaitAny" {
 		return &WaitAny{SuccessResultCodes: aggParams}
+	}
+	if name == "WaitQuorum" {
+		if len(aggParams) == 0 {
+			panic("WaitQuorum needs a quorum")
+		}
+		k, err := aggParams[0].GetInt()
+		ensureNoErr(err)
+		if k < 1 {
+			panic(fmt.Sprintf("WaitQuorum's quorum must be at least 1, got %d", k))
+		}
+		return &WaitQuorum{Quorum: int(k), SuccessResultCodes: aggParams[1:]}
 	}
 	panic(fmt.Sprintf("Native aggregator not registered: %s", name))
 }
