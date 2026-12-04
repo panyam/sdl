@@ -2,6 +2,8 @@ package runtime
 
 import (
 	"testing"
+
+	"github.com/panyam/sdl/lib/core"
 )
 
 func TestOperatorsInDefaultsAndArguments(t *testing.T) {
@@ -64,5 +66,30 @@ system S(o Ops) { generator("g", o.M, rate(1)) }
 	size, _ := sys.FindComponent("o.pool").Get("Size")
 	if size.String() != "RV(int: 32)" {
 		t.Errorf("pool Size = %s, want RV(int: 32)", size.String())
+	}
+}
+
+func TestDistWeightsFromParams(t *testing.T) {
+	defer QuietTest(t)()
+	sys := parseAndLoad(t, `
+component K {
+  param HotKeyShare Float = 1.0
+  method Get() Bool {
+    return sample dist {
+      self.HotKeyShare => true
+      1.0 - self.HotKeyShare => false
+    }
+  }
+}
+system S(k K) { generator("g", k.Get, rate(1)) }
+`)
+	eval := NewSimpleEvalWithSeed(sys.File, nil, 1)
+	env := sys.Env.Push()
+	for i := 0; i < 20; i++ {
+		var tm core.Duration
+		r, _ := eval.CallPath(env, "k", "Get", &tm)
+		if r.String() != "RV(bool: true)" {
+			t.Fatalf("call %d = %s, want RV(bool: true) with HotKeyShare = 1", i, r.String())
+		}
 	}
 }

@@ -706,6 +706,7 @@ func (inf *Inference) EvalForDistributeExpr(expr *DistributeExpr, scope *TypeSco
 	}
 	if expr.TotalProb != nil {
 		totalProbType, ok := inf.EvalForExprType(expr.TotalProb, scope)
+		totalProbType = derefType(totalProbType)
 		if !ok || (totalProbType != nil && !(totalProbType.Equals(IntType) || totalProbType.Equals(FloatType))) {
 			return nil, inf.Errorf(expr.TotalProb.Pos(), "total probability of distribute expr must be numeric, got %s", totalProbType.String())
 		}
@@ -719,6 +720,7 @@ func (inf *Inference) EvalForDistributeExpr(expr *DistributeExpr, scope *TypeSco
 		if !ok {
 			return nil, false
 		}
+		condType = derefType(condType)
 		if !(condType.Equals(FloatType) || condType.Equals(IntType)) {
 			return nil, inf.Errorf(caseExpr.Condition.Pos(), "condition of distribute case %d must be numeric (for weight), got %s", i, condType.String())
 		}
