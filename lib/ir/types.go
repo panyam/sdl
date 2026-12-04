@@ -7,47 +7,65 @@ import (
 	"github.com/panyam/sdl/lib/value"
 )
 
-// The named types in a Program carry ir nodes, not AST nodes, in their
-// value.Type Info. Their TypeString matches what the AST-based types print
-// (lib/decl/types.go), so values built from ir types print the same in
+// The named types in ir name their declarations with a Ref, never an AST
+// node or a pointer into another module, so a module's types don't change
+// when another module is relowered. Their TypeString matches the AST-based
+// types (lib/decl/types.go), so values built from ir types print the same in
 // traces and goldens.
 
 var (
-	_ value.NamedTypeInfo = (*Enum)(nil)
-	_ value.NamedTypeInfo = (*Component)(nil)
+	_ value.NamedTypeInfo = (*EnumTypeInfo)(nil)
+	_ value.NamedTypeInfo = (*ComponentTypeInfo)(nil)
 	_ value.NamedTypeInfo = (*MethodTypeInfo)(nil)
 	_ value.NamedTypeInfo = (*RefTypeInfo)(nil)
 )
 
-// NewEnumType returns the value.Type for values of e.
-func NewEnumType(e *Enum) *value.Type {
-	return &value.Type{Tag: value.TypeTagEnum, Info: e}
+// EnumTypeInfo is the Info of an enum type. Variants copies the enum's
+// variants, so a value prints without looking the enum up.
+type EnumTypeInfo struct {
+	Enum     Ref
+	Variants []string
 }
 
-// NewComponentType returns the value.Type for instances of c.
-func NewComponentType(c *Component) *value.Type {
-	return &value.Type{Tag: value.TypeTagComponent, Info: c}
+// NewEnumType returns the value.Type for values of the enum ref.
+func NewEnumType(ref Ref, variants []string) *value.Type {
+	return &value.Type{Tag: value.TypeTagEnum, Info: &EnumTypeInfo{Enum: ref, Variants: variants}}
 }
 
 // TypeString prints the enum the way decl.EnumDecl does.
-func (e *Enum) TypeString() string {
-	return fmt.Sprintf("enum %s { %s };", e.Name, strings.Join(e.Variants, ", "))
+func (e *EnumTypeInfo) TypeString() string {
+	return fmt.Sprintf("enum %s { %s };", e.Enum.Name, strings.Join(e.Variants, ", "))
 }
 
-// TypeEquals reports whether other is the same enum declaration.
-func (e *Enum) TypeEquals(other value.NamedTypeInfo) bool { return e == other.(*Enum) }
+// TypeEquals reports whether other names the same enum.
+func (e *EnumTypeInfo) TypeEquals(other value.NamedTypeInfo) bool {
+	return e.Enum == other.(*EnumTypeInfo).Enum
+}
+
+// ComponentTypeInfo is the Info of a component type.
+type ComponentTypeInfo struct {
+	Component Ref
+}
+
+// NewComponentType returns the value.Type for instances of the component ref.
+func NewComponentType(ref Ref) *value.Type {
+	return &value.Type{Tag: value.TypeTagComponent, Info: &ComponentTypeInfo{Component: ref}}
+}
 
 // TypeString prints the component type the way decl.ComponentDecl does.
-func (c *Component) TypeString() string { return fmt.Sprintf("Component(%s)", c.Name) }
+func (c *ComponentTypeInfo) TypeString() string {
+	return fmt.Sprintf("Component(%s)", c.Component.Name)
+}
 
-// TypeEquals reports whether other is the same component declaration.
-func (c *Component) TypeEquals(other value.NamedTypeInfo) bool { return c == other.(*Component) }
+// TypeEquals reports whether other names the same component.
+func (c *ComponentTypeInfo) TypeEquals(other value.NamedTypeInfo) bool {
+	return c.Component == other.(*ComponentTypeInfo).Component
+}
 
-// MethodTypeInfo is the Info of a method or aggregator type. One of Method and
-// Aggregator is set.
+// MethodTypeInfo is the Info of a method, function or aggregator type.
 type MethodTypeInfo struct {
-	Method     *Method
-	Aggregator *Aggregator
+	Method     Ref
+	Aggregator bool
 }
 
 // TypeString matches decl.MethodTypeInfo, which prints "Unknown Type".
@@ -62,7 +80,7 @@ func (m *MethodTypeInfo) TypeEquals(other value.NamedTypeInfo) bool {
 // RefTypeInfo is the Info of a ref type: a reference to a field of type
 // ParamType on an instance of Component.
 type RefTypeInfo struct {
-	Component *Component
+	Component Ref
 	ParamType *value.Type
 }
 

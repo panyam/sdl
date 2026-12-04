@@ -8,23 +8,27 @@ import (
 	"github.com/panyam/sdl/lib/value"
 )
 
-// Dump prints p as indented text, one node per line, with slots, types and
-// spans. The format is stable, so tests compare it with checked-in snapshots.
-func Dump(p *Program) string {
-	d := &dumper{}
-	for _, f := range p.Files {
-		d.line(0, "file %d %s", f.ID, f.Path)
+// DumpModule prints m as indented text, one node per line, with slots,
+// types and spans. rel shortens module paths, and may be nil. A ref to m's
+// own declarations prints as its bare name, and a ref into another module as
+// path:Name. The format is stable, so tests compare it with checked-in
+// snapshots.
+func DumpModule(m *Module, rel func(string) string) string {
+	d := &dumper{mod: m.Path, rel: rel}
+	d.line(0, "module %s", d.path(m.Path))
+	for _, imp := range m.Imports {
+		d.line(1, "import %s", d.path(imp))
 	}
-	for _, e := range p.Enums {
+	for _, e := range m.Enums {
 		d.line(0, "enum %s {%s} %s", e.Name, strings.Join(e.Variants, ", "), spanString(e.Span))
 	}
-	for _, a := range p.Aggregators {
-		d.line(0, "aggregator %s(%s) %s %s", a.Name, localsString(a.Params), TypeName(a.Return), spanString(a.Span))
+	for _, a := range m.Aggregators {
+		d.line(0, "aggregator %s(%s) %s %s", a.Name, d.locals(a.Params), d.typ(a.Return), spanString(a.Span))
 	}
-	for _, m := range p.Funcs {
-		d.method(0, "func", m)
+	for _, f := range m.Funcs {
+		d.method(0, "func", f)
 	}
-	for _, c := range p.Components {
+	for _, c := range m.Components {
 		kind := "component"
 		if c.Native {
 			kind = "native component"
@@ -33,28 +37,87 @@ func Dump(p *Program) string {
 		for _, f := range c.Fields {
 			d.field(1, f)
 		}
-		for _, m := range c.Methods {
-			d.method(1, "method", m)
+		for _, meth := range c.Methods {
+			d.method(1, "method", meth)
 		}
 	}
-	for _, s := range p.Systems {
+	for _, s := range m.Systems {
 		d.line(0, "system %s %s", s.Name, spanString(s.Span))
 		for _, sp := range s.Params {
-			d.line(1, "param %d %s %s %s", sp.Slot, sp.Name, sp.Component.Name, spanString(sp.Span))
+			d.line(1, "param %d %s %s %s", sp.Slot, sp.Name, d.ref(sp.Component), spanString(sp.Span))
 		}
 		for _, g := range s.Generators {
-			d.line(1, "generator %q %s rate=%g/%gs duration=%gs %s", g.Name, targetString(g.Target), g.Rate, g.RateInterval, g.Duration, spanString(g.Span))
+			d.line(1, "generator %q %s rate=%g/%gs duration=%gs %s", g.Name, d.target(s, g.Target), g.Rate, g.RateInterval, g.Duration, spanString(g.Span))
 		}
-		for _, m := range s.Metrics {
-			d.line(1, "metric %q %s %s %s window=%gs %s", m.Name, targetString(m.Target), m.MetricType, m.Aggregation, m.Window, spanString(m.Span))
+		for _, mt := range s.Metrics {
+			d.line(1, "metric %q %s %s %s window=%gs %s", mt.Name, d.target(s, mt.Target), mt.MetricType, mt.Aggregation, mt.Window, spanString(mt.Span))
 		}
 	}
 	return d.b.String()
 }
 
-// TypeName prints a type briefly: enums and components by name, and `?` for a
+// DumpInterface prints i, one declaration per line.
+func DumpInterface(i *Interface, rel func(string) string) string {
+	d := &dumper{mod: i.Path, rel: rel}
+	d.line(0, "interface %s", d.path(i.Path))
+	for _, e := range i.Enums {
+		d.line(1, "enum %s {%s}", e.Name, strings.Join(e.Variants, ", "))
+	}
+	for _, a := range i.Aggregators {
+		d.line(1, "aggregator %s", d.sig(a))
+	}
+	for _, f := range i.Funcs {
+		d.line(1, "func %s", d.sig(f))
+	}
+	for _, c := range i.Components {
+		native := ""
+		if c.Native {
+			native = "native "
+		}
+		d.line(1, "%scomponent %s", native, c.Name)
+		for _, f := range c.Fields {
+			if f.Kind == FieldUses {
+				d.line(2, "field %d %s uses %s", f.Slot, f.Name, d.ref(f.Component))
+			} else {
+				d.line(2, "field %d %s param %s", f.Slot, f.Name, d.typ(f.Type))
+			}
+		}
+		for _, m := range c.Methods {
+			d.line(2, "method %s", d.sig(m))
+		}
+	}
+	return d.b.String()
+}
+
+// DumpProgram prints the linked program: its modules, its entry systems and
+// each reachable declaration with its program id. Bodies are in the modules'
+// dumps.
+func DumpProgram(p *Program, rel func(string) string) string {
+	d := &dumper{rel: rel}
+	for i, m := range p.Modules {
+		d.line(0, "module %d %s", i, d.path(m.Path))
+	}
+	for _, s := range p.Systems {
+		d.line(0, "system %s", d.ref(s.Ref))
+	}
+	for i, r := range p.Enums {
+		d.line(0, "enum %d %s", i, d.ref(r))
+	}
+	for i, r := range p.Components {
+		d.line(0, "component %d %s", i, d.ref(r))
+	}
+	for i, r := range p.Methods {
+		d.line(0, "method %d %s", i, d.ref(r))
+	}
+	for i, r := range p.Aggregators {
+		d.line(0, "aggregator %d %s", i, d.ref(r))
+	}
+	return d.b.String()
+}
+
+// typ prints a type briefly: enums and components by ref, and `?` for a
 // missing type.
-func TypeName(t *value.Type) string {
+func (d *dumper) typ(t *value.Type) string {
 	if t == nil {
 		return "?"
 	}
@@ -66,26 +129,24 @@ func TypeName(t *value.Type) string {
 	case value.TypeTagNil:
 		return "nil"
 	case value.TypeTagEnum:
-		if e, ok := t.Info.(*Enum); ok {
-			return "enum " + e.Name
+		if e, ok := t.Info.(*EnumTypeInfo); ok {
+			return "enum " + d.ref(e.Enum)
 		}
 	case value.TypeTagComponent:
-		if c, ok := t.Info.(*Component); ok {
-			return c.Name
+		if c, ok := t.Info.(*ComponentTypeInfo); ok {
+			return d.ref(c.Component)
 		}
 	case value.TypeTagMethod:
 		if m, ok := t.Info.(*MethodTypeInfo); ok {
-			switch {
-			case m.Method != nil:
-				return "method " + methodName(m.Method)
-			case m.Aggregator != nil:
-				return "aggregator " + m.Aggregator.Name
+			if m.Aggregator {
+				return "aggregator " + d.ref(m.Method)
 			}
+			return "method " + d.ref(m.Method)
 		}
 		return "method"
 	case value.TypeTagRef:
-		if r, ok := t.Info.(*RefTypeInfo); ok && r.Component != nil {
-			return fmt.Sprintf("ref %s.%s", r.Component.Name, TypeName(r.ParamType))
+		if r, ok := t.Info.(*RefTypeInfo); ok {
+			return fmt.Sprintf("ref %s.%s", d.ref(r.Component), d.typ(r.ParamType))
 		}
 	case value.TypeTagTuple, value.TypeTagUnion:
 		sep := ", "
@@ -94,27 +155,52 @@ func TypeName(t *value.Type) string {
 		}
 		var parts []string
 		for _, el := range t.Info.([]*value.Type) {
-			parts = append(parts, TypeName(el))
+			parts = append(parts, d.typ(el))
 		}
 		return "(" + strings.Join(parts, sep) + ")"
 	case value.TypeTagList:
-		return "List[" + TypeName(t.Info.(*value.Type)) + "]"
+		return "List[" + d.typ(t.Info.(*value.Type)) + "]"
 	case value.TypeTagOutcomes:
-		return "Outcomes[" + TypeName(t.Info.(*value.Type)) + "]"
+		return "Outcomes[" + d.typ(t.Info.(*value.Type)) + "]"
 	case value.TypeTagExpr:
-		return "Expr[" + TypeName(t.Info.(*value.Type)) + "]"
+		return "Expr[" + d.typ(t.Info.(*value.Type)) + "]"
 	case value.TypeTagFuture:
 		info := t.Info.(*value.FutureTypeInfo)
 		if info.IsBatch {
-			return "Future[" + TypeName(info.ResultType) + " x " + TypeName(info.LoopType) + "]"
+			return "Future[" + d.typ(info.ResultType) + " x " + d.typ(info.LoopType) + "]"
 		}
-		return "Future[" + TypeName(info.ResultType) + "]"
+		return "Future[" + d.typ(info.ResultType) + "]"
 	}
 	return t.String()
 }
 
 type dumper struct {
-	b strings.Builder
+	b   strings.Builder
+	mod string
+	rel func(string) string
+}
+
+func (d *dumper) path(p string) string {
+	if d.rel != nil {
+		return d.rel(p)
+	}
+	return p
+}
+
+// ref prints r as a bare name inside its own module, else as path:Name.
+func (d *dumper) ref(r Ref) string {
+	if r.Module == d.mod {
+		return r.Name
+	}
+	return d.path(r.Module) + ":" + r.Name
+}
+
+func (d *dumper) sig(m *MethodSig) string {
+	var parts []string
+	for _, p := range m.Params {
+		parts = append(parts, p.Name+" "+d.typ(p.Type))
+	}
+	return fmt.Sprintf("%s(%s) %s", m.Name, strings.Join(parts, ", "), d.typ(m.Return))
 }
 
 func (d *dumper) line(indent int, format string, args ...any) {
@@ -124,38 +210,31 @@ func (d *dumper) line(indent int, format string, args ...any) {
 }
 
 func spanString(s Span) string {
-	return fmt.Sprintf("@%d:%d:%d-%d:%d", s.File, s.Start.Line, s.Start.Col, s.End.Line, s.End.Col)
+	return fmt.Sprintf("@%d:%d-%d:%d", s.Start.Line, s.Start.Col, s.End.Line, s.End.Col)
 }
 
-func methodName(m *Method) string {
-	if m.Component != nil {
-		return m.Component.Name + "." + m.Name
-	}
-	return m.Name
-}
-
-func localsString(ls []*Local) string {
+func (d *dumper) locals(ls []*Local) string {
 	var parts []string
 	for _, l := range ls {
-		parts = append(parts, fmt.Sprintf("%d %s %s", l.Slot, l.Name, TypeName(l.Type)))
+		parts = append(parts, fmt.Sprintf("%d %s %s", l.Slot, l.Name, d.typ(l.Type)))
 	}
 	return strings.Join(parts, ", ")
 }
 
-func targetString(t *Target) string {
-	parts := []string{fmt.Sprintf("param %d %s", t.Param.Slot, t.Param.Name)}
+func (d *dumper) target(s *System, t *Target) string {
+	parts := []string{fmt.Sprintf("param %d %s", t.Param, s.Params[t.Param].Name)}
 	for _, f := range t.Path {
 		parts = append(parts, fmt.Sprintf("field %d %s", f.Slot, f.Name))
 	}
 	if t.Method != nil {
-		parts = append(parts, "method "+methodName(t.Method))
+		parts = append(parts, "method "+d.ref(*t.Method))
 	}
 	return strings.Join(parts, " / ")
 }
 
 func (d *dumper) field(indent int, f *Field) {
 	if f.Kind == FieldParam {
-		d.line(indent, "field %d %s param %s %s", f.Slot, f.Name, TypeName(f.Type), spanString(f.Span))
+		d.line(indent, "field %d %s param %s %s", f.Slot, f.Name, d.typ(f.Type), spanString(f.Span))
 		if f.Default != nil {
 			d.line(indent+1, "default")
 			d.expr(indent+2, f.Default)
@@ -166,10 +245,10 @@ func (d *dumper) field(indent int, f *Field) {
 	if f.Construct {
 		how = "constructed"
 	}
-	d.line(indent, "field %d %s uses %s %s %s", f.Slot, f.Name, f.Component.Name, how, spanString(f.Span))
+	d.line(indent, "field %d %s uses %s %s %s", f.Slot, f.Name, d.ref(f.Component), how, spanString(f.Span))
 	for _, o := range f.Overrides {
-		if o.Field != nil {
-			d.line(indent+1, "override field %d %s %s", o.Field.Slot, o.Field.Name, spanString(o.Span))
+		if o.Slot >= 0 {
+			d.line(indent+1, "override field %d %s %s", o.Slot, o.Name, spanString(o.Span))
 		} else {
 			d.line(indent+1, "override undeclared %s %s", o.Name, spanString(o.Span))
 		}
@@ -182,9 +261,9 @@ func (d *dumper) method(indent int, kind string, m *Method) {
 	if m.Native {
 		native = "native "
 	}
-	d.line(indent, "%s%s %s(%s) %s %s", native, kind, m.Name, localsString(m.Params()), TypeName(m.Return), spanString(m.Span))
+	d.line(indent, "%s%s %s(%s) %s %s", native, kind, m.Name, d.locals(m.Params()), d.typ(m.Return), spanString(m.Span))
 	for _, l := range m.Locals[m.NumParams:] {
-		d.line(indent+1, "local %d %s %s %s", l.Slot, l.Name, TypeName(l.Type), spanString(l.Span))
+		d.line(indent+1, "local %d %s %s %s", l.Slot, l.Name, d.typ(l.Type), spanString(l.Span))
 	}
 	if m.Body != nil {
 		d.stmt(indent+1, m.Body)
@@ -268,12 +347,12 @@ func (d *dumper) expr(indent int, e Expr) {
 	if e == nil {
 		return
 	}
-	tail := fmt.Sprintf(": %s %s", TypeName(e.Type()), spanString(e.Pos()))
+	tail := fmt.Sprintf(": %s %s", d.typ(e.Type()), spanString(e.Pos()))
 	switch n := e.(type) {
 	case *Const:
 		d.line(indent, "const %s %s", n.Value.String(), tail)
 	case *EnumConst:
-		d.line(indent, "enum %s.%s (%d) %s", n.Enum.Name, n.Enum.Variants[n.Index], n.Index, tail)
+		d.line(indent, "enum %s.%s (%d) %s", d.ref(n.Enum), n.Variant, n.Index, tail)
 	case *LocalRef:
 		d.line(indent, "local %d %s %s", n.Local.Slot, n.Local.Name, tail)
 	case *SelfRef:
@@ -283,10 +362,10 @@ func (d *dumper) expr(indent int, e Expr) {
 		}
 		d.line(indent, "self%s %s", implicit, tail)
 	case *FieldRef:
-		d.line(indent, "field %d %s %s", n.Field.Slot, n.Field.Name, tail)
+		d.line(indent, "field %d %s %s", n.Slot, n.Name, tail)
 		d.expr(indent+1, n.Recv)
 	case *Call:
-		d.line(indent, "call %s %s", methodName(n.Method), tail)
+		d.line(indent, "call %s %s", d.ref(n.Method), tail)
 		if n.Recv != nil {
 			d.line(indent+1, "on")
 			d.expr(indent+2, n.Recv)
@@ -338,7 +417,7 @@ func (d *dumper) expr(indent int, e Expr) {
 	case *Wait:
 		agg := "default"
 		if n.Aggregator != nil {
-			agg = n.Aggregator.Name
+			agg = d.ref(*n.Aggregator)
 		}
 		d.line(indent, "wait using %s %s", agg, tail)
 		for _, f := range n.Futures {

@@ -2,6 +2,7 @@ package loader
 
 import (
 	"fmt"
+	"slices"
 	"sort"
 	"strings"
 
@@ -10,22 +11,29 @@ import (
 	"github.com/panyam/sdl/lib/value"
 )
 
-// Lower turns root, a validated file, into an ir.Program covering root and
-// every file it imports. Lowering reads the types inference left on the AST,
-// so root must have passed Validate. An error from Lower is an internal
-// error: it means the validator let through something lowering can't
-// represent, and it names the node's position.
-func (l *Loader) Lower(root *FileStatus) (prog *ir.Program, err error) {
-	if root == nil || root.FileDecl == nil {
+// LowerModule lowers fs, a validated file, into an ir.Module. imports holds
+// the interfaces of the modules fs may refer to, keyed by canonical path: the
+// modules it imports, and theirs in turn. LowerModule reads only fs's own AST
+// and those interfaces, so its result stays the same while they do.
+//
+// Lowering reads the types inference left on the AST, so fs must have passed
+// Validate. An error from LowerModule is an internal error: it means the
+// validator let through something lowering can't represent, or an interface
+// is missing, and it names the node's position.
+func LowerModule(fs *FileStatus, imports map[string]*ir.Interface) (mod *ir.Module, err error) {
+	if fs == nil || fs.FileDecl == nil {
 		return nil, fmt.Errorf("lower: no parsed file")
 	}
-	if root.HasErrors() || root.LastValidated.IsZero() {
-		return nil, fmt.Errorf("lower: %s has not passed validation", root.FullPath)
+	if fs.HasErrors() || fs.LastValidated.IsZero() {
+		return nil, fmt.Errorf("lower: %s has not passed validation", fs.FullPath)
 	}
+	f := fs.FileDecl
 	lw := &lowerer{
-		loader:  l,
-		prog:    &ir.Program{},
-		fileIDs: map[string]int{},
+		file:    f,
+		path:    f.FullPath,
+		imports: imports,
+		mod:     &ir.Module{Path: f.FullPath},
+		iface:   &ir.Interface{Path: f.FullPath},
 		enums:   map[*decl.EnumDecl]*ir.Enum{},
 		comps:   map[*decl.ComponentDecl]*ir.Component{},
 		methods: map[*decl.MethodDecl]*ir.Method{},
@@ -38,23 +46,78 @@ func (l *Loader) Lower(root *FileStatus) (prog *ir.Program, err error) {
 			if !ok {
 				panic(r)
 			}
-			prog, err = nil, lerr
+			mod, err = nil, lerr
 		}
 	}()
-	files := lw.collectFiles(root.FileDecl)
-	for _, f := range files {
-		lw.declare(f)
+	lw.declare()
+	lw.layout()
+	lw.mod.Interface = lw.iface
+	lw.lowerBodies()
+	lw.lowerSystems()
+	return lw.mod, nil
+}
+
+// LowerModules lowers root and every file it imports, one module at a time,
+// imports first, each against the interfaces of the modules it reaches. The
+// result is in that dependency order, ending with root, which is the order
+// ir.Link wants.
+func (l *Loader) LowerModules(root *FileStatus) ([]*ir.Module, error) {
+	var order []*FileStatus
+	seen := map[string]bool{}
+	var visit func(fs *FileStatus) error
+	visit = func(fs *FileStatus) error {
+		if seen[fs.FullPath] {
+			return nil
+		}
+		seen[fs.FullPath] = true
+		for _, path := range importPaths(fs.FileDecl) {
+			dep := l.fileStatuses[path]
+			if dep == nil || dep.FileDecl == nil {
+				return fmt.Errorf("lower: %s imports %s, which was not loaded", fs.FullPath, path)
+			}
+			if err := visit(dep); err != nil {
+				return err
+			}
+		}
+		order = append(order, fs)
+		return nil
 	}
-	for _, f := range files {
-		lw.layout(f)
+	if err := visit(root); err != nil {
+		return nil, err
 	}
-	for _, f := range files {
-		lw.lowerBodies(f)
+
+	ifaces := map[string]*ir.Interface{}
+	var mods []*ir.Module
+	for _, fs := range order {
+		reach := map[string]*ir.Interface{}
+		var collect func(path string)
+		collect = func(path string) {
+			for _, imp := range importPaths(l.fileStatuses[path].FileDecl) {
+				if _, ok := reach[imp]; !ok {
+					reach[imp] = ifaces[imp]
+					collect(imp)
+				}
+			}
+		}
+		collect(fs.FullPath)
+		m, err := LowerModule(fs, reach)
+		if err != nil {
+			return nil, err
+		}
+		ifaces[fs.FullPath] = m.Interface
+		mods = append(mods, m)
 	}
-	for _, f := range files {
-		lw.lowerSystems(f)
+	return mods, nil
+}
+
+// importPaths lists the canonical paths f imports, once each, in source order.
+func importPaths(f *decl.FileDecl) (out []string) {
+	for _, d := range f.Declarations {
+		if imp, ok := d.(*decl.ImportDecl); ok && !slices.Contains(out, imp.ResolvedFullPath) {
+			out = append(out, imp.ResolvedFullPath)
+		}
 	}
-	return lw.prog, nil
+	return
 }
 
 type lowerError struct {
@@ -73,20 +136,36 @@ type positioned interface {
 	End() decl.Location
 }
 
+type declKind int
+
+const (
+	kindNone declKind = iota
+	kindEnum
+	kindComponent
+	kindFunc
+	kindAggregator
+)
+
+// global is what a file-level name refers to.
+type global struct {
+	kind declKind
+	ref  ir.Ref
+}
+
 type lowerer struct {
-	loader  *Loader
-	prog    *ir.Program
-	fileIDs map[string]int
+	file    *decl.FileDecl
+	path    string
+	imports map[string]*ir.Interface
+	mod     *ir.Module
+	iface   *ir.Interface
 	enums   map[*decl.EnumDecl]*ir.Enum
 	comps   map[*decl.ComponentDecl]*ir.Component
 	methods map[*decl.MethodDecl]*ir.Method
 	aggs    map[*decl.AggregatorDecl]*ir.Aggregator
 	types   map[*value.Type]*value.Type
 
-	// The declaration being lowered.
-	file   *decl.FileDecl
+	// The component and method being lowered.
 	comp   *ir.Component
-	cdecl  *decl.ComponentDecl
 	method *ir.Method
 	scopes []map[string]*ir.Local
 }
@@ -96,72 +175,64 @@ func (lw *lowerer) fail(n positioned, format string, args ...any) {
 	if n != nil {
 		pos = n.Pos()
 	}
-	path := ""
-	if lw.file != nil {
-		path = lw.file.FullPath
-	}
-	panic(&lowerError{file: path, pos: pos, msg: fmt.Sprintf(format, args...)})
-}
-
-// collectFiles lists root and the files it imports, transitively, in import
-// order, and gives each an id.
-func (lw *lowerer) collectFiles(root *decl.FileDecl) (out []*decl.FileDecl) {
-	var visit func(f *decl.FileDecl)
-	visit = func(f *decl.FileDecl) {
-		if _, seen := lw.fileIDs[f.FullPath]; seen {
-			return
-		}
-		lw.fileIDs[f.FullPath] = len(lw.prog.Files)
-		lw.prog.Files = append(lw.prog.Files, &ir.File{ID: len(lw.prog.Files), Path: f.FullPath})
-		out = append(out, f)
-		for _, d := range f.Declarations {
-			imp, ok := d.(*decl.ImportDecl)
-			if !ok {
-				continue
-			}
-			fs := lw.loader.fileStatuses[imp.ResolvedFullPath]
-			if fs == nil || fs.FileDecl == nil {
-				lw.file = f
-				lw.fail(imp, "import %s was not loaded", imp.ImportedAs())
-			}
-			visit(fs.FileDecl)
-		}
-	}
-	visit(root)
-	return
+	panic(&lowerError{file: lw.path, pos: pos, msg: fmt.Sprintf(format, args...)})
 }
 
 func (lw *lowerer) span(n positioned) ir.Span {
 	if n == nil {
-		return ir.Span{File: lw.fileIDs[lw.file.FullPath]}
+		return ir.Span{}
 	}
 	s, e := n.Pos(), n.End()
 	return ir.Span{
-		File:  lw.fileIDs[lw.file.FullPath],
 		Start: ir.Pos{Offset: s.Pos, Line: s.Line, Col: s.Col},
 		End:   ir.Pos{Offset: e.Pos, Line: e.Line, Col: e.Col},
 	}
 }
 
+func (lw *lowerer) ref(name string) ir.Ref { return ir.Ref{Module: lw.path, Name: name} }
+
+// iface returns the interface of the module at path: this module's own, or
+// an imported one.
+func (lw *lowerer) ifaceOf(path string, n positioned) *ir.Interface {
+	if path == lw.path {
+		return lw.iface
+	}
+	i := lw.imports[path]
+	if i == nil {
+		lw.fail(n, "no interface for %s, which this module refers to", path)
+	}
+	return i
+}
+
+func (lw *lowerer) compSig(ref ir.Ref, n positioned) *ir.ComponentSig {
+	c := lw.ifaceOf(ref.Module, n).Component(ref.Name)
+	if c == nil {
+		lw.fail(n, "%s declares no component %s", ref.Module, ref.Name)
+	}
+	return c
+}
+
 // declare creates an ir node for each enum, component, method, function and
-// aggregator in f, so that later passes can refer to them in any order.
-func (lw *lowerer) declare(f *decl.FileDecl) {
-	lw.file = f
-	for _, d := range f.Declarations {
+// aggregator in the file.
+func (lw *lowerer) declare() {
+	for _, path := range importPaths(lw.file) {
+		lw.mod.Imports = append(lw.mod.Imports, path)
+	}
+	for _, d := range lw.file.Declarations {
 		switch n := d.(type) {
 		case *decl.EnumDecl:
-			e := &ir.Enum{ID: len(lw.prog.Enums), Name: n.Name.Value, Variants: n.Variants(), Span: lw.span(n)}
-			e.Type = ir.NewEnumType(e)
+			e := &ir.Enum{Name: n.Name.Value, Variants: n.Variants(), Span: lw.span(n)}
+			e.Type = ir.NewEnumType(lw.ref(e.Name), e.Variants)
 			lw.enums[n] = e
-			lw.prog.Enums = append(lw.prog.Enums, e)
+			lw.mod.Enums = append(lw.mod.Enums, e)
+			lw.iface.Enums = append(lw.iface.Enums, &ir.EnumSig{Name: e.Name, Variants: e.Variants})
 		case *decl.ComponentDecl:
-			c := &ir.Component{ID: len(lw.prog.Components), Name: n.Name.Value, Native: n.IsNative, Span: lw.span(n)}
-			c.Type = ir.NewComponentType(c)
+			c := &ir.Component{Name: n.Name.Value, Native: n.IsNative, Span: lw.span(n), Type: ir.NewComponentType(lw.ref(n.Name.Value))}
 			lw.comps[n] = c
-			lw.prog.Components = append(lw.prog.Components, c)
+			lw.mod.Components = append(lw.mod.Components, c)
 			for _, item := range n.Body {
 				if md, ok := item.(*decl.MethodDecl); ok {
-					m := &ir.Method{Name: md.Name.Value, Component: c, Native: n.IsNative || md.IsNative, Span: lw.span(md)}
+					m := &ir.Method{Name: md.Name.Value, Component: c.Name, Native: n.IsNative || md.IsNative, Span: lw.span(md)}
 					lw.methods[md] = m
 					c.Methods = append(c.Methods, m)
 				}
@@ -169,69 +240,78 @@ func (lw *lowerer) declare(f *decl.FileDecl) {
 		case *decl.MethodDecl:
 			m := &ir.Method{Name: n.Name.Value, Native: n.IsNative, Span: lw.span(n)}
 			lw.methods[n] = m
-			lw.prog.Funcs = append(lw.prog.Funcs, m)
+			lw.mod.Funcs = append(lw.mod.Funcs, m)
 		case *decl.AggregatorDecl:
-			a := &ir.Aggregator{ID: len(lw.prog.Aggregators), Name: n.Name.Value, Span: lw.span(n)}
+			a := &ir.Aggregator{Name: n.Name.Value, Span: lw.span(n)}
 			lw.aggs[n] = a
-			lw.prog.Aggregators = append(lw.prog.Aggregators, a)
+			lw.mod.Aggregators = append(lw.mod.Aggregators, a)
 		}
 	}
 }
 
-// layout numbers each component's fields and each method's parameters, and
-// fills in their types.
-func (lw *lowerer) layout(f *decl.FileDecl) {
-	lw.file = f
-	for _, d := range f.Declarations {
+// layout numbers each component's fields and each method's parameters, fills
+// in their types and builds the module's interface.
+func (lw *lowerer) layout() {
+	for _, d := range lw.file.Declarations {
 		switch n := d.(type) {
 		case *decl.ComponentDecl:
 			c := lw.comps[n]
+			sig := &ir.ComponentSig{Name: c.Name, Native: c.Native}
+			lw.iface.Components = append(lw.iface.Components, sig)
 			for _, item := range n.Body {
+				var f *ir.Field
 				switch it := item.(type) {
 				case *decl.ParamDecl:
-					c.Fields = append(c.Fields, &ir.Field{
-						Slot: len(c.Fields), Name: it.Name.Value, Kind: ir.FieldParam,
-						Type: lw.paramType(it), Span: lw.span(it),
-					})
+					f = &ir.Field{Slot: len(c.Fields), Name: it.Name.Value, Kind: ir.FieldParam, Type: lw.paramType(it), Span: lw.span(it)}
 				case *decl.UsesDecl:
-					dep := lw.comps[it.ResolvedComponent]
-					if dep == nil {
-						lw.fail(it, "uses %s: component %s was not lowered", it.Name.Value, it.ComponentName.Value)
+					dep := lw.declRef(it.ResolvedComponent, it)
+					f = &ir.Field{
+						Slot: len(c.Fields), Name: it.Name.Value, Kind: ir.FieldUses, Component: dep,
+						Type: lw.typ(decl.ComponentType(it.ResolvedComponent)), Construct: it.Overrides != nil, Span: lw.span(it),
 					}
-					c.Fields = append(c.Fields, &ir.Field{
-						Slot: len(c.Fields), Name: it.Name.Value, Kind: ir.FieldUses,
-						Type: dep.Type, Component: dep, Construct: it.Overrides != nil, Span: lw.span(it),
-					})
+				default:
+					continue
 				}
+				c.Fields = append(c.Fields, f)
+				sig.Fields = append(sig.Fields, &ir.FieldSig{Slot: f.Slot, Name: f.Name, Kind: f.Kind, Type: f.Type, Component: f.Component})
 			}
 			for _, item := range n.Body {
 				if md, ok := item.(*decl.MethodDecl); ok {
-					lw.layoutMethod(md)
+					sig.Methods = append(sig.Methods, lw.layoutMethod(md))
 				}
 			}
 		case *decl.MethodDecl:
-			lw.layoutMethod(n)
+			lw.iface.Funcs = append(lw.iface.Funcs, lw.layoutMethod(n))
 		case *decl.AggregatorDecl:
 			a := lw.aggs[n]
+			sig := &ir.MethodSig{Name: a.Name}
 			for i, p := range n.Parameters {
 				a.Params = append(a.Params, &ir.Local{Slot: i, Name: p.Name.Value, Type: lw.paramType(p), Span: lw.span(p)})
+				sig.Params = append(sig.Params, &ir.ParamSig{Name: p.Name.Value, Type: a.Params[i].Type})
 			}
 			if n.ReturnType != nil {
 				a.Return = lw.typ(n.ReturnType.ResolvedType())
 			}
+			sig.Return = a.Return
+			lw.iface.Aggregators = append(lw.iface.Aggregators, sig)
 		}
 	}
 }
 
-func (lw *lowerer) layoutMethod(md *decl.MethodDecl) {
+func (lw *lowerer) layoutMethod(md *decl.MethodDecl) *ir.MethodSig {
 	m := lw.methods[md]
+	sig := &ir.MethodSig{Name: m.Name}
 	for _, p := range md.Parameters {
-		m.Locals = append(m.Locals, &ir.Local{Slot: len(m.Locals), Name: p.Name.Value, Type: lw.paramType(p), Span: lw.span(p)})
+		l := &ir.Local{Slot: len(m.Locals), Name: p.Name.Value, Type: lw.paramType(p), Span: lw.span(p)}
+		m.Locals = append(m.Locals, l)
+		sig.Params = append(sig.Params, &ir.ParamSig{Name: l.Name, Type: l.Type})
 	}
 	m.NumParams = len(m.Locals)
 	if md.ReturnType != nil {
 		m.Return = lw.typ(md.ReturnType.ResolvedType())
 	}
+	sig.Return = m.Return
+	return sig
 }
 
 // paramType is a param's declared type, or the type inference gave its
@@ -247,14 +327,13 @@ func (lw *lowerer) paramType(p *decl.ParamDecl) *value.Type {
 }
 
 // lowerBodies lowers param defaults, dependency overrides and method bodies.
-func (lw *lowerer) lowerBodies(f *decl.FileDecl) {
-	lw.file = f
-	for _, d := range f.Declarations {
+func (lw *lowerer) lowerBodies() {
+	for _, d := range lw.file.Declarations {
 		n, ok := d.(*decl.ComponentDecl)
 		if !ok || n.IsNative {
 			continue
 		}
-		lw.comp, lw.cdecl = lw.comps[n], n
+		lw.comp = lw.comps[n]
 		for _, item := range n.Body {
 			switch it := item.(type) {
 			case *decl.ParamDecl:
@@ -263,9 +342,13 @@ func (lw *lowerer) lowerBodies(f *decl.FileDecl) {
 				}
 			case *decl.UsesDecl:
 				field := lw.comp.Field(it.Name.Value)
+				dep := lw.compSig(field.Component, it)
 				for _, o := range it.Overrides {
-					target := field.Component.Field(o.Var.Value)
-					field.Overrides = append(field.Overrides, &ir.Override{Name: o.Var.Value, Field: target, Value: lw.expr(o.Value), Span: lw.span(o)})
+					slot := -1
+					if target := dep.Field(o.Var.Value); target != nil {
+						slot = target.Slot
+					}
+					field.Overrides = append(field.Overrides, &ir.Override{Name: o.Var.Value, Slot: slot, Value: lw.expr(o.Value), Span: lw.span(o)})
 				}
 			case *decl.MethodDecl:
 				if it.Body == nil || it.IsNative {
@@ -280,34 +363,33 @@ func (lw *lowerer) lowerBodies(f *decl.FileDecl) {
 				lw.method, lw.scopes = nil, nil
 			}
 		}
-		lw.comp, lw.cdecl = nil, nil
+		lw.comp = nil
 	}
 }
 
-func (lw *lowerer) lowerSystems(f *decl.FileDecl) {
-	lw.file = f
-	for _, d := range f.Declarations {
+func (lw *lowerer) lowerSystems() {
+	for _, d := range lw.file.Declarations {
 		n, ok := d.(*decl.SystemDecl)
 		if !ok {
 			continue
 		}
 		sys := &ir.System{Name: n.Name.Value, Span: lw.span(n)}
 		for i, p := range n.Parameters {
-			var comp *ir.Component
+			var comp *ir.Ref
 			if p.TypeDecl != nil {
-				if t := p.TypeDecl.ResolvedType(); t != nil && t.Tag == value.TypeTagComponent {
-					comp = lw.comps[t.Info.(*decl.ComponentDecl)]
+				if t := lw.typ(p.TypeDecl.ResolvedType()); t != nil {
+					if info, ok := t.Info.(*ir.ComponentTypeInfo); ok {
+						comp = &info.Component
+					}
 				}
-			}
-			if comp == nil {
-				if node, ok := lw.global(p.TypeDecl.Name); ok {
-					comp, _ = lw.lowered(node).(*ir.Component)
+				if g := lw.global(p.TypeDecl.Name, p); comp == nil && g.kind == kindComponent {
+					comp = &g.ref
 				}
 			}
 			if comp == nil {
 				lw.fail(p, "system parameter %s has no component type", p.Name.Value)
 			}
-			sys.Params = append(sys.Params, &ir.SystemParam{Slot: i, Name: p.Name.Value, Component: comp, Span: lw.span(p)})
+			sys.Params = append(sys.Params, &ir.SystemParam{Slot: i, Name: p.Name.Value, Component: *comp, Span: lw.span(p)})
 		}
 		for _, g := range n.Generators {
 			sys.Generators = append(sys.Generators, &ir.Generator{
@@ -321,35 +403,38 @@ func (lw *lowerer) lowerSystems(f *decl.FileDecl) {
 				MetricType: m.MetricType, Aggregation: m.Aggregation, Window: m.Window, Span: lw.span(m),
 			})
 		}
-		lw.prog.Systems = append(lw.prog.Systems, sys)
+		lw.mod.Systems = append(lw.mod.Systems, sys)
 	}
 }
 
 func (lw *lowerer) target(sys *ir.System, n positioned, componentPath, methodName string, componentOK bool) *ir.Target {
 	parts := strings.Split(componentPath, ".")
-	t := &ir.Target{}
+	t := &ir.Target{Param: -1}
 	for _, p := range sys.Params {
 		if p.Name == parts[0] {
-			t.Param = p
+			t.Param = p.Slot
 		}
 	}
-	if t.Param == nil {
+	if t.Param < 0 {
 		lw.fail(n, "target %s.%s: no system parameter %s", componentPath, methodName, parts[0])
 	}
-	comp := t.Param.Component
+	comp := sys.Params[t.Param].Component
 	for _, part := range parts[1:] {
-		f := comp.Field(part)
+		f := lw.compSig(comp, n).Field(part)
 		if f == nil || f.Kind != ir.FieldUses {
 			lw.fail(n, "target %s.%s: %s has no dependency %s", componentPath, methodName, comp.Name, part)
 		}
-		t.Path = append(t.Path, f)
+		t.Path = append(t.Path, &ir.FieldStep{Component: comp, Slot: f.Slot, Name: f.Name, Next: f.Component})
 		comp = f.Component
 	}
-	if t.Method = comp.Method(methodName); t.Method != nil {
+	sig := lw.compSig(comp, n)
+	if sig.Method(methodName) != nil {
+		ref := ir.MethodRef(comp, methodName)
+		t.Method = &ref
 		return t
 	}
-	if f := comp.Field(methodName); componentOK && f != nil && f.Kind == ir.FieldUses {
-		t.Path = append(t.Path, f)
+	if f := sig.Field(methodName); componentOK && f != nil && f.Kind == ir.FieldUses {
+		t.Path = append(t.Path, &ir.FieldStep{Component: comp, Slot: f.Slot, Name: f.Name, Next: f.Component})
 		return t
 	}
 	lw.fail(n, "target %s.%s: %s has no method %s", componentPath, methodName, comp.Name, methodName)
@@ -358,42 +443,114 @@ func (lw *lowerer) target(sys *ir.System, n positioned, componentPath, methodNam
 
 // --- Names ---
 
-// global looks name up among f's own declarations and its imports.
-func (lw *lowerer) global(name string) (decl.Node, bool) {
+// global finds what a file-level name refers to: one of the file's own
+// declarations, or an import, which names a declaration in the imported
+// module's interface.
+func (lw *lowerer) global(name string, n positioned) global {
 	defs, err := lw.file.AllDefinitions()
 	if err != nil {
-		return nil, false
+		return global{}
 	}
-	node, ok := defs[name]
-	for ok {
-		imp, isImport := node.(*decl.ImportDecl)
-		if !isImport {
-			break
+	switch d := defs[name].(type) {
+	case *decl.EnumDecl:
+		return global{kindEnum, lw.ref(name)}
+	case *decl.ComponentDecl:
+		return global{kindComponent, lw.ref(name)}
+	case *decl.MethodDecl:
+		return global{kindFunc, lw.ref(name)}
+	case *decl.AggregatorDecl:
+		return global{kindAggregator, lw.ref(name)}
+	case *decl.ImportDecl:
+		ref := ir.Ref{Module: d.ResolvedFullPath, Name: d.ImportedItem.Value}
+		i := lw.ifaceOf(ref.Module, n)
+		switch {
+		case i.Enum(ref.Name) != nil:
+			return global{kindEnum, ref}
+		case i.Component(ref.Name) != nil:
+			return global{kindComponent, ref}
+		case i.Func(ref.Name) != nil:
+			return global{kindFunc, ref}
+		case i.Aggregator(ref.Name) != nil:
+			return global{kindAggregator, ref}
 		}
-		node, ok = imp.ResolvedItem, imp.ResolvedItem != nil
+		lw.fail(n, "import %s: %s declares no %s (importing a re-exported name isn't supported)", name, ref.Module, ref.Name)
 	}
-	return node, ok
+	return global{}
 }
 
-// lowered returns the ir node for a declaration, or nil.
-func (lw *lowerer) lowered(n decl.Node) any {
+// declRef names a declaration inference handed us, which may be in another
+// file: through the file it says it belongs to, this file's imports, or else
+// the one imported interface that declares a matching enum or function.
+func (lw *lowerer) declRef(n decl.Node, at positioned) ir.Ref {
 	switch d := n.(type) {
-	case *decl.EnumDecl:
-		return lw.enums[d]
 	case *decl.ComponentDecl:
-		return lw.comps[d]
-	case *decl.MethodDecl:
-		return lw.methods[d]
+		if lw.comps[d] != nil {
+			return lw.ref(d.Name.Value)
+		}
+		if d.ParentFileDecl != nil {
+			ref := ir.Ref{Module: d.ParentFileDecl.FullPath, Name: d.Name.Value}
+			lw.compSig(ref, at)
+			return ref
+		}
 	case *decl.AggregatorDecl:
-		return lw.aggs[d]
+		if lw.aggs[d] != nil {
+			return lw.ref(d.Name.Value)
+		}
+		if d.ParentFileDecl != nil {
+			return ir.Ref{Module: d.ParentFileDecl.FullPath, Name: d.Name.Value}
+		}
+	case *decl.EnumDecl:
+		if lw.enums[d] != nil {
+			return lw.ref(d.Name.Value)
+		}
+	case *decl.MethodDecl:
+		if lw.methods[d] != nil && d.BoundComponent == nil {
+			return lw.ref(d.Name.Value)
+		}
+		if d.BoundComponent != nil {
+			return ir.MethodRef(lw.declRef(d.BoundComponent, at), d.Name.Value)
+		}
+	default:
+		lw.fail(at, "can't name a %T", n)
 	}
-	return nil
+	for _, imp := range lw.file.Declarations {
+		if id, ok := imp.(*decl.ImportDecl); ok && id.ResolvedItem == n {
+			return ir.Ref{Module: id.ResolvedFullPath, Name: id.ImportedItem.Value}
+		}
+	}
+	// A declaration this file doesn't import by name, such as the enum an
+	// imported method returns.
+	var found []ir.Ref
+	paths := make([]string, 0, len(lw.imports))
+	for p := range lw.imports {
+		paths = append(paths, p)
+	}
+	sort.Strings(paths)
+	for _, p := range paths {
+		i := lw.imports[p]
+		switch d := n.(type) {
+		case *decl.EnumDecl:
+			if e := i.Enum(d.Name.Value); e != nil && slices.Equal(e.Variants, d.Variants()) {
+				found = append(found, ir.Ref{Module: p, Name: d.Name.Value})
+			}
+		case *decl.MethodDecl:
+			if i.Func(d.Name.Value) != nil {
+				found = append(found, ir.Ref{Module: p, Name: d.Name.Value})
+			}
+		}
+	}
+	if len(found) != 1 {
+		lw.fail(at, "can't tell which module declares %v (%d candidates)", n, len(found))
+	}
+	return found[0]
 }
 
 // resolve finds what name means where it is used, in the order inference
 // looks it up: locals, then the component's self, fields and methods, then
-// the file's declarations and imports.
-func (lw *lowerer) resolve(name string) any {
+// the file's declarations and imports. It returns a *ir.Local, a
+// *ir.FieldSig of the current component, a *ir.MethodSig of the current
+// component, the current component's Ref for self, or a global.
+func (lw *lowerer) resolve(name string, n positioned) any {
 	for i := len(lw.scopes) - 1; i >= 0; i-- {
 		if local, ok := lw.scopes[i][name]; ok {
 			return local
@@ -401,17 +558,18 @@ func (lw *lowerer) resolve(name string) any {
 	}
 	if lw.comp != nil {
 		if name == "self" {
-			return lw.comp
+			return lw.ref(lw.comp.Name)
 		}
-		if f := lw.comp.Field(name); f != nil {
+		sig := lw.iface.Component(lw.comp.Name)
+		if f := sig.Field(name); f != nil {
 			return f
 		}
-		if m := lw.comp.Method(name); m != nil {
+		if m := sig.Method(name); m != nil {
 			return m
 		}
 	}
-	if node, ok := lw.global(name); ok {
-		return lw.lowered(node)
+	if g := lw.global(name, n); g.kind != kindNone {
+		return g
 	}
 	return nil
 }
@@ -420,36 +578,39 @@ func (lw *lowerer) self(n positioned, implicit bool) *ir.SelfRef {
 	if lw.comp == nil {
 		lw.fail(n, "self outside a component")
 	}
-	return &ir.SelfRef{ExprBase: ir.ExprBase{Span: lw.span(n), T: lw.comp.Type}, Component: lw.comp, Implicit: implicit}
+	return &ir.SelfRef{ExprBase: ir.ExprBase{Span: lw.span(n), T: lw.comp.Type}, Component: lw.ref(lw.comp.Name), Implicit: implicit}
 }
 
-// componentOf is the component an expression's value is an instance of.
-func (lw *lowerer) componentOf(e ir.Expr) *ir.Component {
+// componentOf names the component an expression's value is an instance of,
+// or returns false.
+func (lw *lowerer) componentOf(e ir.Expr, n positioned) (ir.Ref, bool) {
 	switch x := e.(type) {
 	case *ir.SelfRef:
-		return x.Component
+		return x.Component, true
 	case *ir.FieldRef:
-		if x.Field.Kind == ir.FieldUses {
-			return x.Field.Component
+		if f := lw.compSig(x.Component, n).Fields[x.Slot]; f.Kind == ir.FieldUses {
+			return f.Component, true
 		}
 	}
 	if t := e.Type(); t != nil {
-		switch t.Tag {
-		case value.TypeTagComponent:
-			return t.Info.(*ir.Component)
-		case value.TypeTagRef:
-			if info, ok := t.Info.(*ir.RefTypeInfo); ok && info.ParamType != nil && info.ParamType.Tag == value.TypeTagComponent {
-				return info.ParamType.Info.(*ir.Component)
+		switch info := t.Info.(type) {
+		case *ir.ComponentTypeInfo:
+			return info.Component, true
+		case *ir.RefTypeInfo:
+			if pt := info.ParamType; pt != nil {
+				if c, ok := pt.Info.(*ir.ComponentTypeInfo); ok {
+					return c.Component, true
+				}
 			}
 		}
 	}
-	return nil
+	return ir.Ref{}, false
 }
 
 // --- Types ---
 
 // typ maps a type inference built around AST declarations to the same type
-// built around ir nodes.
+// built around Refs.
 func (lw *lowerer) typ(t *value.Type) *value.Type {
 	if t == nil {
 		return nil
@@ -460,19 +621,30 @@ func (lw *lowerer) typ(t *value.Type) *value.Type {
 	out := t
 	switch t.Tag {
 	case value.TypeTagEnum:
-		if e := lw.enums[t.Info.(*decl.EnumDecl)]; e != nil {
+		d := t.Info.(*decl.EnumDecl)
+		if e := lw.enums[d]; e != nil {
 			out = e.Type
+		} else {
+			ref := lw.declRef(d, d)
+			out = ir.NewEnumType(ref, lw.ifaceOf(ref.Module, d).Enum(ref.Name).Variants)
 		}
 	case value.TypeTagComponent:
-		if c := lw.comps[t.Info.(*decl.ComponentDecl)]; c != nil {
+		d := t.Info.(*decl.ComponentDecl)
+		if c := lw.comps[d]; c != nil {
 			out = c.Type
+		} else {
+			out = ir.NewComponentType(lw.declRef(d, d))
 		}
 	case value.TypeTagMethod:
 		info := t.Info.(*decl.MethodTypeInfo)
-		out = &value.Type{Tag: value.TypeTagMethod, Info: &ir.MethodTypeInfo{Method: lw.methods[info.Method], Aggregator: lw.aggs[info.Aggregator]}}
+		if info.Aggregator != nil {
+			out = &value.Type{Tag: value.TypeTagMethod, Info: &ir.MethodTypeInfo{Method: lw.declRef(info.Aggregator, info.Aggregator), Aggregator: true}}
+		} else {
+			out = &value.Type{Tag: value.TypeTagMethod, Info: &ir.MethodTypeInfo{Method: lw.declRef(info.Method, info.Method)}}
+		}
 	case value.TypeTagRef:
 		info := t.Info.(*decl.RefTypeInfo)
-		out = &value.Type{Tag: value.TypeTagRef, Info: &ir.RefTypeInfo{Component: lw.comps[info.Component], ParamType: lw.typ(info.ParamType)}}
+		out = &value.Type{Tag: value.TypeTagRef, Info: &ir.RefTypeInfo{Component: lw.declRef(info.Component, info.Component), ParamType: lw.typ(info.ParamType)}}
 	case value.TypeTagTuple, value.TypeTagUnion:
 		elems := t.Info.([]*value.Type)
 		mapped := make([]*value.Type, len(elems))
@@ -565,15 +737,24 @@ func (lw *lowerer) stmt(s decl.Stmt) ir.Stmt {
 
 func (lw *lowerer) assignTarget(e decl.Expr) ir.Expr {
 	if id, ok := e.(*decl.IdentifierExpr); ok {
-		switch r := lw.resolve(id.Value).(type) {
+		switch r := lw.resolve(id.Value, id).(type) {
 		case *ir.Local:
 			return &ir.LocalRef{ExprBase: ir.ExprBase{Span: lw.span(id), T: r.Type}, Local: r}
-		case *ir.Field:
-			return &ir.FieldRef{ExprBase: ir.ExprBase{Span: lw.span(id), T: r.Type}, Recv: lw.self(id, true), Field: r}
+		case *ir.FieldSig:
+			return lw.selfField(id, r, nil)
 		}
 		lw.fail(id, "cannot assign to %s", id.Value)
 	}
 	return lw.expr(e)
+}
+
+// selfField is a field of the current component read through an implicit
+// self, as a bare field name lowers.
+func (lw *lowerer) selfField(id *decl.IdentifierExpr, f *ir.FieldSig, t *value.Type) *ir.FieldRef {
+	if t == nil {
+		t = f.Type
+	}
+	return &ir.FieldRef{ExprBase: ir.ExprBase{Span: lw.span(id), T: t}, Recv: lw.self(id, true), Component: lw.ref(lw.comp.Name), Slot: f.Slot, Name: f.Name}
 }
 
 // --- Expressions ---
@@ -632,19 +813,13 @@ func (lw *lowerer) expr(e decl.Expr) ir.Expr {
 }
 
 func (lw *lowerer) ident(n *decl.IdentifierExpr) ir.Expr {
-	switch r := lw.resolve(n.Value).(type) {
+	switch r := lw.resolve(n.Value, n).(type) {
 	case *ir.Local:
 		return &ir.LocalRef{ExprBase: lw.base(n), Local: r}
-	case *ir.Component:
-		if r == lw.comp && n.Value == "self" {
-			return lw.self(n, false)
-		}
-	case *ir.Field:
-		b := lw.base(n)
-		if b.T == nil {
-			b.T = r.Type
-		}
-		return &ir.FieldRef{ExprBase: b, Recv: lw.self(n, true), Field: r}
+	case ir.Ref:
+		return lw.self(n, false)
+	case *ir.FieldSig:
+		return lw.selfField(n, r, lw.typ(n.InferredType()))
 	}
 	return &ir.UnsupportedExpr{ExprBase: lw.base(n), What: "identifier " + n.Value}
 }
@@ -653,25 +828,21 @@ func (lw *lowerer) ident(n *decl.IdentifierExpr) ir.Expr {
 // field of the component recv evaluates to.
 func (lw *lowerer) member(n *decl.MemberAccessExpr) ir.Expr {
 	if id, ok := n.Receiver.(*decl.IdentifierExpr); ok {
-		if e, ok := lw.resolve(id.Value).(*ir.Enum); ok {
-			idx := -1
-			for i, v := range e.Variants {
-				if v == n.Member.Value {
-					idx = i
-				}
-			}
+		if g, ok := lw.resolve(id.Value, id).(global); ok && g.kind == kindEnum {
+			variants := lw.ifaceOf(g.ref.Module, n).Enum(g.ref.Name).Variants
+			idx := slices.Index(variants, n.Member.Value)
 			if idx < 0 {
-				lw.fail(n, "enum %s has no variant %s", e.Name, n.Member.Value)
+				lw.fail(n, "enum %s has no variant %s", g.ref.Name, n.Member.Value)
 			}
-			return &ir.EnumConst{ExprBase: ir.ExprBase{Span: lw.span(n), T: e.Type}, Enum: e, Index: idx}
+			return &ir.EnumConst{ExprBase: ir.ExprBase{Span: lw.span(n), T: ir.NewEnumType(g.ref, variants)}, Enum: g.ref, Index: idx, Variant: n.Member.Value}
 		}
 	}
 	recv := lw.expr(n.Receiver)
-	comp := lw.componentOf(recv)
-	if comp == nil {
+	comp, ok := lw.componentOf(recv, n)
+	if !ok {
 		return &ir.UnsupportedExpr{ExprBase: lw.base(n), What: "member " + n.Member.Value + " of a non-component"}
 	}
-	f := comp.Field(n.Member.Value)
+	f := lw.compSig(comp, n).Field(n.Member.Value)
 	if f == nil {
 		lw.fail(n, "%s has no field %s", comp.Name, n.Member.Value)
 	}
@@ -679,31 +850,39 @@ func (lw *lowerer) member(n *decl.MemberAccessExpr) ir.Expr {
 	if b.T == nil {
 		b.T = f.Type
 	}
-	return &ir.FieldRef{ExprBase: b, Recv: recv, Field: f}
+	return &ir.FieldRef{ExprBase: b, Recv: recv, Component: comp, Slot: f.Slot, Name: f.Name}
 }
 
 func (lw *lowerer) call(n *decl.CallExpr) ir.Expr {
 	out := &ir.Call{ExprBase: lw.base(n)}
+	var sig *ir.MethodSig
 	switch fn := n.Function.(type) {
 	case *decl.IdentifierExpr:
-		m, ok := lw.resolve(fn.Value).(*ir.Method)
-		if !ok {
-			return &ir.UnsupportedExpr{ExprBase: lw.base(n), What: "call to " + fn.Value}
-		}
-		out.Method = m
-		if m.Component != nil {
+		switch r := lw.resolve(fn.Value, fn).(type) {
+		case *ir.MethodSig:
+			sig = r
 			out.Recv = lw.self(fn, true)
+			out.Method = ir.MethodRef(lw.ref(lw.comp.Name), fn.Value)
+		case global:
+			if r.kind != kindFunc {
+				return &ir.UnsupportedExpr{ExprBase: lw.base(n), What: "call to " + fn.Value}
+			}
+			sig = lw.ifaceOf(r.ref.Module, fn).Func(r.ref.Name)
+			out.Method = r.ref
+		default:
+			return &ir.UnsupportedExpr{ExprBase: lw.base(n), What: "call to " + fn.Value}
 		}
 	case *decl.MemberAccessExpr:
 		recv := lw.expr(fn.Receiver)
-		comp := lw.componentOf(recv)
-		if comp == nil {
+		comp, ok := lw.componentOf(recv, fn)
+		if !ok {
 			return &ir.UnsupportedExpr{ExprBase: lw.base(n), What: "call on a non-component"}
 		}
-		if out.Method = comp.Method(fn.Member.Value); out.Method == nil {
+		if sig = lw.compSig(comp, fn).Method(fn.Member.Value); sig == nil {
 			lw.fail(fn, "%s has no method %s", comp.Name, fn.Member.Value)
 		}
 		out.Recv = recv
+		out.Method = ir.MethodRef(comp, fn.Member.Value)
 	default:
 		return &ir.UnsupportedExpr{ExprBase: lw.base(n), What: fmt.Sprintf("call through %T", n.Function)}
 	}
@@ -713,7 +892,7 @@ func (lw *lowerer) call(n *decl.CallExpr) ir.Expr {
 		}
 		return out
 	}
-	for _, p := range out.Method.Params() {
+	for _, p := range sig.Params {
 		a, ok := n.ArgMap[p.Name]
 		if !ok {
 			lw.fail(n, "call to %s: no argument %s", out.Method.Name, p.Name)
@@ -729,11 +908,11 @@ func (lw *lowerer) wait(n *decl.WaitExpr) ir.Expr {
 		out.Futures = append(out.Futures, lw.ident(f))
 	}
 	if n.AggregatorName != nil {
-		a, ok := lw.resolve(n.AggregatorName.Value).(*ir.Aggregator)
-		if !ok {
+		g, ok := lw.resolve(n.AggregatorName.Value, n.AggregatorName).(global)
+		if !ok || g.kind != kindAggregator {
 			lw.fail(n.AggregatorName, "%s is not an aggregator", n.AggregatorName.Value)
 		}
-		out.Aggregator = a
+		out.Aggregator = &g.ref
 	}
 	names := make([]string, 0, len(n.AggregatorParams))
 	for name := range n.AggregatorParams {

@@ -1,0 +1,14 @@
+module 0 @stdlib/common.sdl
+module 1 examples/delays/cascading_delays.sdl
+system examples/delays/cascading_delays.sdl:CascadingDelayDemo
+component 0 @stdlib/common.sdl:Cache
+component 1 examples/delays/cascading_delays.sdl:APIGateway
+component 2 examples/delays/cascading_delays.sdl:Backend
+component 3 examples/delays/cascading_delays.sdl:Database
+component 4 examples/delays/cascading_delays.sdl:CascadingDelayDemoArch
+method 0 @stdlib/common.sdl:Cache.Read
+method 1 @stdlib/common.sdl:Cache.Write
+method 2 @stdlib/common.sdl:delay
+method 3 examples/delays/cascading_delays.sdl:APIGateway.HandleRequest
+method 4 examples/delays/cascading_delays.sdl:Backend.Process
+method 5 examples/delays/cascading_delays.sdl:Database.Query

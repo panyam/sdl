@@ -1,0 +1,20 @@
+module 0 @stdlib/common.sdl
+module 1 examples/uber/mvp.sdl
+system examples/uber/mvp.sdl:UberMVP
+component 0 @stdlib/common.sdl:SortedFile
+component 1 @stdlib/common.sdl:ResourcePool
+component 2 examples/uber/mvp.sdl:MapsAPI
+component 3 examples/uber/mvp.sdl:PostgresDatabase
+component 4 examples/uber/mvp.sdl:UberWebServer
+component 5 examples/uber/mvp.sdl:UberMVPArch
+method 0 @stdlib/common.sdl:SortedFile.Find
+method 1 @stdlib/common.sdl:SortedFile.Scan
+method 2 @stdlib/common.sdl:SortedFile.Delete
+method 3 @stdlib/common.sdl:ResourcePool.Acquire
+method 4 @stdlib/common.sdl:delay
+method 5 examples/uber/mvp.sdl:MapsAPI.CalculateRoute
+method 6 examples/uber/mvp.sdl:PostgresDatabase.FindNearestDriver
+method 7 examples/uber/mvp.sdl:PostgresDatabase.CreateRide
+method 8 examples/uber/mvp.sdl:PostgresDatabase.UpdateDriverLocation
+method 9 examples/uber/mvp.sdl:UberWebServer.RequestRide
+method 10 examples/uber/mvp.sdl:UberWebServer.UpdateLocation

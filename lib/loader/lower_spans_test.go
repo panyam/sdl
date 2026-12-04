@@ -15,18 +15,14 @@ import (
 type spanChecker struct {
 	t       *testing.T
 	example string
-	files   map[int][]byte
+	src     []byte
 	checked int
 }
 
 func (c *spanChecker) check(what string, s ir.Span, lead string) {
 	c.t.Helper()
 	c.checked++
-	src, ok := c.files[s.File]
-	if !ok {
-		c.t.Errorf("%s: %s: unknown file %d", c.example, what, s.File)
-		return
-	}
+	src := c.src
 	if s.Start.Offset < 0 || s.End.Offset > len(src) || s.End.Offset <= s.Start.Offset {
 		c.t.Errorf("%s: %s: bad span %v in a %d-byte file", c.example, what, s, len(src))
 		return
@@ -75,15 +71,16 @@ func lead(e ir.Expr) string {
 		return "self"
 	case *ir.FieldRef:
 		if s, ok := x.Recv.(*ir.SelfRef); ok && s.Implicit {
-			return x.Field.Name
+			return x.Name
 		}
 		return lead(x.Recv)
 	case *ir.Call:
+		name := x.Method.Name[strings.LastIndexByte(x.Method.Name, '.')+1:]
 		if x.Recv == nil {
-			return x.Method.Name
+			return name
 		}
 		if s, ok := x.Recv.(*ir.SelfRef); ok && s.Implicit {
-			return x.Method.Name
+			return name
 		}
 		return lead(x.Recv)
 	case *ir.Binary:
@@ -221,7 +218,7 @@ func (c *spanChecker) method(m *ir.Method) {
 	}
 }
 
-func (c *spanChecker) program(p *ir.Program) {
+func (c *spanChecker) module(p *ir.Module) {
 	for _, e := range p.Enums {
 		c.check("enum "+e.Name, e.Span, "enum")
 	}
@@ -263,22 +260,25 @@ func (c *spanChecker) program(p *ir.Program) {
 	}
 }
 
-// TestLowerSpans checks every node's span against the source it came from.
+// TestLowerSpans checks every node's span against the source of the module
+// it came from.
 func TestLowerSpans(t *testing.T) {
-	examples := exampleSystems(t)
-	for _, name := range sortedKeys(examples) {
-		p := lowerFile(t, examples[name])
-		c := &spanChecker{t: t, example: name, files: map[int][]byte{}}
-		for _, f := range p.Files {
-			src, err := readSource(f.Path)
-			if err != nil {
-				t.Fatalf("%s: reading %s: %v", name, f.Path, err)
+	seen := map[string]bool{}
+	for _, file := range exampleSystems(t) {
+		for _, m := range lowerModules(t, file) {
+			if seen[m.Path] {
+				continue
 			}
-			c.files[f.ID] = src
-		}
-		c.program(p)
-		if c.checked == 0 {
-			t.Errorf("%s: no spans checked", name)
+			seen[m.Path] = true
+			src, err := readSource(m.Path)
+			if err != nil {
+				t.Fatalf("reading %s: %v", m.Path, err)
+			}
+			c := &spanChecker{t: t, example: relPath(m.Path), src: src}
+			c.module(m)
+			if c.checked == 0 {
+				t.Errorf("%s: no spans checked", relPath(m.Path))
+			}
 		}
 	}
 }

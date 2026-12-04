@@ -47,11 +47,13 @@ type Const struct {
 	Value value.Value
 }
 
-// EnumConst is an enum variant: Index into Enum.Variants.
+// EnumConst is an enum variant: Index into the enum's variants, named
+// Variant.
 type EnumConst struct {
 	ExprBase
-	Enum  *Enum
-	Index int
+	Enum    Ref
+	Index   int
+	Variant string
 }
 
 // LocalRef reads a method's local slot.
@@ -65,25 +67,28 @@ type LocalRef struct {
 // call, which lowers the same as `self.name`.
 type SelfRef struct {
 	ExprBase
-	Component *Component
+	Component Ref
 	Implicit  bool
 }
 
-// FieldRef reads Field of the component instance Recv evaluates to. A bare
-// field name in a method lowers to a FieldRef on SelfRef, the same as
-// `self.name`.
+// FieldRef reads field Slot, named Name, of the instance of Component that
+// Recv evaluates to. Component may be in another module, and Slot comes from
+// its interface. A bare field name in a method lowers to a FieldRef on
+// SelfRef, the same as `self.name`.
 type FieldRef struct {
 	ExprBase
-	Recv  Expr
-	Field *Field
+	Recv      Expr
+	Component Ref
+	Slot      int
+	Name      string
 }
 
-// Call calls Method. Recv is the component instance for a component method,
-// and nil for a file-level function.
+// Call calls Method: "Component.Method" on the instance Recv evaluates to,
+// or a file-level function when Recv is nil.
 type Call struct {
 	ExprBase
 	Recv   Expr
-	Method *Method
+	Method Ref
 	Args   []Expr
 }
 
@@ -148,7 +153,7 @@ type Go struct {
 type Wait struct {
 	ExprBase
 	Futures    []Expr
-	Aggregator *Aggregator
+	Aggregator *Ref
 	Args       []*NamedArg
 }
 

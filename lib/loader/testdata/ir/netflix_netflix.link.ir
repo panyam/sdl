@@ -1,0 +1,18 @@
+module 0 @stdlib/common.sdl
+module 1 examples/netflix/netflix.sdl
+system examples/netflix/netflix.sdl:NetflixSystem
+component 0 @stdlib/common.sdl:ResourcePool
+component 1 examples/netflix/netflix.sdl:CDN
+component 2 examples/netflix/netflix.sdl:VideoEncoder
+component 3 examples/netflix/netflix.sdl:VideoDatabase
+component 4 examples/netflix/netflix.sdl:LoadBalancer
+component 5 examples/netflix/netflix.sdl:VideoService
+component 6 examples/netflix/netflix.sdl:NetflixSystemArch
+method 0 @stdlib/common.sdl:ResourcePool.Acquire
+method 1 @stdlib/common.sdl:delay
+method 2 examples/netflix/netflix.sdl:CDN.ServeVideo
+method 3 examples/netflix/netflix.sdl:VideoEncoder.EncodeVideo
+method 4 examples/netflix/netflix.sdl:VideoDatabase.GetVideoMetadata
+method 5 examples/netflix/netflix.sdl:LoadBalancer.RouteRequest
+method 6 examples/netflix/netflix.sdl:VideoService.StreamVideo
+method 7 examples/netflix/netflix.sdl:VideoService.UploadVideo

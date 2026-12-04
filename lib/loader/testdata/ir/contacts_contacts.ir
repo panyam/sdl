@@ -1,176 +1,129 @@
-file 0 examples/contacts/contacts.sdl
-file 1 @stdlib/common.sdl
-enum HttpStatusCode {Ok, Conflict, NotFound, Unauthorized, BadRequest, TooManyRequests, InternalError, InternalServerError, ServiceUnavailable} @1:3:1-13:1
-aggregator WaitAll(0 statusCodes List[enum HttpStatusCode]) enum HttpStatusCode @1:16:1-16:75
-aggregator WaitAny(0 statusCodes List[enum HttpStatusCode]) enum HttpStatusCode @1:17:1-17:75
-native func log(0 msg string) ? @1:19:15-19:29
-native func delay(0 duration float) ? @1:21:15-21:35
-component ContactDatabase @0:7:1-32:1
-  field 0 pool uses ResourcePool constructed @0:8:5-8:36
-    override undeclared Size @0:8:28-8:36
-      const RV(int: 5) : int @0:8:35-8:36
-  field 1 index uses HashIndex wired by parent @0:9:5-9:25
-  method Insert() bool @0:11:12-19:5
-    local 0 acquired bool @0:12:13-12:21
-    block @0:11:26-19:5
-      let 0 acquired @0:12:9-12:42
-        call ResourcePool.Acquire : bool @0:12:24-12:42
+module examples/contacts/contacts.sdl
+  import @stdlib/common.sdl
+component ContactDatabase @7:1-32:1
+  field 0 pool uses @stdlib/common.sdl:ResourcePool constructed @8:5-8:36
+    override undeclared Size @8:28-8:36
+      const RV(int: 5) : int @8:35-8:36
+  field 1 index uses @stdlib/common.sdl:HashIndex wired by parent @9:5-9:25
+  method Insert() bool @11:12-19:5
+    local 0 acquired bool @12:13-12:21
+    block @11:26-19:5
+      let 0 acquired @12:9-12:42
+        call @stdlib/common.sdl:ResourcePool.Acquire : bool @12:24-12:42
           on
-            field 0 pool : ref ContactDatabase.ResourcePool @0:12:24-12:33
-              self : ContactDatabase @0:12:24-12:28
-      if @0:13:9-15:9
-        unary not : bool @0:13:12-13:24
-          local 0 acquired : bool @0:13:16-13:24
-        block @0:13:25-15:9
-          return @0:14:13-14:25
-            const RV(bool: false) : bool @0:14:20-14:25
-      expr @0:17:9-17:18
-        call delay : nil @0:17:9-17:18
-          const RV(float: 0.005) : float @0:17:15-17:18
-      return @0:18:9-18:34
-        call HashIndex.Insert : bool @0:18:16-18:34
+            field 0 pool : ref ContactDatabase.@stdlib/common.sdl:ResourcePool @12:24-12:33
+              self : ContactDatabase @12:24-12:28
+      if @13:9-15:9
+        unary not : bool @13:12-13:24
+          local 0 acquired : bool @13:16-13:24
+        block @13:25-15:9
+          return @14:13-14:25
+            const RV(bool: false) : bool @14:20-14:25
+      expr @17:9-17:18
+        call @stdlib/common.sdl:delay : nil @17:9-17:18
+          const RV(float: 0.005) : float @17:15-17:18
+      return @18:9-18:34
+        call @stdlib/common.sdl:HashIndex.Insert : bool @18:16-18:34
           on
-            field 1 index : ref ContactDatabase.HashIndex @0:18:16-18:26
-              self : ContactDatabase @0:18:16-18:20
-  method LookupByPhone() bool @0:21:12-31:5
-    local 0 acquired bool @0:23:13-23:21
-    block @0:21:33-31:5
-      let 0 acquired @0:23:9-23:42
-        call ResourcePool.Acquire : bool @0:23:24-23:42
+            field 1 index : ref ContactDatabase.@stdlib/common.sdl:HashIndex @18:16-18:26
+              self : ContactDatabase @18:16-18:20
+  method LookupByPhone() bool @21:12-31:5
+    local 0 acquired bool @23:13-23:21
+    block @21:33-31:5
+      let 0 acquired @23:9-23:42
+        call @stdlib/common.sdl:ResourcePool.Acquire : bool @23:24-23:42
           on
-            field 0 pool : ref ContactDatabase.ResourcePool @0:23:24-23:33
-              self : ContactDatabase @0:23:24-23:28
-      if @0:24:9-26:9
-        unary not : bool @0:24:12-24:24
-          local 0 acquired : bool @0:24:16-24:24
-        block @0:24:25-26:9
-          return @0:25:13-25:25
-            const RV(bool: false) : bool @0:25:20-25:25
-      expr @0:29:9-29:19
-        call delay : nil @0:29:9-29:19
-          const RV(float: 0.01) : float @0:29:15-29:19
-      return @0:30:9-30:32
-        call HashIndex.Find : bool @0:30:16-30:32
+            field 0 pool : ref ContactDatabase.@stdlib/common.sdl:ResourcePool @23:24-23:33
+              self : ContactDatabase @23:24-23:28
+      if @24:9-26:9
+        unary not : bool @24:12-24:24
+          local 0 acquired : bool @24:16-24:24
+        block @24:25-26:9
+          return @25:13-25:25
+            const RV(bool: false) : bool @25:20-25:25
+      expr @29:9-29:19
+        call @stdlib/common.sdl:delay : nil @29:9-29:19
+          const RV(float: 0.01) : float @29:15-29:19
+      return @30:9-30:32
+        call @stdlib/common.sdl:HashIndex.Find : bool @30:16-30:32
           on
-            field 1 index : ref ContactDatabase.HashIndex @0:30:16-30:26
-              self : ContactDatabase @0:30:16-30:20
-component ContactAppServer @0:35:1-71:1
-  field 0 db uses ContactDatabase wired by parent @0:36:5-36:28
-  field 1 cache uses Cache wired by parent @0:37:5-37:21
-  field 2 pool uses ResourcePool constructed @0:38:5-38:37
-    override undeclared Size @0:38:28-38:37
-      const RV(int: 10) : int @0:38:35-38:37
-  method Insert() bool @0:40:12-42:5
-    block @0:40:26-42:5
-      return @0:41:7-41:24
-        call ContactDatabase.Insert : bool @0:41:14-41:24
+            field 1 index : ref ContactDatabase.@stdlib/common.sdl:HashIndex @30:16-30:26
+              self : ContactDatabase @30:16-30:20
+component ContactAppServer @35:1-71:1
+  field 0 db uses ContactDatabase wired by parent @36:5-36:28
+  field 1 cache uses @stdlib/common.sdl:Cache wired by parent @37:5-37:21
+  field 2 pool uses @stdlib/common.sdl:ResourcePool constructed @38:5-38:37
+    override undeclared Size @38:28-38:37
+      const RV(int: 10) : int @38:35-38:37
+  method Insert() bool @40:12-42:5
+    block @40:26-42:5
+      return @41:7-41:24
+        call ContactDatabase.Insert : bool @41:14-41:24
           on
-            field 0 db : ContactDatabase @0:41:14-41:16
-              self (implicit) : ContactAppServer @0:41:14-41:16
-  method Lookup() bool @0:44:12-70:5
-    local 0 acquired bool @0:46:13-46:21
-    local 1 cached bool @0:55:13-55:19
-    local 2 result bool @0:61:17-61:23
-    block @0:44:26-70:5
-      let 0 acquired @0:46:9-46:42
-        call ResourcePool.Acquire : bool @0:46:24-46:42
+            field 0 db : ContactDatabase @41:14-41:16
+              self (implicit) : ContactAppServer @41:14-41:16
+  method Lookup() bool @44:12-70:5
+    local 0 acquired bool @46:13-46:21
+    local 1 cached bool @55:13-55:19
+    local 2 result bool @61:17-61:23
+    block @44:26-70:5
+      let 0 acquired @46:9-46:42
+        call @stdlib/common.sdl:ResourcePool.Acquire : bool @46:24-46:42
           on
-            field 2 pool : ref ContactAppServer.ResourcePool @0:46:24-46:33
-              self : ContactAppServer @0:46:24-46:28
-      if @0:47:9-49:9
-        unary not : bool @0:47:12-47:24
-          local 0 acquired : bool @0:47:16-47:24
-        block @0:47:25-49:9
-          return @0:48:13-48:25
-            const RV(bool: false) : bool @0:48:20-48:25
-      expr @0:52:9-52:18
-        call delay : nil @0:52:9-52:18
-          const RV(float: 0.005) : float @0:52:15-52:18
-      let 1 cached @0:55:9-55:38
-        call Cache.Read : bool @0:55:22-55:38
+            field 2 pool : ref ContactAppServer.@stdlib/common.sdl:ResourcePool @46:24-46:33
+              self : ContactAppServer @46:24-46:28
+      if @47:9-49:9
+        unary not : bool @47:12-47:24
+          local 0 acquired : bool @47:16-47:24
+        block @47:25-49:9
+          return @48:13-48:25
+            const RV(bool: false) : bool @48:20-48:25
+      expr @52:9-52:18
+        call @stdlib/common.sdl:delay : nil @52:9-52:18
+          const RV(float: 0.005) : float @52:15-52:18
+      let 1 cached @55:9-55:38
+        call @stdlib/common.sdl:Cache.Read : bool @55:22-55:38
           on
-            field 1 cache : ref ContactAppServer.Cache @0:55:22-55:32
-              self : ContactAppServer @0:55:22-55:26
-      if @0:56:9-69:9
-        local 1 cached : bool @0:56:12-56:18
-        block @0:56:19-59:9
-          return @0:58:13-58:24
-            const RV(bool: true) : bool @0:58:20-58:24
+            field 1 cache : ref ContactAppServer.@stdlib/common.sdl:Cache @55:22-55:32
+              self : ContactAppServer @55:22-55:26
+      if @56:9-69:9
+        local 1 cached : bool @56:12-56:18
+        block @56:19-59:9
+          return @58:13-58:24
+            const RV(bool: true) : bool @58:20-58:24
       else
-        block @0:59:16-69:9
-          let 2 result @0:61:13-61:48
-            call ContactDatabase.LookupByPhone : bool @0:61:26-61:48
+        block @59:16-69:9
+          let 2 result @61:13-61:48
+            call ContactDatabase.LookupByPhone : bool @61:26-61:48
               on
-                field 0 db : ref ContactAppServer.ContactDatabase @0:61:26-61:33
-                  self : ContactAppServer @0:61:26-61:30
-          if @0:63:13-66:13
-            local 2 result : bool @0:63:16-63:22
-            block @0:63:23-66:13
-              expr @0:65:17-65:34
-                call Cache.Write : bool @0:65:17-65:34
+                field 0 db : ref ContactAppServer.ContactDatabase @61:26-61:33
+                  self : ContactAppServer @61:26-61:30
+          if @63:13-66:13
+            local 2 result : bool @63:16-63:22
+            block @63:23-66:13
+              expr @65:17-65:34
+                call @stdlib/common.sdl:Cache.Write : bool @65:17-65:34
                   on
-                    field 1 cache : ref ContactAppServer.Cache @0:65:17-65:27
-                      self : ContactAppServer @0:65:17-65:21
-          return @0:68:13-68:26
-            local 2 result : bool @0:68:20-68:26
-component ContactsSystemArch @0:74:1-79:1
-  field 0 server uses ContactAppServer constructed @0:75:5-75:69
-    override field 0 db @0:75:34-75:47
-      field 1 database : ContactDatabase @0:75:39-75:47
-        self (implicit) : ContactsSystemArch @0:75:39-75:47
-    override field 1 cache @0:75:49-75:69
-      field 3 contactCache : Cache @0:75:57-75:69
-        self (implicit) : ContactsSystemArch @0:75:57-75:69
-  field 1 database uses ContactDatabase constructed @0:76:5-76:46
-    override field 1 index @0:76:35-76:46
-      field 2 idx : HashIndex @0:76:43-76:46
-        self (implicit) : ContactsSystemArch @0:76:43-76:46
-  field 2 idx uses HashIndex constructed @0:77:5-77:24
-  field 3 contactCache uses Cache constructed @0:78:5-78:29
-native component NativeDisk @1:23:1-25:1
-  native method Read() ? @1:24:10-24:15
-native component HashIndex @1:30:1-36:1
-  native method Find() bool @1:33:10-33:21
-  native method Insert() bool @1:34:10-34:23
-  native method Delete() bool @1:35:10-35:24
-native component SortedFile @1:38:1-47:1
-  field 0 ArrivalRate param float @1:39:3-39:26
-  field 1 NumRecords param int @1:40:3-40:23
-  field 2 RecordSize param int @1:41:3-41:23
-  field 3 PageSize param int @1:42:3-42:21
-  native method Find() bool @1:44:10-44:21
-  native method Scan() bool @1:45:10-45:21
-  native method Delete() bool @1:46:10-46:24
-native component BTreeIndex @1:49:1-54:1
-  native method Find() bool @1:50:10-50:21
-  native method Range() bool @1:51:10-51:22
-  native method Insert() bool @1:52:10-52:23
-  native method Delete() bool @1:53:10-53:24
-native component BitmapIndex @1:56:1-61:1
-  native method Find() bool @1:57:10-57:21
-  native method Insert() bool @1:58:10-58:23
-  native method Delete() bool @1:59:10-59:24
-  native method Update() bool @1:60:10-60:23
-native component Cache @1:63:1-69:1
-  field 0 HitRate param float @1:64:3-64:22
-  field 1 MaxThroughput param float @1:65:3-65:28
-  native method Read() bool @1:67:10-67:21
-  native method Write() bool @1:68:10-68:22
-native component LSMTree @1:71:1-74:1
-  native method Read() bool @1:72:10-72:21
-  native method Write() bool @1:73:10-73:22
-native component MM1Queue @1:76:1-79:1
-  native method Enqueue() bool @1:77:10-77:24
-  native method Dequeue() bool @1:78:10-78:24
-native component MMCKQueue @1:81:1-84:1
-  native method Enqueue() bool @1:82:10-82:24
-  native method Dequeue() bool @1:83:10-83:24
-native component ResourcePool @1:86:1-88:1
-  native method Acquire() bool @1:87:10-87:24
-native component Link @1:90:1-92:1
-  native method Transfer() bool @1:91:10-91:25
-system ContactsSystem @0:81:1-85:1
-  param 0 arch ContactsSystemArch @0:81:23-81:46
-  generator "lookups" param 0 arch / field 0 server / method ContactAppServer.Lookup rate=10/1s duration=0s @0:82:5-82:53
-  generator "inserts" param 0 arch / field 0 server / method ContactAppServer.Insert rate=1/1s duration=0s @0:83:5-83:52
-  metric "lookup_latency" param 0 arch / field 0 server / method ContactAppServer.Lookup latency p95 window=1s @0:84:5-84:70
+                    field 1 cache : ref ContactAppServer.@stdlib/common.sdl:Cache @65:17-65:27
+                      self : ContactAppServer @65:17-65:21
+          return @68:13-68:26
+            local 2 result : bool @68:20-68:26
+component ContactsSystemArch @74:1-79:1
+  field 0 server uses ContactAppServer constructed @75:5-75:69
+    override field 0 db @75:34-75:47
+      field 1 database : ContactDatabase @75:39-75:47
+        self (implicit) : ContactsSystemArch @75:39-75:47
+    override field 1 cache @75:49-75:69
+      field 3 contactCache : @stdlib/common.sdl:Cache @75:57-75:69
+        self (implicit) : ContactsSystemArch @75:57-75:69
+  field 1 database uses ContactDatabase constructed @76:5-76:46
+    override field 1 index @76:35-76:46
+      field 2 idx : @stdlib/common.sdl:HashIndex @76:43-76:46
+        self (implicit) : ContactsSystemArch @76:43-76:46
+  field 2 idx uses @stdlib/common.sdl:HashIndex constructed @77:5-77:24
+  field 3 contactCache uses @stdlib/common.sdl:Cache constructed @78:5-78:29
+system ContactsSystem @81:1-85:1
+  param 0 arch ContactsSystemArch @81:23-81:46
+  generator "lookups" param 0 arch / field 0 server / method ContactAppServer.Lookup rate=10/1s duration=0s @82:5-82:53
+  generator "inserts" param 0 arch / field 0 server / method ContactAppServer.Insert rate=1/1s duration=0s @83:5-83:52
+  metric "lookup_latency" param 0 arch / field 0 server / method ContactAppServer.Lookup latency p95 window=1s @84:5-84:70
