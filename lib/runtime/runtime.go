@@ -8,14 +8,21 @@ import (
 
 	cd "github.com/panyam/sdl/lib/components/decl"
 	"github.com/panyam/sdl/lib/core"
-	"github.com/panyam/sdl/lib/loader"
+	"github.com/panyam/sdl/lib/decl"
 	"github.com/panyam/sdl/lib/value"
 )
 
 type NativeMethod func(eval *SimpleEval, env *Env[Value], currTime *core.Duration, args ...Value) (result Value, returned bool)
 
+// FileSource returns the declarations of the SDL file at path. importer is
+// the path of the file that imports it, or "" when path is a root file the
+// caller asked for. The runtime calls it lazily, the first time it needs a
+// file, and expects a root file to have been validated. loader.FileSource
+// is the usual implementation.
+type FileSource func(path, importer string) (*decl.FileDecl, error)
+
 type Runtime struct {
-	Loader         *loader.Loader
+	files          FileSource
 	NativeObjects  []any
 	fileInstances  map[string]*FileInstance
 	nativeMethods  map[string]NativeMethod
@@ -24,9 +31,10 @@ type Runtime struct {
 	nativeCompCons map[string]func(name string) any
 }
 
-func NewRuntime(loader *loader.Loader) (r *Runtime) {
+// NewRuntime returns a runtime that reads SDL files from files.
+func NewRuntime(files FileSource) (r *Runtime) {
 	r = &Runtime{
-		Loader:        loader,
+		files:         files,
 		fileInstances: make(map[string]*FileInstance),
 		nativeMethods: make(map[string]NativeMethod),
 	}
@@ -45,21 +53,12 @@ func (r *Runtime) LoadFile(filePath string) (*FileInstance, error) {
 		return inst, nil
 	}
 
-	fileStatus, err := r.Loader.LoadFile(filePath, "", 0)
+	file, err := r.files(filePath, "")
 	if err != nil {
 		return nil, err
 	}
-	r.Loader.Validate(fileStatus)
-	if fileStatus.HasErrors() {
-		log.Printf("\nError Validating File %s\n", fileStatus.FullPath)
-		fileStatus.PrintErrors()
-	} else {
-		log.Printf("\nFile %s - Validated Successfully at: %v\n", fileStatus.FullPath, fileStatus.LastValidated)
-	}
-
-	file := fileStatus.FileDecl
 	out := NewFileInstance(r, file)
-	r.fileInstances[fileStatus.FullPath] = out
+	r.fileInstances[file.FullPath] = out
 	return out, nil
 }
 

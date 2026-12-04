@@ -52,7 +52,7 @@ type DevEnv struct {
 // NewDevEnv creates a new DevEnv with the given file resolver.
 func NewDevEnv(resolver loader.FileResolver) *DevEnv {
 	sdlLoader := loader.NewLoader(nil, resolver, 10)
-	rt := runtime.NewRuntime(sdlLoader)
+	rt := runtime.NewRuntime(sdlLoader.FileSource())
 	return &DevEnv{
 		runtime:             rt,
 		loadedSystems:       make(map[string]*runtime.SystemInstance),

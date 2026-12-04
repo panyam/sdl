@@ -53,7 +53,7 @@ func TestGoldenTraces(t *testing.T) {
 // flow rates as text. It returns "" for a file with no systems.
 func goldenTrace(t *testing.T, file string) string {
 	defer QuietTest(t)()
-	rt := NewRuntime(newTestLoader())
+	rt := NewRuntime(newTestLoader().FileSource())
 	fi, err := rt.LoadFile(file)
 	if err != nil || fi == nil {
 		t.Fatalf("loading %s: %v", file, err)

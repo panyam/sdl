@@ -6,7 +6,6 @@ import (
 
 	protos "github.com/panyam/sdl/gen/go/sdl/v1/models"
 	"github.com/panyam/sdl/lib/decl"
-	"github.com/panyam/sdl/lib/loader"
 )
 
 // PathTraversal performs breadth-first traversal to discover all possible execution paths
@@ -19,7 +18,6 @@ import (
 //     a choice between B and C.
 type PathTraversal struct {
 	mu      sync.Mutex
-	loader  *loader.Loader
 	visited map[string]bool // Track visited (component.method) to prevent cycles
 	edgeID  int64           // Counter for unique edge IDs
 }
@@ -100,9 +98,8 @@ func (e *Edge) ToProto() *protos.Edge {
 }
 
 // NewPathTraversal creates a new path traversal engine
-func NewPathTraversal(l *loader.Loader) *PathTraversal {
+func NewPathTraversal() *PathTraversal {
 	return &PathTraversal{
-		loader:  l,
 		visited: make(map[string]bool),
 		edgeID:  1,
 	}

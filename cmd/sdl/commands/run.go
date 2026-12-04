@@ -58,7 +58,7 @@ saved to a JSON file for further analysis by commands like 'sdl plot'.`,
 			os.Exit(1)
 		}
 
-		rt := runtime.NewRuntime(sdlLoader)
+		rt := runtime.NewRuntime(sdlLoader.FileSource())
 		fileInstance, _ := rt.LoadFile(dslFilePath)
 		system, _ := fileInstance.NewSystem(systemName, true)
 		if system == nil {

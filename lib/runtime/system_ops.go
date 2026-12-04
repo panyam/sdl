@@ -14,7 +14,7 @@ func TraceAllPaths(sys *SystemInstance, componentName, methodName string, maxDep
 		return nil, nil
 	}
 
-	pt := NewPathTraversal(sys.File.Runtime.Loader)
+	pt := NewPathTraversal()
 	return pt.TraceAllPaths(componentName, compInst.ComponentDecl, methodName, int32(maxDepth))
 }
 
