@@ -122,13 +122,12 @@ func (r *RefTypeInfo) TypeEquals(other value.NamedTypeInfo) bool {
 
 type TypeDecl struct {
 	NodeInfo
-	Name         string      // e.g., "MyEnum", "List", "Int"
-	Args         []*TypeDecl // For generic-like types, e.g., List[Int] -> Args has TypeDecl for "Int"
-	resolvedType *value.Type // Cache the resolved *Type
+	Name string      // e.g., "MyEnum", "List", "Int"
+	Args []*TypeDecl // For generic-like types, e.g., List[Int] -> Args has TypeDecl for "Int"
 }
 
 func (t *TypeDecl) Equals(another *TypeDecl) bool {
-	if t.Name != another.Name || len(t.Args) != len(another.Args) || !t.resolvedType.Equals(another.resolvedType) {
+	if t.Name != another.Name || len(t.Args) != len(another.Args) {
 		return false
 	}
 	for i, a := range t.Args {
@@ -150,14 +149,6 @@ func (t *TypeDecl) PrettyPrint(cp CodePrinter) {
 	cp.Print(t.String())
 }
 
-func (td *TypeDecl) SetResolvedType(t *value.Type) {
-	td.resolvedType = t
-}
-
-func (td *TypeDecl) ResolvedType() *value.Type {
-	return td.resolvedType
-}
-
 /*
 func (t *TypeDecl) Type() *Type {
 	return &Type{
@@ -170,9 +161,6 @@ func (t *TypeDecl) Type() *Type {
 // Type() was the original method, let's make it an alias to TypeUsingScope with a nil scope
 // for backward compatibility or simple cases, though using TypeUsingScope is safer.
 func (td *TypeDecl) Type() *value.Type {
-	if td.resolvedType != nil {
-		return td.resolvedType
-	}
 	// Fallback for simple types if no scope is needed or for basic resolution.
 	// This might be too simple and could be removed if TypeUsingScope is always used.
 	// For now, let's imagine it tries to resolve basic built-ins.
