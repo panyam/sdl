@@ -15,8 +15,8 @@ import (
 	"github.com/panyam/goapplib/page"
 	gotl "github.com/panyam/goutils/template"
 	protos "github.com/panyam/sdl/gen/go/sdl/v1/models"
-	"github.com/panyam/sdl/services"
 	"github.com/panyam/sdl/services/inmem"
+	"github.com/panyam/sdl/services/workspaces"
 	tmplr "github.com/panyam/templar"
 )
 
@@ -66,7 +66,7 @@ type SdlApp struct {
 	RPCRoutes map[string]http.Handler
 
 	// Workspace service — manages workspace protos and design content
-	WorkspaceSvc services.WorkspaceCRUD
+	WorkspaceSvc workspaces.WorkspaceCRUD
 
 	// Vite manifest for cache-busted asset URLs
 	ViteManifest map[string]ViteManifestEntry
@@ -143,7 +143,7 @@ func NewSdlApp() (sdlApp *SdlApp, goalApp *goal.App[*SdlApp], err error) {
 	// Initialize workspace service (in-memory, seeded from examples/)
 	wsStorage := inmem.NewWorkspaceStorage()
 	wsStorage.SeedFromExamples("examples")
-	sdlApp.WorkspaceSvc = services.NewBackendWorkspaceService(wsStorage)
+	sdlApp.WorkspaceSvc = workspaces.NewBackendWorkspaceService(wsStorage)
 
 	// Create WorkspacesGroup
 	sdlApp.WorkspacesGroup = &WorkspacesGroup{

@@ -1,15 +1,16 @@
 package devenvbe
 
 import (
-	"connectrpc.com/connect"
 	"context"
 	"path/filepath"
 	goruntime "runtime"
 	"testing"
 
+	"connectrpc.com/connect"
+
 	protos "github.com/panyam/sdl/gen/go/sdl/v1/models"
-	"github.com/panyam/sdl/services"
 	"github.com/panyam/sdl/services/inmem"
+	"github.com/panyam/sdl/services/workspaces"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 )
@@ -20,7 +21,7 @@ func newCatalogService(t *testing.T) *WorkspaceService {
 	storage := inmem.NewWorkspaceStorage()
 	storage.SeedFromExamples(filepath.Join(filepath.Dir(thisFile), "..", "..", "examples"))
 	svc := newTestService()
-	svc.Workspaces = services.NewBackendWorkspaceService(storage)
+	svc.Workspaces = workspaces.NewBackendWorkspaceService(storage)
 	return svc
 }
 

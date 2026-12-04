@@ -11,6 +11,7 @@ import (
 	"github.com/panyam/sdl/lib/loader"
 	"github.com/panyam/sdl/lib/runtime"
 	"github.com/panyam/sdl/services"
+	"github.com/panyam/sdl/services/workspaces"
 )
 
 // WorkspaceService implements the generated Connect WorkspaceServiceHandler by wrapping DevEnv.
@@ -23,7 +24,7 @@ type WorkspaceService struct {
 	// Workspaces serves workspace metadata and design contents (ListWorkspaces,
 	// CreateWorkspace, ...). The server sets it to the landing page's catalog.
 	// When nil, those RPCs return codes.Unimplemented.
-	Workspaces services.WorkspaceCRUD
+	Workspaces workspaces.WorkspaceCRUD
 }
 
 // NewWorkspaceService creates a local workspace service backed by DevEnv.
