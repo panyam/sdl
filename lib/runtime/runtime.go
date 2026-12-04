@@ -11,7 +11,7 @@ import (
 	"github.com/panyam/sdl/lib/value"
 )
 
-type NativeMethod func(eval *SimpleEval, env *Env[Value], currTime *core.Duration, args ...Value) (result Value, returned bool)
+type NativeMethod func(eval *SimpleEval, currTime *core.Duration, args ...Value) (result Value, returned bool)
 
 // FileSource loads the SDL file at path with everything it imports, and
 // returns the program its systems link to and the canonical path of path's
@@ -196,14 +196,14 @@ func (r *Runtime) CreateNativeComponent(name string) NativeObject {
 	panic(fmt.Sprintf("Native component not registered: %s", name))
 }
 
-func Native_log(eval *SimpleEval, env *Env[Value], currTime *core.Duration, args ...Value) (result Value, returned bool) {
+func Native_log(eval *SimpleEval, currTime *core.Duration, args ...Value) (result Value, returned bool) {
 	for _, arg := range args {
 		fmt.Printf("LOG: %s\n", arg.String())
 	}
 	return Nil, false
 }
 
-func Native_delay(eval *SimpleEval, env *Env[Value], currTime *core.Duration, args ...Value) (result Value, returned bool) {
+func Native_delay(eval *SimpleEval, currTime *core.Duration, args ...Value) (result Value, returned bool) {
 	if len(args) != 1 {
 		panic("delay expects exactly one argument")
 	}

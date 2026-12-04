@@ -25,15 +25,14 @@ func (r *exitRecorder) PopParent()         {}
 func TestWaitAllTracesFutureInSeconds(t *testing.T) {
 	rec := &exitRecorder{}
 	eval := NewSimpleEval(nil, rec)
-	env := value.NewEnv[Value](nil)
 	future, err := NewValue(value.FutureType(BoolType, nil), &FutureValue{
-		Body:    ThunkValue{Stmt: irCode{&ir.Const{Value: BoolValue(true)}}, SavedEnv: env.Push()},
+		Body:    ThunkValue{Stmt: irCode{node: &ir.Const{Value: BoolValue(true)}, frame: &frame{}}},
 		TraceID: 1,
 	})
 	require.NoError(t, err)
 
 	currTime := core.Duration(2.5)
-	(&WaitAll{}).Eval(eval, env, &currTime, []Value{future})
+	(&WaitAll{}).Eval(eval, &currTime, []Value{future})
 
 	require.Len(t, rec.exits, 1)
 	assert.Equal(t, core.Duration(2.5), rec.exits[0])

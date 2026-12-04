@@ -110,28 +110,22 @@ func (s *SystemInstance) GetSystemName() string {
 func (s *SystemInstance) FindComponent(fqn string) (out *ComponentInstance) {
 	parts := strings.Split(fqn, ".")
 
-	currentEnv := s.Env
-	var currentComponent *ComponentInstance
-
-	for i, part := range parts {
-		value, ok := currentEnv.Get(part)
-		if !ok {
-			return nil
-		}
-
-		comp, ok := value.Value.(*ComponentInstance)
-		if !ok {
-			return nil
-		}
-
-		currentComponent = comp
-
-		if i < len(parts)-1 {
-			currentEnv = comp.Env
-		}
+	value, ok := s.Env.Get(parts[0])
+	if !ok {
+		return nil
 	}
-
-	return currentComponent
+	comp, _ := value.Value.(*ComponentInstance)
+	for _, part := range parts[1:] {
+		if comp == nil {
+			return nil
+		}
+		value, ok := comp.Get(part)
+		if !ok {
+			return nil
+		}
+		comp, _ = value.Value.(*ComponentInstance)
+	}
+	return comp
 }
 
 type InitStmt struct {
@@ -191,7 +185,6 @@ func (s *SystemInstance) GetUninitializedComponents(env *Env[Value]) (items []*I
 	}
 	return
 }
-
 
 // AllComponents returns all component instances in the system
 func (si *SystemInstance) AllComponents() []*ComponentInstance {
