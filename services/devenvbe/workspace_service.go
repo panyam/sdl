@@ -141,7 +141,7 @@ func (s *WorkspaceService) AddMetric(_ context.Context, req *protos.AddMetricReq
 	}
 	spec := &runtime.Metric{MetricConfig: services.FromProtoMetric(m)}
 	if err := s.DevEnv.AddMetric(spec); err != nil {
-		return nil, services.RPCError(err)
+		return nil, rpcError(err)
 	}
 	return &protos.AddMetricResponse{Metric: m}, nil
 }
@@ -174,7 +174,7 @@ func (s *WorkspaceService) SetParameter(_ context.Context, req *protos.SetParame
 func (s *WorkspaceService) GetParameters(_ context.Context, req *protos.GetParametersRequest) (*protos.GetParametersResponse, error) {
 	params, err := s.DevEnv.GetParameters(req.Path)
 	if err != nil {
-		return nil, services.RPCError(err)
+		return nil, rpcError(err)
 	}
 	return &protos.GetParametersResponse{Parameters: params}, nil
 }

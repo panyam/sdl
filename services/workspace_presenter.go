@@ -1,7 +1,6 @@
 package services
 
 import (
-	"connectrpc.com/connect"
 	"context"
 	"fmt"
 	"math"
@@ -184,7 +183,7 @@ func (p *WorkspacePresenter) AddMetric(ctx context.Context, req *protos.AddMetri
 
 	spec := &runtime.Metric{MetricConfig: FromProtoMetric(m)}
 	if err := p.DevEnv.AddMetric(spec); err != nil {
-		return nil, RPCError(err)
+		return nil, err
 	}
 
 	return &protos.AddMetricResponse{Metric: m}, nil
@@ -297,9 +296,9 @@ func systemNamesToInfos(names []string) []*protos.SystemInfo {
 
 // WatchWorkspace streams the page's updates until the page closes the call
 // (#53). The stream carries what DevEnv pushes to Events, in order.
-func (p *WorkspacePresenter) WatchWorkspace(ctx context.Context, req *protos.WatchWorkspaceRequest, stream *connect.ServerStream[protos.WorkspaceEvent]) error {
+func (p *WorkspacePresenter) WatchWorkspace(ctx context.Context, req *protos.WatchWorkspaceRequest, send func(*protos.WorkspaceEvent) error) error {
 	if p.Events == nil {
-		return connect.NewError(connect.CodeUnimplemented, fmt.Errorf("this presenter has no event stream"))
+		return ErrNoEventStream
 	}
-	return p.Events.Stream(ctx, stream.Send)
+	return p.Events.Stream(ctx, send)
 }

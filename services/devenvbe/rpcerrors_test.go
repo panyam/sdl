@@ -1,4 +1,4 @@
-package services
+package devenvbe
 
 import (
 	"errors"
@@ -7,6 +7,7 @@ import (
 
 	"connectrpc.com/connect"
 	"github.com/panyam/sdl/lib/runtime"
+	"github.com/panyam/sdl/services"
 )
 
 func TestRPCErrorCodes(t *testing.T) {
@@ -17,14 +18,16 @@ func TestRPCErrorCodes(t *testing.T) {
 		{fmt.Errorf("%w: component cannot be empty", runtime.ErrInvalidMetric), connect.CodeInvalidArgument},
 		{fmt.Errorf("%w: m1", runtime.ErrMetricExists), connect.CodeAlreadyExists},
 		{runtime.ErrNoActiveSystem, connect.CodeFailedPrecondition},
+		{fmt.Errorf("%w: arch.x", runtime.ErrPathNotFound), connect.CodeNotFound},
+		{services.ErrNoEventStream, connect.CodeUnimplemented},
 		{errors.New("other"), connect.CodeUnknown},
 	}
 	for _, c := range cases {
-		if got := connect.CodeOf(RPCError(c.err)); got != c.want {
-			t.Errorf("RPCError(%v) code = %v, want %v", c.err, got, c.want)
+		if got := connect.CodeOf(rpcError(c.err)); got != c.want {
+			t.Errorf("rpcError(%v) code = %v, want %v", c.err, got, c.want)
 		}
 	}
-	if RPCError(nil) != nil {
-		t.Error("RPCError(nil) should be nil")
+	if rpcError(nil) != nil {
+		t.Error("rpcError(nil) should be nil")
 	}
 }
