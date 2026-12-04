@@ -1,0 +1,13 @@
+import ResourcePool from "@stdlib/common.sdl"
+
+component App {
+    uses pool ResourcePool(Size = 2.5)
+
+    method Get() Bool {
+        return true
+    }
+}
+
+system S(app App) {
+    generator("load", app.Get, rate(10))
+}

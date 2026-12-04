@@ -119,11 +119,11 @@ func (s *SimpleEval) EvalInitSystem(sys *SystemInstance, env *Env[Value], currTi
 // newInstance creates and initializes an instance of the component ref
 // names. Initializing it adds its time to currTime.
 func (s *SimpleEval) newInstance(ref ir.Ref, currTime *core.Duration) Value {
-	compInst, result, err := NewComponentInstance(s.idgen.NextID("comp"), s.RootFile, ref)
-	ensureNoErr(err)
+	result := s.allocInstance(ref)
+	compInst := componentOf(result)
 	if !compInst.IsNative {
 		var timeTaken core.Duration
-		compInst.initialize(s, &timeTaken)
+		compInst.initialize(s, nil, &timeTaken)
 		*currTime += timeTaken
 		result.Time += timeTaken
 	}
@@ -150,6 +150,14 @@ func panicError(r any) error {
 		return err
 	}
 	return fmt.Errorf("%v", r)
+}
+
+// allocInstance makes an instance of ref without initializing it, so its owner
+// can apply overrides first (#149).
+func (s *SimpleEval) allocInstance(ref ir.Ref) Value {
+	_, result, err := NewComponentInstance(s.idgen.NextID("comp"), s.RootFile, ref)
+	ensureNoErr(err)
+	return result
 }
 
 // CallPath calls method on the component at the dotted path from env, such

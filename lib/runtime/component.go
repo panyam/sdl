@@ -71,32 +71,41 @@ func NewComponentInstance(id string, file *FileInstance, ref ir.Ref) (comp *Comp
 	return compInst, compValue, nil
 }
 
-// initialize sets an SDL instance's fields, in an order that doesn't depend
-// on how they're declared: every param with a default, in declaration order;
-// then a new instance for every uses field that constructs one, each
-// initialized as it's made; then every override on those new instances.
-// Defaults and override values are evaluated in the instance's scope, a
-// frame with no locals. A uses field without Construct stays unset for the
-// instance's owner to wire.
-func (ci *ComponentInstance) initialize(s *SimpleEval, currTime *core.Duration) {
+// initialize sets an SDL instance's fields. Its owner has already applied
+// its overrides, and set names them; those fields keep the owner's values.
+// Then, in declaration order, every other param with a default gets it, so a
+// default sees the owner's values and the params above it (#149). Then every
+// other uses field that constructs its component gets a new instance. All of
+// them are made before any is initialized, so an override can name a sibling
+// declared after it, as in `uses cdn CDN(origin = origin)`. Then, in
+// declaration order, each new instance gets this instance's overrides and is
+// initialized itself. Defaults and override values are evaluated in the
+// instance's scope, a frame with no locals. A uses field without Construct
+// stays unset for the owner to wire.
+func (ci *ComponentInstance) initialize(s *SimpleEval, set map[string]bool, currTime *core.Duration) {
 	scope := &frame{self: ci.self}
 	for _, f := range ci.Component.Fields {
-		if f.Kind == ir.FieldParam && f.Default != nil {
+		if f.Kind == ir.FieldParam && f.Default != nil && !set[f.Name] {
 			ci.fields[f.Slot], _ = s.Exec(f.Default, scope, currTime)
 		}
 	}
 	var constructed []*ir.Field
 	for _, f := range ci.Component.Fields {
-		if f.Kind == ir.FieldUses && f.Construct {
+		if f.Kind == ir.FieldUses && f.Construct && !set[f.Name] {
 			constructed = append(constructed, f)
-			ci.fields[f.Slot] = s.newInstance(f.Component, currTime)
+			ci.fields[f.Slot] = s.allocInstance(f.Component)
 		}
 	}
 	for _, f := range constructed {
-		dep := componentOf(ci.fields[f.Slot])
+		child := componentOf(ci.fields[f.Slot])
+		childSet := map[string]bool{}
 		for _, o := range f.Overrides {
 			v, _ := s.Exec(o.Value, scope, currTime)
-			dep.Set(o.Name, v)
+			child.Set(o.Name, v)
+			childSet[o.Name] = true
+		}
+		if !child.IsNative {
+			child.initialize(s, childSet, currTime)
 		}
 	}
 }
