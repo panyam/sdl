@@ -1,0 +1,313 @@
+system JitterDemo seed=1 calls=20
+
+generator traffic arch.Handle
+call 0 ret=RV(bool: true) t=0.06869609648184939
+  1<0 enter App.Handle ts=0
+  2<1 enter Hop.Call ts=0
+  3<2 enter .delay ts=0 args=RV(float: 0.010418641151918479)
+  4<2 exit .delay ts=0.010418641151918479 dur=0.010418641151918479 ret=RV(float: 0.010418641151918479)
+  5<1 exit Hop.Call ts=0.010418641151918479 dur=0.010418641151918479 ret=RV(bool: true)
+  6<1 enter Hop.Call ts=0.010418641151918479
+  7<6 enter .delay ts=0.010418641151918479 args=RV(float: 0.01)
+  8<6 exit .delay ts=0.02041864115191848 dur=0.01 ret=RV(float: 0.01)
+  9<1 exit Hop.Call ts=0.02041864115191848 dur=0.01 ret=RV(bool: true)
+  10<1 enter Store.Get ts=0.02041864115191848
+  11<10 enter .delay ts=0.02041864115191848 args=RV(float: 0.04827745532993091)
+  12<10 exit .delay ts=0.06869609648184939 dur=0.04827745532993091 ret=RV(float: 0.04827745532993091)
+  13<1 exit Store.Get ts=0.06869609648184939 dur=0.04827745532993091 ret=RV(bool: true)
+  14<0 exit App.Handle ts=0.06869609648184939 dur=0.06869609648184939 ret=RV(bool: true)
+call 1 ret=RV(bool: true) t=0.021750856748747924
+  15<0 enter App.Handle ts=0
+  16<15 enter Hop.Call ts=0
+  17<16 enter .delay ts=0 args=RV(float: 0.009750856748747922)
+  18<16 exit .delay ts=0.009750856748747922 dur=0.009750856748747922 ret=RV(float: 0.009750856748747922)
+  19<15 exit Hop.Call ts=0.009750856748747922 dur=0.009750856748747922 ret=RV(bool: true)
+  20<15 enter Hop.Call ts=0.009750856748747922
+  21<20 enter .delay ts=0.009750856748747922 args=RV(float: 0.01)
+  22<20 exit .delay ts=0.019750856748747922 dur=0.01 ret=RV(float: 0.01)
+  23<15 exit Hop.Call ts=0.019750856748747922 dur=0.01 ret=RV(bool: true)
+  24<15 enter Store.Get ts=0.019750856748747922
+  25<24 enter .delay ts=0.019750856748747922 args=RV(float: 0.002)
+  26<24 exit .delay ts=0.021750856748747924 dur=0.0020000000000000018 ret=RV(float: 0.002)
+  27<15 exit Store.Get ts=0.021750856748747924 dur=0.0020000000000000018 ret=RV(bool: true)
+  28<0 exit App.Handle ts=0.021750856748747924 dur=0.021750856748747924 ret=RV(bool: true)
+call 2 ret=RV(bool: true) t=0.022747292291468442
+  29<0 enter App.Handle ts=0
+  30<29 enter Hop.Call ts=0
+  31<30 enter .delay ts=0 args=RV(float: 0.010747292291468438)
+  32<30 exit .delay ts=0.010747292291468438 dur=0.010747292291468438 ret=RV(float: 0.010747292291468438)
+  33<29 exit Hop.Call ts=0.010747292291468438 dur=0.010747292291468438 ret=RV(bool: true)
+  34<29 enter Hop.Call ts=0.010747292291468438
+  35<34 enter .delay ts=0.010747292291468438 args=RV(float: 0.01)
+  36<34 exit .delay ts=0.02074729229146844 dur=0.010000000000000002 ret=RV(float: 0.01)
+  37<29 exit Hop.Call ts=0.02074729229146844 dur=0.010000000000000002 ret=RV(bool: true)
+  38<29 enter Store.Get ts=0.02074729229146844
+  39<38 enter .delay ts=0.02074729229146844 args=RV(float: 0.002)
+  40<38 exit .delay ts=0.022747292291468442 dur=0.0020000000000000018 ret=RV(float: 0.002)
+  41<29 exit Store.Get ts=0.022747292291468442 dur=0.0020000000000000018 ret=RV(bool: true)
+  42<0 exit App.Handle ts=0.022747292291468442 dur=0.022747292291468442 ret=RV(bool: true)
+call 3 ret=RV(bool: true) t=0.02062607701893117
+  43<0 enter App.Handle ts=0
+  44<43 enter Hop.Call ts=0
+  45<44 enter .delay ts=0 args=RV(float: 0.008626077018931165)
+  46<44 exit .delay ts=0.008626077018931165 dur=0.008626077018931165 ret=RV(float: 0.008626077018931165)
+  47<43 exit Hop.Call ts=0.008626077018931165 dur=0.008626077018931165 ret=RV(bool: true)
+  48<43 enter Hop.Call ts=0.008626077018931165
+  49<48 enter .delay ts=0.008626077018931165 args=RV(float: 0.01)
+  50<48 exit .delay ts=0.018626077018931167 dur=0.010000000000000002 ret=RV(float: 0.01)
+  51<43 exit Hop.Call ts=0.018626077018931167 dur=0.010000000000000002 ret=RV(bool: true)
+  52<43 enter Store.Get ts=0.018626077018931167
+  53<52 enter .delay ts=0.018626077018931167 args=RV(float: 0.002)
+  54<52 exit .delay ts=0.02062607701893117 dur=0.0020000000000000018 ret=RV(float: 0.002)
+  55<43 exit Store.Get ts=0.02062607701893117 dur=0.0020000000000000018 ret=RV(bool: true)
+  56<0 exit App.Handle ts=0.02062607701893117 dur=0.02062607701893117 ret=RV(bool: true)
+call 4 ret=RV(bool: true) t=0.02120364744234115
+  57<0 enter App.Handle ts=0
+  58<57 enter Hop.Call ts=0
+  59<58 enter .delay ts=0 args=RV(float: 0.009203647442341149)
+  60<58 exit .delay ts=0.009203647442341149 dur=0.009203647442341149 ret=RV(float: 0.009203647442341149)
+  61<57 exit Hop.Call ts=0.009203647442341149 dur=0.009203647442341149 ret=RV(bool: true)
+  62<57 enter Hop.Call ts=0.009203647442341149
+  63<62 enter .delay ts=0.009203647442341149 args=RV(float: 0.01)
+  64<62 exit .delay ts=0.019203647442341147 dur=0.009999999999999998 ret=RV(float: 0.01)
+  65<57 exit Hop.Call ts=0.019203647442341147 dur=0.009999999999999998 ret=RV(bool: true)
+  66<57 enter Store.Get ts=0.019203647442341147
+  67<66 enter .delay ts=0.019203647442341147 args=RV(float: 0.002)
+  68<66 exit .delay ts=0.02120364744234115 dur=0.0020000000000000018 ret=RV(float: 0.002)
+  69<57 exit Store.Get ts=0.02120364744234115 dur=0.0020000000000000018 ret=RV(bool: true)
+  70<0 exit App.Handle ts=0.02120364744234115 dur=0.02120364744234115 ret=RV(bool: true)
+call 5 ret=RV(bool: true) t=0.02325455984396039
+  71<0 enter App.Handle ts=0
+  72<71 enter Hop.Call ts=0
+  73<72 enter .delay ts=0 args=RV(float: 0.011254559843960387)
+  74<72 exit .delay ts=0.011254559843960387 dur=0.011254559843960387 ret=RV(float: 0.011254559843960387)
+  75<71 exit Hop.Call ts=0.011254559843960387 dur=0.011254559843960387 ret=RV(bool: true)
+  76<71 enter Hop.Call ts=0.011254559843960387
+  77<76 enter .delay ts=0.011254559843960387 args=RV(float: 0.01)
+  78<76 exit .delay ts=0.021254559843960387 dur=0.01 ret=RV(float: 0.01)
+  79<71 exit Hop.Call ts=0.021254559843960387 dur=0.01 ret=RV(bool: true)
+  80<71 enter Store.Get ts=0.021254559843960387
+  81<80 enter .delay ts=0.021254559843960387 args=RV(float: 0.002)
+  82<80 exit .delay ts=0.02325455984396039 dur=0.0020000000000000018 ret=RV(float: 0.002)
+  83<71 exit Store.Get ts=0.02325455984396039 dur=0.0020000000000000018 ret=RV(bool: true)
+  84<0 exit App.Handle ts=0.02325455984396039 dur=0.02325455984396039 ret=RV(bool: true)
+call 6 ret=RV(bool: true) t=0.021522628757198743
+  85<0 enter App.Handle ts=0
+  86<85 enter Hop.Call ts=0
+  87<86 enter .delay ts=0 args=RV(float: 0.009522628757198745)
+  88<86 exit .delay ts=0.009522628757198745 dur=0.009522628757198745 ret=RV(float: 0.009522628757198745)
+  89<85 exit Hop.Call ts=0.009522628757198745 dur=0.009522628757198745 ret=RV(bool: true)
+  90<85 enter Hop.Call ts=0.009522628757198745
+  91<90 enter .delay ts=0.009522628757198745 args=RV(float: 0.01)
+  92<90 exit .delay ts=0.019522628757198745 dur=0.01 ret=RV(float: 0.01)
+  93<85 exit Hop.Call ts=0.019522628757198745 dur=0.01 ret=RV(bool: true)
+  94<85 enter Store.Get ts=0.019522628757198745
+  95<94 enter .delay ts=0.019522628757198745 args=RV(float: 0.002)
+  96<94 exit .delay ts=0.021522628757198743 dur=0.0019999999999999983 ret=RV(float: 0.002)
+  97<85 exit Store.Get ts=0.021522628757198743 dur=0.0019999999999999983 ret=RV(bool: true)
+  98<0 exit App.Handle ts=0.021522628757198743 dur=0.021522628757198743 ret=RV(bool: true)
+call 7 ret=RV(bool: true) t=0.021875559379609694
+  99<0 enter App.Handle ts=0
+  100<99 enter Hop.Call ts=0
+  101<100 enter .delay ts=0 args=RV(float: 0.009875559379609693)
+  102<100 exit .delay ts=0.009875559379609693 dur=0.009875559379609693 ret=RV(float: 0.009875559379609693)
+  103<99 exit Hop.Call ts=0.009875559379609693 dur=0.009875559379609693 ret=RV(bool: true)
+  104<99 enter Hop.Call ts=0.009875559379609693
+  105<104 enter .delay ts=0.009875559379609693 args=RV(float: 0.01)
+  106<104 exit .delay ts=0.019875559379609692 dur=0.009999999999999998 ret=RV(float: 0.01)
+  107<99 exit Hop.Call ts=0.019875559379609692 dur=0.009999999999999998 ret=RV(bool: true)
+  108<99 enter Store.Get ts=0.019875559379609692
+  109<108 enter .delay ts=0.019875559379609692 args=RV(float: 0.002)
+  110<108 exit .delay ts=0.021875559379609694 dur=0.0020000000000000018 ret=RV(float: 0.002)
+  111<99 exit Store.Get ts=0.021875559379609694 dur=0.0020000000000000018 ret=RV(bool: true)
+  112<0 exit App.Handle ts=0.021875559379609694 dur=0.021875559379609694 ret=RV(bool: true)
+call 8 ret=RV(bool: true) t=0.021172407429347263
+  113<0 enter App.Handle ts=0
+  114<113 enter Hop.Call ts=0
+  115<114 enter .delay ts=0 args=RV(float: 0.009172407429347263)
+  116<114 exit .delay ts=0.009172407429347263 dur=0.009172407429347263 ret=RV(float: 0.009172407429347263)
+  117<113 exit Hop.Call ts=0.009172407429347263 dur=0.009172407429347263 ret=RV(bool: true)
+  118<113 enter Hop.Call ts=0.009172407429347263
+  119<118 enter .delay ts=0.009172407429347263 args=RV(float: 0.01)
+  120<118 exit .delay ts=0.01917240742934726 dur=0.009999999999999998 ret=RV(float: 0.01)
+  121<113 exit Hop.Call ts=0.01917240742934726 dur=0.009999999999999998 ret=RV(bool: true)
+  122<113 enter Store.Get ts=0.01917240742934726
+  123<122 enter .delay ts=0.01917240742934726 args=RV(float: 0.002)
+  124<122 exit .delay ts=0.021172407429347263 dur=0.0020000000000000018 ret=RV(float: 0.002)
+  125<113 exit Store.Get ts=0.021172407429347263 dur=0.0020000000000000018 ret=RV(bool: true)
+  126<0 exit App.Handle ts=0.021172407429347263 dur=0.021172407429347263 ret=RV(bool: true)
+call 9 ret=RV(bool: true) t=0.020874212210371057
+  127<0 enter App.Handle ts=0
+  128<127 enter Hop.Call ts=0
+  129<128 enter .delay ts=0 args=RV(float: 0.008874212210371057)
+  130<128 exit .delay ts=0.008874212210371057 dur=0.008874212210371057 ret=RV(float: 0.008874212210371057)
+  131<127 exit Hop.Call ts=0.008874212210371057 dur=0.008874212210371057 ret=RV(bool: true)
+  132<127 enter Hop.Call ts=0.008874212210371057
+  133<132 enter .delay ts=0.008874212210371057 args=RV(float: 0.01)
+  134<132 exit .delay ts=0.018874212210371055 dur=0.009999999999999998 ret=RV(float: 0.01)
+  135<127 exit Hop.Call ts=0.018874212210371055 dur=0.009999999999999998 ret=RV(bool: true)
+  136<127 enter Store.Get ts=0.018874212210371055
+  137<136 enter .delay ts=0.018874212210371055 args=RV(float: 0.002)
+  138<136 exit .delay ts=0.020874212210371057 dur=0.0020000000000000018 ret=RV(float: 0.002)
+  139<127 exit Store.Get ts=0.020874212210371057 dur=0.0020000000000000018 ret=RV(bool: true)
+  140<0 exit App.Handle ts=0.020874212210371057 dur=0.020874212210371057 ret=RV(bool: true)
+call 10 ret=RV(bool: true) t=0.021443485667427625
+  141<0 enter App.Handle ts=0
+  142<141 enter Hop.Call ts=0
+  143<142 enter .delay ts=0 args=RV(float: 0.009443485667427623)
+  144<142 exit .delay ts=0.009443485667427623 dur=0.009443485667427623 ret=RV(float: 0.009443485667427623)
+  145<141 exit Hop.Call ts=0.009443485667427623 dur=0.009443485667427623 ret=RV(bool: true)
+  146<141 enter Hop.Call ts=0.009443485667427623
+  147<146 enter .delay ts=0.009443485667427623 args=RV(float: 0.01)
+  148<146 exit .delay ts=0.019443485667427624 dur=0.01 ret=RV(float: 0.01)
+  149<141 exit Hop.Call ts=0.019443485667427624 dur=0.01 ret=RV(bool: true)
+  150<141 enter Store.Get ts=0.019443485667427624
+  151<150 enter .delay ts=0.019443485667427624 args=RV(float: 0.002)
+  152<150 exit .delay ts=0.021443485667427625 dur=0.0020000000000000018 ret=RV(float: 0.002)
+  153<141 exit Store.Get ts=0.021443485667427625 dur=0.0020000000000000018 ret=RV(bool: true)
+  154<0 exit App.Handle ts=0.021443485667427625 dur=0.021443485667427625 ret=RV(bool: true)
+call 11 ret=RV(bool: true) t=0.023449965749791545
+  155<0 enter App.Handle ts=0
+  156<155 enter Hop.Call ts=0
+  157<156 enter .delay ts=0 args=RV(float: 0.011449965749791546)
+  158<156 exit .delay ts=0.011449965749791546 dur=0.011449965749791546 ret=RV(float: 0.011449965749791546)
+  159<155 exit Hop.Call ts=0.011449965749791546 dur=0.011449965749791546 ret=RV(bool: true)
+  160<155 enter Hop.Call ts=0.011449965749791546
+  161<160 enter .delay ts=0.011449965749791546 args=RV(float: 0.01)
+  162<160 exit .delay ts=0.021449965749791546 dur=0.01 ret=RV(float: 0.01)
+  163<155 exit Hop.Call ts=0.021449965749791546 dur=0.01 ret=RV(bool: true)
+  164<155 enter Store.Get ts=0.021449965749791546
+  165<164 enter .delay ts=0.021449965749791546 args=RV(float: 0.002)
+  166<164 exit .delay ts=0.023449965749791545 dur=0.0019999999999999983 ret=RV(float: 0.002)
+  167<155 exit Store.Get ts=0.023449965749791545 dur=0.0019999999999999983 ret=RV(bool: true)
+  168<0 exit App.Handle ts=0.023449965749791545 dur=0.023449965749791545 ret=RV(bool: true)
+call 12 ret=RV(bool: true) t=0.021188330254225167
+  169<0 enter App.Handle ts=0
+  170<169 enter Hop.Call ts=0
+  171<170 enter .delay ts=0 args=RV(float: 0.009188330254225167)
+  172<170 exit .delay ts=0.009188330254225167 dur=0.009188330254225167 ret=RV(float: 0.009188330254225167)
+  173<169 exit Hop.Call ts=0.009188330254225167 dur=0.009188330254225167 ret=RV(bool: true)
+  174<169 enter Hop.Call ts=0.009188330254225167
+  175<174 enter .delay ts=0.009188330254225167 args=RV(float: 0.01)
+  176<174 exit .delay ts=0.019188330254225165 dur=0.009999999999999998 ret=RV(float: 0.01)
+  177<169 exit Hop.Call ts=0.019188330254225165 dur=0.009999999999999998 ret=RV(bool: true)
+  178<169 enter Store.Get ts=0.019188330254225165
+  179<178 enter .delay ts=0.019188330254225165 args=RV(float: 0.002)
+  180<178 exit .delay ts=0.021188330254225167 dur=0.0020000000000000018 ret=RV(float: 0.002)
+  181<169 exit Store.Get ts=0.021188330254225167 dur=0.0020000000000000018 ret=RV(bool: true)
+  182<0 exit App.Handle ts=0.021188330254225167 dur=0.021188330254225167 ret=RV(bool: true)
+call 13 ret=RV(bool: true) t=0.020826330647654795
+  183<0 enter App.Handle ts=0
+  184<183 enter Hop.Call ts=0
+  185<184 enter .delay ts=0 args=RV(float: 0.008826330647654795)
+  186<184 exit .delay ts=0.008826330647654795 dur=0.008826330647654795 ret=RV(float: 0.008826330647654795)
+  187<183 exit Hop.Call ts=0.008826330647654795 dur=0.008826330647654795 ret=RV(bool: true)
+  188<183 enter Hop.Call ts=0.008826330647654795
+  189<188 enter .delay ts=0.008826330647654795 args=RV(float: 0.01)
+  190<188 exit .delay ts=0.018826330647654793 dur=0.009999999999999998 ret=RV(float: 0.01)
+  191<183 exit Hop.Call ts=0.018826330647654793 dur=0.009999999999999998 ret=RV(bool: true)
+  192<183 enter Store.Get ts=0.018826330647654793
+  193<192 enter .delay ts=0.018826330647654793 args=RV(float: 0.002)
+  194<192 exit .delay ts=0.020826330647654795 dur=0.0020000000000000018 ret=RV(float: 0.002)
+  195<183 exit Store.Get ts=0.020826330647654795 dur=0.0020000000000000018 ret=RV(bool: true)
+  196<0 exit App.Handle ts=0.020826330647654795 dur=0.020826330647654795 ret=RV(bool: true)
+call 14 ret=RV(bool: true) t=0.022786876662986538
+  197<0 enter App.Handle ts=0
+  198<197 enter Hop.Call ts=0
+  199<198 enter .delay ts=0 args=RV(float: 0.01078687666298654)
+  200<198 exit .delay ts=0.01078687666298654 dur=0.01078687666298654 ret=RV(float: 0.01078687666298654)
+  201<197 exit Hop.Call ts=0.01078687666298654 dur=0.01078687666298654 ret=RV(bool: true)
+  202<197 enter Hop.Call ts=0.01078687666298654
+  203<202 enter .delay ts=0.01078687666298654 args=RV(float: 0.01)
+  204<202 exit .delay ts=0.02078687666298654 dur=0.01 ret=RV(float: 0.01)
+  205<197 exit Hop.Call ts=0.02078687666298654 dur=0.01 ret=RV(bool: true)
+  206<197 enter Store.Get ts=0.02078687666298654
+  207<206 enter .delay ts=0.02078687666298654 args=RV(float: 0.002)
+  208<206 exit .delay ts=0.022786876662986538 dur=0.0019999999999999983 ret=RV(float: 0.002)
+  209<197 exit Store.Get ts=0.022786876662986538 dur=0.0019999999999999983 ret=RV(bool: true)
+  210<0 exit App.Handle ts=0.022786876662986538 dur=0.022786876662986538 ret=RV(bool: true)
+call 15 ret=RV(bool: true) t=0.020113212333303564
+  211<0 enter App.Handle ts=0
+  212<211 enter Hop.Call ts=0
+  213<212 enter .delay ts=0 args=RV(float: 0.00811321233330356)
+  214<212 exit .delay ts=0.00811321233330356 dur=0.00811321233330356 ret=RV(float: 0.00811321233330356)
+  215<211 exit Hop.Call ts=0.00811321233330356 dur=0.00811321233330356 ret=RV(bool: true)
+  216<211 enter Hop.Call ts=0.00811321233330356
+  217<216 enter .delay ts=0.00811321233330356 args=RV(float: 0.01)
+  218<216 exit .delay ts=0.018113212333303562 dur=0.010000000000000002 ret=RV(float: 0.01)
+  219<211 exit Hop.Call ts=0.018113212333303562 dur=0.010000000000000002 ret=RV(bool: true)
+  220<211 enter Store.Get ts=0.018113212333303562
+  221<220 enter .delay ts=0.018113212333303562 args=RV(float: 0.002)
+  222<220 exit .delay ts=0.020113212333303564 dur=0.0020000000000000018 ret=RV(float: 0.002)
+  223<211 exit Store.Get ts=0.020113212333303564 dur=0.0020000000000000018 ret=RV(bool: true)
+  224<0 exit App.Handle ts=0.020113212333303564 dur=0.020113212333303564 ret=RV(bool: true)
+call 16 ret=RV(bool: true) t=0.04733351765233139
+  225<0 enter App.Handle ts=0
+  226<225 enter Hop.Call ts=0
+  227<226 enter .delay ts=0 args=RV(float: 0.010429013758182061)
+  228<226 exit .delay ts=0.010429013758182061 dur=0.010429013758182061 ret=RV(float: 0.010429013758182061)
+  229<225 exit Hop.Call ts=0.010429013758182061 dur=0.010429013758182061 ret=RV(bool: true)
+  230<225 enter Hop.Call ts=0.010429013758182061
+  231<230 enter .delay ts=0.010429013758182061 args=RV(float: 0.01)
+  232<230 exit .delay ts=0.02042901375818206 dur=0.01 ret=RV(float: 0.01)
+  233<225 exit Hop.Call ts=0.02042901375818206 dur=0.01 ret=RV(bool: true)
+  234<225 enter Store.Get ts=0.02042901375818206
+  235<234 enter .delay ts=0.02042901375818206 args=RV(float: 0.026904503894149324)
+  236<234 exit .delay ts=0.04733351765233139 dur=0.026904503894149327 ret=RV(float: 0.026904503894149324)
+  237<225 exit Store.Get ts=0.04733351765233139 dur=0.026904503894149327 ret=RV(bool: true)
+  238<0 exit App.Handle ts=0.04733351765233139 dur=0.04733351765233139 ret=RV(bool: true)
+call 17 ret=RV(bool: true) t=0.02237923439073225
+  239<0 enter App.Handle ts=0
+  240<239 enter Hop.Call ts=0
+  241<240 enter .delay ts=0 args=RV(float: 0.010379234390732251)
+  242<240 exit .delay ts=0.010379234390732251 dur=0.010379234390732251 ret=RV(float: 0.010379234390732251)
+  243<239 exit Hop.Call ts=0.010379234390732251 dur=0.010379234390732251 ret=RV(bool: true)
+  244<239 enter Hop.Call ts=0.010379234390732251
+  245<244 enter .delay ts=0.010379234390732251 args=RV(float: 0.01)
+  246<244 exit .delay ts=0.02037923439073225 dur=0.01 ret=RV(float: 0.01)
+  247<239 exit Hop.Call ts=0.02037923439073225 dur=0.01 ret=RV(bool: true)
+  248<239 enter Store.Get ts=0.02037923439073225
+  249<248 enter .delay ts=0.02037923439073225 args=RV(float: 0.002)
+  250<248 exit .delay ts=0.02237923439073225 dur=0.0019999999999999983 ret=RV(float: 0.002)
+  251<239 exit Store.Get ts=0.02237923439073225 dur=0.0019999999999999983 ret=RV(bool: true)
+  252<0 exit App.Handle ts=0.02237923439073225 dur=0.02237923439073225 ret=RV(bool: true)
+call 18 ret=RV(bool: true) t=0.02276809834941245
+  253<0 enter App.Handle ts=0
+  254<253 enter Hop.Call ts=0
+  255<254 enter .delay ts=0 args=RV(float: 0.010768098349412449)
+  256<254 exit .delay ts=0.010768098349412449 dur=0.010768098349412449 ret=RV(float: 0.010768098349412449)
+  257<253 exit Hop.Call ts=0.010768098349412449 dur=0.010768098349412449 ret=RV(bool: true)
+  258<253 enter Hop.Call ts=0.010768098349412449
+  259<258 enter .delay ts=0.010768098349412449 args=RV(float: 0.01)
+  260<258 exit .delay ts=0.02076809834941245 dur=0.01 ret=RV(float: 0.01)
+  261<253 exit Hop.Call ts=0.02076809834941245 dur=0.01 ret=RV(bool: true)
+  262<253 enter Store.Get ts=0.02076809834941245
+  263<262 enter .delay ts=0.02076809834941245 args=RV(float: 0.002)
+  264<262 exit .delay ts=0.02276809834941245 dur=0.0020000000000000018 ret=RV(float: 0.002)
+  265<253 exit Store.Get ts=0.02276809834941245 dur=0.0020000000000000018 ret=RV(bool: true)
+  266<0 exit App.Handle ts=0.02276809834941245 dur=0.02276809834941245 ret=RV(bool: true)
+call 19 ret=RV(bool: true) t=0.020693064952730822
+  267<0 enter App.Handle ts=0
+  268<267 enter Hop.Call ts=0
+  269<268 enter .delay ts=0 args=RV(float: 0.008693064952730822)
+  270<268 exit .delay ts=0.008693064952730822 dur=0.008693064952730822 ret=RV(float: 0.008693064952730822)
+  271<267 exit Hop.Call ts=0.008693064952730822 dur=0.008693064952730822 ret=RV(bool: true)
+  272<267 enter Hop.Call ts=0.008693064952730822
+  273<272 enter .delay ts=0.008693064952730822 args=RV(float: 0.01)
+  274<272 exit .delay ts=0.01869306495273082 dur=0.009999999999999998 ret=RV(float: 0.01)
+  275<267 exit Hop.Call ts=0.01869306495273082 dur=0.009999999999999998 ret=RV(bool: true)
+  276<267 enter Store.Get ts=0.01869306495273082
+  277<276 enter .delay ts=0.01869306495273082 args=RV(float: 0.002)
+  278<276 exit .delay ts=0.020693064952730822 dur=0.0020000000000000018 ret=RV(float: 0.002)
+  279<267 exit Store.Get ts=0.020693064952730822 dur=0.0020000000000000018 ret=RV(bool: true)
+  280<0 exit App.Handle ts=0.020693064952730822 dur=0.020693064952730822 ret=RV(bool: true)
+
+flows
+status=converged iterations=10
+rate arch.Handle 10
+rate arch.fixed.Call 10
+rate arch.hop.Call 10
+rate arch.store.Get 10
+edge arch.Handle -> arch.fixed.Call 10
+edge arch.Handle -> arch.hop.Call 10
+edge arch.Handle -> arch.store.Get 10

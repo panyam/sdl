@@ -1,0 +1,61 @@
+module examples/delays/jitter.sdl
+  import @stdlib/common.sdl
+component Hop @8:1-15:1
+  field 0 Lat param Range[float] @9:5-9:41
+    default
+      range int=false : Range[float] @9:30-9:41
+        const RV(float: 0.008) : float @9:30-9:33
+        const RV(float: 0.012) : float @9:37-9:41
+  method Call() bool @11:12-14:5
+    block @11:24-14:5
+      expr @12:9-12:30
+        call @stdlib/common.sdl:delay : nil @12:9-12:30
+          sample : float @12:15-12:30
+            field 0 Lat : ref Hop.Range[float] @12:22-12:30
+              self : Hop @12:22-12:26
+      return @13:9-13:20
+        const RV(bool: true) : bool @13:16-13:20
+component Store @19:1-27:1
+  method Get() bool @20:12-26:5
+    block @20:23-26:5
+      expr @21:9-24:9
+        call @stdlib/common.sdl:delay : nil @21:9-24:9
+          sample : float @21:15-24:9
+            dist : Outcomes[Range[float]] @21:22-24:9
+              case @22:13-22:22
+                const RV(int: 90) : int @22:13-22:15
+                const RV(float: 0.002) : float @22:19-22:22
+              case @23:13-23:39
+                const RV(int: 10) : int @23:13-23:15
+                range int=false : Range[float] @23:19-23:39
+                  const RV(float: 0.02) : float @23:19-23:23
+                  const RV(float: 0.03) : float @23:27-23:31
+                  const RV(float: 0.08) : float @23:35-23:39
+      return @25:9-25:20
+        const RV(bool: true) : bool @25:16-25:20
+component App @29:1-39:1
+  field 0 hop uses Hop constructed @30:5-30:20
+  field 1 fixed uses Hop constructed @31:5-31:32
+    override field 0 Lat @31:22-31:32
+      const RV(float: 0.01) : float @31:28-31:32
+  field 2 store uses Store constructed @32:5-32:24
+  method Handle() bool @34:12-38:5
+    block @34:26-38:5
+      expr @35:9-35:23
+        call Hop.Call : bool @35:9-35:23
+          on
+            field 0 hop : ref App.Hop @35:9-35:17
+              self : App @35:9-35:13
+      expr @36:9-36:25
+        call Hop.Call : bool @36:9-36:25
+          on
+            field 1 fixed : ref App.Hop @36:9-36:19
+              self : App @36:9-36:13
+      return @37:9-37:31
+        call Store.Get : bool @37:16-37:31
+          on
+            field 2 store : ref App.Store @37:16-37:26
+              self : App @37:16-37:20
+system JitterDemo @41:1-43:1
+  param 0 arch App @41:19-41:27
+  generator "traffic" param 0 arch / method App.Handle rate=10/1s duration=0s @42:5-42:46
