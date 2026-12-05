@@ -1,0 +1,39 @@
+system Pastebin
+
+paths svc.Read
+  PasteService.Read
+    edge edge_1 calls
+      LoadBalancer.Route
+    edge edge_3 calls
+      AppServer.Handle
+        edge edge_2 calls
+          ResourcePool.Acquire
+    edge edge_6 calls
+      KVStore.Get
+        edge edge_4 calls if "isHot" async
+          ResourcePool.Acquire
+        edge edge_5 calls if "!(isHot)" async
+          ResourcePool.Acquire
+    edge edge_8 calls
+      ObjectStore.Get
+        edge edge_7 calls
+          ResourcePool.Acquire
+
+paths svc.Create
+  PasteService.Create
+    edge edge_1 calls
+      LoadBalancer.Route
+    edge edge_3 calls
+      AppServer.Handle
+        edge edge_2 calls
+          ResourcePool.Acquire
+    edge edge_5 calls
+      ObjectStore.Put
+        edge edge_4 calls
+          ResourcePool.Acquire
+    edge edge_8 calls
+      KVStore.Put
+        edge edge_6 calls if "isHot" async
+          ResourcePool.Acquire
+        edge edge_7 calls if "!(isHot)" async
+          ResourcePool.Acquire
