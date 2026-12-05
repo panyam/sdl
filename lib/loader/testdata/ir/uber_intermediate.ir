@@ -15,7 +15,7 @@ component Database @40:1-63:1
     local 0 acquired bool @47:9-47:17
     block @46:22-53:3
       let 0 acquired @47:5-47:38
-        call @stdlib/common.sdl:ResourcePool.Acquire : bool @47:20-47:38
+        dispatch @stdlib/common.sdl:ResourcePool.Acquire : bool @47:20-47:38
           on
             field 0 Pool : ref Database.@stdlib/common.sdl:ResourcePool @47:20-47:29
               self : Database @47:20-47:24
@@ -35,7 +35,7 @@ component Database @40:1-63:1
     local 0 acquired bool @56:9-56:17
     block @55:23-62:3
       let 0 acquired @56:5-56:38
-        call @stdlib/common.sdl:ResourcePool.Acquire : bool @56:20-56:38
+        dispatch @stdlib/common.sdl:ResourcePool.Acquire : bool @56:20-56:38
           on
             field 0 Pool : ref Database.@stdlib/common.sdl:ResourcePool @56:20-56:29
               self : Database @56:20-56:24
@@ -103,7 +103,7 @@ component UserService @87:1-149:1
     local 3 written bool @118:9-118:16
     block @99:31-123:3
       let 0 acquired @100:5-100:39
-        call @stdlib/common.sdl:ResourcePool.Acquire : bool @100:20-100:39
+        dispatch @stdlib/common.sdl:ResourcePool.Acquire : bool @100:20-100:39
           on
             field 0 pool1 : ref UserService.@stdlib/common.sdl:ResourcePool @100:20-100:30
               self : UserService @100:20-100:24
@@ -114,7 +114,7 @@ component UserService @87:1-149:1
           return @102:7-102:36
             enum AuthResult.RateLimited (4) : enum AuthResult @102:14-102:36
       let 1 cached @106:5-106:34
-        call @stdlib/common.sdl:Cache.Read : bool @106:18-106:34
+        dispatch @stdlib/common.sdl:Cache.Read : bool @106:18-106:34
           on
             field 2 redis : ref UserService.@stdlib/common.sdl:Cache @106:18-106:28
               self : UserService @106:18-106:22
@@ -135,7 +135,7 @@ component UserService @87:1-149:1
           return @114:7-114:37
             enum AuthResult.UserNotFound (3) : enum AuthResult @114:14-114:37
       let 3 written @118:5-118:36
-        call @stdlib/common.sdl:Cache.Write : bool @118:19-118:36
+        dispatch @stdlib/common.sdl:Cache.Write : bool @118:19-118:36
           on
             field 2 redis : ref UserService.@stdlib/common.sdl:Cache @118:19-118:29
               self : UserService @118:19-118:23
@@ -153,7 +153,7 @@ component UserService @87:1-149:1
     local 3 written bool @143:9-143:16
     block @125:40-148:3
       let 0 acquired @126:5-126:39
-        call @stdlib/common.sdl:ResourcePool.Acquire : bool @126:20-126:39
+        dispatch @stdlib/common.sdl:ResourcePool.Acquire : bool @126:20-126:39
           on
             field 0 pool1 : ref UserService.@stdlib/common.sdl:ResourcePool @126:20-126:30
               self : UserService @126:20-126:24
@@ -164,7 +164,7 @@ component UserService @87:1-149:1
           return @128:7-128:36
             enum AuthResult.RateLimited (4) : enum AuthResult @128:14-128:36
       let 1 cached @132:5-132:34
-        call @stdlib/common.sdl:Cache.Read : bool @132:18-132:34
+        dispatch @stdlib/common.sdl:Cache.Read : bool @132:18-132:34
           on
             field 2 redis : ref UserService.@stdlib/common.sdl:Cache @132:18-132:28
               self : UserService @132:18-132:22
@@ -185,7 +185,7 @@ component UserService @87:1-149:1
           return @140:7-140:37
             enum AuthResult.InvalidToken (1) : enum AuthResult @140:14-140:37
       let 3 written @143:5-143:36
-        call @stdlib/common.sdl:Cache.Write : bool @143:19-143:36
+        dispatch @stdlib/common.sdl:Cache.Write : bool @143:19-143:36
           on
             field 2 redis : ref UserService.@stdlib/common.sdl:Cache @143:19-143:29
               self : UserService @143:19-143:23
@@ -226,7 +226,7 @@ component DriverService @151:1-225:1
     local 2 dbWritten bool @177:9-177:18
     block @163:32-180:3
       let 0 acquired @164:5-164:38
-        call @stdlib/common.sdl:ResourcePool.Acquire : bool @164:20-164:38
+        dispatch @stdlib/common.sdl:ResourcePool.Acquire : bool @164:20-164:38
           on
             field 0 pool : ref DriverService.@stdlib/common.sdl:ResourcePool @164:20-164:29
               self : DriverService @164:20-164:24
@@ -237,7 +237,7 @@ component DriverService @151:1-225:1
           return @166:7-166:19
             const RV(bool: false) : bool @166:14-166:19
       let 1 cacheWritten @170:5-170:49
-        call @stdlib/common.sdl:Cache.Write : bool @170:24-170:49
+        dispatch @stdlib/common.sdl:Cache.Write : bool @170:24-170:49
           on
             field 1 locationCache : ref DriverService.@stdlib/common.sdl:Cache @170:24-170:42
               self : DriverService @170:24-170:28
@@ -261,7 +261,7 @@ component DriverService @151:1-225:1
     local 3 cacheWritten bool @201:9-201:21
     block @182:35-204:3
       let 0 acquired @183:5-183:38
-        call @stdlib/common.sdl:ResourcePool.Acquire : bool @183:20-183:38
+        dispatch @stdlib/common.sdl:ResourcePool.Acquire : bool @183:20-183:38
           on
             field 0 pool : ref DriverService.@stdlib/common.sdl:ResourcePool @183:20-183:29
               self : DriverService @183:20-183:24
@@ -272,7 +272,7 @@ component DriverService @151:1-225:1
           return @185:7-185:19
             const RV(bool: false) : bool @185:14-185:19
       let 1 cached @189:5-189:42
-        call @stdlib/common.sdl:Cache.Read : bool @189:18-189:42
+        dispatch @stdlib/common.sdl:Cache.Read : bool @189:18-189:42
           on
             field 1 locationCache : ref DriverService.@stdlib/common.sdl:Cache @189:18-189:36
               self : DriverService @189:18-189:22
@@ -293,7 +293,7 @@ component DriverService @151:1-225:1
           return @197:7-197:19
             const RV(bool: false) : bool @197:14-197:19
       let 3 cacheWritten @201:5-201:49
-        call @stdlib/common.sdl:Cache.Write : bool @201:24-201:49
+        dispatch @stdlib/common.sdl:Cache.Write : bool @201:24-201:49
           on
             field 1 locationCache : ref DriverService.@stdlib/common.sdl:Cache @201:24-201:42
               self : DriverService @201:24-201:28
@@ -306,7 +306,7 @@ component DriverService @151:1-225:1
     local 3 cacheWritten bool @222:9-222:21
     block @206:27-224:3
       let 0 acquired @207:5-207:38
-        call @stdlib/common.sdl:ResourcePool.Acquire : bool @207:20-207:38
+        dispatch @stdlib/common.sdl:ResourcePool.Acquire : bool @207:20-207:38
           on
             field 0 pool : ref DriverService.@stdlib/common.sdl:ResourcePool @207:20-207:29
               self : DriverService @207:20-207:24
@@ -317,7 +317,7 @@ component DriverService @151:1-225:1
           return @209:7-209:19
             const RV(bool: false) : bool @209:14-209:19
       let 1 cached @212:5-212:42
-        call @stdlib/common.sdl:Cache.Read : bool @212:18-212:42
+        dispatch @stdlib/common.sdl:Cache.Read : bool @212:18-212:42
           on
             field 1 locationCache : ref DriverService.@stdlib/common.sdl:Cache @212:18-212:36
               self : DriverService @212:18-212:22
@@ -338,7 +338,7 @@ component DriverService @151:1-225:1
           return @219:7-219:19
             const RV(bool: false) : bool @219:14-219:19
       let 3 cacheWritten @222:5-222:49
-        call @stdlib/common.sdl:Cache.Write : bool @222:24-222:49
+        dispatch @stdlib/common.sdl:Cache.Write : bool @222:24-222:49
           on
             field 1 locationCache : ref DriverService.@stdlib/common.sdl:Cache @222:24-222:42
               self : DriverService @222:24-222:28
@@ -369,7 +369,7 @@ component MatchingService @227:1-273:1
     local 4 cacheWritten bool @259:11-259:23
     block @236:35-266:3
       let 0 acquired @237:5-237:38
-        call @stdlib/common.sdl:ResourcePool.Acquire : bool @237:20-237:38
+        dispatch @stdlib/common.sdl:ResourcePool.Acquire : bool @237:20-237:38
           on
             field 0 pool : ref MatchingService.@stdlib/common.sdl:ResourcePool @237:20-237:29
               self : MatchingService @237:20-237:24
@@ -391,7 +391,7 @@ component MatchingService @227:1-273:1
           return @245:7-245:44
             enum MatchResult.NoDriversAvailable (1) : enum MatchResult @245:14-245:44
       let 2 route @249:5-249:38
-        call @stdlib/common.sdl:Cache.Read : bool @249:17-249:38
+        dispatch @stdlib/common.sdl:Cache.Read : bool @249:17-249:38
           on
             field 1 routeCache : ref MatchingService.@stdlib/common.sdl:Cache @249:17-249:32
               self : MatchingService @249:17-249:21
@@ -400,7 +400,7 @@ component MatchingService @227:1-273:1
           local 2 route : bool @251:12-251:17
         block @251:18-263:5
           let 3 apiAcquired @253:7-253:46
-            call @stdlib/common.sdl:ResourcePool.Acquire : bool @253:25-253:46
+            dispatch @stdlib/common.sdl:ResourcePool.Acquire : bool @253:25-253:46
               on
                 field 2 mapsAPI : ref MatchingService.@stdlib/common.sdl:ResourcePool @253:25-253:37
                   self : MatchingService @253:25-253:29
@@ -411,7 +411,7 @@ component MatchingService @227:1-273:1
               return @255:9-255:39
                 enum MatchResult.RateLimited (3) : enum MatchResult @255:16-255:39
           let 4 cacheWritten @259:7-259:48
-            call @stdlib/common.sdl:Cache.Write : bool @259:26-259:48
+            dispatch @stdlib/common.sdl:Cache.Write : bool @259:26-259:48
               on
                 field 1 routeCache : ref MatchingService.@stdlib/common.sdl:Cache @259:26-259:41
                   self : MatchingService @259:26-259:30
@@ -446,7 +446,7 @@ component NotificationService @275:1-316:1
     local 1 enqueued bool @286:9-286:17
     block @279:44-291:3
       let 0 acquired @280:5-280:38
-        call @stdlib/common.sdl:ResourcePool.Acquire : bool @280:20-280:38
+        dispatch @stdlib/common.sdl:ResourcePool.Acquire : bool @280:20-280:38
           on
             field 0 pool : ref NotificationService.@stdlib/common.sdl:ResourcePool @280:20-280:29
               self : NotificationService @280:20-280:24
@@ -457,7 +457,7 @@ component NotificationService @275:1-316:1
           return @282:7-282:39
             enum NotificationResult.Failed (2) : enum NotificationResult @282:14-282:39
       let 1 enqueued @286:5-286:39
-        call @stdlib/common.sdl:MM1Queue.Enqueue : bool @286:20-286:39
+        dispatch @stdlib/common.sdl:MM1Queue.Enqueue : bool @286:20-286:39
           on
             field 1 queue : ref NotificationService.@stdlib/common.sdl:MM1Queue @286:20-286:30
               self : NotificationService @286:20-286:24
@@ -473,7 +473,7 @@ component NotificationService @275:1-316:1
     local 1 enqueued bool @299:9-299:17
     block @293:43-304:3
       let 0 acquired @294:5-294:38
-        call @stdlib/common.sdl:ResourcePool.Acquire : bool @294:20-294:38
+        dispatch @stdlib/common.sdl:ResourcePool.Acquire : bool @294:20-294:38
           on
             field 0 pool : ref NotificationService.@stdlib/common.sdl:ResourcePool @294:20-294:29
               self : NotificationService @294:20-294:24
@@ -484,7 +484,7 @@ component NotificationService @275:1-316:1
           return @296:7-296:39
             enum NotificationResult.Failed (2) : enum NotificationResult @296:14-296:39
       let 1 enqueued @299:5-299:39
-        call @stdlib/common.sdl:MM1Queue.Enqueue : bool @299:20-299:39
+        dispatch @stdlib/common.sdl:MM1Queue.Enqueue : bool @299:20-299:39
           on
             field 1 queue : ref NotificationService.@stdlib/common.sdl:MM1Queue @299:20-299:30
               self : NotificationService @299:20-299:24
@@ -499,7 +499,7 @@ component NotificationService @275:1-316:1
     local 0 notification bool @308:9-308:21
     block @307:52-315:3
       let 0 notification @308:5-308:43
-        call @stdlib/common.sdl:MM1Queue.Dequeue : bool @308:24-308:43
+        dispatch @stdlib/common.sdl:MM1Queue.Dequeue : bool @308:24-308:43
           on
             field 1 queue : ref NotificationService.@stdlib/common.sdl:MM1Queue @308:24-308:34
               self : NotificationService @308:24-308:28
@@ -531,7 +531,7 @@ component APIGateway @318:1-393:1
     local 4 riderNotified enum NotificationResult @364:9-364:22
     block @326:39-368:3
       let 0 acquired @327:5-327:38
-        call @stdlib/common.sdl:ResourcePool.Acquire : bool @327:20-327:38
+        dispatch @stdlib/common.sdl:ResourcePool.Acquire : bool @327:20-327:38
           on
             field 0 pool : ref APIGateway.@stdlib/common.sdl:ResourcePool @327:20-327:29
               self : APIGateway @327:20-327:24
@@ -618,7 +618,7 @@ component APIGateway @318:1-393:1
     local 2 updated bool @382:9-382:16
     block @370:48-387:3
       let 0 acquired @371:5-371:38
-        call @stdlib/common.sdl:ResourcePool.Acquire : bool @371:20-371:38
+        dispatch @stdlib/common.sdl:ResourcePool.Acquire : bool @371:20-371:38
           on
             field 0 pool : ref APIGateway.@stdlib/common.sdl:ResourcePool @371:20-371:29
               self : APIGateway @371:20-371:24

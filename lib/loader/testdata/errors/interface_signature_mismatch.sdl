@@ -1,0 +1,24 @@
+interface Disk {
+    method Read(key String) Int
+}
+
+component MyDisk {
+    method Read(key Int) Bool { return true }
+}
+
+component Store {
+    uses d Disk
+
+    method Get() Int {
+        return self.d.Read("k")
+    }
+}
+
+component Arch {
+    uses store = Store(d = disk)
+    uses disk = MyDisk()
+}
+
+system S(arch Arch) {
+    generator("load", arch.store.Get, rate(10))
+}

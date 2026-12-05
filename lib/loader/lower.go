@@ -261,7 +261,7 @@ func (lw *lowerer) declare() {
 			lw.mod.Enums = append(lw.mod.Enums, e)
 			lw.iface.Enums = append(lw.iface.Enums, &ir.EnumSig{Name: e.Name, Variants: e.Variants})
 		case *decl.ComponentDecl:
-			c := &ir.Component{Name: n.Name.Value, Native: n.IsNative, Span: lw.span(n), Type: ir.NewComponentType(lw.ref(n.Name.Value))}
+			c := &ir.Component{Name: n.Name.Value, Native: n.IsNative, Interface: n.IsInterface, Span: lw.span(n), Type: ir.NewComponentType(lw.ref(n.Name.Value))}
 			lw.comps[n] = c
 			lw.mod.Components = append(lw.mod.Components, c)
 			for _, item := range n.Body {
@@ -290,7 +290,7 @@ func (lw *lowerer) layout() {
 		switch n := d.(type) {
 		case *decl.ComponentDecl:
 			c := lw.comps[n]
-			sig := &ir.ComponentSig{Name: c.Name, Native: c.Native}
+			sig := &ir.ComponentSig{Name: c.Name, Native: c.Native, Interface: c.Interface}
 			lw.iface.Components = append(lw.iface.Components, sig)
 			for _, item := range n.Body {
 				var f *ir.Field
@@ -364,7 +364,7 @@ func (lw *lowerer) paramType(p *decl.ParamDecl) *value.Type {
 func (lw *lowerer) lowerBodies() {
 	for _, d := range lw.file.Declarations {
 		n, ok := d.(*decl.ComponentDecl)
-		if !ok || n.IsNative {
+		if !ok || n.IsNative || n.IsInterface {
 			continue
 		}
 		lw.comp = lw.comps[n]
@@ -895,11 +895,13 @@ func (lw *lowerer) call(n *decl.CallExpr) ir.Expr {
 		if !ok {
 			return &ir.UnsupportedExpr{ExprBase: lw.base(n), What: "call on a non-component"}
 		}
-		if sig = lw.compSig(comp, fn).Method(fn.Member.Value); sig == nil {
+		csig := lw.compSig(comp, fn)
+		if sig = csig.Method(fn.Member.Value); sig == nil {
 			lw.fail(fn, "%s has no method %s", comp.Name, fn.Member.Value)
 		}
 		out.Recv = recv
 		out.Method = ir.MethodRef(comp, fn.Member.Value)
+		out.Dispatch = csig.Interface || csig.Native
 	default:
 		return &ir.UnsupportedExpr{ExprBase: lw.base(n), What: fmt.Sprintf("call through %T", n.Function)}
 	}

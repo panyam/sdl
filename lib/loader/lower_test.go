@@ -366,3 +366,25 @@ func TestLowerNamesTheDeclaringModule(t *testing.T) {
 		t.Fatalf("local s's enum is %+v, want acme.sdl's Status", local.Type.Info)
 	}
 }
+
+func TestLowerInterfaceCallDispatches(t *testing.T) {
+	mods := lowerModules(t, "testdata/interfaces/app.sdl")
+	disks, app := mods[0], mods[len(mods)-1]
+	if sig := disks.Interface.Component("Disk"); sig == nil || !sig.Interface || sig.Method("Read") == nil {
+		t.Fatalf("disks.sdl exports Disk as %+v, want an interface with Read", sig)
+	}
+	if c := disks.Component("MyDisk"); c == nil || c.Interface {
+		t.Fatalf("MyDisk lowers as %+v, want a component", c)
+	}
+	ret, ok := app.Component("Store").Method("Get").Body.Stmts[0].(*ir.Return)
+	if !ok {
+		t.Fatalf("Store.Get starts with %T, want a return", app.Component("Store").Method("Get").Body.Stmts[0])
+	}
+	call, ok := ret.Value.(*ir.Call)
+	if !ok || !call.Dispatch || call.Method.Name != "Disk.Read" {
+		t.Fatalf("Store.Get returns %+v, want a dispatched call to Disk.Read", ret.Value)
+	}
+	if _, err := ir.Link(mods, entries(mods)); err != nil {
+		t.Fatal(err)
+	}
+}

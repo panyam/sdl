@@ -10,7 +10,7 @@ component MapsAPI @9:1-24:1
     local 0 acquired bool @13:13-13:21
     block @12:34-23:5
       let 0 acquired @13:9-13:42
-        call @stdlib/common.sdl:ResourcePool.Acquire : bool @13:24-13:42
+        dispatch @stdlib/common.sdl:ResourcePool.Acquire : bool @13:24-13:42
           on
             field 0 pool : ref MapsAPI.@stdlib/common.sdl:ResourcePool @13:24-13:33
               self : MapsAPI @13:24-13:28
@@ -45,7 +45,7 @@ component PostgresDatabase @27:1-79:1
     local 1 scanResult bool @43:13-43:23
     block @35:37-50:5
       let 0 acquired @36:9-36:42
-        call @stdlib/common.sdl:ResourcePool.Acquire : bool @36:24-36:42
+        dispatch @stdlib/common.sdl:ResourcePool.Acquire : bool @36:24-36:42
           on
             field 0 pool : ref PostgresDatabase.@stdlib/common.sdl:ResourcePool @36:24-36:33
               self : PostgresDatabase @36:24-36:28
@@ -56,7 +56,7 @@ component PostgresDatabase @27:1-79:1
           return @38:13-38:25
             const RV(bool: false) : bool @38:20-38:25
       let 1 scanResult @43:9-43:48
-        call @stdlib/common.sdl:SortedFile.Scan : bool @43:26-43:48
+        dispatch @stdlib/common.sdl:SortedFile.Scan : bool @43:26-43:48
           on
             field 1 driverTable : ref PostgresDatabase.@stdlib/common.sdl:SortedFile @43:26-43:42
               self : PostgresDatabase @43:26-43:30
@@ -72,7 +72,7 @@ component PostgresDatabase @27:1-79:1
     local 0 acquired bool @53:13-53:21
     block @52:30-61:5
       let 0 acquired @53:9-53:42
-        call @stdlib/common.sdl:ResourcePool.Acquire : bool @53:24-53:42
+        dispatch @stdlib/common.sdl:ResourcePool.Acquire : bool @53:24-53:42
           on
             field 0 pool : ref PostgresDatabase.@stdlib/common.sdl:ResourcePool @53:24-53:33
               self : PostgresDatabase @53:24-53:28
@@ -92,7 +92,7 @@ component PostgresDatabase @27:1-79:1
     local 1 found bool @70:13-70:18
     block @63:40-78:5
       let 0 acquired @64:9-64:42
-        call @stdlib/common.sdl:ResourcePool.Acquire : bool @64:24-64:42
+        dispatch @stdlib/common.sdl:ResourcePool.Acquire : bool @64:24-64:42
           on
             field 0 pool : ref PostgresDatabase.@stdlib/common.sdl:ResourcePool @64:24-64:33
               self : PostgresDatabase @64:24-64:28
@@ -103,7 +103,7 @@ component PostgresDatabase @27:1-79:1
           return @66:13-66:25
             const RV(bool: false) : bool @66:20-66:25
       let 1 found @70:9-70:43
-        call @stdlib/common.sdl:SortedFile.Find : bool @70:21-70:43
+        dispatch @stdlib/common.sdl:SortedFile.Find : bool @70:21-70:43
           on
             field 1 driverTable : ref PostgresDatabase.@stdlib/common.sdl:SortedFile @70:21-70:37
               self : PostgresDatabase @70:21-70:25

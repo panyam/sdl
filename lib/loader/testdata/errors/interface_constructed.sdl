@@ -1,0 +1,15 @@
+interface Disk {
+    method Read() Int
+}
+
+component Store {
+    uses d = Disk()
+
+    method Get() Int {
+        return self.d.Read()
+    }
+}
+
+system S(store Store) {
+    generator("load", store.Get, rate(10))
+}

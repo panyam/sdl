@@ -24,7 +24,7 @@ component AppServer @9:1-24:1
     local 0 ok bool @17:9-17:11
     block @16:24-23:3
       let 0 ok @17:5-17:32
-        call @stdlib/common.sdl:ResourcePool.Acquire : bool @17:14-17:32
+        dispatch @stdlib/common.sdl:ResourcePool.Acquire : bool @17:14-17:32
           on
             field 3 pool : ref AppServer.@stdlib/common.sdl:ResourcePool @17:14-17:23
               self : AppServer @17:14-17:18
@@ -67,7 +67,7 @@ component WorkerPool @29:1-49:1
     local 0 queued bool @38:9-38:15
     block @37:24-48:3
       let 0 queued @38:5-38:37
-        call @stdlib/common.sdl:MMCKQueue.Enqueue : bool @38:18-38:37
+        dispatch @stdlib/common.sdl:MMCKQueue.Enqueue : bool @38:18-38:37
           on
             field 4 queue : ref WorkerPool.@stdlib/common.sdl:MMCKQueue @38:18-38:28
               self : WorkerPool @38:18-38:22
@@ -78,7 +78,7 @@ component WorkerPool @29:1-49:1
           return @40:7-40:19
             const RV(bool: false) : bool @40:14-40:19
       expr @42:5-42:24
-        call @stdlib/common.sdl:MMCKQueue.Dequeue : bool @42:5-42:24
+        dispatch @stdlib/common.sdl:MMCKQueue.Dequeue : bool @42:5-42:24
           on
             field 4 queue : ref WorkerPool.@stdlib/common.sdl:MMCKQueue @42:5-42:15
               self : WorkerPool @42:5-42:9
@@ -120,7 +120,7 @@ component ExternalService @53:1-71:1
     local 0 ok bool @61:9-61:11
     block @60:22-70:3
       let 0 ok @61:5-61:33
-        call @stdlib/common.sdl:ResourcePool.Acquire : bool @61:14-61:33
+        dispatch @stdlib/common.sdl:ResourcePool.Acquire : bool @61:14-61:33
           on
             field 3 limit : ref ExternalService.@stdlib/common.sdl:ResourcePool @61:14-61:24
               self : ExternalService @61:14-61:18
@@ -199,7 +199,7 @@ component StatefulShard @75:1-103:1
         local 0 isHot : bool @89:8-89:13
         block @89:14-94:5
           let 1 ok @90:7-90:33
-            call @stdlib/common.sdl:ResourcePool.Acquire : bool @90:16-90:33
+            dispatch @stdlib/common.sdl:ResourcePool.Acquire : bool @90:16-90:33
               on
                 field 5 hot : ref StatefulShard.@stdlib/common.sdl:ResourcePool @90:16-90:24
                   self : StatefulShard @90:16-90:20
@@ -212,7 +212,7 @@ component StatefulShard @75:1-103:1
       else
         block @94:12-99:5
           let 2 ok @95:7-95:36
-            call @stdlib/common.sdl:ResourcePool.Acquire : bool @95:16-95:36
+            dispatch @stdlib/common.sdl:ResourcePool.Acquire : bool @95:16-95:36
               on
                 field 4 shards : ref StatefulShard.@stdlib/common.sdl:ResourcePool @95:16-95:27
                   self : StatefulShard @95:16-95:20
@@ -246,7 +246,7 @@ component Placer @107:1-121:1
     local 0 ok bool @114:9-114:11
     block @113:23-120:3
       let 0 ok @114:5-114:33
-        call @stdlib/common.sdl:ResourcePool.Acquire : bool @114:14-114:33
+        dispatch @stdlib/common.sdl:ResourcePool.Acquire : bool @114:14-114:33
           on
             field 2 slots : ref Placer.@stdlib/common.sdl:ResourcePool @114:14-114:24
               self : Placer @114:14-114:18
@@ -286,7 +286,7 @@ component Hsm @125:1-140:1
     local 0 ok bool @133:9-133:11
     block @132:20-139:3
       let 0 ok @133:5-133:35
-        call @stdlib/common.sdl:ResourcePool.Acquire : bool @133:14-133:35
+        dispatch @stdlib/common.sdl:ResourcePool.Acquire : bool @133:14-133:35
           on
             field 3 devices : ref Hsm.@stdlib/common.sdl:ResourcePool @133:14-133:26
               self : Hsm @133:14-133:18
@@ -330,7 +330,7 @@ component Sandbox @145:1-171:1
     local 1 warm bool @159:9-159:13
     block @154:21-170:3
       let 0 ok @155:5-155:32
-        call @stdlib/common.sdl:ResourcePool.Acquire : bool @155:14-155:32
+        dispatch @stdlib/common.sdl:ResourcePool.Acquire : bool @155:14-155:32
           on
             field 5 pool : ref Sandbox.@stdlib/common.sdl:ResourcePool @155:14-155:23
               self : Sandbox @155:14-155:18
@@ -396,7 +396,7 @@ component ModelServer @176:1-191:1
     local 0 ok bool @184:9-184:11
     block @183:23-190:3
       let 0 ok @184:5-184:35
-        call @stdlib/common.sdl:ResourcePool.Acquire : bool @184:14-184:35
+        dispatch @stdlib/common.sdl:ResourcePool.Acquire : bool @184:14-184:35
           on
             field 3 devices : ref ModelServer.@stdlib/common.sdl:ResourcePool @184:14-184:26
               self : ModelServer @184:14-184:18
@@ -454,7 +454,7 @@ component Fanout @197:1-221:1
             local 0 n : int @210:26-210:27
           block @210:28-217:5
             let 1 ok @211:7-211:37
-              call @stdlib/common.sdl:ResourcePool.Acquire : bool @211:16-211:37
+              dispatch @stdlib/common.sdl:ResourcePool.Acquire : bool @211:16-211:37
                 on
                   field 3 writers : ref Fanout.@stdlib/common.sdl:ResourcePool @211:16-211:28
                     self : Fanout @211:16-211:20

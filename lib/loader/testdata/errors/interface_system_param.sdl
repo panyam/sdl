@@ -1,0 +1,7 @@
+interface Disk {
+    method Read() Int
+}
+
+system S(disk Disk) {
+    generator("load", disk.Read, rate(10))
+}

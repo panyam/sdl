@@ -142,10 +142,11 @@ type EnumSig struct {
 }
 
 // ComponentSig is an exported component: its fields in slot order, and its
-// method signatures.
+// method signatures. Interface marks an interface, which has methods only.
 type ComponentSig struct {
-	Name    string
-	Native  bool
+	Name      string
+	Native    bool
+	Interface bool
 	Fields  []*FieldSig
 	Methods []*MethodSig
 }
@@ -204,10 +205,12 @@ type Enum struct {
 
 // Component is a component declaration. A native component has no field
 // initializers or method bodies, since Go code implements it. Type is the
-// value.Type of an instance of this component.
+// value.Type of an instance of this component. An interface has method
+// signatures only and is never instantiated (#188).
 type Component struct {
-	Name    string
-	Native  bool
+	Name      string
+	Native    bool
+	Interface bool
 	Fields  []*Field
 	Methods []*Method
 	Type    *value.Type

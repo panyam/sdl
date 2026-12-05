@@ -1,0 +1,1 @@
+interface_signature_mismatch.sdl: panic: Line 18, Col 28: dependency 'store': 'd' needs Disk, but MyDisk.Read is (int) bool, and Disk.Read is (string) int

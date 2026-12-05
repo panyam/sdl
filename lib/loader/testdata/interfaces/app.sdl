@@ -1,0 +1,15 @@
+import Disk, MyDisk from "./disks.sdl"
+
+component Store {
+  uses d Disk
+  method Get() Int { return self.d.Read() }
+}
+
+component Arch {
+  uses disk = MyDisk()
+  uses store = Store(d = disk)
+}
+
+system S(arch Arch) {
+  generator("load", arch.store.Get, rate(10))
+}

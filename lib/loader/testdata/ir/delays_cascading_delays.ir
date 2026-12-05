@@ -23,7 +23,7 @@ component Backend @23:1-46:1
     local 1 result bool @37:13-37:19
     block @27:27-45:5
       let 0 cached @29:9-29:38
-        call @stdlib/common.sdl:Cache.Read : bool @29:22-29:38
+        dispatch @stdlib/common.sdl:Cache.Read : bool @29:22-29:38
           on
             field 1 cache : ref Backend.@stdlib/common.sdl:Cache @29:22-29:32
               self : Backend @29:22-29:26
@@ -47,7 +47,7 @@ component Backend @23:1-46:1
         local 1 result : bool @39:12-39:18
         block @39:19-42:9
           expr @41:13-41:30
-            call @stdlib/common.sdl:Cache.Write : bool @41:13-41:30
+            dispatch @stdlib/common.sdl:Cache.Write : bool @41:13-41:30
               on
                 field 1 cache : ref Backend.@stdlib/common.sdl:Cache @41:13-41:23
                   self : Backend @41:13-41:17

@@ -20,6 +20,11 @@ type ComponentDecl struct {
 	// can introduce inheritance or mixins later on)
 	IsNative bool
 
+	// IsInterface marks `interface Name { method ... }`: method signatures
+	// that type a reference field, which any component with those methods
+	// satisfies (#188). It is never instantiated.
+	IsInterface bool
+
 	// Resolved values so we can work with processed/loaded values instead of resolving
 	// Identify expressions etc
 	resolved bool
@@ -38,7 +43,7 @@ type ComponentDecl struct {
 }
 
 func (d *ComponentDecl) Equals(another *ComponentDecl) bool {
-	if d.IsNative != another.IsNative ||
+	if d.IsNative != another.IsNative || d.IsInterface != another.IsInterface ||
 		!d.Name.Equals(another.Name) ||
 		d.ParentFileDecl != another.ParentFileDecl ||
 		len(d.uses) != len(another.uses) ||

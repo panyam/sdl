@@ -4,6 +4,7 @@ import (
 	"fmt"
 	"log"
 	"maps"
+	"slices"
 	"strings"
 
 	"github.com/panyam/goutils/fn"
@@ -146,6 +147,11 @@ func (i *Inference) EvalForComponent(compDecl *ComponentDecl, rootScope *TypeSco
 			i.Errorf(usesDecl.ComponentName.Pos(), "identifier '%s' used as component type for instance '%s' is not a component declaration (got %T)", usesDecl.ComponentName.Value, usesDecl.Name.Value, compTypeNode)
 			return false
 		}
+		if compDefinition.IsInterface && usesDecl.Overrides != nil {
+			i.Errorf(usesDecl.ComponentName.Pos(), "dependency '%s': '%s' is an interface, so it can't be constructed; declare a reference (uses %s %s) for a parent to wire",
+				usesDecl.Name.Value, compDefinition.Name.Value, usesDecl.Name.Value, compDefinition.Name.Value)
+			return false
+		}
 		instanceType := ComponentType(compDefinition)
 		rootScope.env.Set(usesDecl.Name.Value, compDefinition)
 		i.facts.Types.Set(usesDecl.Name, instanceType)
@@ -195,10 +201,12 @@ func (i *Inference) EvalForComponent(compDecl *ComponentDecl, rootScope *TypeSco
 
 // checkDependencyOverrides checks that an override wiring a dependency
 // (`Store(d = disk)`) names a reference field, not one the child owns (#187),
-// and passes the component type the dependency declares. It
-// runs after every component in the file, so a sibling `uses` declared below
-// the override has its type. Calls on the field run the declared type's
-// methods, so a different component would run the wrong code (#130).
+// and passes a component the dependency accepts. It runs after every
+// component in the file, so a sibling `uses` declared below the override has
+// its type. A field typed by an interface or a native accepts any component
+// with its methods, and calls on it dispatch on the wired instance (#188).
+// Any other field takes only its declared component, since calls on it run
+// the declared type's methods (#130).
 func (i *Inference) checkDependencyOverrides(compDecl *ComponentDecl, scope *TypeScope) bool {
 	usesDecls, _ := compDecl.Dependencies()
 	for _, usesDecl := range usesDecls {
@@ -222,14 +230,65 @@ func (i *Inference) checkDependencyOverrides(compDecl *ComponentDecl, scope *Typ
 			}
 			want := ComponentType(wantDecl)
 			got, ok := i.EvalForExprType(o.Value, scope)
-			if ok && got != nil && !got.Equals(want) {
-				i.Errorf(o.Value.Pos(), "dependency '%s': '%s' is %s, but the override gives %s",
-					usesDecl.Name.Value, o.Var.Value, want.String(), got.String())
-				return false
+			got = derefType(got)
+			if !ok || got == nil || got.Equals(want) {
+				continue
 			}
+			if gotInfo, isComp := got.Info.(*ComponentTypeInfo); isComp && got.Tag == value.TypeTagComponent && (wantDecl.IsInterface || wantDecl.IsNative) {
+				if reason := i.unsatisfiedMethod(wantDecl, gotInfo.Decl); reason != "" {
+					i.Errorf(o.Value.Pos(), "dependency '%s': '%s' needs %s, but %s",
+						usesDecl.Name.Value, o.Var.Value, wantDecl.Name.Value, reason)
+					return false
+				}
+				continue
+			}
+			i.Errorf(o.Value.Pos(), "dependency '%s': '%s' is %s, but the override gives %s",
+				usesDecl.Name.Value, o.Var.Value, want.String(), got.String())
+			return false
 		}
 	}
 	return true
+}
+
+// unsatisfiedMethod says why comp doesn't have each of iface's methods with
+// the same parameter types and return type, or returns "" when it does.
+func (i *Inference) unsatisfiedMethod(iface, comp *ComponentDecl) string {
+	wantMethods, _ := iface.Methods()
+	for _, name := range slices.Sorted(maps.Keys(wantMethods)) {
+		want := wantMethods[name]
+		got, _ := comp.GetMethod(name)
+		if got == nil {
+			return fmt.Sprintf("%s has no method '%s'", comp.Name.Value, name)
+		}
+		if wantSig, gotSig := i.signature(want), i.signature(got); wantSig != gotSig {
+			return fmt.Sprintf("%s.%s is %s, and %s.%s is %s", comp.Name.Value, name, gotSig, iface.Name.Value, name, wantSig)
+		}
+	}
+	return ""
+}
+
+// signature prints a method's parameter and return types, such as
+// "(Int, String) Bool", for comparing two methods.
+func (i *Inference) signature(m *MethodDecl) string {
+	typeName := func(td *TypeDecl) string {
+		if t := i.facts.Types.Of(td); t != nil {
+			return t.String()
+		}
+		return td.Name
+	}
+	var params []string
+	for _, p := range m.Parameters {
+		if p.TypeDecl == nil {
+			params = append(params, "?")
+			continue
+		}
+		params = append(params, typeName(p.TypeDecl))
+	}
+	sig := "(" + strings.Join(params, ", ") + ")"
+	if m.ReturnType != nil {
+		sig += " " + typeName(m.ReturnType)
+	}
+	return sig
 }
 
 // derefType gives the type a Ref points at, such as Int for `self.Size`,
@@ -1112,6 +1171,9 @@ func (i *Inference) EvalForSystemDecl(systemDecl *SystemDecl, nodeScope *TypeSco
 		compDefinition, ok2 := compTypeNode.(*ComponentDecl)
 		if !ok2 {
 			return nil, i.Errorf(param.Pos(), "type '%s' for system parameter '%s' is not a component declaration (got %T)", param.TypeDecl.Name, param.Name.Value, compTypeNode)
+		}
+		if compDefinition.IsInterface {
+			return nil, i.Errorf(param.TypeDecl.Pos(), "system parameter '%s': '%s' is an interface, so the system can't construct it", param.Name.Value, compDefinition.Name.Value)
 		}
 		instanceType := ComponentType(compDefinition)
 		nodeScope.env.Set(param.Name.Value, compDefinition)

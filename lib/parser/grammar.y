@@ -98,7 +98,7 @@ func yyerrok(lexer SDLLexer) {
 %token<node> SYSTEM USES AGGREGATOR METHOD ANALYZE EXPECT LET IF ELSE SAMPLE DISTRIBUTE DEFAULT RETURN DELAY WAIT GO GOBATCH USING SWITCH CASE FOR 
 
 // Marking these as nodes so can be returned as Node for their locations
-%token<node> USE NATIVE LSQUARE RSQUARE LBRACE RBRACE OPTIONS ENUM COMPONENT PARAM IMPORT FROM AS
+%token<node> USE NATIVE INTERFACE LSQUARE RSQUARE LBRACE RBRACE OPTIONS ENUM COMPONENT PARAM IMPORT FROM AS
 
 // Operators and Punctuation (assume lexer returns token type, use $N.(Node).Pos() if $N is a literal/ident)
 %token<node> ASSIGN COLON LPAREN RPAREN COMMA DOT ARROW LET_ASSIGN  SEMICOLON 
@@ -126,6 +126,8 @@ func yyerrok(lexer SDLLexer) {
 %type <compBodyItemList> ComponentBodyItemList ComponentBodyItemOptList
 %type <compBodyItem> NativeComponentBodyItem 
 %type <compBodyItemList> NativeComponentBodyItemList NativeComponentBodyItemOptList
+%type <compBodyItem> InterfaceBodyItem
+%type <compBodyItemList> InterfaceBodyItemList InterfaceBodyItemOptList
 %type <sysBodyItemList>  SystemBodyItemOptList 
 // OptionsDecl type removed
 %type <enumDecl>     EnumDecl
@@ -234,6 +236,14 @@ ComponentDecl:
             Body: $4,
          }
     }
+    | INTERFACE IDENTIFIER LBRACE InterfaceBodyItemOptList RBRACE {
+        $$ = &ComponentDecl{
+            NodeInfo: NewNodeInfo($1.(Node).Pos(), $5.(Node).End()),
+            Name: $2,
+            Body: $4,
+            IsInterface: true,
+         }
+    }
     ;
 
 EnumDecl:
@@ -300,6 +310,20 @@ NativeComponentBodyItemList:
 NativeComponentBodyItem:
       ParamDecl   { $$ = $1 }
     | METHOD MethodSigDecl   { $$ = $2 }
+    ;
+
+InterfaceBodyItemOptList:
+                /* empty */ { $$ = []ComponentDeclBodyItem{} }
+              | InterfaceBodyItemList { $$ = $1 }
+              ;
+
+InterfaceBodyItemList:
+                InterfaceBodyItem { $$=[]ComponentDeclBodyItem{$1} }
+              | InterfaceBodyItemList InterfaceBodyItem { $$=append($1, $2) }
+              ;
+
+InterfaceBodyItem:
+      METHOD MethodSigDecl   { $$ = $2 }
     ;
 
 

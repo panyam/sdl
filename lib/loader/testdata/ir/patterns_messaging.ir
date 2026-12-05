@@ -27,7 +27,7 @@ component Log @8:1-33:1
     local 0 ok bool @17:9-17:11
     block @16:24-23:3
       let 0 ok @17:5-17:38
-        call @stdlib/common.sdl:ResourcePool.Acquire : bool @17:14-17:38
+        dispatch @stdlib/common.sdl:ResourcePool.Acquire : bool @17:14-17:38
           on
             field 4 partitions : ref Log.@stdlib/common.sdl:ResourcePool @17:14-17:29
               self : Log @17:14-17:18
@@ -47,7 +47,7 @@ component Log @8:1-33:1
     local 0 ok bool @26:9-26:11
     block @25:22-32:3
       let 0 ok @26:5-26:38
-        call @stdlib/common.sdl:ResourcePool.Acquire : bool @26:14-26:38
+        dispatch @stdlib/common.sdl:ResourcePool.Acquire : bool @26:14-26:38
           on
             field 4 partitions : ref Log.@stdlib/common.sdl:ResourcePool @26:14-26:29
               self : Log @26:14-26:18
@@ -96,7 +96,7 @@ component StreamProcessor @48:1-64:1
     local 0 ok bool @56:9-56:11
     block @55:25-63:3
       let 0 ok @56:5-56:35
-        call @stdlib/common.sdl:ResourcePool.Acquire : bool @56:14-56:35
+        dispatch @stdlib/common.sdl:ResourcePool.Acquire : bool @56:14-56:35
           on
             field 3 workers : ref StreamProcessor.@stdlib/common.sdl:ResourcePool @56:14-56:26
               self : StreamProcessor @56:14-56:18
@@ -136,14 +136,14 @@ component DelayQueue @68:1-85:1
   method Schedule() bool @75:10-77:3
     block @75:26-77:3
       return @76:5-76:31
-        call @stdlib/common.sdl:MMCKQueue.Enqueue : bool @76:12-76:31
+        dispatch @stdlib/common.sdl:MMCKQueue.Enqueue : bool @76:12-76:31
           on
             field 3 queue : ref DelayQueue.@stdlib/common.sdl:MMCKQueue @76:12-76:22
               self : DelayQueue @76:12-76:16
   method Release() bool @79:10-84:3
     block @79:25-84:3
       expr @80:5-80:24
-        call @stdlib/common.sdl:MMCKQueue.Dequeue : bool @80:5-80:24
+        dispatch @stdlib/common.sdl:MMCKQueue.Dequeue : bool @80:5-80:24
           on
             field 3 queue : ref DelayQueue.@stdlib/common.sdl:MMCKQueue @80:5-80:15
               self : DelayQueue @80:5-80:9
@@ -200,7 +200,7 @@ component PubSub @90:1-118:1
     local 3 done enum @stdlib/common.sdl:HttpStatusCode @115:9-115:13
     block @101:25-117:3
       let 0 stored @102:5-102:38
-        call @stdlib/common.sdl:ResourcePool.Acquire : bool @102:18-102:38
+        dispatch @stdlib/common.sdl:ResourcePool.Acquire : bool @102:18-102:38
           on
             field 6 topics : ref PubSub.@stdlib/common.sdl:ResourcePool @102:18-102:29
               self : PubSub @102:18-102:22
@@ -221,7 +221,7 @@ component PubSub @90:1-118:1
               self : PubSub @107:30-107:34
           block @107:55-114:5
             let 1 ok @108:7-108:40
-              call @stdlib/common.sdl:ResourcePool.Acquire : bool @108:16-108:40
+              dispatch @stdlib/common.sdl:ResourcePool.Acquire : bool @108:16-108:40
                 on
                   field 7 deliverers : ref PubSub.@stdlib/common.sdl:ResourcePool @108:16-108:31
                     self : PubSub @108:16-108:20
@@ -293,7 +293,7 @@ component RelayTree @126:1-150:1
                 self : RelayTree @137:41-137:45
           block @137:65-143:5
             let 0 ok @138:7-138:35
-              call @stdlib/common.sdl:ResourcePool.Acquire : bool @138:16-138:35
+              dispatch @stdlib/common.sdl:ResourcePool.Acquire : bool @138:16-138:35
                 on
                   field 6 sends : ref RelayTree.@stdlib/common.sdl:ResourcePool @138:16-138:26
                     self : RelayTree @138:16-138:20

@@ -1,0 +1,7 @@
+interface Disk {
+  method Read() Int
+}
+
+component MyDisk {
+  method Read() Int { return 2 }
+}
