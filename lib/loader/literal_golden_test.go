@@ -79,14 +79,15 @@ func fmtValue(v value.Value) string { return v.String() }
 func literalValueForTest(l *decl.LiteralExpr) value.Value { return *LiteralValue(l) }
 
 // The duration values the lexer test checked before #131 moved conversion
-// here. 5min stays 5: "min" and "hr" aren't converted (see durationSeconds).
+// here, plus min and hr (#173).
 func TestDurationSeconds(t *testing.T) {
 	for _, c := range []struct {
 		text, unit string
 		want       float64
 	}{
 		{"10", "ms", 0.01}, {"5", "s", 5}, {"100", "us", 0.0001}, {"20", "ns", 2e-08},
-		{"1.5", "s", 1.5}, {"10.5", "ms", 0.0105}, {"5", "min", 5},
+		{"1.5", "s", 1.5}, {"10.5", "ms", 0.0105}, {"5", "min", 300},
+		{"1", "hr", 3600}, {"0.5", "hr", 1800},
 	} {
 		v := LiteralValue(&decl.LiteralExpr{Kind: decl.DurationLiteral, Text: c.text, Unit: c.unit})
 		if got, err := v.GetFloat(); err != nil || got != c.want {
