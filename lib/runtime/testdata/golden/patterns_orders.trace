@@ -1,0 +1,1267 @@
+system Orders seed=1 calls=20
+
+generator orders svc.PlaceOrder
+call 0 ret=RV(bool: true) t=0.023
+  1<0 enter OrderService.PlaceOrder ts=0
+  2<1 enter ApiGateway.Handle ts=0
+  3<2 enter RateLimiter.Allow ts=0
+  4<3 enter .delay ts=0 args=RV(float: 0.001)
+  5<3 exit .delay ts=0.001 dur=0.001 ret=RV(float: 0.001)
+  6<3 enter ResourcePool.Acquire ts=0.001
+  7<3 exit ResourcePool.Acquire ts=0.001 dur=0 ret=RV(bool: true)
+  8<2 exit RateLimiter.Allow ts=0.001 dur=0.001 ret=RV(bool: true)
+  9<2 enter ResourcePool.Acquire ts=0.001
+  10<2 exit ResourcePool.Acquire ts=0.001 dur=0 ret=RV(bool: true)
+  11<2 enter .delay ts=0.001 args=RV(float: 0.002)
+  12<2 exit .delay ts=0.003 dur=0.002 ret=RV(float: 0.002)
+  13<1 exit ApiGateway.Handle ts=0.003 dur=0.003 ret=RV(bool: true)
+  14<1 enter AppServer.Handle ts=0.003
+  15<14 enter ResourcePool.Acquire ts=0.003
+  16<14 exit ResourcePool.Acquire ts=0.003 dur=0 ret=RV(bool: true)
+  17<14 enter .delay ts=0.003 args=RV(float: 0.005)
+  18<14 exit .delay ts=0.008 dur=0.005 ret=RV(float: 0.005)
+  19<1 exit AppServer.Handle ts=0.008 dur=0.005 ret=RV(bool: true)
+  20<1 enter RelationalDB.Transact ts=0.008
+  21<20 enter ResourcePool.Acquire ts=0.008
+  22<20 exit ResourcePool.Acquire ts=0.008 dur=0 ret=RV(bool: true)
+  23<20 enter .delay ts=0.008 args=RV(float: 0.015)
+  24<20 exit .delay ts=0.023 dur=0.015 ret=RV(float: 0.015)
+  25<1 exit RelationalDB.Transact ts=0.023 dur=0.015 ret=RV(bool: true)
+  26<1 go . ts=0.023 args=1
+  27<0 exit OrderService.PlaceOrder ts=0.023 dur=0.023 ret=RV(bool: true)
+call 1 ret=RV(bool: true) t=0.023
+  28<0 enter OrderService.PlaceOrder ts=0
+  29<28 enter ApiGateway.Handle ts=0
+  30<29 enter RateLimiter.Allow ts=0
+  31<30 enter .delay ts=0 args=RV(float: 0.001)
+  32<30 exit .delay ts=0.001 dur=0.001 ret=RV(float: 0.001)
+  33<30 enter ResourcePool.Acquire ts=0.001
+  34<30 exit ResourcePool.Acquire ts=0.001 dur=0 ret=RV(bool: true)
+  35<29 exit RateLimiter.Allow ts=0.001 dur=0.001 ret=RV(bool: true)
+  36<29 enter ResourcePool.Acquire ts=0.001
+  37<29 exit ResourcePool.Acquire ts=0.001 dur=0 ret=RV(bool: true)
+  38<29 enter .delay ts=0.001 args=RV(float: 0.002)
+  39<29 exit .delay ts=0.003 dur=0.002 ret=RV(float: 0.002)
+  40<28 exit ApiGateway.Handle ts=0.003 dur=0.003 ret=RV(bool: true)
+  41<28 enter AppServer.Handle ts=0.003
+  42<41 enter ResourcePool.Acquire ts=0.003
+  43<41 exit ResourcePool.Acquire ts=0.003 dur=0 ret=RV(bool: true)
+  44<41 enter .delay ts=0.003 args=RV(float: 0.005)
+  45<41 exit .delay ts=0.008 dur=0.005 ret=RV(float: 0.005)
+  46<28 exit AppServer.Handle ts=0.008 dur=0.005 ret=RV(bool: true)
+  47<28 enter RelationalDB.Transact ts=0.008
+  48<47 enter ResourcePool.Acquire ts=0.008
+  49<47 exit ResourcePool.Acquire ts=0.008 dur=0 ret=RV(bool: true)
+  50<47 enter .delay ts=0.008 args=RV(float: 0.015)
+  51<47 exit .delay ts=0.023 dur=0.015 ret=RV(float: 0.015)
+  52<28 exit RelationalDB.Transact ts=0.023 dur=0.015 ret=RV(bool: true)
+  53<28 go . ts=0.023 args=1
+  54<0 exit OrderService.PlaceOrder ts=0.023 dur=0.023 ret=RV(bool: true)
+call 2 ret=RV(bool: true) t=0.023
+  55<0 enter OrderService.PlaceOrder ts=0
+  56<55 enter ApiGateway.Handle ts=0
+  57<56 enter RateLimiter.Allow ts=0
+  58<57 enter .delay ts=0 args=RV(float: 0.001)
+  59<57 exit .delay ts=0.001 dur=0.001 ret=RV(float: 0.001)
+  60<57 enter ResourcePool.Acquire ts=0.001
+  61<57 exit ResourcePool.Acquire ts=0.001 dur=0 ret=RV(bool: true)
+  62<56 exit RateLimiter.Allow ts=0.001 dur=0.001 ret=RV(bool: true)
+  63<56 enter ResourcePool.Acquire ts=0.001
+  64<56 exit ResourcePool.Acquire ts=0.001 dur=0 ret=RV(bool: true)
+  65<56 enter .delay ts=0.001 args=RV(float: 0.002)
+  66<56 exit .delay ts=0.003 dur=0.002 ret=RV(float: 0.002)
+  67<55 exit ApiGateway.Handle ts=0.003 dur=0.003 ret=RV(bool: true)
+  68<55 enter AppServer.Handle ts=0.003
+  69<68 enter ResourcePool.Acquire ts=0.003
+  70<68 exit ResourcePool.Acquire ts=0.003 dur=0 ret=RV(bool: true)
+  71<68 enter .delay ts=0.003 args=RV(float: 0.005)
+  72<68 exit .delay ts=0.008 dur=0.005 ret=RV(float: 0.005)
+  73<55 exit AppServer.Handle ts=0.008 dur=0.005 ret=RV(bool: true)
+  74<55 enter RelationalDB.Transact ts=0.008
+  75<74 enter ResourcePool.Acquire ts=0.008
+  76<74 exit ResourcePool.Acquire ts=0.008 dur=0 ret=RV(bool: true)
+  77<74 enter .delay ts=0.008 args=RV(float: 0.015)
+  78<74 exit .delay ts=0.023 dur=0.015 ret=RV(float: 0.015)
+  79<55 exit RelationalDB.Transact ts=0.023 dur=0.015 ret=RV(bool: true)
+  80<55 go . ts=0.023 args=1
+  81<0 exit OrderService.PlaceOrder ts=0.023 dur=0.023 ret=RV(bool: true)
+call 3 ret=RV(bool: true) t=0.023
+  82<0 enter OrderService.PlaceOrder ts=0
+  83<82 enter ApiGateway.Handle ts=0
+  84<83 enter RateLimiter.Allow ts=0
+  85<84 enter .delay ts=0 args=RV(float: 0.001)
+  86<84 exit .delay ts=0.001 dur=0.001 ret=RV(float: 0.001)
+  87<84 enter ResourcePool.Acquire ts=0.001
+  88<84 exit ResourcePool.Acquire ts=0.001 dur=0 ret=RV(bool: true)
+  89<83 exit RateLimiter.Allow ts=0.001 dur=0.001 ret=RV(bool: true)
+  90<83 enter ResourcePool.Acquire ts=0.001
+  91<83 exit ResourcePool.Acquire ts=0.001 dur=0 ret=RV(bool: true)
+  92<83 enter .delay ts=0.001 args=RV(float: 0.002)
+  93<83 exit .delay ts=0.003 dur=0.002 ret=RV(float: 0.002)
+  94<82 exit ApiGateway.Handle ts=0.003 dur=0.003 ret=RV(bool: true)
+  95<82 enter AppServer.Handle ts=0.003
+  96<95 enter ResourcePool.Acquire ts=0.003
+  97<95 exit ResourcePool.Acquire ts=0.003 dur=0 ret=RV(bool: true)
+  98<95 enter .delay ts=0.003 args=RV(float: 0.005)
+  99<95 exit .delay ts=0.008 dur=0.005 ret=RV(float: 0.005)
+  100<82 exit AppServer.Handle ts=0.008 dur=0.005 ret=RV(bool: true)
+  101<82 enter RelationalDB.Transact ts=0.008
+  102<101 enter ResourcePool.Acquire ts=0.008
+  103<101 exit ResourcePool.Acquire ts=0.008 dur=0 ret=RV(bool: true)
+  104<101 enter .delay ts=0.008 args=RV(float: 0.015)
+  105<101 exit .delay ts=0.023 dur=0.015 ret=RV(float: 0.015)
+  106<82 exit RelationalDB.Transact ts=0.023 dur=0.015 ret=RV(bool: true)
+  107<82 go . ts=0.023 args=1
+  108<0 exit OrderService.PlaceOrder ts=0.023 dur=0.023 ret=RV(bool: true)
+call 4 ret=RV(bool: true) t=0.023
+  109<0 enter OrderService.PlaceOrder ts=0
+  110<109 enter ApiGateway.Handle ts=0
+  111<110 enter RateLimiter.Allow ts=0
+  112<111 enter .delay ts=0 args=RV(float: 0.001)
+  113<111 exit .delay ts=0.001 dur=0.001 ret=RV(float: 0.001)
+  114<111 enter ResourcePool.Acquire ts=0.001
+  115<111 exit ResourcePool.Acquire ts=0.001 dur=0 ret=RV(bool: true)
+  116<110 exit RateLimiter.Allow ts=0.001 dur=0.001 ret=RV(bool: true)
+  117<110 enter ResourcePool.Acquire ts=0.001
+  118<110 exit ResourcePool.Acquire ts=0.001 dur=0 ret=RV(bool: true)
+  119<110 enter .delay ts=0.001 args=RV(float: 0.002)
+  120<110 exit .delay ts=0.003 dur=0.002 ret=RV(float: 0.002)
+  121<109 exit ApiGateway.Handle ts=0.003 dur=0.003 ret=RV(bool: true)
+  122<109 enter AppServer.Handle ts=0.003
+  123<122 enter ResourcePool.Acquire ts=0.003
+  124<122 exit ResourcePool.Acquire ts=0.003 dur=0 ret=RV(bool: true)
+  125<122 enter .delay ts=0.003 args=RV(float: 0.005)
+  126<122 exit .delay ts=0.008 dur=0.005 ret=RV(float: 0.005)
+  127<109 exit AppServer.Handle ts=0.008 dur=0.005 ret=RV(bool: true)
+  128<109 enter RelationalDB.Transact ts=0.008
+  129<128 enter ResourcePool.Acquire ts=0.008
+  130<128 exit ResourcePool.Acquire ts=0.008 dur=0 ret=RV(bool: true)
+  131<128 enter .delay ts=0.008 args=RV(float: 0.015)
+  132<128 exit .delay ts=0.023 dur=0.015 ret=RV(float: 0.015)
+  133<109 exit RelationalDB.Transact ts=0.023 dur=0.015 ret=RV(bool: true)
+  134<109 go . ts=0.023 args=1
+  135<0 exit OrderService.PlaceOrder ts=0.023 dur=0.023 ret=RV(bool: true)
+call 5 ret=RV(bool: true) t=0.023
+  136<0 enter OrderService.PlaceOrder ts=0
+  137<136 enter ApiGateway.Handle ts=0
+  138<137 enter RateLimiter.Allow ts=0
+  139<138 enter .delay ts=0 args=RV(float: 0.001)
+  140<138 exit .delay ts=0.001 dur=0.001 ret=RV(float: 0.001)
+  141<138 enter ResourcePool.Acquire ts=0.001
+  142<138 exit ResourcePool.Acquire ts=0.001 dur=0 ret=RV(bool: true)
+  143<137 exit RateLimiter.Allow ts=0.001 dur=0.001 ret=RV(bool: true)
+  144<137 enter ResourcePool.Acquire ts=0.001
+  145<137 exit ResourcePool.Acquire ts=0.001 dur=0 ret=RV(bool: true)
+  146<137 enter .delay ts=0.001 args=RV(float: 0.002)
+  147<137 exit .delay ts=0.003 dur=0.002 ret=RV(float: 0.002)
+  148<136 exit ApiGateway.Handle ts=0.003 dur=0.003 ret=RV(bool: true)
+  149<136 enter AppServer.Handle ts=0.003
+  150<149 enter ResourcePool.Acquire ts=0.003
+  151<149 exit ResourcePool.Acquire ts=0.003 dur=0 ret=RV(bool: true)
+  152<149 enter .delay ts=0.003 args=RV(float: 0.005)
+  153<149 exit .delay ts=0.008 dur=0.005 ret=RV(float: 0.005)
+  154<136 exit AppServer.Handle ts=0.008 dur=0.005 ret=RV(bool: true)
+  155<136 enter RelationalDB.Transact ts=0.008
+  156<155 enter ResourcePool.Acquire ts=0.008
+  157<155 exit ResourcePool.Acquire ts=0.008 dur=0 ret=RV(bool: true)
+  158<155 enter .delay ts=0.008 args=RV(float: 0.015)
+  159<155 exit .delay ts=0.023 dur=0.015 ret=RV(float: 0.015)
+  160<136 exit RelationalDB.Transact ts=0.023 dur=0.015 ret=RV(bool: true)
+  161<136 go . ts=0.023 args=1
+  162<0 exit OrderService.PlaceOrder ts=0.023 dur=0.023 ret=RV(bool: true)
+call 6 ret=RV(bool: true) t=0.023
+  163<0 enter OrderService.PlaceOrder ts=0
+  164<163 enter ApiGateway.Handle ts=0
+  165<164 enter RateLimiter.Allow ts=0
+  166<165 enter .delay ts=0 args=RV(float: 0.001)
+  167<165 exit .delay ts=0.001 dur=0.001 ret=RV(float: 0.001)
+  168<165 enter ResourcePool.Acquire ts=0.001
+  169<165 exit ResourcePool.Acquire ts=0.001 dur=0 ret=RV(bool: true)
+  170<164 exit RateLimiter.Allow ts=0.001 dur=0.001 ret=RV(bool: true)
+  171<164 enter ResourcePool.Acquire ts=0.001
+  172<164 exit ResourcePool.Acquire ts=0.001 dur=0 ret=RV(bool: true)
+  173<164 enter .delay ts=0.001 args=RV(float: 0.002)
+  174<164 exit .delay ts=0.003 dur=0.002 ret=RV(float: 0.002)
+  175<163 exit ApiGateway.Handle ts=0.003 dur=0.003 ret=RV(bool: true)
+  176<163 enter AppServer.Handle ts=0.003
+  177<176 enter ResourcePool.Acquire ts=0.003
+  178<176 exit ResourcePool.Acquire ts=0.003 dur=0 ret=RV(bool: true)
+  179<176 enter .delay ts=0.003 args=RV(float: 0.005)
+  180<176 exit .delay ts=0.008 dur=0.005 ret=RV(float: 0.005)
+  181<163 exit AppServer.Handle ts=0.008 dur=0.005 ret=RV(bool: true)
+  182<163 enter RelationalDB.Transact ts=0.008
+  183<182 enter ResourcePool.Acquire ts=0.008
+  184<182 exit ResourcePool.Acquire ts=0.008 dur=0 ret=RV(bool: true)
+  185<182 enter .delay ts=0.008 args=RV(float: 0.015)
+  186<182 exit .delay ts=0.023 dur=0.015 ret=RV(float: 0.015)
+  187<163 exit RelationalDB.Transact ts=0.023 dur=0.015 ret=RV(bool: true)
+  188<163 go . ts=0.023 args=1
+  189<0 exit OrderService.PlaceOrder ts=0.023 dur=0.023 ret=RV(bool: true)
+call 7 ret=RV(bool: true) t=0.023
+  190<0 enter OrderService.PlaceOrder ts=0
+  191<190 enter ApiGateway.Handle ts=0
+  192<191 enter RateLimiter.Allow ts=0
+  193<192 enter .delay ts=0 args=RV(float: 0.001)
+  194<192 exit .delay ts=0.001 dur=0.001 ret=RV(float: 0.001)
+  195<192 enter ResourcePool.Acquire ts=0.001
+  196<192 exit ResourcePool.Acquire ts=0.001 dur=0 ret=RV(bool: true)
+  197<191 exit RateLimiter.Allow ts=0.001 dur=0.001 ret=RV(bool: true)
+  198<191 enter ResourcePool.Acquire ts=0.001
+  199<191 exit ResourcePool.Acquire ts=0.001 dur=0 ret=RV(bool: true)
+  200<191 enter .delay ts=0.001 args=RV(float: 0.002)
+  201<191 exit .delay ts=0.003 dur=0.002 ret=RV(float: 0.002)
+  202<190 exit ApiGateway.Handle ts=0.003 dur=0.003 ret=RV(bool: true)
+  203<190 enter AppServer.Handle ts=0.003
+  204<203 enter ResourcePool.Acquire ts=0.003
+  205<203 exit ResourcePool.Acquire ts=0.003 dur=0 ret=RV(bool: true)
+  206<203 enter .delay ts=0.003 args=RV(float: 0.005)
+  207<203 exit .delay ts=0.008 dur=0.005 ret=RV(float: 0.005)
+  208<190 exit AppServer.Handle ts=0.008 dur=0.005 ret=RV(bool: true)
+  209<190 enter RelationalDB.Transact ts=0.008
+  210<209 enter ResourcePool.Acquire ts=0.008
+  211<209 exit ResourcePool.Acquire ts=0.008 dur=0 ret=RV(bool: true)
+  212<209 enter .delay ts=0.008 args=RV(float: 0.015)
+  213<209 exit .delay ts=0.023 dur=0.015 ret=RV(float: 0.015)
+  214<190 exit RelationalDB.Transact ts=0.023 dur=0.015 ret=RV(bool: true)
+  215<190 go . ts=0.023 args=1
+  216<0 exit OrderService.PlaceOrder ts=0.023 dur=0.023 ret=RV(bool: true)
+call 8 ret=RV(bool: true) t=0.023
+  217<0 enter OrderService.PlaceOrder ts=0
+  218<217 enter ApiGateway.Handle ts=0
+  219<218 enter RateLimiter.Allow ts=0
+  220<219 enter .delay ts=0 args=RV(float: 0.001)
+  221<219 exit .delay ts=0.001 dur=0.001 ret=RV(float: 0.001)
+  222<219 enter ResourcePool.Acquire ts=0.001
+  223<219 exit ResourcePool.Acquire ts=0.001 dur=0 ret=RV(bool: true)
+  224<218 exit RateLimiter.Allow ts=0.001 dur=0.001 ret=RV(bool: true)
+  225<218 enter ResourcePool.Acquire ts=0.001
+  226<218 exit ResourcePool.Acquire ts=0.001 dur=0 ret=RV(bool: true)
+  227<218 enter .delay ts=0.001 args=RV(float: 0.002)
+  228<218 exit .delay ts=0.003 dur=0.002 ret=RV(float: 0.002)
+  229<217 exit ApiGateway.Handle ts=0.003 dur=0.003 ret=RV(bool: true)
+  230<217 enter AppServer.Handle ts=0.003
+  231<230 enter ResourcePool.Acquire ts=0.003
+  232<230 exit ResourcePool.Acquire ts=0.003 dur=0 ret=RV(bool: true)
+  233<230 enter .delay ts=0.003 args=RV(float: 0.005)
+  234<230 exit .delay ts=0.008 dur=0.005 ret=RV(float: 0.005)
+  235<217 exit AppServer.Handle ts=0.008 dur=0.005 ret=RV(bool: true)
+  236<217 enter RelationalDB.Transact ts=0.008
+  237<236 enter ResourcePool.Acquire ts=0.008
+  238<236 exit ResourcePool.Acquire ts=0.008 dur=0 ret=RV(bool: true)
+  239<236 enter .delay ts=0.008 args=RV(float: 0.015)
+  240<236 exit .delay ts=0.023 dur=0.015 ret=RV(float: 0.015)
+  241<217 exit RelationalDB.Transact ts=0.023 dur=0.015 ret=RV(bool: true)
+  242<217 go . ts=0.023 args=1
+  243<0 exit OrderService.PlaceOrder ts=0.023 dur=0.023 ret=RV(bool: true)
+call 9 ret=RV(bool: true) t=0.023
+  244<0 enter OrderService.PlaceOrder ts=0
+  245<244 enter ApiGateway.Handle ts=0
+  246<245 enter RateLimiter.Allow ts=0
+  247<246 enter .delay ts=0 args=RV(float: 0.001)
+  248<246 exit .delay ts=0.001 dur=0.001 ret=RV(float: 0.001)
+  249<246 enter ResourcePool.Acquire ts=0.001
+  250<246 exit ResourcePool.Acquire ts=0.001 dur=0 ret=RV(bool: true)
+  251<245 exit RateLimiter.Allow ts=0.001 dur=0.001 ret=RV(bool: true)
+  252<245 enter ResourcePool.Acquire ts=0.001
+  253<245 exit ResourcePool.Acquire ts=0.001 dur=0 ret=RV(bool: true)
+  254<245 enter .delay ts=0.001 args=RV(float: 0.002)
+  255<245 exit .delay ts=0.003 dur=0.002 ret=RV(float: 0.002)
+  256<244 exit ApiGateway.Handle ts=0.003 dur=0.003 ret=RV(bool: true)
+  257<244 enter AppServer.Handle ts=0.003
+  258<257 enter ResourcePool.Acquire ts=0.003
+  259<257 exit ResourcePool.Acquire ts=0.003 dur=0 ret=RV(bool: true)
+  260<257 enter .delay ts=0.003 args=RV(float: 0.005)
+  261<257 exit .delay ts=0.008 dur=0.005 ret=RV(float: 0.005)
+  262<244 exit AppServer.Handle ts=0.008 dur=0.005 ret=RV(bool: true)
+  263<244 enter RelationalDB.Transact ts=0.008
+  264<263 enter ResourcePool.Acquire ts=0.008
+  265<263 exit ResourcePool.Acquire ts=0.008 dur=0 ret=RV(bool: true)
+  266<263 enter .delay ts=0.008 args=RV(float: 0.015)
+  267<263 exit .delay ts=0.023 dur=0.015 ret=RV(float: 0.015)
+  268<244 exit RelationalDB.Transact ts=0.023 dur=0.015 ret=RV(bool: true)
+  269<244 go . ts=0.023 args=1
+  270<0 exit OrderService.PlaceOrder ts=0.023 dur=0.023 ret=RV(bool: true)
+call 10 ret=RV(bool: true) t=0.023
+  271<0 enter OrderService.PlaceOrder ts=0
+  272<271 enter ApiGateway.Handle ts=0
+  273<272 enter RateLimiter.Allow ts=0
+  274<273 enter .delay ts=0 args=RV(float: 0.001)
+  275<273 exit .delay ts=0.001 dur=0.001 ret=RV(float: 0.001)
+  276<273 enter ResourcePool.Acquire ts=0.001
+  277<273 exit ResourcePool.Acquire ts=0.001 dur=0 ret=RV(bool: true)
+  278<272 exit RateLimiter.Allow ts=0.001 dur=0.001 ret=RV(bool: true)
+  279<272 enter ResourcePool.Acquire ts=0.001
+  280<272 exit ResourcePool.Acquire ts=0.001 dur=0 ret=RV(bool: true)
+  281<272 enter .delay ts=0.001 args=RV(float: 0.002)
+  282<272 exit .delay ts=0.003 dur=0.002 ret=RV(float: 0.002)
+  283<271 exit ApiGateway.Handle ts=0.003 dur=0.003 ret=RV(bool: true)
+  284<271 enter AppServer.Handle ts=0.003
+  285<284 enter ResourcePool.Acquire ts=0.003
+  286<284 exit ResourcePool.Acquire ts=0.003 dur=0 ret=RV(bool: true)
+  287<284 enter .delay ts=0.003 args=RV(float: 0.005)
+  288<284 exit .delay ts=0.008 dur=0.005 ret=RV(float: 0.005)
+  289<271 exit AppServer.Handle ts=0.008 dur=0.005 ret=RV(bool: true)
+  290<271 enter RelationalDB.Transact ts=0.008
+  291<290 enter ResourcePool.Acquire ts=0.008
+  292<290 exit ResourcePool.Acquire ts=0.008 dur=0 ret=RV(bool: true)
+  293<290 enter .delay ts=0.008 args=RV(float: 0.015)
+  294<290 exit .delay ts=0.023 dur=0.015 ret=RV(float: 0.015)
+  295<271 exit RelationalDB.Transact ts=0.023 dur=0.015 ret=RV(bool: true)
+  296<271 go . ts=0.023 args=1
+  297<0 exit OrderService.PlaceOrder ts=0.023 dur=0.023 ret=RV(bool: true)
+call 11 ret=RV(bool: true) t=0.023
+  298<0 enter OrderService.PlaceOrder ts=0
+  299<298 enter ApiGateway.Handle ts=0
+  300<299 enter RateLimiter.Allow ts=0
+  301<300 enter .delay ts=0 args=RV(float: 0.001)
+  302<300 exit .delay ts=0.001 dur=0.001 ret=RV(float: 0.001)
+  303<300 enter ResourcePool.Acquire ts=0.001
+  304<300 exit ResourcePool.Acquire ts=0.001 dur=0 ret=RV(bool: true)
+  305<299 exit RateLimiter.Allow ts=0.001 dur=0.001 ret=RV(bool: true)
+  306<299 enter ResourcePool.Acquire ts=0.001
+  307<299 exit ResourcePool.Acquire ts=0.001 dur=0 ret=RV(bool: true)
+  308<299 enter .delay ts=0.001 args=RV(float: 0.002)
+  309<299 exit .delay ts=0.003 dur=0.002 ret=RV(float: 0.002)
+  310<298 exit ApiGateway.Handle ts=0.003 dur=0.003 ret=RV(bool: true)
+  311<298 enter AppServer.Handle ts=0.003
+  312<311 enter ResourcePool.Acquire ts=0.003
+  313<311 exit ResourcePool.Acquire ts=0.003 dur=0 ret=RV(bool: true)
+  314<311 enter .delay ts=0.003 args=RV(float: 0.005)
+  315<311 exit .delay ts=0.008 dur=0.005 ret=RV(float: 0.005)
+  316<298 exit AppServer.Handle ts=0.008 dur=0.005 ret=RV(bool: true)
+  317<298 enter RelationalDB.Transact ts=0.008
+  318<317 enter ResourcePool.Acquire ts=0.008
+  319<317 exit ResourcePool.Acquire ts=0.008 dur=0 ret=RV(bool: true)
+  320<317 enter .delay ts=0.008 args=RV(float: 0.015)
+  321<317 exit .delay ts=0.023 dur=0.015 ret=RV(float: 0.015)
+  322<298 exit RelationalDB.Transact ts=0.023 dur=0.015 ret=RV(bool: true)
+  323<298 go . ts=0.023 args=1
+  324<0 exit OrderService.PlaceOrder ts=0.023 dur=0.023 ret=RV(bool: true)
+call 12 ret=RV(bool: true) t=0.023
+  325<0 enter OrderService.PlaceOrder ts=0
+  326<325 enter ApiGateway.Handle ts=0
+  327<326 enter RateLimiter.Allow ts=0
+  328<327 enter .delay ts=0 args=RV(float: 0.001)
+  329<327 exit .delay ts=0.001 dur=0.001 ret=RV(float: 0.001)
+  330<327 enter ResourcePool.Acquire ts=0.001
+  331<327 exit ResourcePool.Acquire ts=0.001 dur=0 ret=RV(bool: true)
+  332<326 exit RateLimiter.Allow ts=0.001 dur=0.001 ret=RV(bool: true)
+  333<326 enter ResourcePool.Acquire ts=0.001
+  334<326 exit ResourcePool.Acquire ts=0.001 dur=0 ret=RV(bool: true)
+  335<326 enter .delay ts=0.001 args=RV(float: 0.002)
+  336<326 exit .delay ts=0.003 dur=0.002 ret=RV(float: 0.002)
+  337<325 exit ApiGateway.Handle ts=0.003 dur=0.003 ret=RV(bool: true)
+  338<325 enter AppServer.Handle ts=0.003
+  339<338 enter ResourcePool.Acquire ts=0.003
+  340<338 exit ResourcePool.Acquire ts=0.003 dur=0 ret=RV(bool: true)
+  341<338 enter .delay ts=0.003 args=RV(float: 0.005)
+  342<338 exit .delay ts=0.008 dur=0.005 ret=RV(float: 0.005)
+  343<325 exit AppServer.Handle ts=0.008 dur=0.005 ret=RV(bool: true)
+  344<325 enter RelationalDB.Transact ts=0.008
+  345<344 enter ResourcePool.Acquire ts=0.008
+  346<344 exit ResourcePool.Acquire ts=0.008 dur=0 ret=RV(bool: true)
+  347<344 enter .delay ts=0.008 args=RV(float: 0.015)
+  348<344 exit .delay ts=0.023 dur=0.015 ret=RV(float: 0.015)
+  349<325 exit RelationalDB.Transact ts=0.023 dur=0.015 ret=RV(bool: true)
+  350<325 go . ts=0.023 args=1
+  351<0 exit OrderService.PlaceOrder ts=0.023 dur=0.023 ret=RV(bool: true)
+call 13 ret=RV(bool: true) t=0.023
+  352<0 enter OrderService.PlaceOrder ts=0
+  353<352 enter ApiGateway.Handle ts=0
+  354<353 enter RateLimiter.Allow ts=0
+  355<354 enter .delay ts=0 args=RV(float: 0.001)
+  356<354 exit .delay ts=0.001 dur=0.001 ret=RV(float: 0.001)
+  357<354 enter ResourcePool.Acquire ts=0.001
+  358<354 exit ResourcePool.Acquire ts=0.001 dur=0 ret=RV(bool: true)
+  359<353 exit RateLimiter.Allow ts=0.001 dur=0.001 ret=RV(bool: true)
+  360<353 enter ResourcePool.Acquire ts=0.001
+  361<353 exit ResourcePool.Acquire ts=0.001 dur=0 ret=RV(bool: true)
+  362<353 enter .delay ts=0.001 args=RV(float: 0.002)
+  363<353 exit .delay ts=0.003 dur=0.002 ret=RV(float: 0.002)
+  364<352 exit ApiGateway.Handle ts=0.003 dur=0.003 ret=RV(bool: true)
+  365<352 enter AppServer.Handle ts=0.003
+  366<365 enter ResourcePool.Acquire ts=0.003
+  367<365 exit ResourcePool.Acquire ts=0.003 dur=0 ret=RV(bool: true)
+  368<365 enter .delay ts=0.003 args=RV(float: 0.005)
+  369<365 exit .delay ts=0.008 dur=0.005 ret=RV(float: 0.005)
+  370<352 exit AppServer.Handle ts=0.008 dur=0.005 ret=RV(bool: true)
+  371<352 enter RelationalDB.Transact ts=0.008
+  372<371 enter ResourcePool.Acquire ts=0.008
+  373<371 exit ResourcePool.Acquire ts=0.008 dur=0 ret=RV(bool: true)
+  374<371 enter .delay ts=0.008 args=RV(float: 0.015)
+  375<371 exit .delay ts=0.023 dur=0.015 ret=RV(float: 0.015)
+  376<352 exit RelationalDB.Transact ts=0.023 dur=0.015 ret=RV(bool: true)
+  377<352 go . ts=0.023 args=1
+  378<0 exit OrderService.PlaceOrder ts=0.023 dur=0.023 ret=RV(bool: true)
+call 14 ret=RV(bool: true) t=0.023
+  379<0 enter OrderService.PlaceOrder ts=0
+  380<379 enter ApiGateway.Handle ts=0
+  381<380 enter RateLimiter.Allow ts=0
+  382<381 enter .delay ts=0 args=RV(float: 0.001)
+  383<381 exit .delay ts=0.001 dur=0.001 ret=RV(float: 0.001)
+  384<381 enter ResourcePool.Acquire ts=0.001
+  385<381 exit ResourcePool.Acquire ts=0.001 dur=0 ret=RV(bool: true)
+  386<380 exit RateLimiter.Allow ts=0.001 dur=0.001 ret=RV(bool: true)
+  387<380 enter ResourcePool.Acquire ts=0.001
+  388<380 exit ResourcePool.Acquire ts=0.001 dur=0 ret=RV(bool: true)
+  389<380 enter .delay ts=0.001 args=RV(float: 0.002)
+  390<380 exit .delay ts=0.003 dur=0.002 ret=RV(float: 0.002)
+  391<379 exit ApiGateway.Handle ts=0.003 dur=0.003 ret=RV(bool: true)
+  392<379 enter AppServer.Handle ts=0.003
+  393<392 enter ResourcePool.Acquire ts=0.003
+  394<392 exit ResourcePool.Acquire ts=0.003 dur=0 ret=RV(bool: true)
+  395<392 enter .delay ts=0.003 args=RV(float: 0.005)
+  396<392 exit .delay ts=0.008 dur=0.005 ret=RV(float: 0.005)
+  397<379 exit AppServer.Handle ts=0.008 dur=0.005 ret=RV(bool: true)
+  398<379 enter RelationalDB.Transact ts=0.008
+  399<398 enter ResourcePool.Acquire ts=0.008
+  400<398 exit ResourcePool.Acquire ts=0.008 dur=0 ret=RV(bool: true)
+  401<398 enter .delay ts=0.008 args=RV(float: 0.015)
+  402<398 exit .delay ts=0.023 dur=0.015 ret=RV(float: 0.015)
+  403<379 exit RelationalDB.Transact ts=0.023 dur=0.015 ret=RV(bool: true)
+  404<379 go . ts=0.023 args=1
+  405<0 exit OrderService.PlaceOrder ts=0.023 dur=0.023 ret=RV(bool: true)
+call 15 ret=RV(bool: true) t=0.023
+  406<0 enter OrderService.PlaceOrder ts=0
+  407<406 enter ApiGateway.Handle ts=0
+  408<407 enter RateLimiter.Allow ts=0
+  409<408 enter .delay ts=0 args=RV(float: 0.001)
+  410<408 exit .delay ts=0.001 dur=0.001 ret=RV(float: 0.001)
+  411<408 enter ResourcePool.Acquire ts=0.001
+  412<408 exit ResourcePool.Acquire ts=0.001 dur=0 ret=RV(bool: true)
+  413<407 exit RateLimiter.Allow ts=0.001 dur=0.001 ret=RV(bool: true)
+  414<407 enter ResourcePool.Acquire ts=0.001
+  415<407 exit ResourcePool.Acquire ts=0.001 dur=0 ret=RV(bool: true)
+  416<407 enter .delay ts=0.001 args=RV(float: 0.002)
+  417<407 exit .delay ts=0.003 dur=0.002 ret=RV(float: 0.002)
+  418<406 exit ApiGateway.Handle ts=0.003 dur=0.003 ret=RV(bool: true)
+  419<406 enter AppServer.Handle ts=0.003
+  420<419 enter ResourcePool.Acquire ts=0.003
+  421<419 exit ResourcePool.Acquire ts=0.003 dur=0 ret=RV(bool: true)
+  422<419 enter .delay ts=0.003 args=RV(float: 0.005)
+  423<419 exit .delay ts=0.008 dur=0.005 ret=RV(float: 0.005)
+  424<406 exit AppServer.Handle ts=0.008 dur=0.005 ret=RV(bool: true)
+  425<406 enter RelationalDB.Transact ts=0.008
+  426<425 enter ResourcePool.Acquire ts=0.008
+  427<425 exit ResourcePool.Acquire ts=0.008 dur=0 ret=RV(bool: true)
+  428<425 enter .delay ts=0.008 args=RV(float: 0.015)
+  429<425 exit .delay ts=0.023 dur=0.015 ret=RV(float: 0.015)
+  430<406 exit RelationalDB.Transact ts=0.023 dur=0.015 ret=RV(bool: true)
+  431<406 go . ts=0.023 args=1
+  432<0 exit OrderService.PlaceOrder ts=0.023 dur=0.023 ret=RV(bool: true)
+call 16 ret=RV(bool: true) t=0.023
+  433<0 enter OrderService.PlaceOrder ts=0
+  434<433 enter ApiGateway.Handle ts=0
+  435<434 enter RateLimiter.Allow ts=0
+  436<435 enter .delay ts=0 args=RV(float: 0.001)
+  437<435 exit .delay ts=0.001 dur=0.001 ret=RV(float: 0.001)
+  438<435 enter ResourcePool.Acquire ts=0.001
+  439<435 exit ResourcePool.Acquire ts=0.001 dur=0 ret=RV(bool: true)
+  440<434 exit RateLimiter.Allow ts=0.001 dur=0.001 ret=RV(bool: true)
+  441<434 enter ResourcePool.Acquire ts=0.001
+  442<434 exit ResourcePool.Acquire ts=0.001 dur=0 ret=RV(bool: true)
+  443<434 enter .delay ts=0.001 args=RV(float: 0.002)
+  444<434 exit .delay ts=0.003 dur=0.002 ret=RV(float: 0.002)
+  445<433 exit ApiGateway.Handle ts=0.003 dur=0.003 ret=RV(bool: true)
+  446<433 enter AppServer.Handle ts=0.003
+  447<446 enter ResourcePool.Acquire ts=0.003
+  448<446 exit ResourcePool.Acquire ts=0.003 dur=0 ret=RV(bool: true)
+  449<446 enter .delay ts=0.003 args=RV(float: 0.005)
+  450<446 exit .delay ts=0.008 dur=0.005 ret=RV(float: 0.005)
+  451<433 exit AppServer.Handle ts=0.008 dur=0.005 ret=RV(bool: true)
+  452<433 enter RelationalDB.Transact ts=0.008
+  453<452 enter ResourcePool.Acquire ts=0.008
+  454<452 exit ResourcePool.Acquire ts=0.008 dur=0 ret=RV(bool: true)
+  455<452 enter .delay ts=0.008 args=RV(float: 0.015)
+  456<452 exit .delay ts=0.023 dur=0.015 ret=RV(float: 0.015)
+  457<433 exit RelationalDB.Transact ts=0.023 dur=0.015 ret=RV(bool: true)
+  458<433 go . ts=0.023 args=1
+  459<0 exit OrderService.PlaceOrder ts=0.023 dur=0.023 ret=RV(bool: true)
+call 17 ret=RV(bool: true) t=0.023
+  460<0 enter OrderService.PlaceOrder ts=0
+  461<460 enter ApiGateway.Handle ts=0
+  462<461 enter RateLimiter.Allow ts=0
+  463<462 enter .delay ts=0 args=RV(float: 0.001)
+  464<462 exit .delay ts=0.001 dur=0.001 ret=RV(float: 0.001)
+  465<462 enter ResourcePool.Acquire ts=0.001
+  466<462 exit ResourcePool.Acquire ts=0.001 dur=0 ret=RV(bool: true)
+  467<461 exit RateLimiter.Allow ts=0.001 dur=0.001 ret=RV(bool: true)
+  468<461 enter ResourcePool.Acquire ts=0.001
+  469<461 exit ResourcePool.Acquire ts=0.001 dur=0 ret=RV(bool: true)
+  470<461 enter .delay ts=0.001 args=RV(float: 0.002)
+  471<461 exit .delay ts=0.003 dur=0.002 ret=RV(float: 0.002)
+  472<460 exit ApiGateway.Handle ts=0.003 dur=0.003 ret=RV(bool: true)
+  473<460 enter AppServer.Handle ts=0.003
+  474<473 enter ResourcePool.Acquire ts=0.003
+  475<473 exit ResourcePool.Acquire ts=0.003 dur=0 ret=RV(bool: true)
+  476<473 enter .delay ts=0.003 args=RV(float: 0.005)
+  477<473 exit .delay ts=0.008 dur=0.005 ret=RV(float: 0.005)
+  478<460 exit AppServer.Handle ts=0.008 dur=0.005 ret=RV(bool: true)
+  479<460 enter RelationalDB.Transact ts=0.008
+  480<479 enter ResourcePool.Acquire ts=0.008
+  481<479 exit ResourcePool.Acquire ts=0.008 dur=0 ret=RV(bool: true)
+  482<479 enter .delay ts=0.008 args=RV(float: 0.015)
+  483<479 exit .delay ts=0.023 dur=0.015 ret=RV(float: 0.015)
+  484<460 exit RelationalDB.Transact ts=0.023 dur=0.015 ret=RV(bool: true)
+  485<460 go . ts=0.023 args=1
+  486<0 exit OrderService.PlaceOrder ts=0.023 dur=0.023 ret=RV(bool: true)
+call 18 ret=RV(bool: true) t=0.023
+  487<0 enter OrderService.PlaceOrder ts=0
+  488<487 enter ApiGateway.Handle ts=0
+  489<488 enter RateLimiter.Allow ts=0
+  490<489 enter .delay ts=0 args=RV(float: 0.001)
+  491<489 exit .delay ts=0.001 dur=0.001 ret=RV(float: 0.001)
+  492<489 enter ResourcePool.Acquire ts=0.001
+  493<489 exit ResourcePool.Acquire ts=0.001 dur=0 ret=RV(bool: true)
+  494<488 exit RateLimiter.Allow ts=0.001 dur=0.001 ret=RV(bool: true)
+  495<488 enter ResourcePool.Acquire ts=0.001
+  496<488 exit ResourcePool.Acquire ts=0.001 dur=0 ret=RV(bool: true)
+  497<488 enter .delay ts=0.001 args=RV(float: 0.002)
+  498<488 exit .delay ts=0.003 dur=0.002 ret=RV(float: 0.002)
+  499<487 exit ApiGateway.Handle ts=0.003 dur=0.003 ret=RV(bool: true)
+  500<487 enter AppServer.Handle ts=0.003
+  501<500 enter ResourcePool.Acquire ts=0.003
+  502<500 exit ResourcePool.Acquire ts=0.003 dur=0 ret=RV(bool: true)
+  503<500 enter .delay ts=0.003 args=RV(float: 0.005)
+  504<500 exit .delay ts=0.008 dur=0.005 ret=RV(float: 0.005)
+  505<487 exit AppServer.Handle ts=0.008 dur=0.005 ret=RV(bool: true)
+  506<487 enter RelationalDB.Transact ts=0.008
+  507<506 enter ResourcePool.Acquire ts=0.008
+  508<506 exit ResourcePool.Acquire ts=0.008 dur=0 ret=RV(bool: true)
+  509<506 enter .delay ts=0.008 args=RV(float: 0.015)
+  510<506 exit .delay ts=0.023 dur=0.015 ret=RV(float: 0.015)
+  511<487 exit RelationalDB.Transact ts=0.023 dur=0.015 ret=RV(bool: true)
+  512<487 go . ts=0.023 args=1
+  513<0 exit OrderService.PlaceOrder ts=0.023 dur=0.023 ret=RV(bool: true)
+call 19 ret=RV(bool: true) t=0.023
+  514<0 enter OrderService.PlaceOrder ts=0
+  515<514 enter ApiGateway.Handle ts=0
+  516<515 enter RateLimiter.Allow ts=0
+  517<516 enter .delay ts=0 args=RV(float: 0.001)
+  518<516 exit .delay ts=0.001 dur=0.001 ret=RV(float: 0.001)
+  519<516 enter ResourcePool.Acquire ts=0.001
+  520<516 exit ResourcePool.Acquire ts=0.001 dur=0 ret=RV(bool: true)
+  521<515 exit RateLimiter.Allow ts=0.001 dur=0.001 ret=RV(bool: true)
+  522<515 enter ResourcePool.Acquire ts=0.001
+  523<515 exit ResourcePool.Acquire ts=0.001 dur=0 ret=RV(bool: true)
+  524<515 enter .delay ts=0.001 args=RV(float: 0.002)
+  525<515 exit .delay ts=0.003 dur=0.002 ret=RV(float: 0.002)
+  526<514 exit ApiGateway.Handle ts=0.003 dur=0.003 ret=RV(bool: true)
+  527<514 enter AppServer.Handle ts=0.003
+  528<527 enter ResourcePool.Acquire ts=0.003
+  529<527 exit ResourcePool.Acquire ts=0.003 dur=0 ret=RV(bool: true)
+  530<527 enter .delay ts=0.003 args=RV(float: 0.005)
+  531<527 exit .delay ts=0.008 dur=0.005 ret=RV(float: 0.005)
+  532<514 exit AppServer.Handle ts=0.008 dur=0.005 ret=RV(bool: true)
+  533<514 enter RelationalDB.Transact ts=0.008
+  534<533 enter ResourcePool.Acquire ts=0.008
+  535<533 exit ResourcePool.Acquire ts=0.008 dur=0 ret=RV(bool: true)
+  536<533 enter .delay ts=0.008 args=RV(float: 0.015)
+  537<533 exit .delay ts=0.023 dur=0.015 ret=RV(float: 0.015)
+  538<514 exit RelationalDB.Transact ts=0.023 dur=0.015 ret=RV(bool: true)
+  539<514 go . ts=0.023 args=1
+  540<0 exit OrderService.PlaceOrder ts=0.023 dur=0.023 ret=RV(bool: true)
+
+generator lookups svc.GetOrder
+call 0 ret=RV(bool: true) t=0.013000000000000001
+  1<0 enter OrderService.GetOrder ts=0
+  2<1 enter ApiGateway.Handle ts=0
+  3<2 enter RateLimiter.Allow ts=0
+  4<3 enter .delay ts=0 args=RV(float: 0.001)
+  5<3 exit .delay ts=0.001 dur=0.001 ret=RV(float: 0.001)
+  6<3 enter ResourcePool.Acquire ts=0.001
+  7<3 exit ResourcePool.Acquire ts=0.001 dur=0 ret=RV(bool: true)
+  8<2 exit RateLimiter.Allow ts=0.001 dur=0.001 ret=RV(bool: true)
+  9<2 enter ResourcePool.Acquire ts=0.001
+  10<2 exit ResourcePool.Acquire ts=0.001 dur=0 ret=RV(bool: true)
+  11<2 enter .delay ts=0.001 args=RV(float: 0.002)
+  12<2 exit .delay ts=0.003 dur=0.002 ret=RV(float: 0.002)
+  13<1 exit ApiGateway.Handle ts=0.003 dur=0.003 ret=RV(bool: true)
+  14<1 enter AppServer.Handle ts=0.003
+  15<14 enter ResourcePool.Acquire ts=0.003
+  16<14 exit ResourcePool.Acquire ts=0.003 dur=0 ret=RV(bool: true)
+  17<14 enter .delay ts=0.003 args=RV(float: 0.005)
+  18<14 exit .delay ts=0.008 dur=0.005 ret=RV(float: 0.005)
+  19<1 exit AppServer.Handle ts=0.008 dur=0.005 ret=RV(bool: true)
+  20<1 enter RelationalDB.Query ts=0.008
+  21<20 enter ResourcePool.Acquire ts=0.008
+  22<20 exit ResourcePool.Acquire ts=0.008 dur=0 ret=RV(bool: true)
+  23<20 enter .delay ts=0.008 args=RV(float: 0.005)
+  24<20 exit .delay ts=0.013000000000000001 dur=0.005000000000000001 ret=RV(float: 0.005)
+  25<1 exit RelationalDB.Query ts=0.013000000000000001 dur=0.005000000000000001 ret=RV(bool: true)
+  26<0 exit OrderService.GetOrder ts=0.013000000000000001 dur=0.013000000000000001 ret=RV(bool: true)
+call 1 ret=RV(bool: true) t=0.013000000000000001
+  27<0 enter OrderService.GetOrder ts=0
+  28<27 enter ApiGateway.Handle ts=0
+  29<28 enter RateLimiter.Allow ts=0
+  30<29 enter .delay ts=0 args=RV(float: 0.001)
+  31<29 exit .delay ts=0.001 dur=0.001 ret=RV(float: 0.001)
+  32<29 enter ResourcePool.Acquire ts=0.001
+  33<29 exit ResourcePool.Acquire ts=0.001 dur=0 ret=RV(bool: true)
+  34<28 exit RateLimiter.Allow ts=0.001 dur=0.001 ret=RV(bool: true)
+  35<28 enter ResourcePool.Acquire ts=0.001
+  36<28 exit ResourcePool.Acquire ts=0.001 dur=0 ret=RV(bool: true)
+  37<28 enter .delay ts=0.001 args=RV(float: 0.002)
+  38<28 exit .delay ts=0.003 dur=0.002 ret=RV(float: 0.002)
+  39<27 exit ApiGateway.Handle ts=0.003 dur=0.003 ret=RV(bool: true)
+  40<27 enter AppServer.Handle ts=0.003
+  41<40 enter ResourcePool.Acquire ts=0.003
+  42<40 exit ResourcePool.Acquire ts=0.003 dur=0 ret=RV(bool: true)
+  43<40 enter .delay ts=0.003 args=RV(float: 0.005)
+  44<40 exit .delay ts=0.008 dur=0.005 ret=RV(float: 0.005)
+  45<27 exit AppServer.Handle ts=0.008 dur=0.005 ret=RV(bool: true)
+  46<27 enter RelationalDB.Query ts=0.008
+  47<46 enter ResourcePool.Acquire ts=0.008
+  48<46 exit ResourcePool.Acquire ts=0.008 dur=0 ret=RV(bool: true)
+  49<46 enter .delay ts=0.008 args=RV(float: 0.005)
+  50<46 exit .delay ts=0.013000000000000001 dur=0.005000000000000001 ret=RV(float: 0.005)
+  51<27 exit RelationalDB.Query ts=0.013000000000000001 dur=0.005000000000000001 ret=RV(bool: true)
+  52<0 exit OrderService.GetOrder ts=0.013000000000000001 dur=0.013000000000000001 ret=RV(bool: true)
+call 2 ret=RV(bool: true) t=0.013000000000000001
+  53<0 enter OrderService.GetOrder ts=0
+  54<53 enter ApiGateway.Handle ts=0
+  55<54 enter RateLimiter.Allow ts=0
+  56<55 enter .delay ts=0 args=RV(float: 0.001)
+  57<55 exit .delay ts=0.001 dur=0.001 ret=RV(float: 0.001)
+  58<55 enter ResourcePool.Acquire ts=0.001
+  59<55 exit ResourcePool.Acquire ts=0.001 dur=0 ret=RV(bool: true)
+  60<54 exit RateLimiter.Allow ts=0.001 dur=0.001 ret=RV(bool: true)
+  61<54 enter ResourcePool.Acquire ts=0.001
+  62<54 exit ResourcePool.Acquire ts=0.001 dur=0 ret=RV(bool: true)
+  63<54 enter .delay ts=0.001 args=RV(float: 0.002)
+  64<54 exit .delay ts=0.003 dur=0.002 ret=RV(float: 0.002)
+  65<53 exit ApiGateway.Handle ts=0.003 dur=0.003 ret=RV(bool: true)
+  66<53 enter AppServer.Handle ts=0.003
+  67<66 enter ResourcePool.Acquire ts=0.003
+  68<66 exit ResourcePool.Acquire ts=0.003 dur=0 ret=RV(bool: true)
+  69<66 enter .delay ts=0.003 args=RV(float: 0.005)
+  70<66 exit .delay ts=0.008 dur=0.005 ret=RV(float: 0.005)
+  71<53 exit AppServer.Handle ts=0.008 dur=0.005 ret=RV(bool: true)
+  72<53 enter RelationalDB.Query ts=0.008
+  73<72 enter ResourcePool.Acquire ts=0.008
+  74<72 exit ResourcePool.Acquire ts=0.008 dur=0 ret=RV(bool: true)
+  75<72 enter .delay ts=0.008 args=RV(float: 0.005)
+  76<72 exit .delay ts=0.013000000000000001 dur=0.005000000000000001 ret=RV(float: 0.005)
+  77<53 exit RelationalDB.Query ts=0.013000000000000001 dur=0.005000000000000001 ret=RV(bool: true)
+  78<0 exit OrderService.GetOrder ts=0.013000000000000001 dur=0.013000000000000001 ret=RV(bool: true)
+call 3 ret=RV(bool: true) t=0.013000000000000001
+  79<0 enter OrderService.GetOrder ts=0
+  80<79 enter ApiGateway.Handle ts=0
+  81<80 enter RateLimiter.Allow ts=0
+  82<81 enter .delay ts=0 args=RV(float: 0.001)
+  83<81 exit .delay ts=0.001 dur=0.001 ret=RV(float: 0.001)
+  84<81 enter ResourcePool.Acquire ts=0.001
+  85<81 exit ResourcePool.Acquire ts=0.001 dur=0 ret=RV(bool: true)
+  86<80 exit RateLimiter.Allow ts=0.001 dur=0.001 ret=RV(bool: true)
+  87<80 enter ResourcePool.Acquire ts=0.001
+  88<80 exit ResourcePool.Acquire ts=0.001 dur=0 ret=RV(bool: true)
+  89<80 enter .delay ts=0.001 args=RV(float: 0.002)
+  90<80 exit .delay ts=0.003 dur=0.002 ret=RV(float: 0.002)
+  91<79 exit ApiGateway.Handle ts=0.003 dur=0.003 ret=RV(bool: true)
+  92<79 enter AppServer.Handle ts=0.003
+  93<92 enter ResourcePool.Acquire ts=0.003
+  94<92 exit ResourcePool.Acquire ts=0.003 dur=0 ret=RV(bool: true)
+  95<92 enter .delay ts=0.003 args=RV(float: 0.005)
+  96<92 exit .delay ts=0.008 dur=0.005 ret=RV(float: 0.005)
+  97<79 exit AppServer.Handle ts=0.008 dur=0.005 ret=RV(bool: true)
+  98<79 enter RelationalDB.Query ts=0.008
+  99<98 enter ResourcePool.Acquire ts=0.008
+  100<98 exit ResourcePool.Acquire ts=0.008 dur=0 ret=RV(bool: true)
+  101<98 enter .delay ts=0.008 args=RV(float: 0.005)
+  102<98 exit .delay ts=0.013000000000000001 dur=0.005000000000000001 ret=RV(float: 0.005)
+  103<79 exit RelationalDB.Query ts=0.013000000000000001 dur=0.005000000000000001 ret=RV(bool: true)
+  104<0 exit OrderService.GetOrder ts=0.013000000000000001 dur=0.013000000000000001 ret=RV(bool: true)
+call 4 ret=RV(bool: true) t=0.013000000000000001
+  105<0 enter OrderService.GetOrder ts=0
+  106<105 enter ApiGateway.Handle ts=0
+  107<106 enter RateLimiter.Allow ts=0
+  108<107 enter .delay ts=0 args=RV(float: 0.001)
+  109<107 exit .delay ts=0.001 dur=0.001 ret=RV(float: 0.001)
+  110<107 enter ResourcePool.Acquire ts=0.001
+  111<107 exit ResourcePool.Acquire ts=0.001 dur=0 ret=RV(bool: true)
+  112<106 exit RateLimiter.Allow ts=0.001 dur=0.001 ret=RV(bool: true)
+  113<106 enter ResourcePool.Acquire ts=0.001
+  114<106 exit ResourcePool.Acquire ts=0.001 dur=0 ret=RV(bool: true)
+  115<106 enter .delay ts=0.001 args=RV(float: 0.002)
+  116<106 exit .delay ts=0.003 dur=0.002 ret=RV(float: 0.002)
+  117<105 exit ApiGateway.Handle ts=0.003 dur=0.003 ret=RV(bool: true)
+  118<105 enter AppServer.Handle ts=0.003
+  119<118 enter ResourcePool.Acquire ts=0.003
+  120<118 exit ResourcePool.Acquire ts=0.003 dur=0 ret=RV(bool: true)
+  121<118 enter .delay ts=0.003 args=RV(float: 0.005)
+  122<118 exit .delay ts=0.008 dur=0.005 ret=RV(float: 0.005)
+  123<105 exit AppServer.Handle ts=0.008 dur=0.005 ret=RV(bool: true)
+  124<105 enter RelationalDB.Query ts=0.008
+  125<124 enter ResourcePool.Acquire ts=0.008
+  126<124 exit ResourcePool.Acquire ts=0.008 dur=0 ret=RV(bool: true)
+  127<124 enter .delay ts=0.008 args=RV(float: 0.005)
+  128<124 exit .delay ts=0.013000000000000001 dur=0.005000000000000001 ret=RV(float: 0.005)
+  129<105 exit RelationalDB.Query ts=0.013000000000000001 dur=0.005000000000000001 ret=RV(bool: true)
+  130<0 exit OrderService.GetOrder ts=0.013000000000000001 dur=0.013000000000000001 ret=RV(bool: true)
+call 5 ret=RV(bool: true) t=0.013000000000000001
+  131<0 enter OrderService.GetOrder ts=0
+  132<131 enter ApiGateway.Handle ts=0
+  133<132 enter RateLimiter.Allow ts=0
+  134<133 enter .delay ts=0 args=RV(float: 0.001)
+  135<133 exit .delay ts=0.001 dur=0.001 ret=RV(float: 0.001)
+  136<133 enter ResourcePool.Acquire ts=0.001
+  137<133 exit ResourcePool.Acquire ts=0.001 dur=0 ret=RV(bool: true)
+  138<132 exit RateLimiter.Allow ts=0.001 dur=0.001 ret=RV(bool: true)
+  139<132 enter ResourcePool.Acquire ts=0.001
+  140<132 exit ResourcePool.Acquire ts=0.001 dur=0 ret=RV(bool: true)
+  141<132 enter .delay ts=0.001 args=RV(float: 0.002)
+  142<132 exit .delay ts=0.003 dur=0.002 ret=RV(float: 0.002)
+  143<131 exit ApiGateway.Handle ts=0.003 dur=0.003 ret=RV(bool: true)
+  144<131 enter AppServer.Handle ts=0.003
+  145<144 enter ResourcePool.Acquire ts=0.003
+  146<144 exit ResourcePool.Acquire ts=0.003 dur=0 ret=RV(bool: true)
+  147<144 enter .delay ts=0.003 args=RV(float: 0.005)
+  148<144 exit .delay ts=0.008 dur=0.005 ret=RV(float: 0.005)
+  149<131 exit AppServer.Handle ts=0.008 dur=0.005 ret=RV(bool: true)
+  150<131 enter RelationalDB.Query ts=0.008
+  151<150 enter ResourcePool.Acquire ts=0.008
+  152<150 exit ResourcePool.Acquire ts=0.008 dur=0 ret=RV(bool: true)
+  153<150 enter .delay ts=0.008 args=RV(float: 0.005)
+  154<150 exit .delay ts=0.013000000000000001 dur=0.005000000000000001 ret=RV(float: 0.005)
+  155<131 exit RelationalDB.Query ts=0.013000000000000001 dur=0.005000000000000001 ret=RV(bool: true)
+  156<0 exit OrderService.GetOrder ts=0.013000000000000001 dur=0.013000000000000001 ret=RV(bool: true)
+call 6 ret=RV(bool: true) t=0.013000000000000001
+  157<0 enter OrderService.GetOrder ts=0
+  158<157 enter ApiGateway.Handle ts=0
+  159<158 enter RateLimiter.Allow ts=0
+  160<159 enter .delay ts=0 args=RV(float: 0.001)
+  161<159 exit .delay ts=0.001 dur=0.001 ret=RV(float: 0.001)
+  162<159 enter ResourcePool.Acquire ts=0.001
+  163<159 exit ResourcePool.Acquire ts=0.001 dur=0 ret=RV(bool: true)
+  164<158 exit RateLimiter.Allow ts=0.001 dur=0.001 ret=RV(bool: true)
+  165<158 enter ResourcePool.Acquire ts=0.001
+  166<158 exit ResourcePool.Acquire ts=0.001 dur=0 ret=RV(bool: true)
+  167<158 enter .delay ts=0.001 args=RV(float: 0.002)
+  168<158 exit .delay ts=0.003 dur=0.002 ret=RV(float: 0.002)
+  169<157 exit ApiGateway.Handle ts=0.003 dur=0.003 ret=RV(bool: true)
+  170<157 enter AppServer.Handle ts=0.003
+  171<170 enter ResourcePool.Acquire ts=0.003
+  172<170 exit ResourcePool.Acquire ts=0.003 dur=0 ret=RV(bool: true)
+  173<170 enter .delay ts=0.003 args=RV(float: 0.005)
+  174<170 exit .delay ts=0.008 dur=0.005 ret=RV(float: 0.005)
+  175<157 exit AppServer.Handle ts=0.008 dur=0.005 ret=RV(bool: true)
+  176<157 enter RelationalDB.Query ts=0.008
+  177<176 enter ResourcePool.Acquire ts=0.008
+  178<176 exit ResourcePool.Acquire ts=0.008 dur=0 ret=RV(bool: true)
+  179<176 enter .delay ts=0.008 args=RV(float: 0.005)
+  180<176 exit .delay ts=0.013000000000000001 dur=0.005000000000000001 ret=RV(float: 0.005)
+  181<157 exit RelationalDB.Query ts=0.013000000000000001 dur=0.005000000000000001 ret=RV(bool: true)
+  182<0 exit OrderService.GetOrder ts=0.013000000000000001 dur=0.013000000000000001 ret=RV(bool: true)
+call 7 ret=RV(bool: true) t=0.013000000000000001
+  183<0 enter OrderService.GetOrder ts=0
+  184<183 enter ApiGateway.Handle ts=0
+  185<184 enter RateLimiter.Allow ts=0
+  186<185 enter .delay ts=0 args=RV(float: 0.001)
+  187<185 exit .delay ts=0.001 dur=0.001 ret=RV(float: 0.001)
+  188<185 enter ResourcePool.Acquire ts=0.001
+  189<185 exit ResourcePool.Acquire ts=0.001 dur=0 ret=RV(bool: true)
+  190<184 exit RateLimiter.Allow ts=0.001 dur=0.001 ret=RV(bool: true)
+  191<184 enter ResourcePool.Acquire ts=0.001
+  192<184 exit ResourcePool.Acquire ts=0.001 dur=0 ret=RV(bool: true)
+  193<184 enter .delay ts=0.001 args=RV(float: 0.002)
+  194<184 exit .delay ts=0.003 dur=0.002 ret=RV(float: 0.002)
+  195<183 exit ApiGateway.Handle ts=0.003 dur=0.003 ret=RV(bool: true)
+  196<183 enter AppServer.Handle ts=0.003
+  197<196 enter ResourcePool.Acquire ts=0.003
+  198<196 exit ResourcePool.Acquire ts=0.003 dur=0 ret=RV(bool: true)
+  199<196 enter .delay ts=0.003 args=RV(float: 0.005)
+  200<196 exit .delay ts=0.008 dur=0.005 ret=RV(float: 0.005)
+  201<183 exit AppServer.Handle ts=0.008 dur=0.005 ret=RV(bool: true)
+  202<183 enter RelationalDB.Query ts=0.008
+  203<202 enter ResourcePool.Acquire ts=0.008
+  204<202 exit ResourcePool.Acquire ts=0.008 dur=0 ret=RV(bool: true)
+  205<202 enter .delay ts=0.008 args=RV(float: 0.005)
+  206<202 exit .delay ts=0.013000000000000001 dur=0.005000000000000001 ret=RV(float: 0.005)
+  207<183 exit RelationalDB.Query ts=0.013000000000000001 dur=0.005000000000000001 ret=RV(bool: true)
+  208<0 exit OrderService.GetOrder ts=0.013000000000000001 dur=0.013000000000000001 ret=RV(bool: true)
+call 8 ret=RV(bool: true) t=0.013000000000000001
+  209<0 enter OrderService.GetOrder ts=0
+  210<209 enter ApiGateway.Handle ts=0
+  211<210 enter RateLimiter.Allow ts=0
+  212<211 enter .delay ts=0 args=RV(float: 0.001)
+  213<211 exit .delay ts=0.001 dur=0.001 ret=RV(float: 0.001)
+  214<211 enter ResourcePool.Acquire ts=0.001
+  215<211 exit ResourcePool.Acquire ts=0.001 dur=0 ret=RV(bool: true)
+  216<210 exit RateLimiter.Allow ts=0.001 dur=0.001 ret=RV(bool: true)
+  217<210 enter ResourcePool.Acquire ts=0.001
+  218<210 exit ResourcePool.Acquire ts=0.001 dur=0 ret=RV(bool: true)
+  219<210 enter .delay ts=0.001 args=RV(float: 0.002)
+  220<210 exit .delay ts=0.003 dur=0.002 ret=RV(float: 0.002)
+  221<209 exit ApiGateway.Handle ts=0.003 dur=0.003 ret=RV(bool: true)
+  222<209 enter AppServer.Handle ts=0.003
+  223<222 enter ResourcePool.Acquire ts=0.003
+  224<222 exit ResourcePool.Acquire ts=0.003 dur=0 ret=RV(bool: true)
+  225<222 enter .delay ts=0.003 args=RV(float: 0.005)
+  226<222 exit .delay ts=0.008 dur=0.005 ret=RV(float: 0.005)
+  227<209 exit AppServer.Handle ts=0.008 dur=0.005 ret=RV(bool: true)
+  228<209 enter RelationalDB.Query ts=0.008
+  229<228 enter ResourcePool.Acquire ts=0.008
+  230<228 exit ResourcePool.Acquire ts=0.008 dur=0 ret=RV(bool: true)
+  231<228 enter .delay ts=0.008 args=RV(float: 0.005)
+  232<228 exit .delay ts=0.013000000000000001 dur=0.005000000000000001 ret=RV(float: 0.005)
+  233<209 exit RelationalDB.Query ts=0.013000000000000001 dur=0.005000000000000001 ret=RV(bool: true)
+  234<0 exit OrderService.GetOrder ts=0.013000000000000001 dur=0.013000000000000001 ret=RV(bool: true)
+call 9 ret=RV(bool: true) t=0.013000000000000001
+  235<0 enter OrderService.GetOrder ts=0
+  236<235 enter ApiGateway.Handle ts=0
+  237<236 enter RateLimiter.Allow ts=0
+  238<237 enter .delay ts=0 args=RV(float: 0.001)
+  239<237 exit .delay ts=0.001 dur=0.001 ret=RV(float: 0.001)
+  240<237 enter ResourcePool.Acquire ts=0.001
+  241<237 exit ResourcePool.Acquire ts=0.001 dur=0 ret=RV(bool: true)
+  242<236 exit RateLimiter.Allow ts=0.001 dur=0.001 ret=RV(bool: true)
+  243<236 enter ResourcePool.Acquire ts=0.001
+  244<236 exit ResourcePool.Acquire ts=0.001 dur=0 ret=RV(bool: true)
+  245<236 enter .delay ts=0.001 args=RV(float: 0.002)
+  246<236 exit .delay ts=0.003 dur=0.002 ret=RV(float: 0.002)
+  247<235 exit ApiGateway.Handle ts=0.003 dur=0.003 ret=RV(bool: true)
+  248<235 enter AppServer.Handle ts=0.003
+  249<248 enter ResourcePool.Acquire ts=0.003
+  250<248 exit ResourcePool.Acquire ts=0.003 dur=0 ret=RV(bool: true)
+  251<248 enter .delay ts=0.003 args=RV(float: 0.005)
+  252<248 exit .delay ts=0.008 dur=0.005 ret=RV(float: 0.005)
+  253<235 exit AppServer.Handle ts=0.008 dur=0.005 ret=RV(bool: true)
+  254<235 enter RelationalDB.Query ts=0.008
+  255<254 enter ResourcePool.Acquire ts=0.008
+  256<254 exit ResourcePool.Acquire ts=0.008 dur=0 ret=RV(bool: true)
+  257<254 enter .delay ts=0.008 args=RV(float: 0.005)
+  258<254 exit .delay ts=0.013000000000000001 dur=0.005000000000000001 ret=RV(float: 0.005)
+  259<235 exit RelationalDB.Query ts=0.013000000000000001 dur=0.005000000000000001 ret=RV(bool: true)
+  260<0 exit OrderService.GetOrder ts=0.013000000000000001 dur=0.013000000000000001 ret=RV(bool: true)
+call 10 ret=RV(bool: true) t=0.013000000000000001
+  261<0 enter OrderService.GetOrder ts=0
+  262<261 enter ApiGateway.Handle ts=0
+  263<262 enter RateLimiter.Allow ts=0
+  264<263 enter .delay ts=0 args=RV(float: 0.001)
+  265<263 exit .delay ts=0.001 dur=0.001 ret=RV(float: 0.001)
+  266<263 enter ResourcePool.Acquire ts=0.001
+  267<263 exit ResourcePool.Acquire ts=0.001 dur=0 ret=RV(bool: true)
+  268<262 exit RateLimiter.Allow ts=0.001 dur=0.001 ret=RV(bool: true)
+  269<262 enter ResourcePool.Acquire ts=0.001
+  270<262 exit ResourcePool.Acquire ts=0.001 dur=0 ret=RV(bool: true)
+  271<262 enter .delay ts=0.001 args=RV(float: 0.002)
+  272<262 exit .delay ts=0.003 dur=0.002 ret=RV(float: 0.002)
+  273<261 exit ApiGateway.Handle ts=0.003 dur=0.003 ret=RV(bool: true)
+  274<261 enter AppServer.Handle ts=0.003
+  275<274 enter ResourcePool.Acquire ts=0.003
+  276<274 exit ResourcePool.Acquire ts=0.003 dur=0 ret=RV(bool: true)
+  277<274 enter .delay ts=0.003 args=RV(float: 0.005)
+  278<274 exit .delay ts=0.008 dur=0.005 ret=RV(float: 0.005)
+  279<261 exit AppServer.Handle ts=0.008 dur=0.005 ret=RV(bool: true)
+  280<261 enter RelationalDB.Query ts=0.008
+  281<280 enter ResourcePool.Acquire ts=0.008
+  282<280 exit ResourcePool.Acquire ts=0.008 dur=0 ret=RV(bool: true)
+  283<280 enter .delay ts=0.008 args=RV(float: 0.005)
+  284<280 exit .delay ts=0.013000000000000001 dur=0.005000000000000001 ret=RV(float: 0.005)
+  285<261 exit RelationalDB.Query ts=0.013000000000000001 dur=0.005000000000000001 ret=RV(bool: true)
+  286<0 exit OrderService.GetOrder ts=0.013000000000000001 dur=0.013000000000000001 ret=RV(bool: true)
+call 11 ret=RV(bool: true) t=0.013000000000000001
+  287<0 enter OrderService.GetOrder ts=0
+  288<287 enter ApiGateway.Handle ts=0
+  289<288 enter RateLimiter.Allow ts=0
+  290<289 enter .delay ts=0 args=RV(float: 0.001)
+  291<289 exit .delay ts=0.001 dur=0.001 ret=RV(float: 0.001)
+  292<289 enter ResourcePool.Acquire ts=0.001
+  293<289 exit ResourcePool.Acquire ts=0.001 dur=0 ret=RV(bool: true)
+  294<288 exit RateLimiter.Allow ts=0.001 dur=0.001 ret=RV(bool: true)
+  295<288 enter ResourcePool.Acquire ts=0.001
+  296<288 exit ResourcePool.Acquire ts=0.001 dur=0 ret=RV(bool: true)
+  297<288 enter .delay ts=0.001 args=RV(float: 0.002)
+  298<288 exit .delay ts=0.003 dur=0.002 ret=RV(float: 0.002)
+  299<287 exit ApiGateway.Handle ts=0.003 dur=0.003 ret=RV(bool: true)
+  300<287 enter AppServer.Handle ts=0.003
+  301<300 enter ResourcePool.Acquire ts=0.003
+  302<300 exit ResourcePool.Acquire ts=0.003 dur=0 ret=RV(bool: true)
+  303<300 enter .delay ts=0.003 args=RV(float: 0.005)
+  304<300 exit .delay ts=0.008 dur=0.005 ret=RV(float: 0.005)
+  305<287 exit AppServer.Handle ts=0.008 dur=0.005 ret=RV(bool: true)
+  306<287 enter RelationalDB.Query ts=0.008
+  307<306 enter ResourcePool.Acquire ts=0.008
+  308<306 exit ResourcePool.Acquire ts=0.008 dur=0 ret=RV(bool: true)
+  309<306 enter .delay ts=0.008 args=RV(float: 0.005)
+  310<306 exit .delay ts=0.013000000000000001 dur=0.005000000000000001 ret=RV(float: 0.005)
+  311<287 exit RelationalDB.Query ts=0.013000000000000001 dur=0.005000000000000001 ret=RV(bool: true)
+  312<0 exit OrderService.GetOrder ts=0.013000000000000001 dur=0.013000000000000001 ret=RV(bool: true)
+call 12 ret=RV(bool: true) t=0.013000000000000001
+  313<0 enter OrderService.GetOrder ts=0
+  314<313 enter ApiGateway.Handle ts=0
+  315<314 enter RateLimiter.Allow ts=0
+  316<315 enter .delay ts=0 args=RV(float: 0.001)
+  317<315 exit .delay ts=0.001 dur=0.001 ret=RV(float: 0.001)
+  318<315 enter ResourcePool.Acquire ts=0.001
+  319<315 exit ResourcePool.Acquire ts=0.001 dur=0 ret=RV(bool: true)
+  320<314 exit RateLimiter.Allow ts=0.001 dur=0.001 ret=RV(bool: true)
+  321<314 enter ResourcePool.Acquire ts=0.001
+  322<314 exit ResourcePool.Acquire ts=0.001 dur=0 ret=RV(bool: true)
+  323<314 enter .delay ts=0.001 args=RV(float: 0.002)
+  324<314 exit .delay ts=0.003 dur=0.002 ret=RV(float: 0.002)
+  325<313 exit ApiGateway.Handle ts=0.003 dur=0.003 ret=RV(bool: true)
+  326<313 enter AppServer.Handle ts=0.003
+  327<326 enter ResourcePool.Acquire ts=0.003
+  328<326 exit ResourcePool.Acquire ts=0.003 dur=0 ret=RV(bool: true)
+  329<326 enter .delay ts=0.003 args=RV(float: 0.005)
+  330<326 exit .delay ts=0.008 dur=0.005 ret=RV(float: 0.005)
+  331<313 exit AppServer.Handle ts=0.008 dur=0.005 ret=RV(bool: true)
+  332<313 enter RelationalDB.Query ts=0.008
+  333<332 enter ResourcePool.Acquire ts=0.008
+  334<332 exit ResourcePool.Acquire ts=0.008 dur=0 ret=RV(bool: true)
+  335<332 enter .delay ts=0.008 args=RV(float: 0.005)
+  336<332 exit .delay ts=0.013000000000000001 dur=0.005000000000000001 ret=RV(float: 0.005)
+  337<313 exit RelationalDB.Query ts=0.013000000000000001 dur=0.005000000000000001 ret=RV(bool: true)
+  338<0 exit OrderService.GetOrder ts=0.013000000000000001 dur=0.013000000000000001 ret=RV(bool: true)
+call 13 ret=RV(bool: true) t=0.013000000000000001
+  339<0 enter OrderService.GetOrder ts=0
+  340<339 enter ApiGateway.Handle ts=0
+  341<340 enter RateLimiter.Allow ts=0
+  342<341 enter .delay ts=0 args=RV(float: 0.001)
+  343<341 exit .delay ts=0.001 dur=0.001 ret=RV(float: 0.001)
+  344<341 enter ResourcePool.Acquire ts=0.001
+  345<341 exit ResourcePool.Acquire ts=0.001 dur=0 ret=RV(bool: true)
+  346<340 exit RateLimiter.Allow ts=0.001 dur=0.001 ret=RV(bool: true)
+  347<340 enter ResourcePool.Acquire ts=0.001
+  348<340 exit ResourcePool.Acquire ts=0.001 dur=0 ret=RV(bool: true)
+  349<340 enter .delay ts=0.001 args=RV(float: 0.002)
+  350<340 exit .delay ts=0.003 dur=0.002 ret=RV(float: 0.002)
+  351<339 exit ApiGateway.Handle ts=0.003 dur=0.003 ret=RV(bool: true)
+  352<339 enter AppServer.Handle ts=0.003
+  353<352 enter ResourcePool.Acquire ts=0.003
+  354<352 exit ResourcePool.Acquire ts=0.003 dur=0 ret=RV(bool: true)
+  355<352 enter .delay ts=0.003 args=RV(float: 0.005)
+  356<352 exit .delay ts=0.008 dur=0.005 ret=RV(float: 0.005)
+  357<339 exit AppServer.Handle ts=0.008 dur=0.005 ret=RV(bool: true)
+  358<339 enter RelationalDB.Query ts=0.008
+  359<358 enter ResourcePool.Acquire ts=0.008
+  360<358 exit ResourcePool.Acquire ts=0.008 dur=0 ret=RV(bool: true)
+  361<358 enter .delay ts=0.008 args=RV(float: 0.005)
+  362<358 exit .delay ts=0.013000000000000001 dur=0.005000000000000001 ret=RV(float: 0.005)
+  363<339 exit RelationalDB.Query ts=0.013000000000000001 dur=0.005000000000000001 ret=RV(bool: true)
+  364<0 exit OrderService.GetOrder ts=0.013000000000000001 dur=0.013000000000000001 ret=RV(bool: true)
+call 14 ret=RV(bool: true) t=0.013000000000000001
+  365<0 enter OrderService.GetOrder ts=0
+  366<365 enter ApiGateway.Handle ts=0
+  367<366 enter RateLimiter.Allow ts=0
+  368<367 enter .delay ts=0 args=RV(float: 0.001)
+  369<367 exit .delay ts=0.001 dur=0.001 ret=RV(float: 0.001)
+  370<367 enter ResourcePool.Acquire ts=0.001
+  371<367 exit ResourcePool.Acquire ts=0.001 dur=0 ret=RV(bool: true)
+  372<366 exit RateLimiter.Allow ts=0.001 dur=0.001 ret=RV(bool: true)
+  373<366 enter ResourcePool.Acquire ts=0.001
+  374<366 exit ResourcePool.Acquire ts=0.001 dur=0 ret=RV(bool: true)
+  375<366 enter .delay ts=0.001 args=RV(float: 0.002)
+  376<366 exit .delay ts=0.003 dur=0.002 ret=RV(float: 0.002)
+  377<365 exit ApiGateway.Handle ts=0.003 dur=0.003 ret=RV(bool: true)
+  378<365 enter AppServer.Handle ts=0.003
+  379<378 enter ResourcePool.Acquire ts=0.003
+  380<378 exit ResourcePool.Acquire ts=0.003 dur=0 ret=RV(bool: true)
+  381<378 enter .delay ts=0.003 args=RV(float: 0.005)
+  382<378 exit .delay ts=0.008 dur=0.005 ret=RV(float: 0.005)
+  383<365 exit AppServer.Handle ts=0.008 dur=0.005 ret=RV(bool: true)
+  384<365 enter RelationalDB.Query ts=0.008
+  385<384 enter ResourcePool.Acquire ts=0.008
+  386<384 exit ResourcePool.Acquire ts=0.008 dur=0 ret=RV(bool: true)
+  387<384 enter .delay ts=0.008 args=RV(float: 0.005)
+  388<384 exit .delay ts=0.013000000000000001 dur=0.005000000000000001 ret=RV(float: 0.005)
+  389<365 exit RelationalDB.Query ts=0.013000000000000001 dur=0.005000000000000001 ret=RV(bool: true)
+  390<0 exit OrderService.GetOrder ts=0.013000000000000001 dur=0.013000000000000001 ret=RV(bool: true)
+call 15 ret=RV(bool: true) t=0.013000000000000001
+  391<0 enter OrderService.GetOrder ts=0
+  392<391 enter ApiGateway.Handle ts=0
+  393<392 enter RateLimiter.Allow ts=0
+  394<393 enter .delay ts=0 args=RV(float: 0.001)
+  395<393 exit .delay ts=0.001 dur=0.001 ret=RV(float: 0.001)
+  396<393 enter ResourcePool.Acquire ts=0.001
+  397<393 exit ResourcePool.Acquire ts=0.001 dur=0 ret=RV(bool: true)
+  398<392 exit RateLimiter.Allow ts=0.001 dur=0.001 ret=RV(bool: true)
+  399<392 enter ResourcePool.Acquire ts=0.001
+  400<392 exit ResourcePool.Acquire ts=0.001 dur=0 ret=RV(bool: true)
+  401<392 enter .delay ts=0.001 args=RV(float: 0.002)
+  402<392 exit .delay ts=0.003 dur=0.002 ret=RV(float: 0.002)
+  403<391 exit ApiGateway.Handle ts=0.003 dur=0.003 ret=RV(bool: true)
+  404<391 enter AppServer.Handle ts=0.003
+  405<404 enter ResourcePool.Acquire ts=0.003
+  406<404 exit ResourcePool.Acquire ts=0.003 dur=0 ret=RV(bool: true)
+  407<404 enter .delay ts=0.003 args=RV(float: 0.005)
+  408<404 exit .delay ts=0.008 dur=0.005 ret=RV(float: 0.005)
+  409<391 exit AppServer.Handle ts=0.008 dur=0.005 ret=RV(bool: true)
+  410<391 enter RelationalDB.Query ts=0.008
+  411<410 enter ResourcePool.Acquire ts=0.008
+  412<410 exit ResourcePool.Acquire ts=0.008 dur=0 ret=RV(bool: true)
+  413<410 enter .delay ts=0.008 args=RV(float: 0.005)
+  414<410 exit .delay ts=0.013000000000000001 dur=0.005000000000000001 ret=RV(float: 0.005)
+  415<391 exit RelationalDB.Query ts=0.013000000000000001 dur=0.005000000000000001 ret=RV(bool: true)
+  416<0 exit OrderService.GetOrder ts=0.013000000000000001 dur=0.013000000000000001 ret=RV(bool: true)
+call 16 ret=RV(bool: true) t=0.013000000000000001
+  417<0 enter OrderService.GetOrder ts=0
+  418<417 enter ApiGateway.Handle ts=0
+  419<418 enter RateLimiter.Allow ts=0
+  420<419 enter .delay ts=0 args=RV(float: 0.001)
+  421<419 exit .delay ts=0.001 dur=0.001 ret=RV(float: 0.001)
+  422<419 enter ResourcePool.Acquire ts=0.001
+  423<419 exit ResourcePool.Acquire ts=0.001 dur=0 ret=RV(bool: true)
+  424<418 exit RateLimiter.Allow ts=0.001 dur=0.001 ret=RV(bool: true)
+  425<418 enter ResourcePool.Acquire ts=0.001
+  426<418 exit ResourcePool.Acquire ts=0.001 dur=0 ret=RV(bool: true)
+  427<418 enter .delay ts=0.001 args=RV(float: 0.002)
+  428<418 exit .delay ts=0.003 dur=0.002 ret=RV(float: 0.002)
+  429<417 exit ApiGateway.Handle ts=0.003 dur=0.003 ret=RV(bool: true)
+  430<417 enter AppServer.Handle ts=0.003
+  431<430 enter ResourcePool.Acquire ts=0.003
+  432<430 exit ResourcePool.Acquire ts=0.003 dur=0 ret=RV(bool: true)
+  433<430 enter .delay ts=0.003 args=RV(float: 0.005)
+  434<430 exit .delay ts=0.008 dur=0.005 ret=RV(float: 0.005)
+  435<417 exit AppServer.Handle ts=0.008 dur=0.005 ret=RV(bool: true)
+  436<417 enter RelationalDB.Query ts=0.008
+  437<436 enter ResourcePool.Acquire ts=0.008
+  438<436 exit ResourcePool.Acquire ts=0.008 dur=0 ret=RV(bool: true)
+  439<436 enter .delay ts=0.008 args=RV(float: 0.005)
+  440<436 exit .delay ts=0.013000000000000001 dur=0.005000000000000001 ret=RV(float: 0.005)
+  441<417 exit RelationalDB.Query ts=0.013000000000000001 dur=0.005000000000000001 ret=RV(bool: true)
+  442<0 exit OrderService.GetOrder ts=0.013000000000000001 dur=0.013000000000000001 ret=RV(bool: true)
+call 17 ret=RV(bool: true) t=0.013000000000000001
+  443<0 enter OrderService.GetOrder ts=0
+  444<443 enter ApiGateway.Handle ts=0
+  445<444 enter RateLimiter.Allow ts=0
+  446<445 enter .delay ts=0 args=RV(float: 0.001)
+  447<445 exit .delay ts=0.001 dur=0.001 ret=RV(float: 0.001)
+  448<445 enter ResourcePool.Acquire ts=0.001
+  449<445 exit ResourcePool.Acquire ts=0.001 dur=0 ret=RV(bool: true)
+  450<444 exit RateLimiter.Allow ts=0.001 dur=0.001 ret=RV(bool: true)
+  451<444 enter ResourcePool.Acquire ts=0.001
+  452<444 exit ResourcePool.Acquire ts=0.001 dur=0 ret=RV(bool: true)
+  453<444 enter .delay ts=0.001 args=RV(float: 0.002)
+  454<444 exit .delay ts=0.003 dur=0.002 ret=RV(float: 0.002)
+  455<443 exit ApiGateway.Handle ts=0.003 dur=0.003 ret=RV(bool: true)
+  456<443 enter AppServer.Handle ts=0.003
+  457<456 enter ResourcePool.Acquire ts=0.003
+  458<456 exit ResourcePool.Acquire ts=0.003 dur=0 ret=RV(bool: true)
+  459<456 enter .delay ts=0.003 args=RV(float: 0.005)
+  460<456 exit .delay ts=0.008 dur=0.005 ret=RV(float: 0.005)
+  461<443 exit AppServer.Handle ts=0.008 dur=0.005 ret=RV(bool: true)
+  462<443 enter RelationalDB.Query ts=0.008
+  463<462 enter ResourcePool.Acquire ts=0.008
+  464<462 exit ResourcePool.Acquire ts=0.008 dur=0 ret=RV(bool: true)
+  465<462 enter .delay ts=0.008 args=RV(float: 0.005)
+  466<462 exit .delay ts=0.013000000000000001 dur=0.005000000000000001 ret=RV(float: 0.005)
+  467<443 exit RelationalDB.Query ts=0.013000000000000001 dur=0.005000000000000001 ret=RV(bool: true)
+  468<0 exit OrderService.GetOrder ts=0.013000000000000001 dur=0.013000000000000001 ret=RV(bool: true)
+call 18 ret=RV(bool: true) t=0.013000000000000001
+  469<0 enter OrderService.GetOrder ts=0
+  470<469 enter ApiGateway.Handle ts=0
+  471<470 enter RateLimiter.Allow ts=0
+  472<471 enter .delay ts=0 args=RV(float: 0.001)
+  473<471 exit .delay ts=0.001 dur=0.001 ret=RV(float: 0.001)
+  474<471 enter ResourcePool.Acquire ts=0.001
+  475<471 exit ResourcePool.Acquire ts=0.001 dur=0 ret=RV(bool: true)
+  476<470 exit RateLimiter.Allow ts=0.001 dur=0.001 ret=RV(bool: true)
+  477<470 enter ResourcePool.Acquire ts=0.001
+  478<470 exit ResourcePool.Acquire ts=0.001 dur=0 ret=RV(bool: true)
+  479<470 enter .delay ts=0.001 args=RV(float: 0.002)
+  480<470 exit .delay ts=0.003 dur=0.002 ret=RV(float: 0.002)
+  481<469 exit ApiGateway.Handle ts=0.003 dur=0.003 ret=RV(bool: true)
+  482<469 enter AppServer.Handle ts=0.003
+  483<482 enter ResourcePool.Acquire ts=0.003
+  484<482 exit ResourcePool.Acquire ts=0.003 dur=0 ret=RV(bool: true)
+  485<482 enter .delay ts=0.003 args=RV(float: 0.005)
+  486<482 exit .delay ts=0.008 dur=0.005 ret=RV(float: 0.005)
+  487<469 exit AppServer.Handle ts=0.008 dur=0.005 ret=RV(bool: true)
+  488<469 enter RelationalDB.Query ts=0.008
+  489<488 enter ResourcePool.Acquire ts=0.008
+  490<488 exit ResourcePool.Acquire ts=0.008 dur=0 ret=RV(bool: true)
+  491<488 enter .delay ts=0.008 args=RV(float: 0.005)
+  492<488 exit .delay ts=0.013000000000000001 dur=0.005000000000000001 ret=RV(float: 0.005)
+  493<469 exit RelationalDB.Query ts=0.013000000000000001 dur=0.005000000000000001 ret=RV(bool: true)
+  494<0 exit OrderService.GetOrder ts=0.013000000000000001 dur=0.013000000000000001 ret=RV(bool: true)
+call 19 ret=RV(bool: true) t=0.013000000000000001
+  495<0 enter OrderService.GetOrder ts=0
+  496<495 enter ApiGateway.Handle ts=0
+  497<496 enter RateLimiter.Allow ts=0
+  498<497 enter .delay ts=0 args=RV(float: 0.001)
+  499<497 exit .delay ts=0.001 dur=0.001 ret=RV(float: 0.001)
+  500<497 enter ResourcePool.Acquire ts=0.001
+  501<497 exit ResourcePool.Acquire ts=0.001 dur=0 ret=RV(bool: true)
+  502<496 exit RateLimiter.Allow ts=0.001 dur=0.001 ret=RV(bool: true)
+  503<496 enter ResourcePool.Acquire ts=0.001
+  504<496 exit ResourcePool.Acquire ts=0.001 dur=0 ret=RV(bool: true)
+  505<496 enter .delay ts=0.001 args=RV(float: 0.002)
+  506<496 exit .delay ts=0.003 dur=0.002 ret=RV(float: 0.002)
+  507<495 exit ApiGateway.Handle ts=0.003 dur=0.003 ret=RV(bool: true)
+  508<495 enter AppServer.Handle ts=0.003
+  509<508 enter ResourcePool.Acquire ts=0.003
+  510<508 exit ResourcePool.Acquire ts=0.003 dur=0 ret=RV(bool: true)
+  511<508 enter .delay ts=0.003 args=RV(float: 0.005)
+  512<508 exit .delay ts=0.008 dur=0.005 ret=RV(float: 0.005)
+  513<495 exit AppServer.Handle ts=0.008 dur=0.005 ret=RV(bool: true)
+  514<495 enter RelationalDB.Query ts=0.008
+  515<514 enter ResourcePool.Acquire ts=0.008
+  516<514 exit ResourcePool.Acquire ts=0.008 dur=0 ret=RV(bool: true)
+  517<514 enter .delay ts=0.008 args=RV(float: 0.005)
+  518<514 exit .delay ts=0.013000000000000001 dur=0.005000000000000001 ret=RV(float: 0.005)
+  519<495 exit RelationalDB.Query ts=0.013000000000000001 dur=0.005000000000000001 ret=RV(bool: true)
+  520<0 exit OrderService.GetOrder ts=0.013000000000000001 dur=0.013000000000000001 ret=RV(bool: true)
+
+generator report svc.BuildReport
+call 0 ret=RV(bool: true) t=120
+  1<0 enter OrderService.BuildReport ts=0
+  2<1 enter BatchJob.Run ts=0
+  3<2 enter .delay ts=0 args=RV(float: 120)
+  4<2 exit .delay ts=120 dur=120 ret=RV(float: 120)
+  5<1 exit BatchJob.Run ts=120 dur=120 ret=RV(bool: true)
+  6<0 exit OrderService.BuildReport ts=120 dur=120 ret=RV(bool: true)
+call 1 ret=RV(bool: true) t=120
+  7<0 enter OrderService.BuildReport ts=0
+  8<7 enter BatchJob.Run ts=0
+  9<8 enter .delay ts=0 args=RV(float: 120)
+  10<8 exit .delay ts=120 dur=120 ret=RV(float: 120)
+  11<7 exit BatchJob.Run ts=120 dur=120 ret=RV(bool: true)
+  12<0 exit OrderService.BuildReport ts=120 dur=120 ret=RV(bool: true)
+call 2 ret=RV(bool: true) t=120
+  13<0 enter OrderService.BuildReport ts=0
+  14<13 enter BatchJob.Run ts=0
+  15<14 enter .delay ts=0 args=RV(float: 120)
+  16<14 exit .delay ts=120 dur=120 ret=RV(float: 120)
+  17<13 exit BatchJob.Run ts=120 dur=120 ret=RV(bool: true)
+  18<0 exit OrderService.BuildReport ts=120 dur=120 ret=RV(bool: true)
+call 3 ret=RV(bool: true) t=120
+  19<0 enter OrderService.BuildReport ts=0
+  20<19 enter BatchJob.Run ts=0
+  21<20 enter .delay ts=0 args=RV(float: 120)
+  22<20 exit .delay ts=120 dur=120 ret=RV(float: 120)
+  23<19 exit BatchJob.Run ts=120 dur=120 ret=RV(bool: true)
+  24<0 exit OrderService.BuildReport ts=120 dur=120 ret=RV(bool: true)
+call 4 ret=RV(bool: true) t=120
+  25<0 enter OrderService.BuildReport ts=0
+  26<25 enter BatchJob.Run ts=0
+  27<26 enter .delay ts=0 args=RV(float: 120)
+  28<26 exit .delay ts=120 dur=120 ret=RV(float: 120)
+  29<25 exit BatchJob.Run ts=120 dur=120 ret=RV(bool: true)
+  30<0 exit OrderService.BuildReport ts=120 dur=120 ret=RV(bool: true)
+call 5 ret=RV(bool: true) t=120
+  31<0 enter OrderService.BuildReport ts=0
+  32<31 enter BatchJob.Run ts=0
+  33<32 enter .delay ts=0 args=RV(float: 120)
+  34<32 exit .delay ts=120 dur=120 ret=RV(float: 120)
+  35<31 exit BatchJob.Run ts=120 dur=120 ret=RV(bool: true)
+  36<0 exit OrderService.BuildReport ts=120 dur=120 ret=RV(bool: true)
+call 6 ret=RV(bool: true) t=120
+  37<0 enter OrderService.BuildReport ts=0
+  38<37 enter BatchJob.Run ts=0
+  39<38 enter .delay ts=0 args=RV(float: 120)
+  40<38 exit .delay ts=120 dur=120 ret=RV(float: 120)
+  41<37 exit BatchJob.Run ts=120 dur=120 ret=RV(bool: true)
+  42<0 exit OrderService.BuildReport ts=120 dur=120 ret=RV(bool: true)
+call 7 ret=RV(bool: true) t=120
+  43<0 enter OrderService.BuildReport ts=0
+  44<43 enter BatchJob.Run ts=0
+  45<44 enter .delay ts=0 args=RV(float: 120)
+  46<44 exit .delay ts=120 dur=120 ret=RV(float: 120)
+  47<43 exit BatchJob.Run ts=120 dur=120 ret=RV(bool: true)
+  48<0 exit OrderService.BuildReport ts=120 dur=120 ret=RV(bool: true)
+call 8 ret=RV(bool: true) t=120
+  49<0 enter OrderService.BuildReport ts=0
+  50<49 enter BatchJob.Run ts=0
+  51<50 enter .delay ts=0 args=RV(float: 120)
+  52<50 exit .delay ts=120 dur=120 ret=RV(float: 120)
+  53<49 exit BatchJob.Run ts=120 dur=120 ret=RV(bool: true)
+  54<0 exit OrderService.BuildReport ts=120 dur=120 ret=RV(bool: true)
+call 9 ret=RV(bool: true) t=120
+  55<0 enter OrderService.BuildReport ts=0
+  56<55 enter BatchJob.Run ts=0
+  57<56 enter .delay ts=0 args=RV(float: 120)
+  58<56 exit .delay ts=120 dur=120 ret=RV(float: 120)
+  59<55 exit BatchJob.Run ts=120 dur=120 ret=RV(bool: true)
+  60<0 exit OrderService.BuildReport ts=120 dur=120 ret=RV(bool: true)
+call 10 ret=RV(bool: true) t=120
+  61<0 enter OrderService.BuildReport ts=0
+  62<61 enter BatchJob.Run ts=0
+  63<62 enter .delay ts=0 args=RV(float: 120)
+  64<62 exit .delay ts=120 dur=120 ret=RV(float: 120)
+  65<61 exit BatchJob.Run ts=120 dur=120 ret=RV(bool: true)
+  66<0 exit OrderService.BuildReport ts=120 dur=120 ret=RV(bool: true)
+call 11 ret=RV(bool: true) t=120
+  67<0 enter OrderService.BuildReport ts=0
+  68<67 enter BatchJob.Run ts=0
+  69<68 enter .delay ts=0 args=RV(float: 120)
+  70<68 exit .delay ts=120 dur=120 ret=RV(float: 120)
+  71<67 exit BatchJob.Run ts=120 dur=120 ret=RV(bool: true)
+  72<0 exit OrderService.BuildReport ts=120 dur=120 ret=RV(bool: true)
+call 12 ret=RV(bool: true) t=120
+  73<0 enter OrderService.BuildReport ts=0
+  74<73 enter BatchJob.Run ts=0
+  75<74 enter .delay ts=0 args=RV(float: 120)
+  76<74 exit .delay ts=120 dur=120 ret=RV(float: 120)
+  77<73 exit BatchJob.Run ts=120 dur=120 ret=RV(bool: true)
+  78<0 exit OrderService.BuildReport ts=120 dur=120 ret=RV(bool: true)
+call 13 ret=RV(bool: true) t=120
+  79<0 enter OrderService.BuildReport ts=0
+  80<79 enter BatchJob.Run ts=0
+  81<80 enter .delay ts=0 args=RV(float: 120)
+  82<80 exit .delay ts=120 dur=120 ret=RV(float: 120)
+  83<79 exit BatchJob.Run ts=120 dur=120 ret=RV(bool: true)
+  84<0 exit OrderService.BuildReport ts=120 dur=120 ret=RV(bool: true)
+call 14 ret=RV(bool: true) t=120
+  85<0 enter OrderService.BuildReport ts=0
+  86<85 enter BatchJob.Run ts=0
+  87<86 enter .delay ts=0 args=RV(float: 120)
+  88<86 exit .delay ts=120 dur=120 ret=RV(float: 120)
+  89<85 exit BatchJob.Run ts=120 dur=120 ret=RV(bool: true)
+  90<0 exit OrderService.BuildReport ts=120 dur=120 ret=RV(bool: true)
+call 15 ret=RV(bool: true) t=120
+  91<0 enter OrderService.BuildReport ts=0
+  92<91 enter BatchJob.Run ts=0
+  93<92 enter .delay ts=0 args=RV(float: 120)
+  94<92 exit .delay ts=120 dur=120 ret=RV(float: 120)
+  95<91 exit BatchJob.Run ts=120 dur=120 ret=RV(bool: true)
+  96<0 exit OrderService.BuildReport ts=120 dur=120 ret=RV(bool: true)
+call 16 ret=RV(bool: true) t=120
+  97<0 enter OrderService.BuildReport ts=0
+  98<97 enter BatchJob.Run ts=0
+  99<98 enter .delay ts=0 args=RV(float: 120)
+  100<98 exit .delay ts=120 dur=120 ret=RV(float: 120)
+  101<97 exit BatchJob.Run ts=120 dur=120 ret=RV(bool: true)
+  102<0 exit OrderService.BuildReport ts=120 dur=120 ret=RV(bool: true)
+call 17 ret=RV(bool: true) t=120
+  103<0 enter OrderService.BuildReport ts=0
+  104<103 enter BatchJob.Run ts=0
+  105<104 enter .delay ts=0 args=RV(float: 120)
+  106<104 exit .delay ts=120 dur=120 ret=RV(float: 120)
+  107<103 exit BatchJob.Run ts=120 dur=120 ret=RV(bool: true)
+  108<0 exit OrderService.BuildReport ts=120 dur=120 ret=RV(bool: true)
+call 18 ret=RV(bool: true) t=120
+  109<0 enter OrderService.BuildReport ts=0
+  110<109 enter BatchJob.Run ts=0
+  111<110 enter .delay ts=0 args=RV(float: 120)
+  112<110 exit .delay ts=120 dur=120 ret=RV(float: 120)
+  113<109 exit BatchJob.Run ts=120 dur=120 ret=RV(bool: true)
+  114<0 exit OrderService.BuildReport ts=120 dur=120 ret=RV(bool: true)
+call 19 ret=RV(bool: true) t=120
+  115<0 enter OrderService.BuildReport ts=0
+  116<115 enter BatchJob.Run ts=0
+  117<116 enter .delay ts=0 args=RV(float: 120)
+  118<116 exit .delay ts=120 dur=120 ret=RV(float: 120)
+  119<115 exit BatchJob.Run ts=120 dur=120 ret=RV(bool: true)
+  120<0 exit OrderService.BuildReport ts=120 dur=120 ret=RV(bool: true)
+
+flows
+status=converged iterations=10
+rate svc.BuildReport 0.000277778
+rate svc.GetOrder 100
+rate svc.PlaceOrder 30
+rate svc.api.Handle 129.997
+rate svc.db.Query 99.9977
+rate svc.db.Transact 29.9993
+rate svc.emails.Submit 29.9993
+rate svc.gateway.Handle 129.997
+rate svc.report.Run 0.000277772
+edge svc.BuildReport -> svc.report.Run 0.000277778
+edge svc.GetOrder -> svc.api.Handle 100
+edge svc.GetOrder -> svc.db.Query 100
+edge svc.GetOrder -> svc.gateway.Handle 100
+edge svc.PlaceOrder -> svc.api.Handle 30
+edge svc.PlaceOrder -> svc.db.Transact 30
+edge svc.PlaceOrder -> svc.emails.Submit 30
+edge svc.PlaceOrder -> svc.gateway.Handle 30

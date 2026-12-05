@@ -1,0 +1,58 @@
+// An order service built from @patterns: an API gateway in front of an API
+// tier. An order commits in a relational database, and then a worker pool
+// sends its confirmation email. A batch job builds a sales report once an
+// hour.
+
+import ApiGateway from "@patterns/edge.sdl"
+import AppServer, WorkerPool from "@patterns/compute.sdl"
+import RelationalDB from "@patterns/storage.sdl"
+import BatchJob from "@patterns/messaging.sdl"
+
+component OrderService {
+  uses gateway = ApiGateway(Instances = 2, Concurrency = 64, LimitPerWindow = 500)
+  uses api = AppServer(Instances = 4, Concurrency = 16, ServiceTime = 5ms)
+  uses db = RelationalDB(Shards = 2, ConnectionsPerShard = 50, TransactionLatency = 15ms)
+  uses emails = WorkerPool(Workers = 8, ServiceTime = 200ms, FailureRate = 0.01)
+  uses report = BatchJob(RunTime = 120s)
+
+  method PlaceOrder() Bool {
+    let allowed = self.gateway.Handle()
+    if not allowed {
+      return false
+    }
+    let accepted = self.api.Handle()
+    if not accepted {
+      return false
+    }
+    let committed = self.db.Transact()
+    if not committed {
+      return false
+    }
+    let email = go self.emails.Submit()
+    return true
+  }
+
+  method GetOrder() Bool {
+    let allowed = self.gateway.Handle()
+    if not allowed {
+      return false
+    }
+    let accepted = self.api.Handle()
+    if not accepted {
+      return false
+    }
+    return self.db.Query()
+  }
+
+  method BuildReport() Bool {
+    return self.report.Run()
+  }
+}
+
+system Orders(svc OrderService) {
+  generator("orders", svc.PlaceOrder, rate(30))
+  generator("lookups", svc.GetOrder, rate(100))
+  generator("report", svc.BuildReport, rate(1, 3600s))
+  metric("order_latency", svc.PlaceOrder, "latency", "p95", 5s)
+  metric("lookup_latency", svc.GetOrder, "latency", "p95", 5s)
+}

@@ -1,0 +1,865 @@
+module @patterns/storage.sdl
+  import @stdlib/common.sdl
+component KVStore @12:1-72:1
+  field 0 Shards param int @13:3-13:23
+    default
+      const RV(int: 8) : int @13:22-13:23
+  field 1 ConcurrencyPerShard param int @14:3-14:37
+    default
+      const RV(int: 32) : int @14:35-14:37
+  field 2 ReadLatency param float @15:3-15:32
+    default
+      const RV(float: 0.002) : float @15:29-15:32
+  field 3 WriteLatency param float @16:3-16:33
+    default
+      const RV(float: 0.005) : float @16:30-16:33
+  field 4 HotKeyShare param float @17:3-17:33
+    default
+      const RV(float: 0.01) : float @17:29-17:33
+  field 5 Replicas param int @18:3-18:25
+    default
+      const RV(int: 1) : int @18:24-18:25
+  field 6 ReadQuorum param int @19:3-19:27
+    default
+      const RV(int: 1) : int @19:26-19:27
+  field 7 WriteQuorum param int @20:3-20:28
+    default
+      const RV(int: 1) : int @20:27-20:28
+  field 8 shards uses @stdlib/common.sdl:ResourcePool constructed @22:3-22:123
+    override field 0 Size @22:30-22:91
+      binary * : int @22:37-22:91
+        binary * : int @22:37-22:75
+          field 0 Shards : ref KVStore.int @22:37-22:48
+            self : KVStore @22:37-22:41
+          field 1 ConcurrencyPerShard : ref KVStore.int @22:51-22:75
+            self : KVStore @22:51-22:55
+        field 5 Replicas : ref KVStore.int @22:78-22:91
+          self : KVStore @22:78-22:82
+    override field 2 AvgHoldTime @22:93-22:123
+      field 2 ReadLatency : ref KVStore.float @22:107-22:123
+        self : KVStore @22:107-22:111
+  field 9 hot uses @stdlib/common.sdl:ResourcePool constructed @23:3-23:106
+    override field 0 Size @23:27-23:74
+      binary * : int @23:34-23:74
+        field 1 ConcurrencyPerShard : ref KVStore.int @23:34-23:58
+          self : KVStore @23:34-23:38
+        field 5 Replicas : ref KVStore.int @23:61-23:74
+          self : KVStore @23:61-23:65
+    override field 2 AvgHoldTime @23:76-23:106
+      field 2 ReadLatency : ref KVStore.float @23:90-23:106
+        self : KVStore @23:90-23:94
+  method Get() bool @25:10-47:3
+    local 0 isHot bool @26:9-26:14
+    local 1 ok bool @32:13-32:15
+    local 2 ok bool @37:13-37:15
+    local 3 replies Future[enum @stdlib/common.sdl:HttpStatusCode x int] @30:9-30:16
+    local 4 done enum @stdlib/common.sdl:HttpStatusCode @45:9-45:13
+    block @25:21-47:3
+      let 0 isHot @26:5-29:5
+        sample : bool @26:17-29:5
+          dist : Outcomes[bool] @26:24-29:5
+            case @27:7-27:31
+              field 4 HotKeyShare : ref KVStore.float @27:7-27:23
+                self : KVStore @27:7-27:11
+              const RV(bool: true) : bool @27:27-27:31
+            case @28:7-28:38
+              binary - : float @28:7-28:29
+                const RV(float: 1) : float @28:7-28:10
+                field 4 HotKeyShare : ref KVStore.float @28:13-28:29
+                  self : KVStore @28:13-28:17
+              const RV(bool: false) : bool @28:33-28:38
+      let 3 replies @30:5-44:5
+        go : Future[enum @stdlib/common.sdl:HttpStatusCode x int] @30:19-44:5
+          loop
+            field 6 ReadQuorum : ref KVStore.int @30:27-30:42
+              self : KVStore @30:27-30:31
+          block @30:43-44:5
+            if @31:7-41:7
+              local 0 isHot : bool @31:10-31:15
+              block @31:16-36:7
+                let 1 ok @32:9-32:35
+                  dispatch @stdlib/common.sdl:ResourcePool.Acquire : bool @32:18-32:35
+                    on
+                      field 9 hot : ref KVStore.@stdlib/common.sdl:ResourcePool @32:18-32:26
+                        self : KVStore @32:18-32:22
+                if @33:9-35:9
+                  unary not : bool @33:12-33:18
+                    local 1 ok : bool @33:16-33:18
+                  block @33:19-35:9
+                    return @34:11-34:51
+                      enum @stdlib/common.sdl:HttpStatusCode.ServiceUnavailable (8) : enum @stdlib/common.sdl:HttpStatusCode @34:18-34:51
+            else
+              block @36:14-41:7
+                let 2 ok @37:9-37:38
+                  dispatch @stdlib/common.sdl:ResourcePool.Acquire : bool @37:18-37:38
+                    on
+                      field 8 shards : ref KVStore.@stdlib/common.sdl:ResourcePool @37:18-37:29
+                        self : KVStore @37:18-37:22
+                if @38:9-40:9
+                  unary not : bool @38:12-38:18
+                    local 2 ok : bool @38:16-38:18
+                  block @38:19-40:9
+                    return @39:11-39:51
+                      enum @stdlib/common.sdl:HttpStatusCode.ServiceUnavailable (8) : enum @stdlib/common.sdl:HttpStatusCode @39:18-39:51
+            expr @42:7-42:29
+              call @stdlib/common.sdl:delay : nil @42:7-42:29
+                field 2 ReadLatency : ref KVStore.float @42:13-42:29
+                  self : KVStore @42:13-42:17
+            return @43:7-43:31
+              enum @stdlib/common.sdl:HttpStatusCode.Ok (0) : enum @stdlib/common.sdl:HttpStatusCode @43:14-43:31
+      let 4 done @45:5-45:28
+        wait using @stdlib/common.sdl:WaitQuorum : enum @stdlib/common.sdl:HttpStatusCode @45:16-45:28
+          local 3 replies : Future[enum @stdlib/common.sdl:HttpStatusCode x int] @45:21-45:28
+          arg 
+            field 6 ReadQuorum : ref KVStore.int @45:46-45:61
+              self : KVStore @45:46-45:50
+          arg 
+            enum @stdlib/common.sdl:HttpStatusCode.Ok (0) : enum @stdlib/common.sdl:HttpStatusCode @45:63-45:80
+      return @46:5-46:37
+        binary == : bool @46:12-46:37
+          local 4 done : enum @stdlib/common.sdl:HttpStatusCode @46:12-46:16
+          enum @stdlib/common.sdl:HttpStatusCode.Ok (0) : enum @stdlib/common.sdl:HttpStatusCode @46:20-46:37
+  method Put() bool @49:10-71:3
+    local 0 isHot bool @50:9-50:14
+    local 1 ok bool @56:13-56:15
+    local 2 ok bool @61:13-61:15
+    local 3 acks Future[enum @stdlib/common.sdl:HttpStatusCode x int] @54:9-54:13
+    local 4 done enum @stdlib/common.sdl:HttpStatusCode @69:9-69:13
+    block @49:21-71:3
+      let 0 isHot @50:5-53:5
+        sample : bool @50:17-53:5
+          dist : Outcomes[bool] @50:24-53:5
+            case @51:7-51:31
+              field 4 HotKeyShare : ref KVStore.float @51:7-51:23
+                self : KVStore @51:7-51:11
+              const RV(bool: true) : bool @51:27-51:31
+            case @52:7-52:38
+              binary - : float @52:7-52:29
+                const RV(float: 1) : float @52:7-52:10
+                field 4 HotKeyShare : ref KVStore.float @52:13-52:29
+                  self : KVStore @52:13-52:17
+              const RV(bool: false) : bool @52:33-52:38
+      let 3 acks @54:5-68:5
+        go : Future[enum @stdlib/common.sdl:HttpStatusCode x int] @54:16-68:5
+          loop
+            field 5 Replicas : ref KVStore.int @54:24-54:37
+              self : KVStore @54:24-54:28
+          block @54:38-68:5
+            if @55:7-65:7
+              local 0 isHot : bool @55:10-55:15
+              block @55:16-60:7
+                let 1 ok @56:9-56:35
+                  dispatch @stdlib/common.sdl:ResourcePool.Acquire : bool @56:18-56:35
+                    on
+                      field 9 hot : ref KVStore.@stdlib/common.sdl:ResourcePool @56:18-56:26
+                        self : KVStore @56:18-56:22
+                if @57:9-59:9
+                  unary not : bool @57:12-57:18
+                    local 1 ok : bool @57:16-57:18
+                  block @57:19-59:9
+                    return @58:11-58:51
+                      enum @stdlib/common.sdl:HttpStatusCode.ServiceUnavailable (8) : enum @stdlib/common.sdl:HttpStatusCode @58:18-58:51
+            else
+              block @60:14-65:7
+                let 2 ok @61:9-61:38
+                  dispatch @stdlib/common.sdl:ResourcePool.Acquire : bool @61:18-61:38
+                    on
+                      field 8 shards : ref KVStore.@stdlib/common.sdl:ResourcePool @61:18-61:29
+                        self : KVStore @61:18-61:22
+                if @62:9-64:9
+                  unary not : bool @62:12-62:18
+                    local 2 ok : bool @62:16-62:18
+                  block @62:19-64:9
+                    return @63:11-63:51
+                      enum @stdlib/common.sdl:HttpStatusCode.ServiceUnavailable (8) : enum @stdlib/common.sdl:HttpStatusCode @63:18-63:51
+            expr @66:7-66:30
+              call @stdlib/common.sdl:delay : nil @66:7-66:30
+                field 3 WriteLatency : ref KVStore.float @66:13-66:30
+                  self : KVStore @66:13-66:17
+            return @67:7-67:31
+              enum @stdlib/common.sdl:HttpStatusCode.Ok (0) : enum @stdlib/common.sdl:HttpStatusCode @67:14-67:31
+      let 4 done @69:5-69:25
+        wait using @stdlib/common.sdl:WaitQuorum : enum @stdlib/common.sdl:HttpStatusCode @69:16-69:25
+          local 3 acks : Future[enum @stdlib/common.sdl:HttpStatusCode x int] @69:21-69:25
+          arg 
+            field 7 WriteQuorum : ref KVStore.int @69:43-69:59
+              self : KVStore @69:43-69:47
+          arg 
+            enum @stdlib/common.sdl:HttpStatusCode.Ok (0) : enum @stdlib/common.sdl:HttpStatusCode @69:61-69:78
+      return @70:5-70:37
+        binary == : bool @70:12-70:37
+          local 4 done : enum @stdlib/common.sdl:HttpStatusCode @70:12-70:16
+          enum @stdlib/common.sdl:HttpStatusCode.Ok (0) : enum @stdlib/common.sdl:HttpStatusCode @70:20-70:37
+component RelationalDB @76:1-101:1
+  field 0 Shards param int @77:3-77:23
+    default
+      const RV(int: 1) : int @77:22-77:23
+  field 1 ConnectionsPerShard param int @78:3-78:38
+    default
+      const RV(int: 100) : int @78:35-78:38
+  field 2 ReadLatency param float @79:3-79:32
+    default
+      const RV(float: 0.005) : float @79:29-79:32
+  field 3 TransactionLatency param float @80:3-80:40
+    default
+      const RV(float: 0.02) : float @80:36-80:40
+  field 4 connections uses @stdlib/common.sdl:ResourcePool constructed @82:3-82:112
+    override field 0 Size @82:35-82:80
+      binary * : int @82:42-82:80
+        field 0 Shards : ref RelationalDB.int @82:42-82:53
+          self : RelationalDB @82:42-82:46
+        field 1 ConnectionsPerShard : ref RelationalDB.int @82:56-82:80
+          self : RelationalDB @82:56-82:60
+    override field 2 AvgHoldTime @82:82-82:112
+      field 2 ReadLatency : ref RelationalDB.float @82:96-82:112
+        self : RelationalDB @82:96-82:100
+  method Query() bool @84:10-91:3
+    local 0 ok bool @85:9-85:11
+    block @84:23-91:3
+      let 0 ok @85:5-85:39
+        dispatch @stdlib/common.sdl:ResourcePool.Acquire : bool @85:14-85:39
+          on
+            field 4 connections : ref RelationalDB.@stdlib/common.sdl:ResourcePool @85:14-85:30
+              self : RelationalDB @85:14-85:18
+      if @86:5-88:5
+        unary not : bool @86:8-86:14
+          local 0 ok : bool @86:12-86:14
+        block @86:15-88:5
+          return @87:7-87:19
+            const RV(bool: false) : bool @87:14-87:19
+      expr @89:5-89:27
+        call @stdlib/common.sdl:delay : nil @89:5-89:27
+          field 2 ReadLatency : ref RelationalDB.float @89:11-89:27
+            self : RelationalDB @89:11-89:15
+      return @90:5-90:16
+        const RV(bool: true) : bool @90:12-90:16
+  method Transact() bool @93:10-100:3
+    local 0 ok bool @94:9-94:11
+    block @93:26-100:3
+      let 0 ok @94:5-94:39
+        dispatch @stdlib/common.sdl:ResourcePool.Acquire : bool @94:14-94:39
+          on
+            field 4 connections : ref RelationalDB.@stdlib/common.sdl:ResourcePool @94:14-94:30
+              self : RelationalDB @94:14-94:18
+      if @95:5-97:5
+        unary not : bool @95:8-95:14
+          local 0 ok : bool @95:12-95:14
+        block @95:15-97:5
+          return @96:7-96:19
+            const RV(bool: false) : bool @96:14-96:19
+      expr @98:5-98:34
+        call @stdlib/common.sdl:delay : nil @98:5-98:34
+          field 3 TransactionLatency : ref RelationalDB.float @98:11-98:34
+            self : RelationalDB @98:11-98:15
+      return @99:5-99:16
+        const RV(bool: true) : bool @99:12-99:16
+component ObjectStore @105:1-130:1
+  field 0 FirstByteLatency param float @106:3-106:38
+    default
+      const RV(float: 0.03) : float @106:34-106:38
+  field 1 ObjectSize param float @107:3-107:37
+    default
+      const RV(float: 1e+06) : float @107:28-107:37
+  field 2 Throughput param float @108:3-108:39
+    default
+      const RV(float: 1e+08) : float @108:28-108:39
+  field 3 MaxConcurrent param int @109:3-109:33
+    default
+      const RV(int: 1000) : int @109:29-109:33
+  field 4 requests uses @stdlib/common.sdl:ResourcePool constructed @111:3-111:130
+    override field 0 Size @111:32-111:57
+      field 3 MaxConcurrent : ref ObjectStore.int @111:39-111:57
+        self : ObjectStore @111:39-111:43
+    override field 2 AvgHoldTime @111:59-111:130
+      binary + : float @111:73-111:130
+        field 0 FirstByteLatency : ref ObjectStore.float @111:73-111:94
+          self : ObjectStore @111:73-111:77
+        binary / : float @111:97-111:130
+          field 1 ObjectSize : ref ObjectStore.float @111:97-111:112
+            self : ObjectStore @111:97-111:101
+          field 2 Throughput : ref ObjectStore.float @111:115-111:130
+            self : ObjectStore @111:115-111:119
+  method Get() bool @113:10-120:3
+    local 0 ok bool @114:9-114:11
+    block @113:21-120:3
+      let 0 ok @114:5-114:36
+        dispatch @stdlib/common.sdl:ResourcePool.Acquire : bool @114:14-114:36
+          on
+            field 4 requests : ref ObjectStore.@stdlib/common.sdl:ResourcePool @114:14-114:27
+              self : ObjectStore @114:14-114:18
+      if @115:5-117:5
+        unary not : bool @115:8-115:14
+          local 0 ok : bool @115:12-115:14
+        block @115:15-117:5
+          return @116:7-116:19
+            const RV(bool: false) : bool @116:14-116:19
+      expr @118:5-118:68
+        call @stdlib/common.sdl:delay : nil @118:5-118:68
+          binary + : float @118:11-118:68
+            field 0 FirstByteLatency : ref ObjectStore.float @118:11-118:32
+              self : ObjectStore @118:11-118:15
+            binary / : float @118:35-118:68
+              field 1 ObjectSize : ref ObjectStore.float @118:35-118:50
+                self : ObjectStore @118:35-118:39
+              field 2 Throughput : ref ObjectStore.float @118:53-118:68
+                self : ObjectStore @118:53-118:57
+      return @119:5-119:16
+        const RV(bool: true) : bool @119:12-119:16
+  method Put() bool @122:10-129:3
+    local 0 ok bool @123:9-123:11
+    block @122:21-129:3
+      let 0 ok @123:5-123:36
+        dispatch @stdlib/common.sdl:ResourcePool.Acquire : bool @123:14-123:36
+          on
+            field 4 requests : ref ObjectStore.@stdlib/common.sdl:ResourcePool @123:14-123:27
+              self : ObjectStore @123:14-123:18
+      if @124:5-126:5
+        unary not : bool @124:8-124:14
+          local 0 ok : bool @124:12-124:14
+        block @124:15-126:5
+          return @125:7-125:19
+            const RV(bool: false) : bool @125:14-125:19
+      expr @127:5-127:68
+        call @stdlib/common.sdl:delay : nil @127:5-127:68
+          binary + : float @127:11-127:68
+            field 0 FirstByteLatency : ref ObjectStore.float @127:11-127:32
+              self : ObjectStore @127:11-127:15
+            binary / : float @127:35-127:68
+              field 1 ObjectSize : ref ObjectStore.float @127:35-127:50
+                self : ObjectStore @127:35-127:39
+              field 2 Throughput : ref ObjectStore.float @127:53-127:68
+                self : ObjectStore @127:53-127:57
+      return @128:5-128:16
+        const RV(bool: true) : bool @128:12-128:16
+component StorageNode @136:1-172:1
+  field 0 Nodes param int @137:3-137:22
+    default
+      const RV(int: 6) : int @137:21-137:22
+  field 1 ConcurrencyPerNode param int @138:3-138:36
+    default
+      const RV(int: 64) : int @138:34-138:36
+  field 2 ReadLatency param float @139:3-139:32
+    default
+      const RV(float: 0.001) : float @139:29-139:32
+  field 3 WriteLatency param float @140:3-140:33
+    default
+      const RV(float: 0.003) : float @140:30-140:33
+  field 4 Replicas param int @141:3-141:25
+    default
+      const RV(int: 1) : int @141:24-141:25
+  field 5 ReadQuorum param int @142:3-142:27
+    default
+      const RV(int: 1) : int @142:26-142:27
+  field 6 WriteQuorum param int @143:3-143:28
+    default
+      const RV(int: 1) : int @143:27-143:28
+  field 7 nodes uses @stdlib/common.sdl:ResourcePool constructed @145:3-145:105
+    override field 0 Size @145:29-145:72
+      binary * : int @145:36-145:72
+        field 0 Nodes : ref StorageNode.int @145:36-145:46
+          self : StorageNode @145:36-145:40
+        field 1 ConcurrencyPerNode : ref StorageNode.int @145:49-145:72
+          self : StorageNode @145:49-145:53
+    override field 2 AvgHoldTime @145:74-145:105
+      field 3 WriteLatency : ref StorageNode.float @145:88-145:105
+        self : StorageNode @145:88-145:92
+  method Read() bool @147:10-158:3
+    local 0 ok bool @149:11-149:13
+    local 1 replies Future[enum @stdlib/common.sdl:HttpStatusCode x int] @148:9-148:16
+    local 2 done enum @stdlib/common.sdl:HttpStatusCode @156:9-156:13
+    block @147:22-158:3
+      let 1 replies @148:5-155:5
+        go : Future[enum @stdlib/common.sdl:HttpStatusCode x int] @148:19-155:5
+          loop
+            field 5 ReadQuorum : ref StorageNode.int @148:27-148:42
+              self : StorageNode @148:27-148:31
+          block @148:43-155:5
+            let 0 ok @149:7-149:35
+              dispatch @stdlib/common.sdl:ResourcePool.Acquire : bool @149:16-149:35
+                on
+                  field 7 nodes : ref StorageNode.@stdlib/common.sdl:ResourcePool @149:16-149:26
+                    self : StorageNode @149:16-149:20
+            if @150:7-152:7
+              unary not : bool @150:10-150:16
+                local 0 ok : bool @150:14-150:16
+              block @150:17-152:7
+                return @151:9-151:49
+                  enum @stdlib/common.sdl:HttpStatusCode.ServiceUnavailable (8) : enum @stdlib/common.sdl:HttpStatusCode @151:16-151:49
+            expr @153:7-153:29
+              call @stdlib/common.sdl:delay : nil @153:7-153:29
+                field 2 ReadLatency : ref StorageNode.float @153:13-153:29
+                  self : StorageNode @153:13-153:17
+            return @154:7-154:31
+              enum @stdlib/common.sdl:HttpStatusCode.Ok (0) : enum @stdlib/common.sdl:HttpStatusCode @154:14-154:31
+      let 2 done @156:5-156:28
+        wait using @stdlib/common.sdl:WaitQuorum : enum @stdlib/common.sdl:HttpStatusCode @156:16-156:28
+          local 1 replies : Future[enum @stdlib/common.sdl:HttpStatusCode x int] @156:21-156:28
+          arg 
+            field 5 ReadQuorum : ref StorageNode.int @156:46-156:61
+              self : StorageNode @156:46-156:50
+          arg 
+            enum @stdlib/common.sdl:HttpStatusCode.Ok (0) : enum @stdlib/common.sdl:HttpStatusCode @156:63-156:80
+      return @157:5-157:37
+        binary == : bool @157:12-157:37
+          local 2 done : enum @stdlib/common.sdl:HttpStatusCode @157:12-157:16
+          enum @stdlib/common.sdl:HttpStatusCode.Ok (0) : enum @stdlib/common.sdl:HttpStatusCode @157:20-157:37
+  method Write() bool @160:10-171:3
+    local 0 ok bool @162:11-162:13
+    local 1 acks Future[enum @stdlib/common.sdl:HttpStatusCode x int] @161:9-161:13
+    local 2 done enum @stdlib/common.sdl:HttpStatusCode @169:9-169:13
+    block @160:23-171:3
+      let 1 acks @161:5-168:5
+        go : Future[enum @stdlib/common.sdl:HttpStatusCode x int] @161:16-168:5
+          loop
+            field 4 Replicas : ref StorageNode.int @161:24-161:37
+              self : StorageNode @161:24-161:28
+          block @161:38-168:5
+            let 0 ok @162:7-162:35
+              dispatch @stdlib/common.sdl:ResourcePool.Acquire : bool @162:16-162:35
+                on
+                  field 7 nodes : ref StorageNode.@stdlib/common.sdl:ResourcePool @162:16-162:26
+                    self : StorageNode @162:16-162:20
+            if @163:7-165:7
+              unary not : bool @163:10-163:16
+                local 0 ok : bool @163:14-163:16
+              block @163:17-165:7
+                return @164:9-164:49
+                  enum @stdlib/common.sdl:HttpStatusCode.ServiceUnavailable (8) : enum @stdlib/common.sdl:HttpStatusCode @164:16-164:49
+            expr @166:7-166:30
+              call @stdlib/common.sdl:delay : nil @166:7-166:30
+                field 3 WriteLatency : ref StorageNode.float @166:13-166:30
+                  self : StorageNode @166:13-166:17
+            return @167:7-167:31
+              enum @stdlib/common.sdl:HttpStatusCode.Ok (0) : enum @stdlib/common.sdl:HttpStatusCode @167:14-167:31
+      let 2 done @169:5-169:25
+        wait using @stdlib/common.sdl:WaitQuorum : enum @stdlib/common.sdl:HttpStatusCode @169:16-169:25
+          local 1 acks : Future[enum @stdlib/common.sdl:HttpStatusCode x int] @169:21-169:25
+          arg 
+            field 6 WriteQuorum : ref StorageNode.int @169:43-169:59
+              self : StorageNode @169:43-169:47
+          arg 
+            enum @stdlib/common.sdl:HttpStatusCode.Ok (0) : enum @stdlib/common.sdl:HttpStatusCode @169:61-169:78
+      return @170:5-170:37
+        binary == : bool @170:12-170:37
+          local 2 done : enum @stdlib/common.sdl:HttpStatusCode @170:12-170:16
+          enum @stdlib/common.sdl:HttpStatusCode.Ok (0) : enum @stdlib/common.sdl:HttpStatusCode @170:20-170:37
+component SearchIndex @177:1-198:1
+  field 0 Shards param int @178:3-178:23
+    default
+      const RV(int: 8) : int @178:22-178:23
+  field 1 ConcurrencyPerShard param int @179:3-179:37
+    default
+      const RV(int: 16) : int @179:35-179:37
+  field 2 QueryLatency param float @180:3-180:34
+    default
+      const RV(float: 0.02) : float @180:30-180:34
+  field 3 IndexingDelay param float @181:3-181:33
+    default
+      const RV(float: 1) : float @181:31-181:33
+  field 4 shards uses @stdlib/common.sdl:ResourcePool constructed @183:3-183:122
+    override field 0 Size @183:30-183:75
+      binary * : int @183:37-183:75
+        field 0 Shards : ref SearchIndex.int @183:37-183:48
+          self : SearchIndex @183:37-183:41
+        field 1 ConcurrencyPerShard : ref SearchIndex.int @183:51-183:75
+          self : SearchIndex @183:51-183:55
+    override field 2 AvgHoldTime @183:77-183:122
+      binary * : float @183:91-183:122
+        field 2 QueryLatency : ref SearchIndex.float @183:91-183:108
+          self : SearchIndex @183:91-183:95
+        field 0 Shards : ref SearchIndex.int @183:111-183:122
+          self : SearchIndex @183:111-183:115
+  method Query() bool @185:10-192:3
+    local 0 ok bool @186:9-186:11
+    block @185:23-192:3
+      let 0 ok @186:5-186:34
+        dispatch @stdlib/common.sdl:ResourcePool.Acquire : bool @186:14-186:34
+          on
+            field 4 shards : ref SearchIndex.@stdlib/common.sdl:ResourcePool @186:14-186:25
+              self : SearchIndex @186:14-186:18
+      if @187:5-189:5
+        unary not : bool @187:8-187:14
+          local 0 ok : bool @187:12-187:14
+        block @187:15-189:5
+          return @188:7-188:19
+            const RV(bool: false) : bool @188:14-188:19
+      expr @190:5-190:28
+        call @stdlib/common.sdl:delay : nil @190:5-190:28
+          field 2 QueryLatency : ref SearchIndex.float @190:11-190:28
+            self : SearchIndex @190:11-190:15
+      return @191:5-191:16
+        const RV(bool: true) : bool @191:12-191:16
+  method Index() bool @194:10-197:3
+    block @194:23-197:3
+      expr @195:5-195:29
+        call @stdlib/common.sdl:delay : nil @195:5-195:29
+          field 3 IndexingDelay : ref SearchIndex.float @195:11-195:29
+            self : SearchIndex @195:11-195:15
+      return @196:5-196:16
+        const RV(bool: true) : bool @196:12-196:16
+component GeoIndex @201:1-226:1
+  field 0 Nodes param int @202:3-202:22
+    default
+      const RV(int: 4) : int @202:21-202:22
+  field 1 ConcurrencyPerNode param int @203:3-203:36
+    default
+      const RV(int: 32) : int @203:34-203:36
+  field 2 QueryLatency param float @204:3-204:34
+    default
+      const RV(float: 0.01) : float @204:30-204:34
+  field 3 UpdateLatency param float @205:3-205:34
+    default
+      const RV(float: 0.002) : float @205:31-205:34
+  field 4 nodes uses @stdlib/common.sdl:ResourcePool constructed @207:3-207:105
+    override field 0 Size @207:29-207:72
+      binary * : int @207:36-207:72
+        field 0 Nodes : ref GeoIndex.int @207:36-207:46
+          self : GeoIndex @207:36-207:40
+        field 1 ConcurrencyPerNode : ref GeoIndex.int @207:49-207:72
+          self : GeoIndex @207:49-207:53
+    override field 2 AvgHoldTime @207:74-207:105
+      field 2 QueryLatency : ref GeoIndex.float @207:88-207:105
+        self : GeoIndex @207:88-207:92
+  method Query() bool @209:10-216:3
+    local 0 ok bool @210:9-210:11
+    block @209:23-216:3
+      let 0 ok @210:5-210:33
+        dispatch @stdlib/common.sdl:ResourcePool.Acquire : bool @210:14-210:33
+          on
+            field 4 nodes : ref GeoIndex.@stdlib/common.sdl:ResourcePool @210:14-210:24
+              self : GeoIndex @210:14-210:18
+      if @211:5-213:5
+        unary not : bool @211:8-211:14
+          local 0 ok : bool @211:12-211:14
+        block @211:15-213:5
+          return @212:7-212:19
+            const RV(bool: false) : bool @212:14-212:19
+      expr @214:5-214:28
+        call @stdlib/common.sdl:delay : nil @214:5-214:28
+          field 2 QueryLatency : ref GeoIndex.float @214:11-214:28
+            self : GeoIndex @214:11-214:15
+      return @215:5-215:16
+        const RV(bool: true) : bool @215:12-215:16
+  method Update() bool @218:10-225:3
+    local 0 ok bool @219:9-219:11
+    block @218:24-225:3
+      let 0 ok @219:5-219:33
+        dispatch @stdlib/common.sdl:ResourcePool.Acquire : bool @219:14-219:33
+          on
+            field 4 nodes : ref GeoIndex.@stdlib/common.sdl:ResourcePool @219:14-219:24
+              self : GeoIndex @219:14-219:18
+      if @220:5-222:5
+        unary not : bool @220:8-220:14
+          local 0 ok : bool @220:12-220:14
+        block @220:15-222:5
+          return @221:7-221:19
+            const RV(bool: false) : bool @221:14-221:19
+      expr @223:5-223:29
+        call @stdlib/common.sdl:delay : nil @223:5-223:29
+          field 3 UpdateLatency : ref GeoIndex.float @223:11-223:29
+            self : GeoIndex @223:11-223:15
+      return @224:5-224:16
+        const RV(bool: true) : bool @224:12-224:16
+component VectorIndex @230:1-249:1
+  field 0 Nodes param int @231:3-231:22
+    default
+      const RV(int: 4) : int @231:21-231:22
+  field 1 ConcurrencyPerNode param int @232:3-232:36
+    default
+      const RV(int: 16) : int @232:34-232:36
+  field 2 QueryLatency param float @233:3-233:34
+    default
+      const RV(float: 0.015) : float @233:30-233:34
+  field 3 Recall param float @234:3-234:28
+    default
+      const RV(float: 0.95) : float @234:24-234:28
+  field 4 nodes uses @stdlib/common.sdl:ResourcePool constructed @236:3-236:105
+    override field 0 Size @236:29-236:72
+      binary * : int @236:36-236:72
+        field 0 Nodes : ref VectorIndex.int @236:36-236:46
+          self : VectorIndex @236:36-236:40
+        field 1 ConcurrencyPerNode : ref VectorIndex.int @236:49-236:72
+          self : VectorIndex @236:49-236:53
+    override field 2 AvgHoldTime @236:74-236:105
+      field 2 QueryLatency : ref VectorIndex.float @236:88-236:105
+        self : VectorIndex @236:88-236:92
+  method Query() bool @238:10-248:3
+    local 0 ok bool @239:9-239:11
+    block @238:23-248:3
+      let 0 ok @239:5-239:33
+        dispatch @stdlib/common.sdl:ResourcePool.Acquire : bool @239:14-239:33
+          on
+            field 4 nodes : ref VectorIndex.@stdlib/common.sdl:ResourcePool @239:14-239:24
+              self : VectorIndex @239:14-239:18
+      if @240:5-242:5
+        unary not : bool @240:8-240:14
+          local 0 ok : bool @240:12-240:14
+        block @240:15-242:5
+          return @241:7-241:19
+            const RV(bool: false) : bool @241:14-241:19
+      expr @243:5-243:28
+        call @stdlib/common.sdl:delay : nil @243:5-243:28
+          field 2 QueryLatency : ref VectorIndex.float @243:11-243:28
+            self : VectorIndex @243:11-243:15
+      return @244:5-247:5
+        sample : bool @244:12-247:5
+          dist : Outcomes[bool] @244:19-247:5
+            case @245:7-245:26
+              field 3 Recall : ref VectorIndex.float @245:7-245:18
+                self : VectorIndex @245:7-245:11
+              const RV(bool: true) : bool @245:22-245:26
+            case @246:7-246:33
+              binary - : float @246:7-246:24
+                const RV(float: 1) : float @246:7-246:10
+                field 3 Recall : ref VectorIndex.float @246:13-246:24
+                  self : VectorIndex @246:13-246:17
+              const RV(bool: false) : bool @246:28-246:33
+component TimeSeriesStore @252:1-277:1
+  field 0 Nodes param int @253:3-253:22
+    default
+      const RV(int: 4) : int @253:21-253:22
+  field 1 ConcurrencyPerNode param int @254:3-254:36
+    default
+      const RV(int: 64) : int @254:34-254:36
+  field 2 WriteLatency param float @255:3-255:33
+    default
+      const RV(float: 0.001) : float @255:30-255:33
+  field 3 QueryLatency param float @256:3-256:34
+    default
+      const RV(float: 0.05) : float @256:30-256:34
+  field 4 nodes uses @stdlib/common.sdl:ResourcePool constructed @258:3-258:105
+    override field 0 Size @258:29-258:72
+      binary * : int @258:36-258:72
+        field 0 Nodes : ref TimeSeriesStore.int @258:36-258:46
+          self : TimeSeriesStore @258:36-258:40
+        field 1 ConcurrencyPerNode : ref TimeSeriesStore.int @258:49-258:72
+          self : TimeSeriesStore @258:49-258:53
+    override field 2 AvgHoldTime @258:74-258:105
+      field 2 WriteLatency : ref TimeSeriesStore.float @258:88-258:105
+        self : TimeSeriesStore @258:88-258:92
+  method Write() bool @260:10-267:3
+    local 0 ok bool @261:9-261:11
+    block @260:23-267:3
+      let 0 ok @261:5-261:33
+        dispatch @stdlib/common.sdl:ResourcePool.Acquire : bool @261:14-261:33
+          on
+            field 4 nodes : ref TimeSeriesStore.@stdlib/common.sdl:ResourcePool @261:14-261:24
+              self : TimeSeriesStore @261:14-261:18
+      if @262:5-264:5
+        unary not : bool @262:8-262:14
+          local 0 ok : bool @262:12-262:14
+        block @262:15-264:5
+          return @263:7-263:19
+            const RV(bool: false) : bool @263:14-263:19
+      expr @265:5-265:28
+        call @stdlib/common.sdl:delay : nil @265:5-265:28
+          field 2 WriteLatency : ref TimeSeriesStore.float @265:11-265:28
+            self : TimeSeriesStore @265:11-265:15
+      return @266:5-266:16
+        const RV(bool: true) : bool @266:12-266:16
+  method Query() bool @269:10-276:3
+    local 0 ok bool @270:9-270:11
+    block @269:23-276:3
+      let 0 ok @270:5-270:33
+        dispatch @stdlib/common.sdl:ResourcePool.Acquire : bool @270:14-270:33
+          on
+            field 4 nodes : ref TimeSeriesStore.@stdlib/common.sdl:ResourcePool @270:14-270:24
+              self : TimeSeriesStore @270:14-270:18
+      if @271:5-273:5
+        unary not : bool @271:8-271:14
+          local 0 ok : bool @271:12-271:14
+        block @271:15-273:5
+          return @272:7-272:19
+            const RV(bool: false) : bool @272:14-272:19
+      expr @274:5-274:28
+        call @stdlib/common.sdl:delay : nil @274:5-274:28
+          field 3 QueryLatency : ref TimeSeriesStore.float @274:11-274:28
+            self : TimeSeriesStore @274:11-274:15
+      return @275:5-275:16
+        const RV(bool: true) : bool @275:12-275:16
+component OlapStore @280:1-301:1
+  field 0 Nodes param int @281:3-281:22
+    default
+      const RV(int: 4) : int @281:21-281:22
+  field 1 ConcurrencyPerNode param int @282:3-282:35
+    default
+      const RV(int: 8) : int @282:34-282:35
+  field 2 IngestLatency param float @283:3-283:34
+    default
+      const RV(float: 0.005) : float @283:31-283:34
+  field 3 QueryLatency param float @284:3-284:35
+    default
+      const RV(float: 0.5) : float @284:30-284:35
+  field 4 nodes uses @stdlib/common.sdl:ResourcePool constructed @286:3-286:105
+    override field 0 Size @286:29-286:72
+      binary * : int @286:36-286:72
+        field 0 Nodes : ref OlapStore.int @286:36-286:46
+          self : OlapStore @286:36-286:40
+        field 1 ConcurrencyPerNode : ref OlapStore.int @286:49-286:72
+          self : OlapStore @286:49-286:53
+    override field 2 AvgHoldTime @286:74-286:105
+      field 3 QueryLatency : ref OlapStore.float @286:88-286:105
+        self : OlapStore @286:88-286:92
+  method Ingest() bool @288:10-291:3
+    block @288:24-291:3
+      expr @289:5-289:29
+        call @stdlib/common.sdl:delay : nil @289:5-289:29
+          field 2 IngestLatency : ref OlapStore.float @289:11-289:29
+            self : OlapStore @289:11-289:15
+      return @290:5-290:16
+        const RV(bool: true) : bool @290:12-290:16
+  method Query() bool @293:10-300:3
+    local 0 ok bool @294:9-294:11
+    block @293:23-300:3
+      let 0 ok @294:5-294:33
+        dispatch @stdlib/common.sdl:ResourcePool.Acquire : bool @294:14-294:33
+          on
+            field 4 nodes : ref OlapStore.@stdlib/common.sdl:ResourcePool @294:14-294:24
+              self : OlapStore @294:14-294:18
+      if @295:5-297:5
+        unary not : bool @295:8-295:14
+          local 0 ok : bool @295:12-295:14
+        block @295:15-297:5
+          return @296:7-296:19
+            const RV(bool: false) : bool @296:14-296:19
+      expr @298:5-298:28
+        call @stdlib/common.sdl:delay : nil @298:5-298:28
+          field 3 QueryLatency : ref OlapStore.float @298:11-298:28
+            self : OlapStore @298:11-298:15
+      return @299:5-299:16
+        const RV(bool: true) : bool @299:12-299:16
+component SortedSet @304:1-328:1
+  field 0 Nodes param int @305:3-305:22
+    default
+      const RV(int: 1) : int @305:21-305:22
+  field 1 ConcurrencyPerNode param int @306:3-306:36
+    default
+      const RV(int: 64) : int @306:34-306:36
+  field 2 Latency param float @307:3-307:28
+    default
+      const RV(float: 0.001) : float @307:25-307:28
+  field 3 nodes uses @stdlib/common.sdl:ResourcePool constructed @309:3-309:100
+    override field 0 Size @309:29-309:72
+      binary * : int @309:36-309:72
+        field 0 Nodes : ref SortedSet.int @309:36-309:46
+          self : SortedSet @309:36-309:40
+        field 1 ConcurrencyPerNode : ref SortedSet.int @309:49-309:72
+          self : SortedSet @309:49-309:53
+    override field 2 AvgHoldTime @309:74-309:100
+      field 2 Latency : ref SortedSet.float @309:88-309:100
+        self : SortedSet @309:88-309:92
+  method Update() bool @311:10-318:3
+    local 0 ok bool @312:9-312:11
+    block @311:24-318:3
+      let 0 ok @312:5-312:33
+        dispatch @stdlib/common.sdl:ResourcePool.Acquire : bool @312:14-312:33
+          on
+            field 3 nodes : ref SortedSet.@stdlib/common.sdl:ResourcePool @312:14-312:24
+              self : SortedSet @312:14-312:18
+      if @313:5-315:5
+        unary not : bool @313:8-313:14
+          local 0 ok : bool @313:12-313:14
+        block @313:15-315:5
+          return @314:7-314:19
+            const RV(bool: false) : bool @314:14-314:19
+      expr @316:5-316:23
+        call @stdlib/common.sdl:delay : nil @316:5-316:23
+          field 2 Latency : ref SortedSet.float @316:11-316:23
+            self : SortedSet @316:11-316:15
+      return @317:5-317:16
+        const RV(bool: true) : bool @317:12-317:16
+  method Query() bool @320:10-327:3
+    local 0 ok bool @321:9-321:11
+    block @320:23-327:3
+      let 0 ok @321:5-321:33
+        dispatch @stdlib/common.sdl:ResourcePool.Acquire : bool @321:14-321:33
+          on
+            field 3 nodes : ref SortedSet.@stdlib/common.sdl:ResourcePool @321:14-321:24
+              self : SortedSet @321:14-321:18
+      if @322:5-324:5
+        unary not : bool @322:8-322:14
+          local 0 ok : bool @322:12-322:14
+        block @322:15-324:5
+          return @323:7-323:19
+            const RV(bool: false) : bool @323:14-323:19
+      expr @325:5-325:23
+        call @stdlib/common.sdl:delay : nil @325:5-325:23
+          field 2 Latency : ref SortedSet.float @325:11-325:23
+            self : SortedSet @325:11-325:15
+      return @326:5-326:16
+        const RV(bool: true) : bool @326:12-326:16
+component PrefixIndex @331:1-338:1
+  field 0 LookupLatency param float @332:3-332:34
+    default
+      const RV(float: 0.001) : float @332:31-332:34
+  method Lookup() bool @334:10-337:3
+    block @334:24-337:3
+      expr @335:5-335:29
+        call @stdlib/common.sdl:delay : nil @335:5-335:29
+          field 0 LookupLatency : ref PrefixIndex.float @335:11-335:29
+            self : PrefixIndex @335:11-335:15
+      return @336:5-336:16
+        const RV(bool: true) : bool @336:12-336:16
+component GraphIndex @341:1-366:1
+  field 0 Nodes param int @342:3-342:22
+    default
+      const RV(int: 4) : int @342:21-342:22
+  field 1 ConcurrencyPerNode param int @343:3-343:36
+    default
+      const RV(int: 16) : int @343:34-343:36
+  field 2 QueryLatency param float @344:3-344:34
+    default
+      const RV(float: 0.02) : float @344:30-344:34
+  field 3 UpdateLatency param float @345:3-345:34
+    default
+      const RV(float: 0.002) : float @345:31-345:34
+  field 4 nodes uses @stdlib/common.sdl:ResourcePool constructed @347:3-347:105
+    override field 0 Size @347:29-347:72
+      binary * : int @347:36-347:72
+        field 0 Nodes : ref GraphIndex.int @347:36-347:46
+          self : GraphIndex @347:36-347:40
+        field 1 ConcurrencyPerNode : ref GraphIndex.int @347:49-347:72
+          self : GraphIndex @347:49-347:53
+    override field 2 AvgHoldTime @347:74-347:105
+      field 2 QueryLatency : ref GraphIndex.float @347:88-347:105
+        self : GraphIndex @347:88-347:92
+  method Query() bool @349:10-356:3
+    local 0 ok bool @350:9-350:11
+    block @349:23-356:3
+      let 0 ok @350:5-350:33
+        dispatch @stdlib/common.sdl:ResourcePool.Acquire : bool @350:14-350:33
+          on
+            field 4 nodes : ref GraphIndex.@stdlib/common.sdl:ResourcePool @350:14-350:24
+              self : GraphIndex @350:14-350:18
+      if @351:5-353:5
+        unary not : bool @351:8-351:14
+          local 0 ok : bool @351:12-351:14
+        block @351:15-353:5
+          return @352:7-352:19
+            const RV(bool: false) : bool @352:14-352:19
+      expr @354:5-354:28
+        call @stdlib/common.sdl:delay : nil @354:5-354:28
+          field 2 QueryLatency : ref GraphIndex.float @354:11-354:28
+            self : GraphIndex @354:11-354:15
+      return @355:5-355:16
+        const RV(bool: true) : bool @355:12-355:16
+  method Update() bool @358:10-365:3
+    local 0 ok bool @359:9-359:11
+    block @358:24-365:3
+      let 0 ok @359:5-359:33
+        dispatch @stdlib/common.sdl:ResourcePool.Acquire : bool @359:14-359:33
+          on
+            field 4 nodes : ref GraphIndex.@stdlib/common.sdl:ResourcePool @359:14-359:24
+              self : GraphIndex @359:14-359:18
+      if @360:5-362:5
+        unary not : bool @360:8-360:14
+          local 0 ok : bool @360:12-360:14
+        block @360:15-362:5
+          return @361:7-361:19
+            const RV(bool: false) : bool @361:14-361:19
+      expr @363:5-363:29
+        call @stdlib/common.sdl:delay : nil @363:5-363:29
+          field 3 UpdateLatency : ref GraphIndex.float @363:11-363:29
+            self : GraphIndex @363:11-363:15
+      return @364:5-364:16
+        const RV(bool: true) : bool @364:12-364:16
