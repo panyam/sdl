@@ -78,8 +78,9 @@ false
 10ms    // 10 milliseconds
 1s      // 1 second
 100us   // 100 microseconds
-5m      // 5 minutes
-2h      // 2 hours
+20ns    // 20 nanoseconds
+5min    // 5 minutes
+2hr     // 2 hours
 ```
 
 ## Type System
@@ -140,7 +141,7 @@ native component Database {
 ```sdl
 component Cache {
     param Capacity Int = 1000
-    param TTL Duration = 5m
+    param TTL Duration = 5min
     param HitRate Float = 0.8
 }
 ```
