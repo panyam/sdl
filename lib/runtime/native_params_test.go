@@ -11,7 +11,8 @@ import (
 
 // undeclaredNativeFields are settable Go fields that common.sdl leaves out on
 // purpose. Name is the instance name, set by the runtime, not by an override.
-var undeclaredNativeFields = []string{"Name"}
+// Batcher's Policy stays Combined from SDL.
+var undeclaredNativeFields = []string{"Name", "Policy"}
 
 var sdlTypeOfValue = map[*value.Type]string{
 	value.IntType:   "Int",

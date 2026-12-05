@@ -26,6 +26,13 @@ type FlowAnalyzable interface {
 	GetFlowPattern(methodName string, inputRate float64) FlowPattern
 }
 
+// RateScaler is a native whose method changes the rate of the statements
+// that follow its call in the same block. A batcher's Wait divides it by the
+// average batch size, so the work after it runs once per batch (#151).
+type RateScaler interface {
+	RateScale(method string, inputRate float64) float64
+}
+
 // UtilizationProvider is an interface for components that can report their utilization.
 // This allows hierarchical components to expose utilization of their bottleneck resources.
 type UtilizationProvider interface {

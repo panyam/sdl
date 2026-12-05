@@ -70,6 +70,15 @@ func (b *NWBase[W]) GetFlowPattern(method string, inputRate float64) components.
 	}
 }
 
+// RateScale forwards to the wrapped component when it is a
+// components.RateScaler, and otherwise leaves the rate alone.
+func (b *NWBase[W]) RateScale(method string, inputRate float64) float64 {
+	if scaler, ok := any(b.Wrapped).(components.RateScaler); ok {
+		return scaler.RateScale(method, inputRate)
+	}
+	return 1
+}
+
 // GetUtilizationInfo provides utilization information, delegating to wrapped component if it supports it
 func (b *NWBase[W]) GetUtilizationInfo() []components.UtilizationInfo {
 	// Check if the wrapped component implements UtilizationProvider

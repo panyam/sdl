@@ -220,6 +220,8 @@ func (r *Runtime) CreateNativeComponent(name string) NativeObject {
 		return cd.NewQueue(name)
 	case "ResourcePool":
 		return cd.NewResourcePool(name)
+	case "Batcher":
+		return cd.NewBatcher(name)
 	case "Link":
 		return cd.NewNetworkLink(name)
 	case "SortedFile":

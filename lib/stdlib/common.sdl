@@ -141,6 +141,17 @@ native component ResourcePool {
   method Acquire() Bool
 }
 
+// Batcher models the wait for a batch to form. A batch closes at BatchSize
+// items or after Timeout, whichever comes first. The caller does the batch's
+// work after Wait, and flow analysis runs that work once per batch (#151).
+native component Batcher {
+  param BatchSize Int
+  param Timeout Float
+  param ArrivalRate Float
+
+  method Wait() Bool
+}
+
 native component Link {
   param BaseLatency Float
   param MaxJitter Float
