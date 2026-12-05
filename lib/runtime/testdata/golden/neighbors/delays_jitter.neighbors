@@ -1,0 +1,12 @@
+system JitterDemo
+
+arch App.Handle
+  arch.fixed Hop.Call
+  arch.hop Hop.Call
+  arch.store Store.Get
+
+arch.fixed Hop.Call
+
+arch.hop Hop.Call
+
+arch.store Store.Get

@@ -304,3 +304,23 @@ func lit(kind LiteralKind, text string) *litWant { return &litWant{kind: kind, t
 func litDur(text, unit string) *litWant {
 	return &litWant{kind: DurationLiteralKind, text: text, unit: unit}
 }
+
+func TestLexer_DotDot(t *testing.T) {
+	for _, c := range []struct {
+		input string
+		want  []string
+	}{
+		{"1..2", []string{"INT_LITERAL 1", "DOTDOT ..", "INT_LITERAL 2"}},
+		{"8ms..12ms", []string{"DURATION_LITERAL 8ms", "DOTDOT ..", "DURATION_LITERAL 12ms"}},
+		{"0.5 .. .75", []string{"FLOAT_LITERAL 0.5", "DOTDOT ..", "FLOAT_LITERAL .75"}},
+		{"a.b..c", []string{"IDENTIFIER a", "DOT .", "IDENTIFIER b", "DOTDOT ..", "IDENTIFIER c"}},
+	} {
+		lexer := NewLexer(strings.NewReader(c.input))
+		lval := &SDLSymType{}
+		var got []string
+		for tok := lexer.Lex(lval); tok != eof && tok != 0; tok = lexer.Lex(lval) {
+			got = append(got, TokenString(tok)+" "+lexer.Text())
+		}
+		assert.Equal(t, c.want, got, c.input)
+	}
+}

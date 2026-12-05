@@ -110,7 +110,16 @@ type Unary struct {
 	X  Expr
 }
 
-// Sample draws one value from the outcomes From evaluates to.
+// Range builds a range value from `Low .. High`, or `Low .. Mode .. High`
+// when Mode is set. Int is set when every bound is an Int (#201).
+type Range struct {
+	ExprBase
+	Low, Mode, High Expr
+	Int             bool
+}
+
+// Sample draws one value from the outcomes or range From evaluates to. A
+// bucket that holds a range is drawn from too (#201).
 type Sample struct {
 	ExprBase
 	From Expr

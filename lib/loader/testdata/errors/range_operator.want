@@ -1,0 +1,1 @@
+range_operator.sdl:4:16: type mismatch for operator '+': cannot apply to Range[int] and int

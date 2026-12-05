@@ -665,3 +665,28 @@ func TestParseErrors(t *testing.T) {
 		})
 	}
 }
+
+func TestParseRanges(t *testing.T) {
+	for _, c := range []struct{ expr, want string }{
+		{"8ms .. 12ms", "8ms .. 12ms"},
+		{"1..5", "1 .. 5"},
+		{"8ms .. 9ms .. 12ms", "8ms .. 9ms .. 12ms"},
+		{"self.Base * 0.8 .. self.Base * 1.2", "(self.Base * 0.8) .. (self.Base * 1.2)"},
+		{"sample 8ms .. 12ms", "sample 8ms .. 12ms;"},
+		{"a.b() .. c.d()", "a.b() .. c.d()"},
+	} {
+		ast := parseString(t, `component A { method M() Float { let x = `+c.expr+"\n return x } }")
+		m, _ := firstDecl(t, ast).(*ComponentDecl).GetMethod("M")
+		let := m.Body.Statements[0].(*LetStmt)
+		assert.Equal(t, c.want, let.Value.String(), c.expr)
+	}
+	ast := parseString(t, `component A { method M() Float { return sample 8ms .. 12ms } }`)
+	m, _ := firstDecl(t, ast).(*ComponentDecl).GetMethod("M")
+	sample := m.Body.Statements[0].(*ReturnStmt).ReturnValue.(*SampleExpr)
+	rng := sample.FromExpr.(*RangeExpr)
+	assert.Nil(t, rng.Mode)
+	assertPosition(t, rng, 47, 58)
+
+	_, err := parseStringWithError(t, `component A { method M() Float { return 1 .. 2 .. 3 .. 4 } }`)
+	assert.Error(t, err)
+}

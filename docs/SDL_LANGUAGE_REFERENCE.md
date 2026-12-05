@@ -78,8 +78,9 @@ false
 10ms    // 10 milliseconds
 1s      // 1 second
 100us   // 100 microseconds
-5m      // 5 minutes
-2h      // 2 hours
+20ns    // 20 nanoseconds
+5min    // 5 minutes
+2hr     // 2 hours
 ```
 
 ## Type System
@@ -116,6 +117,15 @@ Outcomes[Int]           // Probabilistic integer outcome
 Outcomes[(Bool, Int)]   // Probabilistic tuple outcome
 ```
 
+#### Ranges
+```sdl
+Range[Int]              // Draws whole numbers between two bounds
+Range[Float]            // Draws numbers between two bounds
+Range[Duration]         // Same as Range[Float]: durations are seconds
+```
+
+See [Ranges](#ranges) for the `low .. high` syntax.
+
 ## Components
 
 Components are the building blocks of SDL systems. They model individual services, databases, caches, or any system element.
@@ -140,7 +150,7 @@ native component Database {
 ```sdl
 component Cache {
     param Capacity Int = 1000
-    param TTL Duration = 5m
+    param TTL Duration = 5min
     param HitRate Float = 0.8
 }
 ```
@@ -401,7 +411,7 @@ log("Processing request")
 | `== !=` | any two values of one type, enums included | Bool |
 | `&& \|\|` | Bool | Bool; the right side runs only when it's needed |
 
-Precedence follows Go, from tightest to loosest: `* / %`, then `+ -`, then comparisons, then `&&`, then `||`. An operand that's a distribution is sampled first. Write `x * 1.0 / y` to divide two Ints as Floats (#148).
+Precedence follows Go, from tightest to loosest: `* / %`, then `+ -`, then comparisons, then `&&`, then `||`. An operand can't be a distribution or a range, so `(sample d) + 1` works and `d + 1` is a type error. Write `x * 1.0 / y` to divide two Ints as Floats (#148).
 
 ### Distributions (Probabilistic Values)
 ```sdl
@@ -419,6 +429,34 @@ dist 100 {
 }
 ```
 
+### Ranges
+
+A range is a sampled value with two bounds, and every draw lies between them (#201):
+
+```sdl
+param Lat = 8ms .. 12ms          // uniform between the bounds
+let n = sample 1 .. 3            // 1, 2 or 3
+delay(sample 8ms .. 9ms .. 12ms) // a triangle with its peak at 9ms
+```
+
+- `low .. high` draws uniformly. Between two Ints it draws whole numbers, and both ends can come up.
+- `low .. mode .. high` draws from a triangle that peaks at `mode`.
+- The bounds can be any Int or Float expressions, such as `self.Base * 0.8 .. self.Base * 1.2`. They're evaluated each time the range is. Constant bounds out of order are a compile error, and computed ones are an evaluation error.
+- A range is `Range[Int]` when every bound is an Int, and `Range[Float]` otherwise.
+- `..` binds looser than arithmetic, so `a .. b + 1` means `a .. (b + 1)`.
+- A range takes no operators. Sample it first.
+- A `Range[T]` param accepts a plain T, which becomes the range `T .. T`. So `Hop(Lat = 10ms)` gives a fixed 10ms.
+- A `dist` bucket can hold a range. The plain buckets beside it become one-point ranges, and one `sample` picks a bucket and then draws from its range:
+
+```sdl
+delay(sample dist {
+    90 => 2ms,
+    10 => 20ms .. 30ms .. 80ms
+})
+```
+
+Flow analysis uses a range's mean: `(low + high) / 2`, or `(low + mode + high) / 3` for a triangle. A comparison against a sampled range splits 50/50, as it does for a `dist` of numbers. `designs/JITTER.md` has the design.
+
 ### Sample Expression
 ```sdl
 // Sample from a distribution
@@ -426,7 +464,12 @@ let outcome = sample dist {
     90 => true,
     10 => false
 }
+
+// Sample from a range
+delay(sample 8ms .. 12ms)
 ```
+
+`sample` takes the whole expression to its right, so `sample d < 3` means `sample (d < 3)`. Write `(sample d) < 3` to compare the draw.
 
 ### Asynchronous Execution
 
@@ -604,6 +647,12 @@ method ProcessRequest() Bool {
         5 => 500ms    // Slow path
     }
     delay(processingTime)
+    return true
+}
+
+// Jitter: a fresh latency between 8ms and 12ms on every call
+method Hop() Bool {
+    delay(sample 8ms .. 12ms)
     return true
 }
 
