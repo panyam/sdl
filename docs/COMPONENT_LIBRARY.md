@@ -374,9 +374,40 @@ component CrossRegionService {
 
 ### Batcher
 
-**Not available from SDL.** The runtime doesn't register a native component by this name.
+**Purpose**: Models the wait for a batch to form. A batch closes at `BatchSize` items or after `Timeout`, whichever comes first.
 
-**Purpose**: Collects items and processes them in batches.
+**Parameters**:
+- `BatchSize Int` - Most items in a batch
+- `Timeout Float` - Longest a batch stays open
+- `ArrivalRate Float` - Items per second. Flow analysis sets it.
+
+**Methods**:
+- `Wait() Bool` - Always true, after the item's wait for its batch
+
+**Behavior**:
+- At rate λ, a batch holds `min(BatchSize, max(1, λ * Timeout))` items on average.
+- An item waits `min((BatchSize - 1) / 2λ, Timeout / 2)` on average. With no known rate, as under `sdl run` without flow analysis, it waits `Timeout / 2`.
+- Batcher doesn't run the batch's work. The caller does that after `Wait()`, and flow analysis runs the rest of the block once per batch: at the incoming rate divided by the average batch size (#151).
+
+**Example**:
+```sdl
+component Inference {
+    uses batcher = Batcher(BatchSize = 16, Timeout = 20ms)
+    uses gpus = ResourcePool(Size = 8, AvgHoldTime = 300ms)
+
+    method Infer() Bool {
+        self.batcher.Wait()           // every request waits for its batch
+        let ok = self.gpus.Acquire()  // flow analysis counts one acquire per batch
+        if not ok {
+            return false
+        }
+        delay(300ms)
+        return true
+    }
+}
+```
+
+`@patterns/compute.sdl` has `Batched`, which runs any `BatchTarget` once per batch, and `ModelServer`, which batches with `MaxBatch` and `BatchTimeout`.
 
 ## Usage Patterns
 

@@ -2,7 +2,7 @@
 // Each pattern models its own capacity and service time; a problem chains
 // calls to wire them together. Durations are seconds, written as 20ms.
 
-import ResourcePool, MMCKQueue, HttpStatusCode, WaitAll, delay from "@stdlib/common.sdl"
+import ResourcePool, MMCKQueue, Batcher, HttpStatusCode, WaitAll, delay from "@stdlib/common.sdl"
 
 // AppServer is a stateless tier of Instances servers, each running
 // Concurrency requests at a time.
@@ -171,22 +171,49 @@ component Sandbox {
 }
 
 // ModelServer serves a model on Devices accelerators, each running
-// ConcurrencyPerDevice requests at a time. Batching comes with #151, and
-// memory per device with #27.
+// ConcurrencyPerDevice batches at a time for RequestLatency each. Requests
+// gather into batches of up to MaxBatch, waiting at most BatchTimeout, so a
+// device sees one acquire per batch. MaxBatch 1 serves each request alone.
+// Memory per device comes with #27.
 component ModelServer {
   param Devices Int = 4
   param ConcurrencyPerDevice Int = 8
   param RequestLatency Float = 300ms
+  param MaxBatch Int = 1
+  param BatchTimeout Float = 5ms
 
+  uses batcher = Batcher(BatchSize = self.MaxBatch, Timeout = self.BatchTimeout)
   uses devices = ResourcePool(Size = self.Devices * self.ConcurrencyPerDevice, AvgHoldTime = self.RequestLatency)
 
   method Infer() Bool {
+    self.batcher.Wait()
     let ok = self.devices.Acquire()
     if not ok {
       return false
     }
     delay(self.RequestLatency)
     return true
+  }
+}
+
+// BatchTarget is the work a Batched component runs once per batch.
+interface BatchTarget {
+  method Process() Bool
+}
+
+// Batched gathers calls into batches of up to MaxBatch, waiting at most
+// BatchTimeout, and runs the target's Process once per batch. A caller waits
+// for its batch to form, then for the batch's Process.
+component Batched {
+  param MaxBatch Int = 32
+  param BatchTimeout Float = 5ms
+
+  uses batcher = Batcher(BatchSize = self.MaxBatch, Timeout = self.BatchTimeout)
+  uses target BatchTarget
+
+  method Submit() Bool {
+    self.batcher.Wait()
+    return self.target.Process()
   }
 }
 

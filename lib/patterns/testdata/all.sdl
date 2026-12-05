@@ -1,8 +1,16 @@
-import AppServer, WorkerPool, ExternalService, StatefulShard, Placer, Hsm, Sandbox, ModelServer, Fanout from "@patterns/compute.sdl"
+import AppServer, WorkerPool, ExternalService, StatefulShard, Placer, Hsm, Sandbox, ModelServer, Fanout, Batched from "@patterns/compute.sdl"
 import Log, BatchJob, StreamProcessor, DelayQueue, PubSub, RelayTree from "@patterns/messaging.sdl"
 import LoadBalancer, CDN, ApiGateway, ConnectionGateway, RateLimiter, DnsServer, MediaForwarder, ShardRouter from "@patterns/edge.sdl"
 import KVStore, RelationalDB, ObjectStore, StorageNode, SearchIndex, GeoIndex, VectorIndex, TimeSeriesStore, OlapStore, SortedSet, PrefixIndex, GraphIndex from "@patterns/storage.sdl"
 import IdAllocator, Membership, WorkflowEngine, Coordinator from "@patterns/coordination.sdl"
+import delay from "@stdlib/common.sdl"
+
+component Gpu {
+  method Process() Bool {
+    delay(50ms)
+    return true
+  }
+}
 
 component Patterns {
   uses lb = LoadBalancer(AddedLatency = 2ms)
@@ -43,6 +51,8 @@ component Patterns {
   uses relays = RelayTree(Regions = 2, Relays = 100, Children = 10, Depth = 3, ReceiversPerRegion = 1000, HopLatency = 20ms)
   uses router = ShardRouter(Shards = 16, Replicas = 3, Quorum = 2, ShardsPerQuery = 16, AddedLatency = 1ms, ShardLatency = 5ms)
   uses coord = Coordinator(Replicas = 5, WriteLatency = 10ms, ReadLatency = 1ms)
+  uses gpu = Gpu()
+  uses batched = Batched(MaxBatch = 8, BatchTimeout = 10ms, target = gpu)
   uses workflows = WorkflowEngine(Steps = 5, Workers = 32, StepLatency = 50ms, StepFailure = 0.0, CheckpointLatency = 5ms)
 }
 
