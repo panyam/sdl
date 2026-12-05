@@ -18,7 +18,7 @@ import type { Message } from "@bufbuild/protobuf";
  * Describes the file sdl/v1/models/presenter.proto.
  */
 export const file_sdl_v1_models_presenter: GenFile = /*@__PURE__*/
-  fileDesc("Ch1zZGwvdjEvbW9kZWxzL3ByZXNlbnRlci5wcm90bxIGc2RsLnYxIjIKGkluaXRpYWxpemVQcmVzZW50ZXJSZXF1ZXN0EhQKDHdvcmtzcGFjZV9pZBgBIAEoCSLyAQobSW5pdGlhbGl6ZVByZXNlbnRlclJlc3BvbnNlEg8KB3N1Y2Nlc3MYASABKAgSDQoFZXJyb3IYAiABKAkSFAoMd29ya3NwYWNlX2lkGAMgASgJEi0KEWF2YWlsYWJsZV9zeXN0ZW1zGAQgAygLMhIuc2RsLnYxLlN5c3RlbUluZm8SJgoHZGlhZ3JhbRgFIAEoCzIVLnNkbC52MS5TeXN0ZW1EaWFncmFtEiUKCmdlbmVyYXRvcnMYBiADKAsyES5zZGwudjEuR2VuZXJhdG9yEh8KB21ldHJpY3MYByADKAsyDi5zZGwudjEuTWV0cmljIioKEkNsaWVudFJlYWR5UmVxdWVzdBIUCgx3b3Jrc3BhY2VfaWQYASABKAkiTAoTQ2xpZW50UmVhZHlSZXNwb25zZRIPCgdzdWNjZXNzGAEgASgIEiQKCXdvcmtzcGFjZRgCIAEoCzIRLnNkbC52MS5Xb3Jrc3BhY2UiPgoTRmlsZVNlbGVjdGVkUmVxdWVzdBIUCgx3b3Jrc3BhY2VfaWQYASABKAkSEQoJZmlsZV9wYXRoGAIgASgJIkcKFEZpbGVTZWxlY3RlZFJlc3BvbnNlEg8KB3N1Y2Nlc3MYASABKAgSDwoHY29udGVudBgCIAEoCRINCgVlcnJvchgDIAEoCSJMChBGaWxlU2F2ZWRSZXF1ZXN0EhQKDHdvcmtzcGFjZV9pZBgBIAEoCRIRCglmaWxlX3BhdGgYAiABKAkSDwoHY29udGVudBgDIAEoCSIzChFGaWxlU2F2ZWRSZXNwb25zZRIPCgdzdWNjZXNzGAEgASgIEg0KBWVycm9yGAIgASgJImMKHkRpYWdyYW1Db21wb25lbnRDbGlja2VkUmVxdWVzdBIUCgx3b3Jrc3BhY2VfaWQYASABKAkSFgoOY29tcG9uZW50X25hbWUYAiABKAkSEwoLbWV0aG9kX25hbWUYAyABKAkiMgofRGlhZ3JhbUNvbXBvbmVudENsaWNrZWRSZXNwb25zZRIPCgdzdWNjZXNzGAEgASgIImMKHkRpYWdyYW1Db21wb25lbnRIb3ZlcmVkUmVxdWVzdBIUCgx3b3Jrc3BhY2VfaWQYASABKAkSFgoOY29tcG9uZW50X25hbWUYAiABKAkSEwoLbWV0aG9kX25hbWUYAyABKAkiMgofRGlhZ3JhbUNvbXBvbmVudEhvdmVyZWRSZXNwb25zZRIPCgdzdWNjZXNzGAEgASgIImEKFkdldE1ldHJpY1BvaW50c1JlcXVlc3QSFAoMd29ya3NwYWNlX2lkGAEgASgJEhMKC21ldHJpY19uYW1lGAIgASgJEg0KBWFmdGVyGAMgASgBEg0KBWxpbWl0GAQgASgFIj4KF0dldE1ldHJpY1BvaW50c1Jlc3BvbnNlEiMKBnBvaW50cxgBIAMoCzITLnNkbC52MS5NZXRyaWNQb2ludCItChVXYXRjaFdvcmtzcGFjZVJlcXVlc3QSFAoMd29ya3NwYWNlX2lkGAEgASgJIsYECg5Xb3Jrc3BhY2VFdmVudBI8Cg5zeXN0ZW1fY2hhbmdlZBgBIAEoCzIiLnNkbC52MS5EZXZFbnZTeXN0ZW1DaGFuZ2VkUmVxdWVzdEgAEkoKGWF2YWlsYWJsZV9zeXN0ZW1zX2NoYW5nZWQYAiABKAsyJS5zZGwudjEuRGV2RW52QXZhaWxhYmxlU3lzdGVtc1JlcXVlc3RIABI2Cg51cGRhdGVfZGlhZ3JhbRgDIAEoCzIcLnNkbC52MS5VcGRhdGVEaWFncmFtUmVxdWVzdEgAEkAKEHVwZGF0ZV9nZW5lcmF0b3IYBCABKAsyJC5zZGwudjEuRGV2RW52VXBkYXRlR2VuZXJhdG9yUmVxdWVzdEgAEkAKEHJlbW92ZV9nZW5lcmF0b3IYBSABKAsyJC5zZGwudjEuRGV2RW52UmVtb3ZlR2VuZXJhdG9yUmVxdWVzdEgAEjoKDXVwZGF0ZV9tZXRyaWMYBiABKAsyIS5zZGwudjEuRGV2RW52VXBkYXRlTWV0cmljUmVxdWVzdEgAEjoKDXJlbW92ZV9tZXRyaWMYByABKAsyIS5zZGwudjEuRGV2RW52UmVtb3ZlTWV0cmljUmVxdWVzdEgAEjsKEXVwZGF0ZV9mbG93X3JhdGVzGAggASgLMh4uc2RsLnYxLlVwZGF0ZUZsb3dSYXRlc1JlcXVlc3RIABIwCgtsb2dfbWVzc2FnZRgJIAEoCzIZLnNkbC52MS5Mb2dNZXNzYWdlUmVxdWVzdEgAQgcKBWV2ZW50QocBCgpjb20uc2RsLnYxQg5QcmVzZW50ZXJQcm90b1ABWjBnaXRodWIuY29tL3BhbnlhbS9zZGwvZ2VuL2dvL3NkbC92MS9tb2RlbHM7c2RsdjGiAgNTWFiqAgZTZGwuVjHKAgZTZGxcVjHiAhJTZGxcVjFcR1BCTWV0YWRhdGHqAgdTZGw6OlYxYgZwcm90bzM", [file_sdl_v1_models_models, file_sdl_v1_models_systems, file_sdl_v1_models_devenvpage, file_sdl_v1_models_dashboardpage]);
+  fileDesc("Ch1zZGwvdjEvbW9kZWxzL3ByZXNlbnRlci5wcm90bxIGc2RsLnYxIjIKGkluaXRpYWxpemVQcmVzZW50ZXJSZXF1ZXN0EhQKDHdvcmtzcGFjZV9pZBgBIAEoCSLyAQobSW5pdGlhbGl6ZVByZXNlbnRlclJlc3BvbnNlEg8KB3N1Y2Nlc3MYASABKAgSDQoFZXJyb3IYAiABKAkSFAoMd29ya3NwYWNlX2lkGAMgASgJEi0KEWF2YWlsYWJsZV9zeXN0ZW1zGAQgAygLMhIuc2RsLnYxLlN5c3RlbUluZm8SJgoHZGlhZ3JhbRgFIAEoCzIVLnNkbC52MS5TeXN0ZW1EaWFncmFtEiUKCmdlbmVyYXRvcnMYBiADKAsyES5zZGwudjEuR2VuZXJhdG9yEh8KB21ldHJpY3MYByADKAsyDi5zZGwudjEuTWV0cmljIioKEkNsaWVudFJlYWR5UmVxdWVzdBIUCgx3b3Jrc3BhY2VfaWQYASABKAkiTAoTQ2xpZW50UmVhZHlSZXNwb25zZRIPCgdzdWNjZXNzGAEgASgIEiQKCXdvcmtzcGFjZRgCIAEoCzIRLnNkbC52MS5Xb3Jrc3BhY2UiPgoTRmlsZVNlbGVjdGVkUmVxdWVzdBIUCgx3b3Jrc3BhY2VfaWQYASABKAkSEQoJZmlsZV9wYXRoGAIgASgJIkcKFEZpbGVTZWxlY3RlZFJlc3BvbnNlEg8KB3N1Y2Nlc3MYASABKAgSDwoHY29udGVudBgCIAEoCRINCgVlcnJvchgDIAEoCSJMChBGaWxlU2F2ZWRSZXF1ZXN0EhQKDHdvcmtzcGFjZV9pZBgBIAEoCRIRCglmaWxlX3BhdGgYAiABKAkSDwoHY29udGVudBgDIAEoCSIzChFGaWxlU2F2ZWRSZXNwb25zZRIPCgdzdWNjZXNzGAEgASgIEg0KBWVycm9yGAIgASgJIk8KE1ZhbGlkYXRlRmlsZVJlcXVlc3QSFAoMd29ya3NwYWNlX2lkGAEgASgJEhEKCWZpbGVfcGF0aBgCIAEoCRIPCgdjb250ZW50GAMgASgJIjsKCkRpYWdub3N0aWMSDAoEbGluZRgBIAEoBRIOCgZjb2x1bW4YAiABKAUSDwoHbWVzc2FnZRgDIAEoCSI/ChRWYWxpZGF0ZUZpbGVSZXNwb25zZRInCgtkaWFnbm9zdGljcxgBIAMoCzISLnNkbC52MS5EaWFnbm9zdGljImMKHkRpYWdyYW1Db21wb25lbnRDbGlja2VkUmVxdWVzdBIUCgx3b3Jrc3BhY2VfaWQYASABKAkSFgoOY29tcG9uZW50X25hbWUYAiABKAkSEwoLbWV0aG9kX25hbWUYAyABKAkiMgofRGlhZ3JhbUNvbXBvbmVudENsaWNrZWRSZXNwb25zZRIPCgdzdWNjZXNzGAEgASgIImMKHkRpYWdyYW1Db21wb25lbnRIb3ZlcmVkUmVxdWVzdBIUCgx3b3Jrc3BhY2VfaWQYASABKAkSFgoOY29tcG9uZW50X25hbWUYAiABKAkSEwoLbWV0aG9kX25hbWUYAyABKAkiMgofRGlhZ3JhbUNvbXBvbmVudEhvdmVyZWRSZXNwb25zZRIPCgdzdWNjZXNzGAEgASgIImEKFkdldE1ldHJpY1BvaW50c1JlcXVlc3QSFAoMd29ya3NwYWNlX2lkGAEgASgJEhMKC21ldHJpY19uYW1lGAIgASgJEg0KBWFmdGVyGAMgASgBEg0KBWxpbWl0GAQgASgFIj4KF0dldE1ldHJpY1BvaW50c1Jlc3BvbnNlEiMKBnBvaW50cxgBIAMoCzITLnNkbC52MS5NZXRyaWNQb2ludCItChVXYXRjaFdvcmtzcGFjZVJlcXVlc3QSFAoMd29ya3NwYWNlX2lkGAEgASgJIsYECg5Xb3Jrc3BhY2VFdmVudBI8Cg5zeXN0ZW1fY2hhbmdlZBgBIAEoCzIiLnNkbC52MS5EZXZFbnZTeXN0ZW1DaGFuZ2VkUmVxdWVzdEgAEkoKGWF2YWlsYWJsZV9zeXN0ZW1zX2NoYW5nZWQYAiABKAsyJS5zZGwudjEuRGV2RW52QXZhaWxhYmxlU3lzdGVtc1JlcXVlc3RIABI2Cg51cGRhdGVfZGlhZ3JhbRgDIAEoCzIcLnNkbC52MS5VcGRhdGVEaWFncmFtUmVxdWVzdEgAEkAKEHVwZGF0ZV9nZW5lcmF0b3IYBCABKAsyJC5zZGwudjEuRGV2RW52VXBkYXRlR2VuZXJhdG9yUmVxdWVzdEgAEkAKEHJlbW92ZV9nZW5lcmF0b3IYBSABKAsyJC5zZGwudjEuRGV2RW52UmVtb3ZlR2VuZXJhdG9yUmVxdWVzdEgAEjoKDXVwZGF0ZV9tZXRyaWMYBiABKAsyIS5zZGwudjEuRGV2RW52VXBkYXRlTWV0cmljUmVxdWVzdEgAEjoKDXJlbW92ZV9tZXRyaWMYByABKAsyIS5zZGwudjEuRGV2RW52UmVtb3ZlTWV0cmljUmVxdWVzdEgAEjsKEXVwZGF0ZV9mbG93X3JhdGVzGAggASgLMh4uc2RsLnYxLlVwZGF0ZUZsb3dSYXRlc1JlcXVlc3RIABIwCgtsb2dfbWVzc2FnZRgJIAEoCzIZLnNkbC52MS5Mb2dNZXNzYWdlUmVxdWVzdEgAQgcKBWV2ZW50QocBCgpjb20uc2RsLnYxQg5QcmVzZW50ZXJQcm90b1ABWjBnaXRodWIuY29tL3BhbnlhbS9zZGwvZ2VuL2dvL3NkbC92MS9tb2RlbHM7c2RsdjGiAgNTWFiqAgZTZGwuVjHKAgZTZGxcVjHiAhJTZGxcVjFcR1BCTWV0YWRhdGHqAgdTZGw6OlYxYgZwcm90bzM", [file_sdl_v1_models_models, file_sdl_v1_models_systems, file_sdl_v1_models_devenvpage, file_sdl_v1_models_dashboardpage]);
 
 /**
  * @generated from message sdl.v1.InitializePresenterRequest
@@ -226,6 +226,84 @@ export const FileSavedResponseSchema: GenMessage<FileSavedResponse> = /*@__PURE_
   messageDesc(file_sdl_v1_models_presenter, 7);
 
 /**
+ * ValidateFileRequest asks for the errors in content as if it were saved at
+ * file_path. Nothing is saved or reloaded.
+ *
+ * @generated from message sdl.v1.ValidateFileRequest
+ */
+export type ValidateFileRequest = Message<"sdl.v1.ValidateFileRequest"> & {
+  /**
+   * @generated from field: string workspace_id = 1;
+   */
+  workspaceId: string;
+
+  /**
+   * @generated from field: string file_path = 2;
+   */
+  filePath: string;
+
+  /**
+   * @generated from field: string content = 3;
+   */
+  content: string;
+};
+
+/**
+ * Describes the message sdl.v1.ValidateFileRequest.
+ * Use `create(ValidateFileRequestSchema)` to create a new message.
+ */
+export const ValidateFileRequestSchema: GenMessage<ValidateFileRequest> = /*@__PURE__*/
+  messageDesc(file_sdl_v1_models_presenter, 8);
+
+/**
+ * Diagnostic is one parse or validation error in the file being validated.
+ * line and column count from 1. An error with no position has line 1 and
+ * column 1.
+ *
+ * @generated from message sdl.v1.Diagnostic
+ */
+export type Diagnostic = Message<"sdl.v1.Diagnostic"> & {
+  /**
+   * @generated from field: int32 line = 1;
+   */
+  line: number;
+
+  /**
+   * @generated from field: int32 column = 2;
+   */
+  column: number;
+
+  /**
+   * @generated from field: string message = 3;
+   */
+  message: string;
+};
+
+/**
+ * Describes the message sdl.v1.Diagnostic.
+ * Use `create(DiagnosticSchema)` to create a new message.
+ */
+export const DiagnosticSchema: GenMessage<Diagnostic> = /*@__PURE__*/
+  messageDesc(file_sdl_v1_models_presenter, 9);
+
+/**
+ * @generated from message sdl.v1.ValidateFileResponse
+ */
+export type ValidateFileResponse = Message<"sdl.v1.ValidateFileResponse"> & {
+  /**
+   * @generated from field: repeated sdl.v1.Diagnostic diagnostics = 1;
+   */
+  diagnostics: Diagnostic[];
+};
+
+/**
+ * Describes the message sdl.v1.ValidateFileResponse.
+ * Use `create(ValidateFileResponseSchema)` to create a new message.
+ */
+export const ValidateFileResponseSchema: GenMessage<ValidateFileResponse> = /*@__PURE__*/
+  messageDesc(file_sdl_v1_models_presenter, 10);
+
+/**
  * @generated from message sdl.v1.DiagramComponentClickedRequest
  */
 export type DiagramComponentClickedRequest = Message<"sdl.v1.DiagramComponentClickedRequest"> & {
@@ -252,7 +330,7 @@ export type DiagramComponentClickedRequest = Message<"sdl.v1.DiagramComponentCli
  * Use `create(DiagramComponentClickedRequestSchema)` to create a new message.
  */
 export const DiagramComponentClickedRequestSchema: GenMessage<DiagramComponentClickedRequest> = /*@__PURE__*/
-  messageDesc(file_sdl_v1_models_presenter, 8);
+  messageDesc(file_sdl_v1_models_presenter, 11);
 
 /**
  * @generated from message sdl.v1.DiagramComponentClickedResponse
@@ -269,7 +347,7 @@ export type DiagramComponentClickedResponse = Message<"sdl.v1.DiagramComponentCl
  * Use `create(DiagramComponentClickedResponseSchema)` to create a new message.
  */
 export const DiagramComponentClickedResponseSchema: GenMessage<DiagramComponentClickedResponse> = /*@__PURE__*/
-  messageDesc(file_sdl_v1_models_presenter, 9);
+  messageDesc(file_sdl_v1_models_presenter, 12);
 
 /**
  * @generated from message sdl.v1.DiagramComponentHoveredRequest
@@ -296,7 +374,7 @@ export type DiagramComponentHoveredRequest = Message<"sdl.v1.DiagramComponentHov
  * Use `create(DiagramComponentHoveredRequestSchema)` to create a new message.
  */
 export const DiagramComponentHoveredRequestSchema: GenMessage<DiagramComponentHoveredRequest> = /*@__PURE__*/
-  messageDesc(file_sdl_v1_models_presenter, 10);
+  messageDesc(file_sdl_v1_models_presenter, 13);
 
 /**
  * @generated from message sdl.v1.DiagramComponentHoveredResponse
@@ -313,7 +391,7 @@ export type DiagramComponentHoveredResponse = Message<"sdl.v1.DiagramComponentHo
  * Use `create(DiagramComponentHoveredResponseSchema)` to create a new message.
  */
 export const DiagramComponentHoveredResponseSchema: GenMessage<DiagramComponentHoveredResponse> = /*@__PURE__*/
-  messageDesc(file_sdl_v1_models_presenter, 11);
+  messageDesc(file_sdl_v1_models_presenter, 14);
 
 /**
  * GetMetricPointsRequest asks for a metric's aggregated points newer than a cursor.
@@ -353,7 +431,7 @@ export type GetMetricPointsRequest = Message<"sdl.v1.GetMetricPointsRequest"> & 
  * Use `create(GetMetricPointsRequestSchema)` to create a new message.
  */
 export const GetMetricPointsRequestSchema: GenMessage<GetMetricPointsRequest> = /*@__PURE__*/
-  messageDesc(file_sdl_v1_models_presenter, 12);
+  messageDesc(file_sdl_v1_models_presenter, 15);
 
 /**
  * @generated from message sdl.v1.GetMetricPointsResponse
@@ -372,7 +450,7 @@ export type GetMetricPointsResponse = Message<"sdl.v1.GetMetricPointsResponse"> 
  * Use `create(GetMetricPointsResponseSchema)` to create a new message.
  */
 export const GetMetricPointsResponseSchema: GenMessage<GetMetricPointsResponse> = /*@__PURE__*/
-  messageDesc(file_sdl_v1_models_presenter, 13);
+  messageDesc(file_sdl_v1_models_presenter, 16);
 
 /**
  * @generated from message sdl.v1.WatchWorkspaceRequest
@@ -389,7 +467,7 @@ export type WatchWorkspaceRequest = Message<"sdl.v1.WatchWorkspaceRequest"> & {
  * Use `create(WatchWorkspaceRequestSchema)` to create a new message.
  */
 export const WatchWorkspaceRequestSchema: GenMessage<WatchWorkspaceRequest> = /*@__PURE__*/
-  messageDesc(file_sdl_v1_models_presenter, 14);
+  messageDesc(file_sdl_v1_models_presenter, 17);
 
 /**
  * One update for the page, as the presenter pushes it. The page applies each
@@ -463,5 +541,5 @@ export type WorkspaceEvent = Message<"sdl.v1.WorkspaceEvent"> & {
  * Use `create(WorkspaceEventSchema)` to create a new message.
  */
 export const WorkspaceEventSchema: GenMessage<WorkspaceEvent> = /*@__PURE__*/
-  messageDesc(file_sdl_v1_models_presenter, 15);
+  messageDesc(file_sdl_v1_models_presenter, 18);
 

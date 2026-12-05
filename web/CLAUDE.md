@@ -49,6 +49,8 @@ Pages that include BasePage.html must define: `BodySection`, `PostBodySection`, 
 - Define light+dark variants for custom languages: `sdl-dark`/`sdl-light`, `recipe-dark`/`recipe-light`
 - Don't hardcode `editor.background` in custom themes — inherit from `vs`/`vs-dark` base
 - Known issue: theme toggle doesn't update Monaco editors (needs investigation)
+- Error markers: `TabbedEditor.setValidator` sends a design's buffer to the `ValidateFile` RPC 400ms after typing stops, and drops replies for an older model version (#110).
+- `/workspaces/<id>/view` opens designs read-only, so a test that types into the editor uses `/edit`. The page has a hidden zero-size `.monaco-editor` too, so filter on `{ visible: true }`.
 
 ## Simulation worker (#53)
 

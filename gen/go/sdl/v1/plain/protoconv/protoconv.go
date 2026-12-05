@@ -378,6 +378,32 @@ func DevEnvUpdateMetricRequestFromProto(p *protos.DevEnvUpdateMetricRequest) *pl
 	return out
 }
 
+// DiagnosticToProto converts p, and nil to nil.
+func DiagnosticToProto(p *plain.Diagnostic) *protos.Diagnostic {
+	if p == nil {
+		return nil
+	}
+	out := &protos.Diagnostic{
+		Line:    p.Line,
+		Column:  p.Column,
+		Message: p.Message,
+	}
+	return out
+}
+
+// DiagnosticFromProto converts p, and nil to nil.
+func DiagnosticFromProto(p *protos.Diagnostic) *plain.Diagnostic {
+	if p == nil {
+		return nil
+	}
+	out := &plain.Diagnostic{
+		Line:    p.Line,
+		Column:  p.Column,
+		Message: p.Message,
+	}
+	return out
+}
+
 // DiagramComponentClickedRequestToProto converts p, and nil to nil.
 func DiagramComponentClickedRequestToProto(p *plain.DiagramComponentClickedRequest) *protos.DiagramComponentClickedRequest {
 	if p == nil {
@@ -1466,6 +1492,54 @@ func UseSystemResponseFromProto(p *protos.UseSystemResponse) *plain.UseSystemRes
 	return out
 }
 
+// ValidateFileRequestToProto converts p, and nil to nil.
+func ValidateFileRequestToProto(p *plain.ValidateFileRequest) *protos.ValidateFileRequest {
+	if p == nil {
+		return nil
+	}
+	out := &protos.ValidateFileRequest{
+		WorkspaceId: p.WorkspaceId,
+		FilePath:    p.FilePath,
+		Content:     p.Content,
+	}
+	return out
+}
+
+// ValidateFileRequestFromProto converts p, and nil to nil.
+func ValidateFileRequestFromProto(p *protos.ValidateFileRequest) *plain.ValidateFileRequest {
+	if p == nil {
+		return nil
+	}
+	out := &plain.ValidateFileRequest{
+		WorkspaceId: p.WorkspaceId,
+		FilePath:    p.FilePath,
+		Content:     p.Content,
+	}
+	return out
+}
+
+// ValidateFileResponseToProto converts p, and nil to nil.
+func ValidateFileResponseToProto(p *plain.ValidateFileResponse) *protos.ValidateFileResponse {
+	if p == nil {
+		return nil
+	}
+	out := &protos.ValidateFileResponse{
+		Diagnostics: convertList(p.Diagnostics, DiagnosticToProto),
+	}
+	return out
+}
+
+// ValidateFileResponseFromProto converts p, and nil to nil.
+func ValidateFileResponseFromProto(p *protos.ValidateFileResponse) *plain.ValidateFileResponse {
+	if p == nil {
+		return nil
+	}
+	out := &plain.ValidateFileResponse{
+		Diagnostics: convertList(p.Diagnostics, DiagnosticFromProto),
+	}
+	return out
+}
+
 // WatchWorkspaceRequestToProto converts p, and nil to nil.
 func WatchWorkspaceRequestToProto(p *plain.WatchWorkspaceRequest) *protos.WatchWorkspaceRequest {
 	if p == nil {
@@ -1674,6 +1748,8 @@ func FromProtoAny(m any) (any, bool) {
 		return DevEnvUpdateGeneratorRequestFromProto(m), true
 	case *protos.DevEnvUpdateMetricRequest:
 		return DevEnvUpdateMetricRequestFromProto(m), true
+	case *protos.Diagnostic:
+		return DiagnosticFromProto(m), true
 	case *protos.DiagramComponentClickedRequest:
 		return DiagramComponentClickedRequestFromProto(m), true
 	case *protos.DiagramComponentClickedResponse:
@@ -1756,6 +1832,10 @@ func FromProtoAny(m any) (any, bool) {
 		return UseSystemRequestFromProto(m), true
 	case *protos.UseSystemResponse:
 		return UseSystemResponseFromProto(m), true
+	case *protos.ValidateFileRequest:
+		return ValidateFileRequestFromProto(m), true
+	case *protos.ValidateFileResponse:
+		return ValidateFileResponseFromProto(m), true
 	case *protos.WatchWorkspaceRequest:
 		return WatchWorkspaceRequestFromProto(m), true
 	case *protos.Workspace:
@@ -1804,6 +1884,8 @@ func ToProtoAny(p any) (any, bool) {
 		return DevEnvUpdateGeneratorRequestToProto(p), true
 	case *plain.DevEnvUpdateMetricRequest:
 		return DevEnvUpdateMetricRequestToProto(p), true
+	case *plain.Diagnostic:
+		return DiagnosticToProto(p), true
 	case *plain.DiagramComponentClickedRequest:
 		return DiagramComponentClickedRequestToProto(p), true
 	case *plain.DiagramComponentClickedResponse:
@@ -1886,6 +1968,10 @@ func ToProtoAny(p any) (any, bool) {
 		return UseSystemRequestToProto(p), true
 	case *plain.UseSystemResponse:
 		return UseSystemResponseToProto(p), true
+	case *plain.ValidateFileRequest:
+		return ValidateFileRequestToProto(p), true
+	case *plain.ValidateFileResponse:
+		return ValidateFileResponseToProto(p), true
 	case *plain.WatchWorkspaceRequest:
 		return WatchWorkspaceRequestToProto(p), true
 	case *plain.Workspace:

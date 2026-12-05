@@ -16,7 +16,7 @@ Loaded when a session works in `lib/`. The root CLAUDE.md covers builds and repo
 - `lib/stdlib` embeds the standard library. `loader.NewLoader` resolves `@stdlib/` from it before its resolver, so callers never mount it. `Loader.MountPrefix` overrides a prefix (#35).
 - `lib/patterns` embeds the pattern library the same way, under `@patterns/` (#154). Patterns are self-contained, and `docs/PATTERNS.md` is the design; `lib/patterns/patterns_test.go` checks each one's latency and pool rate.
 - `CompositeFS.findFS()` strips the mount prefix before calling the underlying FS (`@examples/x.sdl` → `x.sdl`). URL mounts (`://`, `.com/`) keep the full path.
-- Inference stops at its first error by panicking with `errorLimit`, and `Validate` recovers only that panic into `FileStatus.Errors`. Parse and inference errors are `decl.SourceError`, which prints `path:line:col: message` with the path relative to the working directory (#194).
+- `Validate` puts every inference error in `FileStatus.Errors`, for the editor's markers (#110). Import errors sit at the import. Parse and inference errors are `decl.SourceError`, which prints `path:line:col: message` with the path relative to the working directory (#194).
 - A `generator(...)` or `metric(...)` target must resolve to a method, from the system parameter through each `uses` (`checkSystemTarget`, #118).
 - URL and `github.com/` imports read through a `loader.Fetcher`. The server passes `lib/loader/httpfetch`, and the worker passes `loader.FetchFunc(wasmhost.Fetch)`. `lib/loader` must not import `net/http` (enginecheck checks it, #127).
 

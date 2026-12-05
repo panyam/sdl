@@ -1818,6 +1818,23 @@
         }
       }
     },
+    "v1Diagnostic": {
+      "type": "object",
+      "properties": {
+        "line": {
+          "type": "integer",
+          "format": "int32"
+        },
+        "column": {
+          "type": "integer",
+          "format": "int32"
+        },
+        "message": {
+          "type": "string"
+        }
+      },
+      "description": "Diagnostic is one parse or validation error in the file being validated.\nline and column count from 1. An error with no position has line 1 and\ncolumn 1."
+    },
     "v1DiagramComponentClickedResponse": {
       "type": "object",
       "properties": {
@@ -2977,6 +2994,18 @@
         }
       },
       "title": "Resource utilization information"
+    },
+    "v1ValidateFileResponse": {
+      "type": "object",
+      "properties": {
+        "diagnostics": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "$ref": "#/definitions/v1Diagnostic"
+          }
+        }
+      }
     },
     "v1Workspace": {
       "type": "object",

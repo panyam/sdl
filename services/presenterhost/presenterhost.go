@@ -42,6 +42,7 @@ func presenterRoutes(p *services.WorkspacePresenter) map[string]route {
 		"ClientReady":             unary(p.ClientReady),
 		"FileSelected":            unary(p.FileSelected),
 		"FileSaved":               unary(p.FileSaved),
+		"ValidateFile":            unary(p.ValidateFile),
 		"UseSystem":               unary(p.UseSystem),
 		"AddGenerator":            unary(p.AddGenerator),
 		"DeleteGenerator":         unary(p.DeleteGenerator),

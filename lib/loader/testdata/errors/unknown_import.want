@@ -1,1 +1,1 @@
-unknown_import.sdl: error getting definition for 'NoSuchThing' from '@stdlib/common.sdl': definition 'NoSuchThing' not found in file '@stdlib/common.sdl'
+unknown_import.sdl:1:8: error getting definition for 'NoSuchThing' from '@stdlib/common.sdl': definition 'NoSuchThing' not found in file '@stdlib/common.sdl'

@@ -480,6 +480,175 @@ func (x *FileSavedResponse) GetError() string {
 	return ""
 }
 
+// ValidateFileRequest asks for the errors in content as if it were saved at
+// file_path. Nothing is saved or reloaded.
+type ValidateFileRequest struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	WorkspaceId   string                 `protobuf:"bytes,1,opt,name=workspace_id,json=workspaceId,proto3" json:"workspace_id,omitempty"`
+	FilePath      string                 `protobuf:"bytes,2,opt,name=file_path,json=filePath,proto3" json:"file_path,omitempty"`
+	Content       string                 `protobuf:"bytes,3,opt,name=content,proto3" json:"content,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *ValidateFileRequest) Reset() {
+	*x = ValidateFileRequest{}
+	mi := &file_sdl_v1_models_presenter_proto_msgTypes[8]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *ValidateFileRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*ValidateFileRequest) ProtoMessage() {}
+
+func (x *ValidateFileRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_sdl_v1_models_presenter_proto_msgTypes[8]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use ValidateFileRequest.ProtoReflect.Descriptor instead.
+func (*ValidateFileRequest) Descriptor() ([]byte, []int) {
+	return file_sdl_v1_models_presenter_proto_rawDescGZIP(), []int{8}
+}
+
+func (x *ValidateFileRequest) GetWorkspaceId() string {
+	if x != nil {
+		return x.WorkspaceId
+	}
+	return ""
+}
+
+func (x *ValidateFileRequest) GetFilePath() string {
+	if x != nil {
+		return x.FilePath
+	}
+	return ""
+}
+
+func (x *ValidateFileRequest) GetContent() string {
+	if x != nil {
+		return x.Content
+	}
+	return ""
+}
+
+// Diagnostic is one parse or validation error in the file being validated.
+// line and column count from 1. An error with no position has line 1 and
+// column 1.
+type Diagnostic struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Line          int32                  `protobuf:"varint,1,opt,name=line,proto3" json:"line,omitempty"`
+	Column        int32                  `protobuf:"varint,2,opt,name=column,proto3" json:"column,omitempty"`
+	Message       string                 `protobuf:"bytes,3,opt,name=message,proto3" json:"message,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *Diagnostic) Reset() {
+	*x = Diagnostic{}
+	mi := &file_sdl_v1_models_presenter_proto_msgTypes[9]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *Diagnostic) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*Diagnostic) ProtoMessage() {}
+
+func (x *Diagnostic) ProtoReflect() protoreflect.Message {
+	mi := &file_sdl_v1_models_presenter_proto_msgTypes[9]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use Diagnostic.ProtoReflect.Descriptor instead.
+func (*Diagnostic) Descriptor() ([]byte, []int) {
+	return file_sdl_v1_models_presenter_proto_rawDescGZIP(), []int{9}
+}
+
+func (x *Diagnostic) GetLine() int32 {
+	if x != nil {
+		return x.Line
+	}
+	return 0
+}
+
+func (x *Diagnostic) GetColumn() int32 {
+	if x != nil {
+		return x.Column
+	}
+	return 0
+}
+
+func (x *Diagnostic) GetMessage() string {
+	if x != nil {
+		return x.Message
+	}
+	return ""
+}
+
+type ValidateFileResponse struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Diagnostics   []*Diagnostic          `protobuf:"bytes,1,rep,name=diagnostics,proto3" json:"diagnostics,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *ValidateFileResponse) Reset() {
+	*x = ValidateFileResponse{}
+	mi := &file_sdl_v1_models_presenter_proto_msgTypes[10]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *ValidateFileResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*ValidateFileResponse) ProtoMessage() {}
+
+func (x *ValidateFileResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_sdl_v1_models_presenter_proto_msgTypes[10]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use ValidateFileResponse.ProtoReflect.Descriptor instead.
+func (*ValidateFileResponse) Descriptor() ([]byte, []int) {
+	return file_sdl_v1_models_presenter_proto_rawDescGZIP(), []int{10}
+}
+
+func (x *ValidateFileResponse) GetDiagnostics() []*Diagnostic {
+	if x != nil {
+		return x.Diagnostics
+	}
+	return nil
+}
+
 type DiagramComponentClickedRequest struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
 	WorkspaceId   string                 `protobuf:"bytes,1,opt,name=workspace_id,json=workspaceId,proto3" json:"workspace_id,omitempty"`
@@ -491,7 +660,7 @@ type DiagramComponentClickedRequest struct {
 
 func (x *DiagramComponentClickedRequest) Reset() {
 	*x = DiagramComponentClickedRequest{}
-	mi := &file_sdl_v1_models_presenter_proto_msgTypes[8]
+	mi := &file_sdl_v1_models_presenter_proto_msgTypes[11]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -503,7 +672,7 @@ func (x *DiagramComponentClickedRequest) String() string {
 func (*DiagramComponentClickedRequest) ProtoMessage() {}
 
 func (x *DiagramComponentClickedRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_sdl_v1_models_presenter_proto_msgTypes[8]
+	mi := &file_sdl_v1_models_presenter_proto_msgTypes[11]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -516,7 +685,7 @@ func (x *DiagramComponentClickedRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use DiagramComponentClickedRequest.ProtoReflect.Descriptor instead.
 func (*DiagramComponentClickedRequest) Descriptor() ([]byte, []int) {
-	return file_sdl_v1_models_presenter_proto_rawDescGZIP(), []int{8}
+	return file_sdl_v1_models_presenter_proto_rawDescGZIP(), []int{11}
 }
 
 func (x *DiagramComponentClickedRequest) GetWorkspaceId() string {
@@ -549,7 +718,7 @@ type DiagramComponentClickedResponse struct {
 
 func (x *DiagramComponentClickedResponse) Reset() {
 	*x = DiagramComponentClickedResponse{}
-	mi := &file_sdl_v1_models_presenter_proto_msgTypes[9]
+	mi := &file_sdl_v1_models_presenter_proto_msgTypes[12]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -561,7 +730,7 @@ func (x *DiagramComponentClickedResponse) String() string {
 func (*DiagramComponentClickedResponse) ProtoMessage() {}
 
 func (x *DiagramComponentClickedResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_sdl_v1_models_presenter_proto_msgTypes[9]
+	mi := &file_sdl_v1_models_presenter_proto_msgTypes[12]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -574,7 +743,7 @@ func (x *DiagramComponentClickedResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use DiagramComponentClickedResponse.ProtoReflect.Descriptor instead.
 func (*DiagramComponentClickedResponse) Descriptor() ([]byte, []int) {
-	return file_sdl_v1_models_presenter_proto_rawDescGZIP(), []int{9}
+	return file_sdl_v1_models_presenter_proto_rawDescGZIP(), []int{12}
 }
 
 func (x *DiagramComponentClickedResponse) GetSuccess() bool {
@@ -595,7 +764,7 @@ type DiagramComponentHoveredRequest struct {
 
 func (x *DiagramComponentHoveredRequest) Reset() {
 	*x = DiagramComponentHoveredRequest{}
-	mi := &file_sdl_v1_models_presenter_proto_msgTypes[10]
+	mi := &file_sdl_v1_models_presenter_proto_msgTypes[13]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -607,7 +776,7 @@ func (x *DiagramComponentHoveredRequest) String() string {
 func (*DiagramComponentHoveredRequest) ProtoMessage() {}
 
 func (x *DiagramComponentHoveredRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_sdl_v1_models_presenter_proto_msgTypes[10]
+	mi := &file_sdl_v1_models_presenter_proto_msgTypes[13]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -620,7 +789,7 @@ func (x *DiagramComponentHoveredRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use DiagramComponentHoveredRequest.ProtoReflect.Descriptor instead.
 func (*DiagramComponentHoveredRequest) Descriptor() ([]byte, []int) {
-	return file_sdl_v1_models_presenter_proto_rawDescGZIP(), []int{10}
+	return file_sdl_v1_models_presenter_proto_rawDescGZIP(), []int{13}
 }
 
 func (x *DiagramComponentHoveredRequest) GetWorkspaceId() string {
@@ -653,7 +822,7 @@ type DiagramComponentHoveredResponse struct {
 
 func (x *DiagramComponentHoveredResponse) Reset() {
 	*x = DiagramComponentHoveredResponse{}
-	mi := &file_sdl_v1_models_presenter_proto_msgTypes[11]
+	mi := &file_sdl_v1_models_presenter_proto_msgTypes[14]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -665,7 +834,7 @@ func (x *DiagramComponentHoveredResponse) String() string {
 func (*DiagramComponentHoveredResponse) ProtoMessage() {}
 
 func (x *DiagramComponentHoveredResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_sdl_v1_models_presenter_proto_msgTypes[11]
+	mi := &file_sdl_v1_models_presenter_proto_msgTypes[14]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -678,7 +847,7 @@ func (x *DiagramComponentHoveredResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use DiagramComponentHoveredResponse.ProtoReflect.Descriptor instead.
 func (*DiagramComponentHoveredResponse) Descriptor() ([]byte, []int) {
-	return file_sdl_v1_models_presenter_proto_rawDescGZIP(), []int{11}
+	return file_sdl_v1_models_presenter_proto_rawDescGZIP(), []int{14}
 }
 
 func (x *DiagramComponentHoveredResponse) GetSuccess() bool {
@@ -705,7 +874,7 @@ type GetMetricPointsRequest struct {
 
 func (x *GetMetricPointsRequest) Reset() {
 	*x = GetMetricPointsRequest{}
-	mi := &file_sdl_v1_models_presenter_proto_msgTypes[12]
+	mi := &file_sdl_v1_models_presenter_proto_msgTypes[15]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -717,7 +886,7 @@ func (x *GetMetricPointsRequest) String() string {
 func (*GetMetricPointsRequest) ProtoMessage() {}
 
 func (x *GetMetricPointsRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_sdl_v1_models_presenter_proto_msgTypes[12]
+	mi := &file_sdl_v1_models_presenter_proto_msgTypes[15]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -730,7 +899,7 @@ func (x *GetMetricPointsRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetMetricPointsRequest.ProtoReflect.Descriptor instead.
 func (*GetMetricPointsRequest) Descriptor() ([]byte, []int) {
-	return file_sdl_v1_models_presenter_proto_rawDescGZIP(), []int{12}
+	return file_sdl_v1_models_presenter_proto_rawDescGZIP(), []int{15}
 }
 
 func (x *GetMetricPointsRequest) GetWorkspaceId() string {
@@ -771,7 +940,7 @@ type GetMetricPointsResponse struct {
 
 func (x *GetMetricPointsResponse) Reset() {
 	*x = GetMetricPointsResponse{}
-	mi := &file_sdl_v1_models_presenter_proto_msgTypes[13]
+	mi := &file_sdl_v1_models_presenter_proto_msgTypes[16]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -783,7 +952,7 @@ func (x *GetMetricPointsResponse) String() string {
 func (*GetMetricPointsResponse) ProtoMessage() {}
 
 func (x *GetMetricPointsResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_sdl_v1_models_presenter_proto_msgTypes[13]
+	mi := &file_sdl_v1_models_presenter_proto_msgTypes[16]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -796,7 +965,7 @@ func (x *GetMetricPointsResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetMetricPointsResponse.ProtoReflect.Descriptor instead.
 func (*GetMetricPointsResponse) Descriptor() ([]byte, []int) {
-	return file_sdl_v1_models_presenter_proto_rawDescGZIP(), []int{13}
+	return file_sdl_v1_models_presenter_proto_rawDescGZIP(), []int{16}
 }
 
 func (x *GetMetricPointsResponse) GetPoints() []*MetricPoint {
@@ -815,7 +984,7 @@ type WatchWorkspaceRequest struct {
 
 func (x *WatchWorkspaceRequest) Reset() {
 	*x = WatchWorkspaceRequest{}
-	mi := &file_sdl_v1_models_presenter_proto_msgTypes[14]
+	mi := &file_sdl_v1_models_presenter_proto_msgTypes[17]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -827,7 +996,7 @@ func (x *WatchWorkspaceRequest) String() string {
 func (*WatchWorkspaceRequest) ProtoMessage() {}
 
 func (x *WatchWorkspaceRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_sdl_v1_models_presenter_proto_msgTypes[14]
+	mi := &file_sdl_v1_models_presenter_proto_msgTypes[17]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -840,7 +1009,7 @@ func (x *WatchWorkspaceRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use WatchWorkspaceRequest.ProtoReflect.Descriptor instead.
 func (*WatchWorkspaceRequest) Descriptor() ([]byte, []int) {
-	return file_sdl_v1_models_presenter_proto_rawDescGZIP(), []int{14}
+	return file_sdl_v1_models_presenter_proto_rawDescGZIP(), []int{17}
 }
 
 func (x *WatchWorkspaceRequest) GetWorkspaceId() string {
@@ -872,7 +1041,7 @@ type WorkspaceEvent struct {
 
 func (x *WorkspaceEvent) Reset() {
 	*x = WorkspaceEvent{}
-	mi := &file_sdl_v1_models_presenter_proto_msgTypes[15]
+	mi := &file_sdl_v1_models_presenter_proto_msgTypes[18]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -884,7 +1053,7 @@ func (x *WorkspaceEvent) String() string {
 func (*WorkspaceEvent) ProtoMessage() {}
 
 func (x *WorkspaceEvent) ProtoReflect() protoreflect.Message {
-	mi := &file_sdl_v1_models_presenter_proto_msgTypes[15]
+	mi := &file_sdl_v1_models_presenter_proto_msgTypes[18]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -897,7 +1066,7 @@ func (x *WorkspaceEvent) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use WorkspaceEvent.ProtoReflect.Descriptor instead.
 func (*WorkspaceEvent) Descriptor() ([]byte, []int) {
-	return file_sdl_v1_models_presenter_proto_rawDescGZIP(), []int{15}
+	return file_sdl_v1_models_presenter_proto_rawDescGZIP(), []int{18}
 }
 
 func (x *WorkspaceEvent) GetEvent() isWorkspaceEvent_Event {
@@ -1081,7 +1250,18 @@ const file_sdl_v1_models_presenter_proto_rawDesc = "" +
 	"\acontent\x18\x03 \x01(\tR\acontent\"C\n" +
 	"\x11FileSavedResponse\x12\x18\n" +
 	"\asuccess\x18\x01 \x01(\bR\asuccess\x12\x14\n" +
-	"\x05error\x18\x02 \x01(\tR\x05error\"\x8b\x01\n" +
+	"\x05error\x18\x02 \x01(\tR\x05error\"o\n" +
+	"\x13ValidateFileRequest\x12!\n" +
+	"\fworkspace_id\x18\x01 \x01(\tR\vworkspaceId\x12\x1b\n" +
+	"\tfile_path\x18\x02 \x01(\tR\bfilePath\x12\x18\n" +
+	"\acontent\x18\x03 \x01(\tR\acontent\"R\n" +
+	"\n" +
+	"Diagnostic\x12\x12\n" +
+	"\x04line\x18\x01 \x01(\x05R\x04line\x12\x16\n" +
+	"\x06column\x18\x02 \x01(\x05R\x06column\x12\x18\n" +
+	"\amessage\x18\x03 \x01(\tR\amessage\"L\n" +
+	"\x14ValidateFileResponse\x124\n" +
+	"\vdiagnostics\x18\x01 \x03(\v2\x12.sdl.v1.DiagnosticR\vdiagnostics\"\x8b\x01\n" +
 	"\x1eDiagramComponentClickedRequest\x12!\n" +
 	"\fworkspace_id\x18\x01 \x01(\tR\vworkspaceId\x12%\n" +
 	"\x0ecomponent_name\x18\x02 \x01(\tR\rcomponentName\x12\x1f\n" +
@@ -1133,7 +1313,7 @@ func file_sdl_v1_models_presenter_proto_rawDescGZIP() []byte {
 	return file_sdl_v1_models_presenter_proto_rawDescData
 }
 
-var file_sdl_v1_models_presenter_proto_msgTypes = make([]protoimpl.MessageInfo, 16)
+var file_sdl_v1_models_presenter_proto_msgTypes = make([]protoimpl.MessageInfo, 19)
 var file_sdl_v1_models_presenter_proto_goTypes = []any{
 	(*InitializePresenterRequest)(nil),      // 0: sdl.v1.InitializePresenterRequest
 	(*InitializePresenterResponse)(nil),     // 1: sdl.v1.InitializePresenterResponse
@@ -1143,51 +1323,55 @@ var file_sdl_v1_models_presenter_proto_goTypes = []any{
 	(*FileSelectedResponse)(nil),            // 5: sdl.v1.FileSelectedResponse
 	(*FileSavedRequest)(nil),                // 6: sdl.v1.FileSavedRequest
 	(*FileSavedResponse)(nil),               // 7: sdl.v1.FileSavedResponse
-	(*DiagramComponentClickedRequest)(nil),  // 8: sdl.v1.DiagramComponentClickedRequest
-	(*DiagramComponentClickedResponse)(nil), // 9: sdl.v1.DiagramComponentClickedResponse
-	(*DiagramComponentHoveredRequest)(nil),  // 10: sdl.v1.DiagramComponentHoveredRequest
-	(*DiagramComponentHoveredResponse)(nil), // 11: sdl.v1.DiagramComponentHoveredResponse
-	(*GetMetricPointsRequest)(nil),          // 12: sdl.v1.GetMetricPointsRequest
-	(*GetMetricPointsResponse)(nil),         // 13: sdl.v1.GetMetricPointsResponse
-	(*WatchWorkspaceRequest)(nil),           // 14: sdl.v1.WatchWorkspaceRequest
-	(*WorkspaceEvent)(nil),                  // 15: sdl.v1.WorkspaceEvent
-	(*SystemInfo)(nil),                      // 16: sdl.v1.SystemInfo
-	(*SystemDiagram)(nil),                   // 17: sdl.v1.SystemDiagram
-	(*Generator)(nil),                       // 18: sdl.v1.Generator
-	(*Metric)(nil),                          // 19: sdl.v1.Metric
-	(*Workspace)(nil),                       // 20: sdl.v1.Workspace
-	(*MetricPoint)(nil),                     // 21: sdl.v1.MetricPoint
-	(*DevEnvSystemChangedRequest)(nil),      // 22: sdl.v1.DevEnvSystemChangedRequest
-	(*DevEnvAvailableSystemsRequest)(nil),   // 23: sdl.v1.DevEnvAvailableSystemsRequest
-	(*UpdateDiagramRequest)(nil),            // 24: sdl.v1.UpdateDiagramRequest
-	(*DevEnvUpdateGeneratorRequest)(nil),    // 25: sdl.v1.DevEnvUpdateGeneratorRequest
-	(*DevEnvRemoveGeneratorRequest)(nil),    // 26: sdl.v1.DevEnvRemoveGeneratorRequest
-	(*DevEnvUpdateMetricRequest)(nil),       // 27: sdl.v1.DevEnvUpdateMetricRequest
-	(*DevEnvRemoveMetricRequest)(nil),       // 28: sdl.v1.DevEnvRemoveMetricRequest
-	(*UpdateFlowRatesRequest)(nil),          // 29: sdl.v1.UpdateFlowRatesRequest
-	(*LogMessageRequest)(nil),               // 30: sdl.v1.LogMessageRequest
+	(*ValidateFileRequest)(nil),             // 8: sdl.v1.ValidateFileRequest
+	(*Diagnostic)(nil),                      // 9: sdl.v1.Diagnostic
+	(*ValidateFileResponse)(nil),            // 10: sdl.v1.ValidateFileResponse
+	(*DiagramComponentClickedRequest)(nil),  // 11: sdl.v1.DiagramComponentClickedRequest
+	(*DiagramComponentClickedResponse)(nil), // 12: sdl.v1.DiagramComponentClickedResponse
+	(*DiagramComponentHoveredRequest)(nil),  // 13: sdl.v1.DiagramComponentHoveredRequest
+	(*DiagramComponentHoveredResponse)(nil), // 14: sdl.v1.DiagramComponentHoveredResponse
+	(*GetMetricPointsRequest)(nil),          // 15: sdl.v1.GetMetricPointsRequest
+	(*GetMetricPointsResponse)(nil),         // 16: sdl.v1.GetMetricPointsResponse
+	(*WatchWorkspaceRequest)(nil),           // 17: sdl.v1.WatchWorkspaceRequest
+	(*WorkspaceEvent)(nil),                  // 18: sdl.v1.WorkspaceEvent
+	(*SystemInfo)(nil),                      // 19: sdl.v1.SystemInfo
+	(*SystemDiagram)(nil),                   // 20: sdl.v1.SystemDiagram
+	(*Generator)(nil),                       // 21: sdl.v1.Generator
+	(*Metric)(nil),                          // 22: sdl.v1.Metric
+	(*Workspace)(nil),                       // 23: sdl.v1.Workspace
+	(*MetricPoint)(nil),                     // 24: sdl.v1.MetricPoint
+	(*DevEnvSystemChangedRequest)(nil),      // 25: sdl.v1.DevEnvSystemChangedRequest
+	(*DevEnvAvailableSystemsRequest)(nil),   // 26: sdl.v1.DevEnvAvailableSystemsRequest
+	(*UpdateDiagramRequest)(nil),            // 27: sdl.v1.UpdateDiagramRequest
+	(*DevEnvUpdateGeneratorRequest)(nil),    // 28: sdl.v1.DevEnvUpdateGeneratorRequest
+	(*DevEnvRemoveGeneratorRequest)(nil),    // 29: sdl.v1.DevEnvRemoveGeneratorRequest
+	(*DevEnvUpdateMetricRequest)(nil),       // 30: sdl.v1.DevEnvUpdateMetricRequest
+	(*DevEnvRemoveMetricRequest)(nil),       // 31: sdl.v1.DevEnvRemoveMetricRequest
+	(*UpdateFlowRatesRequest)(nil),          // 32: sdl.v1.UpdateFlowRatesRequest
+	(*LogMessageRequest)(nil),               // 33: sdl.v1.LogMessageRequest
 }
 var file_sdl_v1_models_presenter_proto_depIdxs = []int32{
-	16, // 0: sdl.v1.InitializePresenterResponse.available_systems:type_name -> sdl.v1.SystemInfo
-	17, // 1: sdl.v1.InitializePresenterResponse.diagram:type_name -> sdl.v1.SystemDiagram
-	18, // 2: sdl.v1.InitializePresenterResponse.generators:type_name -> sdl.v1.Generator
-	19, // 3: sdl.v1.InitializePresenterResponse.metrics:type_name -> sdl.v1.Metric
-	20, // 4: sdl.v1.ClientReadyResponse.workspace:type_name -> sdl.v1.Workspace
-	21, // 5: sdl.v1.GetMetricPointsResponse.points:type_name -> sdl.v1.MetricPoint
-	22, // 6: sdl.v1.WorkspaceEvent.system_changed:type_name -> sdl.v1.DevEnvSystemChangedRequest
-	23, // 7: sdl.v1.WorkspaceEvent.available_systems_changed:type_name -> sdl.v1.DevEnvAvailableSystemsRequest
-	24, // 8: sdl.v1.WorkspaceEvent.update_diagram:type_name -> sdl.v1.UpdateDiagramRequest
-	25, // 9: sdl.v1.WorkspaceEvent.update_generator:type_name -> sdl.v1.DevEnvUpdateGeneratorRequest
-	26, // 10: sdl.v1.WorkspaceEvent.remove_generator:type_name -> sdl.v1.DevEnvRemoveGeneratorRequest
-	27, // 11: sdl.v1.WorkspaceEvent.update_metric:type_name -> sdl.v1.DevEnvUpdateMetricRequest
-	28, // 12: sdl.v1.WorkspaceEvent.remove_metric:type_name -> sdl.v1.DevEnvRemoveMetricRequest
-	29, // 13: sdl.v1.WorkspaceEvent.update_flow_rates:type_name -> sdl.v1.UpdateFlowRatesRequest
-	30, // 14: sdl.v1.WorkspaceEvent.log_message:type_name -> sdl.v1.LogMessageRequest
-	15, // [15:15] is the sub-list for method output_type
-	15, // [15:15] is the sub-list for method input_type
-	15, // [15:15] is the sub-list for extension type_name
-	15, // [15:15] is the sub-list for extension extendee
-	0,  // [0:15] is the sub-list for field type_name
+	19, // 0: sdl.v1.InitializePresenterResponse.available_systems:type_name -> sdl.v1.SystemInfo
+	20, // 1: sdl.v1.InitializePresenterResponse.diagram:type_name -> sdl.v1.SystemDiagram
+	21, // 2: sdl.v1.InitializePresenterResponse.generators:type_name -> sdl.v1.Generator
+	22, // 3: sdl.v1.InitializePresenterResponse.metrics:type_name -> sdl.v1.Metric
+	23, // 4: sdl.v1.ClientReadyResponse.workspace:type_name -> sdl.v1.Workspace
+	9,  // 5: sdl.v1.ValidateFileResponse.diagnostics:type_name -> sdl.v1.Diagnostic
+	24, // 6: sdl.v1.GetMetricPointsResponse.points:type_name -> sdl.v1.MetricPoint
+	25, // 7: sdl.v1.WorkspaceEvent.system_changed:type_name -> sdl.v1.DevEnvSystemChangedRequest
+	26, // 8: sdl.v1.WorkspaceEvent.available_systems_changed:type_name -> sdl.v1.DevEnvAvailableSystemsRequest
+	27, // 9: sdl.v1.WorkspaceEvent.update_diagram:type_name -> sdl.v1.UpdateDiagramRequest
+	28, // 10: sdl.v1.WorkspaceEvent.update_generator:type_name -> sdl.v1.DevEnvUpdateGeneratorRequest
+	29, // 11: sdl.v1.WorkspaceEvent.remove_generator:type_name -> sdl.v1.DevEnvRemoveGeneratorRequest
+	30, // 12: sdl.v1.WorkspaceEvent.update_metric:type_name -> sdl.v1.DevEnvUpdateMetricRequest
+	31, // 13: sdl.v1.WorkspaceEvent.remove_metric:type_name -> sdl.v1.DevEnvRemoveMetricRequest
+	32, // 14: sdl.v1.WorkspaceEvent.update_flow_rates:type_name -> sdl.v1.UpdateFlowRatesRequest
+	33, // 15: sdl.v1.WorkspaceEvent.log_message:type_name -> sdl.v1.LogMessageRequest
+	16, // [16:16] is the sub-list for method output_type
+	16, // [16:16] is the sub-list for method input_type
+	16, // [16:16] is the sub-list for extension type_name
+	16, // [16:16] is the sub-list for extension extendee
+	0,  // [0:16] is the sub-list for field type_name
 }
 
 func init() { file_sdl_v1_models_presenter_proto_init() }
@@ -1199,7 +1383,7 @@ func file_sdl_v1_models_presenter_proto_init() {
 	file_sdl_v1_models_systems_proto_init()
 	file_sdl_v1_models_devenvpage_proto_init()
 	file_sdl_v1_models_dashboardpage_proto_init()
-	file_sdl_v1_models_presenter_proto_msgTypes[15].OneofWrappers = []any{
+	file_sdl_v1_models_presenter_proto_msgTypes[18].OneofWrappers = []any{
 		(*WorkspaceEvent_SystemChanged)(nil),
 		(*WorkspaceEvent_AvailableSystemsChanged)(nil),
 		(*WorkspaceEvent_UpdateDiagram)(nil),
@@ -1216,7 +1400,7 @@ func file_sdl_v1_models_presenter_proto_init() {
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_sdl_v1_models_presenter_proto_rawDesc), len(file_sdl_v1_models_presenter_proto_rawDesc)),
 			NumEnums:      0,
-			NumMessages:   16,
+			NumMessages:   19,
 			NumExtensions: 0,
 			NumServices:   0,
 		},

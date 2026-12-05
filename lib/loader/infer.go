@@ -348,7 +348,7 @@ func (i *Inference) EvalForParamDecl(paramDecl *ParamDecl, compDecl *ComponentDe
 	}
 
 	// If a default value exists, check its type against the (now hopefully resolved) parameter type.
-	if paramDecl.DefaultValue != nil {
+	if paramDecl.TypeDecl != nil && paramDecl.DefaultValue != nil {
 		defaultValueActualType, success := i.EvalForExprType(paramDecl.DefaultValue, rootScope)
 		defaultValueActualType = derefType(defaultValueActualType)
 		if success {
