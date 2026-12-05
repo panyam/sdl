@@ -116,6 +116,7 @@ Flow analysis already keeps a success rate for each (component, method) in `scop
 ## Later
 
 - A param or `uses` default can't refer to an injection, and patterns keep their `FailureRate` params. Whether patterns should drop them once injections exist can wait until a few problems use both.
+- Thrown failures, a `fail` that unwinds to the nearest handler, would let an injection fail any method without naming a value, and would give metrics an error count. We're sticking to values for now.
 - Duplicate deliveries, and dropped calls that never return, need a caller-side model. They're out of scope here.
 
 ## Tickets
