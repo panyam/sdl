@@ -3,6 +3,7 @@ package runtime
 import (
 	"strconv"
 	"strings"
+	"sync"
 	"testing"
 
 	"github.com/panyam/sdl/lib/core"
@@ -174,4 +175,28 @@ func TestIntRangeOnAFloatParamDrawsFloats(t *testing.T) {
 		}
 	}
 	assert.Greater(t, fractional, 45)
+}
+
+// A batch run starts its workers together, so their evaluators are made in
+// the same instant and must still draw different sequences.
+func TestUnseededEvaluatorsDrawDifferentSequences(t *testing.T) {
+	const n = 50
+	draws := make([]float64, n)
+	var start, done sync.WaitGroup
+	start.Add(1)
+	for i := range n {
+		done.Add(1)
+		go func() {
+			defer done.Done()
+			start.Wait()
+			draws[i] = NewSimpleEval(nil, nil).Rand.Float64()
+		}()
+	}
+	start.Done()
+	done.Wait()
+	distinct := map[float64]bool{}
+	for _, d := range draws {
+		distinct[d] = true
+	}
+	assert.Len(t, distinct, n)
 }

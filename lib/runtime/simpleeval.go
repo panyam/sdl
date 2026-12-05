@@ -6,6 +6,7 @@ import (
 	"slices"
 	"strconv"
 	"strings"
+	"sync/atomic"
 	"time"
 
 	"github.com/panyam/sdl/lib/core"
@@ -42,9 +43,15 @@ type SimpleEval struct {
 	Errors   []error
 }
 
+// NewSimpleEval creates an evaluator with its own seed. Evaluators made in
+// the same instant, such as the workers of a batch run, draw different
+// sequences (#201).
 func NewSimpleEval(fi *FileInstance, tracer Tracer) *SimpleEval {
-	return NewSimpleEvalWithSeed(fi, tracer, time.Now().UnixMicro())
+	return NewSimpleEvalWithSeed(fi, tracer, time.Now().UnixNano()+evalSeeds.Add(1))
 }
+
+// evalSeeds counts the unseeded evaluators made so far.
+var evalSeeds atomic.Int64
 
 // NewSimpleEvalWithSeed creates an evaluator whose sampled outcomes come from
 // a fixed seed, so the same calls on the same system give the same results.
