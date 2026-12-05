@@ -10,7 +10,7 @@ Maintained by /checkpoint: one thread per branch, pruned when the branch merges.
 - #130 follow-ups left: #192 (`&` intersections, waiting), #193 (path traces through the wired instance, P3), #189 (moves, waits on dynamic topology).
 - sdl's first tag is v0.1.0; goapplib and tsappkit are at 0.8.0. #105 and #68 wait on their triggers.
 - GitHub lists 4 Go Dependabot alerts (grpc, x/net) for versions go.mod is already past; not rescanned since 2026-09-02.
-- This run: #196 merged (00378b5) after merging main for #187's syntax; removed the `../docs-188` worktree. The `../sdl-150` clone and the remote `quorum-152` branch outlive PR #190 and can be removed.
+- This run: #196 merged (00378b5) after merging main for #187's syntax; removed the `../docs-188` worktree.
 
 ## Across threads
 
