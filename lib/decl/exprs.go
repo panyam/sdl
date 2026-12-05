@@ -241,6 +241,26 @@ func (e *SampleExpr) PrettyPrint(cp CodePrinter) {
 	cp.Print(e.String())
 }
 
+// RangeExpr is `low .. high` or `low .. mode .. high`: a sampled value that
+// draws uniformly between the bounds, or from a triangle peaking at Mode when
+// Mode is set (#201).
+type RangeExpr struct {
+	ExprBase
+	Low  Expr
+	Mode Expr // nil for the two-part form
+	High Expr
+}
+
+func (r *RangeExpr) String() string {
+	if r.Mode != nil {
+		return fmt.Sprintf("%s .. %s .. %s", r.Low, r.Mode, r.High)
+	}
+	return fmt.Sprintf("%s .. %s", r.Low, r.High)
+}
+func (r *RangeExpr) PrettyPrint(cp CodePrinter) {
+	cp.Print(r.String())
+}
+
 // CaseExpr represents a single case within a SwitchStmt
 type CaseExpr struct {
 	ExprBase

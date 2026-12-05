@@ -163,7 +163,7 @@ func (i *Inference) EvalForComponent(compDecl *ComponentDecl, rootScope *TypeSco
 			want := i.facts.Types.Of(param.Name)
 			got, ok := i.EvalForExprType(o.Value, rootScope)
 			got = derefType(got)
-			if ok && want != nil && got != nil && !got.Equals(want) && !(got.Equals(IntType) && want.Equals(FloatType)) {
+			if ok && want != nil && got != nil && !assignable(got, want) {
 				i.Errorf(o.Value.Pos(), "dependency '%s': '%s' is %s, but the override gives %s",
 					usesDecl.Name.Value, o.Var.Value, want.String(), got.String())
 				return false
@@ -292,6 +292,24 @@ func derefType(t *Type) *Type {
 	return t
 }
 
+// assignable reports whether a value of type got can be a param's default or
+// override value when the param has type want. An Int fits a Float param,
+// and a Range[int] fits a Range[float] one. A plain value fits a Range param
+// as the one-point range `V .. V`. The runtime builds that range, or makes an
+// int range a float one, when it sets the field (#201).
+func assignable(got, want *Type) bool {
+	if got.Equals(want) || (got.Equals(IntType) && want.Equals(FloatType)) {
+		return true
+	}
+	if want.Tag == value.TypeTagRange {
+		if got.Tag == value.TypeTagRange {
+			got = got.Info.(*Type)
+		}
+		return assignable(got, want.Info.(*Type))
+	}
+	return false
+}
+
 func (i *Inference) EvalForParamDecl(paramDecl *ParamDecl, compDecl *ComponentDecl, rootScope *TypeScope) (success bool) {
 	var resolvedParamType *Type
 
@@ -338,9 +356,7 @@ func (i *Inference) EvalForParamDecl(paramDecl *ParamDecl, compDecl *ComponentDe
 				// either from its TypeDecl or inferred from the default value itself.
 				if resolvedParamType != nil { // If we have an expected type for the param
 					if !defaultValueActualType.Equals(resolvedParamType) {
-						// Allow int to float promotion for default value
-						isPromotion := defaultValueActualType.Equals(IntType) && resolvedParamType.Equals(FloatType)
-						if !isPromotion {
+						if !assignable(defaultValueActualType, resolvedParamType) {
 							i.Errorf(paramDecl.DefaultValue.Pos(), "type mismatch for default value of parameter '%s' in component '%s': parameter type is %s, default value type is %s", paramDecl.Name.Value, compDecl.Name.Value, resolvedParamType.String(), defaultValueActualType.String())
 						}
 					}
@@ -468,6 +484,8 @@ func (i *Inference) EvalForExprType(expr Expr, scope *TypeScope) (inferred *Type
 		inferred, success = i.EvalForDistributeExpr(e, scope)
 	case *SampleExpr:
 		inferred, success = i.EvalForSampleExpr(e, scope)
+	case *RangeExpr:
+		inferred, success = i.EvalForRangeExpr(e, scope)
 	case *IndexExpr:
 		inferred, success = i.EvalForIndexExpr(e, scope)
 	case *GoExpr:
@@ -759,7 +777,7 @@ func (i *Inference) EvalForCallExpr(expr *CallExpr, scope *TypeScope) (*Type, bo
 				}
 				if !isIntToFloat {
 					log.Println("Error Arg Type: ", argType)
-					return nil, i.Errorf(argExpr.Pos(), "type mismatch for argument %d of call to '%s': expected %s, got %s", idx, funcNameForError, expectedParamTypes[idx].String(), argType.String())
+					return nil, i.Errorf(argExpr.Pos(), "type mismatch for argument %d of call to '%s': expected %s, got %s%s", idx, funcNameForError, expectedParamTypes[idx].String(), argType.String(), sampleHint(argType, expectedParamTypes[idx]))
 				}
 			}
 		}
@@ -828,7 +846,9 @@ func (inf *Inference) EvalForDistributeExpr(expr *DistributeExpr, scope *TypeSco
 		}
 		if commonBodyType == nil {
 			commonBodyType = bodyType
-		} else if !commonBodyType.Equals(bodyType) {
+		} else if unified := unifyDistBody(commonBodyType, bodyType); unified != nil {
+			commonBodyType = unified
+		} else {
 			return nil, inf.Errorf(expr.Pos(), "type mismatch in distribute expr cases: expected %s (from case 0), got %s for case %d", commonBodyType.String(), bodyType.String(), i)
 		}
 	}
@@ -840,7 +860,9 @@ func (inf *Inference) EvalForDistributeExpr(expr *DistributeExpr, scope *TypeSco
 		}
 		if commonBodyType == nil {
 			commonBodyType = defaultType
-		} else if !commonBodyType.Equals(defaultType) {
+		} else if unified := unifyDistBody(commonBodyType, defaultType); unified != nil {
+			commonBodyType = unified
+		} else {
 			return nil, inf.Errorf(expr.Pos(), "type mismatch between distribute expr cases and default: expected %s, got %s for default", commonBodyType.String(), defaultType.String())
 		}
 	}
@@ -865,10 +887,107 @@ func (i *Inference) EvalForSampleExpr(expr *SampleExpr, scope *TypeScope) (*Type
 		fromType = refInfo.ParamType // Dereference to the actual type of the parameter/dependency
 	}
 
-	if fromType.Tag != value.TypeTagOutcomes || fromType.Info == nil {
-		return nil, i.Errorf(expr.Pos(), "type mismatch for sample expression: 'from' expression must be Outcomes[T], got %s", fromType.String())
+	if drawn := sampledType(fromType); drawn != nil {
+		return drawn, true
 	}
-	return fromType.Info.(*Type), true
+	return nil, i.Errorf(expr.Pos(), "type mismatch for sample expression: 'from' expression must be Outcomes[T] or Range[T], got %s", fromType.String())
+}
+
+// sampledType is the type `sample` gives for a value of type t, or nil when
+// t can't be sampled. A dist whose buckets hold ranges draws a bucket and
+// then draws from its range, so Outcomes[Range[T]] gives T (#201).
+func sampledType(t *Type) *Type {
+	if t == nil || t.Info == nil || (t.Tag != value.TypeTagOutcomes && t.Tag != value.TypeTagRange) {
+		return nil
+	}
+	elem := t.Info.(*Type)
+	if t.Tag == value.TypeTagOutcomes && elem.Tag == value.TypeTagRange {
+		return elem.Info.(*Type)
+	}
+	return elem
+}
+
+// sampleHint suggests `sample` when got is a dist or range whose draws would
+// fit want, as in `delay(8ms .. 12ms)`.
+func sampleHint(got, want *Type) string {
+	if drawn := sampledType(got); drawn != nil && assignable(drawn, want) {
+		return "; draw a value from it with 'sample'"
+	}
+	return ""
+}
+
+// unifyDistBody gives the bucket type for a dist with buckets of types a and
+// b, or nil if they don't fit together. A T bucket next to a Range[T] bucket
+// becomes the range `V .. V`, so the dist is Outcomes[Range[T]] (#201).
+func unifyDistBody(a, b *Type) *Type {
+	if a.Equals(b) {
+		return a
+	}
+	if a.Tag == value.TypeTagRange && b.Equals(a.Info.(*Type)) {
+		return a
+	}
+	if b.Tag == value.TypeTagRange && a.Equals(b.Info.(*Type)) {
+		return b
+	}
+	return nil
+}
+
+// EvalForRangeExpr types `low .. high` and `low .. mode .. high` (#201). Every
+// bound is an Int or a Float. The range is Range[int] when every bound is an
+// Int, and Range[float] otherwise. When every bound is a constant, it checks
+// low <= mode <= high here; the runtime checks computed bounds.
+func (i *Inference) EvalForRangeExpr(expr *RangeExpr, scope *TypeScope) (*Type, bool) {
+	elem := IntType
+	bounds := []Expr{expr.Low, expr.Mode, expr.High}
+	if expr.Mode == nil {
+		bounds = []Expr{expr.Low, expr.High}
+	}
+	consts := make([]float64, 0, len(bounds))
+	for _, b := range bounds {
+		t, ok := i.EvalForExprType(b, scope)
+		if !ok || t == nil {
+			return nil, false
+		}
+		t = derefType(t)
+		if t.Equals(FloatType) {
+			elem = FloatType
+		} else if !t.Equals(IntType) {
+			return nil, i.Errorf(b.Pos(), "a range bound must be an Int or a Float, got %s", t.String())
+		}
+		if c, ok := constantNumber(b); ok {
+			consts = append(consts, c)
+		}
+	}
+	if len(consts) == len(bounds) {
+		low, high := consts[0], consts[len(consts)-1]
+		if low > high {
+			return nil, i.Errorf(expr.Pos(), "range %s has its low bound above its high bound", expr.String())
+		}
+		if expr.Mode != nil && (consts[1] < low || consts[1] > high) {
+			return nil, i.Errorf(expr.Mode.Pos(), "range %s has its mode outside its bounds", expr.String())
+		}
+	}
+	return RangeType(elem), true
+}
+
+// constantNumber gives the value of a numeric literal, negated or not.
+func constantNumber(e Expr) (float64, bool) {
+	neg := 1.0
+	if u, ok := e.(*UnaryExpr); ok && u.Operator == "-" {
+		neg, e = -1, u.Right
+	}
+	lit, ok := e.(*LiteralExpr)
+	if !ok {
+		return 0, false
+	}
+	v := LiteralValue(lit)
+	switch {
+	case v.Type.Equals(IntType):
+		return neg * float64(v.IntVal()), true
+	case v.Type.Equals(FloatType):
+		return neg * v.FloatVal(), true
+	}
+	return 0, false
 }
 
 // EvalForGoExpr infers the type of an GoExpr (e.g., list[0], string[1]).

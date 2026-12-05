@@ -1,0 +1,7 @@
+component Hop {
+    param Lat Range[Float] = 8ms .. 12ms
+}
+
+component App {
+    uses hop = Hop(Lat = true)
+}

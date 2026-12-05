@@ -35,6 +35,8 @@ func expect(e ir.Expr, scope *FlowScope) (expectation, bool) {
 		return expectation{}, false
 	case *ir.Dist:
 		return expectDist(x, scope)
+	case *ir.Range:
+		return expectRange(x, scope)
 	case *ir.Binary:
 		if x.Op == "&&" || x.Op == "||" {
 			l, lok := expect(x.Left, scope)
@@ -93,6 +95,24 @@ func expectDist(d *ir.Dist, scope *FlowScope) (expectation, bool) {
 	return expectation{Mean: sum / total, Bool: isBool}, true
 }
 
+// expectRange gives a range's mean from its bounds' expectations (#201).
+func expectRange(n *ir.Range, scope *FlowScope) (expectation, bool) {
+	low, lok := expect(n.Low, scope)
+	high, hok := expect(n.High, scope)
+	if !lok || !hok {
+		return expectation{}, false
+	}
+	r := core.Range{Low: low.Mean, High: high.Mean}
+	if n.Mode != nil {
+		mode, ok := expect(n.Mode, scope)
+		if !ok {
+			return expectation{}, false
+		}
+		r.Mode, r.Triangular = mode.Mean, true
+	}
+	return expectation{Mean: r.Mean()}, true
+}
+
 // staticValue evaluates e on the current instance with no locals. It reports
 // false for anything that reads a local or makes a call, which panics here.
 func staticValue(e ir.Expr, scope *FlowScope) (v Value, ok bool) {
@@ -128,6 +148,12 @@ func meanOf(v Value) (expectation, bool) {
 			return expectation{Mean: 1, Bool: true}, true
 		}
 		return expectation{Mean: 0, Bool: true}, true
+	case v.Type.Tag == value.TypeTagRange:
+		r, err := v.GetRange()
+		if err != nil {
+			return expectation{}, false
+		}
+		return expectation{Mean: r.Mean()}, true
 	case v.Type.Tag == value.TypeTagOutcomes:
 		outcomes, err := v.GetOutcomes()
 		if err != nil {

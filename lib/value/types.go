@@ -23,10 +23,11 @@ const (
 	TypeTagFuture
 	TypeTagResolvedFuture
 	TypeTagUnion
+	TypeTagRange
 )
 
 // Type is a value's type. Info depends on Tag: the name of a simple type, the
-// element types of a tuple, list, outcomes or union, a *FutureTypeInfo, or a
+// element types of a tuple, list, outcomes, range or union, a *FutureTypeInfo, or a
 // NamedTypeInfo for enum, component, method and ref types.
 type Type struct {
 	Tag  TypeTag
@@ -108,6 +109,18 @@ func OutcomesType(elementType *Type) *Type {
 	}
 }
 
+// RangeType is the type of `low .. high`: Range[int] or Range[float]
+// (#201). Sampling it gives elementType.
+func RangeType(elementType *Type) *Type {
+	if elementType == nil {
+		panic("Range element type cannot be nil")
+	}
+	return &Type{
+		Tag:  TypeTagRange,
+		Info: elementType,
+	}
+}
+
 // String representation of the type
 func (t *Type) Union(another *Type) *Type {
 	if t == nil {
@@ -157,6 +170,8 @@ func (t *Type) String() string {
 	} else if t.Tag == TypeTagMethod {
 	} else if t.Tag == TypeTagOutcomes {
 		return fmt.Sprintf("Outcomes[%s]", t.Info.(*Type).String())
+	} else if t.Tag == TypeTagRange {
+		return fmt.Sprintf("Range[%s]", t.Info.(*Type).String())
 	}
 	return "Unknown Type"
 }
@@ -219,7 +234,7 @@ func (v *Type) Equals(other *Type) bool {
 		return v.Info.(*FutureTypeInfo).Equals(other.Info.(*FutureTypeInfo))
 	} else if v.Tag == TypeTagResolvedFuture {
 		return v.Info.(*ResolvedFutureTypeInfo).Equals(other.Info.(*ResolvedFutureTypeInfo))
-	} else if v.Tag == TypeTagList || v.Tag == TypeTagOutcomes {
+	} else if v.Tag == TypeTagList || v.Tag == TypeTagOutcomes || v.Tag == TypeTagRange {
 		return v.Info.(*Type).Equals(other.Info.(*Type))
 	}
 	panic(fmt.Sprintf("Invalid types... %d, %v, %d, %v", v.Tag, v.Info, other.Tag, other.Info))
