@@ -1,0 +1,43 @@
+// Example: jittered delays with ranges (#201)
+// A range draws a fresh value on every sample, so latencies spread out
+// instead of repeating one value.
+
+import delay from "@stdlib/common.sdl"
+
+// A network hop that takes 8ms to 12ms, uniformly.
+component Hop {
+    param Lat Range[Float] = 8ms .. 12ms
+
+    method Call() Bool {
+        delay(sample self.Lat)
+        return true
+    }
+}
+
+// A store that usually answers in about 2ms and sometimes takes 20ms to 80ms.
+// The 2ms bucket is a plain value, so it becomes the range 2ms .. 2ms.
+component Store {
+    method Get() Bool {
+        delay(sample dist {
+            90 => 2ms,
+            10 => 20ms .. 30ms .. 80ms
+        })
+        return true
+    }
+}
+
+component App {
+    uses hop = Hop()
+    uses fixed = Hop(Lat = 10ms)
+    uses store = Store()
+
+    method Handle() Bool {
+        self.hop.Call()
+        self.fixed.Call()
+        return self.store.Get()
+    }
+}
+
+system JitterDemo(arch App) {
+    generator("traffic", arch.Handle, rate(10))
+}

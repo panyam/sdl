@@ -176,6 +176,8 @@ func (d *dumper) typ(t *value.Type) string {
 		return "List[" + d.typ(t.Info.(*value.Type)) + "]"
 	case value.TypeTagOutcomes:
 		return "Outcomes[" + d.typ(t.Info.(*value.Type)) + "]"
+	case value.TypeTagRange:
+		return "Range[" + d.typ(t.Info.(*value.Type)) + "]"
 	case value.TypeTagExpr:
 		return "Expr[" + d.typ(t.Info.(*value.Type)) + "]"
 	case value.TypeTagFuture:
@@ -394,6 +396,13 @@ func (d *dumper) expr(indent int, e Expr) {
 	case *Unary:
 		d.line(indent, "unary %s %s", n.Op, tail)
 		d.expr(indent+1, n.X)
+	case *Range:
+		d.line(indent, "range int=%t %s", n.Int, tail)
+		d.expr(indent+1, n.Low)
+		if n.Mode != nil {
+			d.expr(indent+1, n.Mode)
+		}
+		d.expr(indent+1, n.High)
 	case *Sample:
 		d.line(indent, "sample %s", tail)
 		d.expr(indent+1, n.From)

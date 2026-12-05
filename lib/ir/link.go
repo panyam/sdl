@@ -413,6 +413,10 @@ func (lk *linker) expr(e Expr) {
 		lk.expr(n.Right)
 	case *Unary:
 		lk.expr(n.X)
+	case *Range:
+		lk.expr(n.Low)
+		lk.expr(n.Mode)
+		lk.expr(n.High)
 	case *Sample:
 		lk.expr(n.From)
 	case *Dist:

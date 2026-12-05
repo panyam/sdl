@@ -220,9 +220,8 @@ func (scope *TypeScope) ResolveType(td *TypeDecl) *Type {
 		resultType = BoolType
 	case "Nil": // For void/nil type
 		resultType = NilType
-	// Duration is often treated as Float or a distinct basic type.
-	// If it's just "Duration", it would need to be a known basic type like Int/Float.
-	// If it's from an enum or other decl, it'll be caught by the scope.Get below.
+	case "Duration": // duration literals are seconds, as Floats (#201)
+		resultType = FloatType
 
 	case "List":
 		if len(td.Args) == 1 {
@@ -253,6 +252,15 @@ func (scope *TypeScope) ResolveType(td *TypeDecl) *Type {
 			// Error: Tuple expects at least 1 type argument (as per TupleType factory)
 			return nil
 		}
+	case "Range":
+		if len(td.Args) != 1 {
+			return nil
+		}
+		elem := scope.ResolveType(td.Args[0])
+		if elem == nil || !(elem.Equals(IntType) || elem.Equals(FloatType)) {
+			return nil
+		}
+		resultType = RangeType(elem)
 	case "Outcomes":
 		if len(td.Args) == 1 {
 			elemTypeDecl := td.Args[0]
