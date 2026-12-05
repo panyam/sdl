@@ -45,8 +45,13 @@ func TestValidateNamesTheImportedFileThatFailed(t *testing.T) {
 
 	assert.False(t, l.Validate(fs))
 	require.Len(t, fs.Errors, 1)
+	var se *decl.SourceError
+	require.True(t, errors.As(fs.Errors[0], &se))
+	assert.Equal(t, path, se.File)
+	assert.Equal(t, 1, se.Pos.Line)
+	assert.Equal(t, 18, se.Pos.Col)
 	msg := fs.Errors[0].Error()
-	assert.True(t, strings.HasPrefix(msg, decl.DisplayPath(path)+`: import "./lib.sdl" failed: `), msg)
+	assert.True(t, strings.HasPrefix(msg, decl.DisplayPath(path)+`:1:18: import "./lib.sdl" failed: `), msg)
 	assert.True(t, strings.HasSuffix(msg, "lib.sdl:2:25: method 'Disk.Read' returns string but declares int"), msg)
 }
 
@@ -61,4 +66,21 @@ func TestFileSourceReturnsValidationErrorsInsteadOfLowering(t *testing.T) {
 	_, _, err = NewLoader(nil, nil, 10).FileSource()(path)
 	require.Error(t, err)
 	assert.Contains(t, err.Error(), "definition 'NoSuchThing' not found")
+}
+
+func TestValidateReportsEveryInferenceError(t *testing.T) {
+	src := "component A {\n  method X() Bool { return 1 }\n  method Y() Int { return true }\n}\nsystem S(a A) {\n  generator(\"g\", a.Z, rate(10))\n}\n"
+	path := writeSDL(t, t.TempDir(), "three.sdl", src)
+	l := NewLoader(nil, nil, 10)
+	fs, err := l.LoadFile(path, "", 0)
+	require.NoError(t, err)
+
+	assert.False(t, l.Validate(fs))
+	var lines []int
+	for _, e := range fs.Errors {
+		var se *decl.SourceError
+		require.True(t, errors.As(e, &se), e.Error())
+		lines = append(lines, se.Pos.Line)
+	}
+	assert.ElementsMatch(t, []int{2, 3, 6}, lines)
 }
