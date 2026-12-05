@@ -53,7 +53,7 @@ component InfiniteBandwidthDisk {
 component DiskWithCapacity {
     // Internal pool to model the disk's IOPS capacity.
     // Size = 1 simulates a simple disk that handles one I/O at a time.
-    uses _pool ResourcePool(Size = 1)
+    uses _pool = ResourcePool(Size = 1)
 
     // The raw, no-contention latency of the physical I/O operation.
     param _rawReadLatency = dist {
@@ -86,7 +86,7 @@ component DiskWithCapacity {
 
 // A simple system that uses our capacity-aware disk.
 component TestCapacitySystemArch {
-    uses MyDisk DiskWithCapacity()
+    uses MyDisk = DiskWithCapacity()
 }
 
 system TestCapacitySystem(arch TestCapacitySystemArch) {

@@ -10,7 +10,7 @@ component SimpleDB {
 }
 
 component SimpleServer {
-    uses db SimpleDB()
+    uses db = SimpleDB()
 
     method HandleRequest() Bool {
         return self.db.Query()
@@ -19,7 +19,7 @@ component SimpleServer {
 
 // Top-level architecture component: composes server and all its dependencies.
 component SimpleApp {
-    uses server SimpleServer()
+    uses server = SimpleServer()
 }
 
 // System declaration: takes a component parameter.

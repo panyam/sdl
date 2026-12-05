@@ -31,7 +31,7 @@ SDL enables you to:
 ```sdl
 // Data storage component
 component URLDatabase {
-    uses pool ResourcePool(
+    uses pool = ResourcePool(
         Size = 100,           // 100 connections
         AvgHoldTime = 5ms     // Fast key-value lookups
     )
@@ -68,7 +68,7 @@ component URLDatabase {
 // API service
 component URLShortenerAPI {
     uses db URLDatabase
-    uses rateLimiter ResourcePool(Size = 1000)  // 1000 concurrent requests
+    uses rateLimiter = ResourcePool(Size = 1000)  // 1000 concurrent requests
     
     method ShortenURL() Bool {
         // Rate limiting
@@ -96,9 +96,9 @@ component URLShortenerAPI {
 
 // Complete system
 component URLShortenerArch {
-    uses api URLShortenerAPI()
-    uses cache Cache(HitRate = 0.9)
-    uses db URLDatabase()
+    uses api = URLShortenerAPI()
+    uses cache = Cache(HitRate = 0.9)
+    uses db = URLDatabase()
 }
 
 system URLShortener(arch URLShortenerArch) {
@@ -127,7 +127,7 @@ enum UserType {
 }
 
 component TweetStorage {
-    uses pool ResourcePool(Size = 200, AvgHoldTime = 10ms)
+    uses pool = ResourcePool(Size = 200, AvgHoldTime = 10ms)
     
     method WriteTweet() Bool {
         return self.pool.Acquire()
@@ -142,8 +142,8 @@ component TweetStorage {
 
 component TimelineService {
     uses tweetStore TweetStorage
-    uses cache Cache(HitRate = 0.7)  // Timeline cache
-    uses fanoutQueue Queue(NumServers = 50)
+    uses cache = Cache(HitRate = 0.7)  // Timeline cache
+    uses fanoutQueue = Queue(NumServers = 50)
     
     method PostTweet(userType UserType) Bool {
         // Write tweet
@@ -215,7 +215,7 @@ component TimelineService {
 ```sdl
 component LocationService {
     uses geoIndex BTreeIndex  // Spatial index
-    uses pool ResourcePool(Size = 50, AvgHoldTime = 5ms)
+    uses pool = ResourcePool(Size = 50, AvgHoldTime = 5ms)
     
     method UpdateLocation() Bool {
         // Update driver location
@@ -275,10 +275,10 @@ component RideTrackingService {
 }
 
 component RideSharingPlatformArch {
-    uses matching MatchingService()
-    uses location LocationService()
-    uses tracking RideTrackingService()
-    uses notifications NotificationService()
+    uses matching = MatchingService()
+    uses location = LocationService()
+    uses tracking = RideTrackingService()
+    uses notifications = NotificationService()
 }
 
 system RideSharingPlatform(arch RideSharingPlatformArch) {
@@ -298,7 +298,7 @@ component CDNNode {
     param CacheHitRate Float = 0.85
     param Capacity Int = 1000  // Concurrent streams
     
-    uses pool ResourcePool(Size = self.Capacity)
+    uses pool = ResourcePool(Size = self.Capacity)
     
     method StreamVideo() Bool {
         let cacheHit = sample dist {
@@ -365,7 +365,7 @@ component CacheShard {
     param Capacity Int = 10000
     param EvictionRate Float = 0.1
     
-    uses memory ResourcePool(
+    uses memory = ResourcePool(
         Size = 1000,  // Concurrent operations
         AvgHoldTime = 0.1ms
     )

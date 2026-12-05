@@ -1,1 +1,1 @@
-unknown_component_type.sdl: panic: Line 2, Col 13: component type 'Nope' not found for dependency 'db'
+unknown_component_type.sdl: panic: Line 2, Col 15: component type 'Nope' not found for dependency 'db'

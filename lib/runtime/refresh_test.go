@@ -16,7 +16,7 @@ func TestRefreshReloadsImporters(t *testing.T) {
 	dir := t.TempDir()
 	a, b := filepath.Join(dir, "a.sdl"), filepath.Join(dir, "b.sdl")
 	require.NoError(t, os.WriteFile(b, []byte("component Store {\n  method Get() Int { return 1 }\n}\n"), 0o644))
-	require.NoError(t, os.WriteFile(a, []byte("import Store from \"./b.sdl\"\ncomponent App {\n  uses s Store()\n  method Run() Int { return s.Get() }\n}\nsystem A(app App) {}\n"), 0o644))
+	require.NoError(t, os.WriteFile(a, []byte("import Store from \"./b.sdl\"\ncomponent App {\n  uses s = Store()\n  method Run() Int { return s.Get() }\n}\nsystem A(app App) {}\n"), 0o644))
 	rt := NewRuntime(newTestLoader().FileSource())
 	ai, err := rt.LoadFile(a)
 	require.NoError(t, err)

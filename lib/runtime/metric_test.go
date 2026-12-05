@@ -66,7 +66,7 @@ func TestMetricValidTypes(t *testing.T) {
 	// Valid types: latency, count, utilization
 	validSDL := `
 component S { method M() Bool { return true } }
-component Arch { uses s S() }
+component Arch { uses s = S() }
 system T(a Arch) {
     metric("m1", a.s.M, "latency", "p95", 5s)
     metric("m2", a.s.M, "count", "sum", 5s)
@@ -81,7 +81,7 @@ system T(a Arch) {
 func TestMetricInvalidTypeRejected(t *testing.T) {
 	invalidSDL := `
 component S { method M() Bool { return true } }
-component Arch { uses s S() }
+component Arch { uses s = S() }
 system T(a Arch) {
     metric("m1", a.s.M, "bogus", "avg", 5s)
 }

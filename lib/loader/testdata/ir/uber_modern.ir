@@ -51,11 +51,11 @@ component Database @31:1-54:1
       return @52:5-52:16
         const RV(bool: true) : bool @52:12-52:16
 component CircuitBreaker @57:1-81:1
-  field 0 pool uses @stdlib/common.sdl:ResourcePool constructed @58:3-58:54
-    override field 0 Size @58:26-58:35
-      const RV(int: 10) : int @58:33-58:35
-    override field 2 AvgHoldTime @58:37-58:54
-      const RV(float: 0.001) : float @58:51-58:54
+  field 0 pool uses @stdlib/common.sdl:ResourcePool constructed @58:3-58:56
+    override field 0 Size @58:28-58:37
+      const RV(int: 10) : int @58:35-58:37
+    override field 2 AvgHoldTime @58:39-58:56
+      const RV(float: 0.001) : float @58:53-58:56
   field 1 ErrorThreshold param float @60:3-60:35
     default
       const RV(float: 0.5) : float @60:32-60:35
@@ -96,11 +96,11 @@ component CircuitBreaker @57:1-81:1
       return @79:5-79:16
         const RV(bool: true) : bool @79:12-79:16
 component EventBus @84:1-108:1
-  field 0 pool uses @stdlib/common.sdl:ResourcePool constructed @85:3-85:56
-    override field 0 Size @85:26-85:37
-      const RV(int: 1000) : int @85:33-85:37
-    override field 2 AvgHoldTime @85:39-85:56
-      const RV(float: 0.003) : float @85:53-85:56
+  field 0 pool uses @stdlib/common.sdl:ResourcePool constructed @85:3-85:58
+    override field 0 Size @85:28-85:39
+      const RV(int: 1000) : int @85:35-85:39
+    override field 2 AvgHoldTime @85:41-85:58
+      const RV(float: 0.003) : float @85:55-85:58
   field 1 PublishLatency param float @88:3-88:35
     default
       const RV(float: 0.005) : float @88:32-88:35
@@ -148,21 +148,21 @@ component EventBus @84:1-108:1
       return @106:5-106:16
         const RV(bool: true) : bool @106:12-106:16
 component UserServiceV3 @111:1-187:1
-  field 0 pool uses @stdlib/common.sdl:ResourcePool constructed @112:3-112:56
-    override field 0 Size @112:26-112:36
-      const RV(int: 200) : int @112:33-112:36
-    override field 2 AvgHoldTime @112:38-112:56
-      const RV(float: 0.01) : float @112:52-112:56
-  field 1 cache uses @stdlib/common.sdl:Cache constructed @115:3-115:58
-    override field 0 HitRate @115:20-115:34
-      const RV(float: 0.85) : float @115:30-115:34
-    override field 1 MaxThroughput @115:36-115:58
-      const RV(int: 100000) : int @115:52-115:58
-  field 2 pool2 uses @stdlib/common.sdl:ResourcePool constructed @118:3-118:56
-    override field 0 Size @118:27-118:36
-      const RV(int: 50) : int @118:34-118:36
-    override field 2 AvgHoldTime @118:38-118:56
-      const RV(float: 0.025) : float @118:52-118:56
+  field 0 pool uses @stdlib/common.sdl:ResourcePool constructed @112:3-112:58
+    override field 0 Size @112:28-112:38
+      const RV(int: 200) : int @112:35-112:38
+    override field 2 AvgHoldTime @112:40-112:58
+      const RV(float: 0.01) : float @112:54-112:58
+  field 1 cache uses @stdlib/common.sdl:Cache constructed @115:3-115:60
+    override field 0 HitRate @115:22-115:36
+      const RV(float: 0.85) : float @115:32-115:36
+    override field 1 MaxThroughput @115:38-115:60
+      const RV(int: 100000) : int @115:54-115:60
+  field 2 pool2 uses @stdlib/common.sdl:ResourcePool constructed @118:3-118:58
+    override field 0 Size @118:29-118:38
+      const RV(int: 50) : int @118:36-118:38
+    override field 2 AvgHoldTime @118:40-118:58
+      const RV(float: 0.025) : float @118:54-118:58
   field 3 writeDB uses Database constructed @119:3-123:3
     override field 0 Pool @120:5-120:17
       field 2 pool2 : @stdlib/common.sdl:ResourcePool @120:12-120:17
@@ -171,11 +171,11 @@ component UserServiceV3 @111:1-187:1
       const RV(float: 0.02) : float @121:19-121:23
     override field 2 WriteLatency @122:5-122:24
       const RV(float: 0.03) : float @122:20-122:24
-  field 4 pool3 uses @stdlib/common.sdl:ResourcePool constructed @126:3-126:57
-    override field 0 Size @126:27-126:37
-      const RV(int: 100) : int @126:34-126:37
-    override field 2 AvgHoldTime @126:39-126:57
-      const RV(float: 0.011) : float @126:53-126:57
+  field 4 pool3 uses @stdlib/common.sdl:ResourcePool constructed @126:3-126:59
+    override field 0 Size @126:29-126:39
+      const RV(int: 100) : int @126:36-126:39
+    override field 2 AvgHoldTime @126:41-126:59
+      const RV(float: 0.011) : float @126:55-126:59
   field 5 readDB uses Database constructed @127:3-131:3
     override field 0 Pool @128:5-128:17
       field 4 pool3 : @stdlib/common.sdl:ResourcePool @128:12-128:17
@@ -185,7 +185,7 @@ component UserServiceV3 @111:1-187:1
     override field 2 WriteLatency @130:5-130:26
       const RV(float: 1) : float @130:20-130:26
   field 6 eventBus uses EventBus wired by parent @133:3-133:25
-  field 7 circuitBreaker uses CircuitBreaker constructed @134:3-134:38
+  field 7 circuitBreaker uses CircuitBreaker constructed @134:3-134:40
   method GetUser() bool @136:10-165:3
     local 0 acquired bool @137:9-137:17
     local 1 isOpen bool @143:9-143:15
@@ -289,11 +289,11 @@ component UserServiceV3 @111:1-187:1
       return @185:5-185:17
         const RV(bool: false) : bool @185:12-185:17
 component GeoCache @190:1-225:1
-  field 0 pool uses @stdlib/common.sdl:ResourcePool constructed @191:3-191:57
-    override field 0 Size @191:26-191:36
-      const RV(int: 500) : int @191:33-191:36
-    override field 2 AvgHoldTime @191:38-191:57
-      const RV(float: 0.0015) : float @191:52-191:57
+  field 0 pool uses @stdlib/common.sdl:ResourcePool constructed @191:3-191:59
+    override field 0 Size @191:28-191:38
+      const RV(int: 500) : int @191:35-191:38
+    override field 2 AvgHoldTime @191:40-191:59
+      const RV(float: 0.0015) : float @191:54-191:59
   field 1 HitRate param float @193:3-193:29
     default
       const RV(float: 0.95) : float @193:25-193:29
@@ -364,25 +364,25 @@ component GeoCache @190:1-225:1
       return @223:5-223:17
         const RV(bool: false) : bool @223:12-223:17
 component LocationServiceV3 @228:1-283:1
-  field 0 pool uses @stdlib/common.sdl:ResourcePool constructed @229:3-229:55
-    override field 0 Size @229:26-229:36
-      const RV(int: 500) : int @229:33-229:36
-    override field 2 AvgHoldTime @229:38-229:55
-      const RV(float: 0.003) : float @229:52-229:55
-  field 1 geoCache uses GeoCache constructed @232:3-232:90
-    override field 1 HitRate @232:26-232:40
-      const RV(float: 0.95) : float @232:36-232:40
-    override field 2 ReadLatency @232:42-232:59
-      const RV(float: 0.001) : float @232:56-232:59
-    override field 3 WriteLatency @232:61-232:79
-      const RV(float: 0.002) : float @232:76-232:79
-    override field 4 TTL @232:81-232:90
-      const RV(float: 30) : float @232:87-232:90
-  field 2 pool2 uses @stdlib/common.sdl:ResourcePool constructed @235:3-235:59
-    override field 0 Size @235:27-235:37
-      const RV(int: 100) : int @235:34-235:37
-    override field 2 AvgHoldTime @235:39-235:59
-      const RV(float: 0.0125) : float @235:53-235:59
+  field 0 pool uses @stdlib/common.sdl:ResourcePool constructed @229:3-229:57
+    override field 0 Size @229:28-229:38
+      const RV(int: 500) : int @229:35-229:38
+    override field 2 AvgHoldTime @229:40-229:57
+      const RV(float: 0.003) : float @229:54-229:57
+  field 1 geoCache uses GeoCache constructed @232:3-232:92
+    override field 1 HitRate @232:28-232:42
+      const RV(float: 0.95) : float @232:38-232:42
+    override field 2 ReadLatency @232:44-232:61
+      const RV(float: 0.001) : float @232:58-232:61
+    override field 3 WriteLatency @232:63-232:81
+      const RV(float: 0.002) : float @232:78-232:81
+    override field 4 TTL @232:83-232:92
+      const RV(float: 30) : float @232:89-232:92
+  field 2 pool2 uses @stdlib/common.sdl:ResourcePool constructed @235:3-235:61
+    override field 0 Size @235:29-235:39
+      const RV(int: 100) : int @235:36-235:39
+    override field 2 AvgHoldTime @235:41-235:61
+      const RV(float: 0.0125) : float @235:55-235:61
   field 3 timeSeriesDB uses Database constructed @236:3-240:3
     override field 0 Pool @237:5-237:17
       field 2 pool2 : @stdlib/common.sdl:ResourcePool @237:12-237:17
@@ -471,21 +471,21 @@ component LocationServiceV3 @228:1-283:1
       return @281:5-281:16
         local 1 path : bool @281:12-281:16
 component MatchingServiceV3 @286:1-344:1
-  field 0 pool uses @stdlib/common.sdl:ResourcePool constructed @287:3-287:56
-    override field 0 Size @287:26-287:36
-      const RV(int: 300) : int @287:33-287:36
-    override field 2 AvgHoldTime @287:38-287:56
-      const RV(float: 0.05) : float @287:52-287:56
-  field 1 modelCache uses @stdlib/common.sdl:Cache constructed @290:3-290:62
-    override field 0 HitRate @290:25-290:39
-      const RV(float: 0.99) : float @290:35-290:39
-    override field 1 MaxThroughput @290:41-290:62
-      const RV(int: 10000) : int @290:57-290:62
-  field 2 pool2 uses @stdlib/common.sdl:ResourcePool constructed @293:3-293:56
-    override field 0 Size @293:27-293:36
-      const RV(int: 50) : int @293:34-293:36
-    override field 2 AvgHoldTime @293:38-293:56
-      const RV(float: 0.06) : float @293:52-293:56
+  field 0 pool uses @stdlib/common.sdl:ResourcePool constructed @287:3-287:58
+    override field 0 Size @287:28-287:38
+      const RV(int: 300) : int @287:35-287:38
+    override field 2 AvgHoldTime @287:40-287:58
+      const RV(float: 0.05) : float @287:54-287:58
+  field 1 modelCache uses @stdlib/common.sdl:Cache constructed @290:3-290:64
+    override field 0 HitRate @290:27-290:41
+      const RV(float: 0.99) : float @290:37-290:41
+    override field 1 MaxThroughput @290:43-290:64
+      const RV(int: 10000) : int @290:59-290:64
+  field 2 pool2 uses @stdlib/common.sdl:ResourcePool constructed @293:3-293:58
+    override field 0 Size @293:29-293:38
+      const RV(int: 50) : int @293:36-293:38
+    override field 2 AvgHoldTime @293:40-293:58
+      const RV(float: 0.06) : float @293:54-293:58
   field 3 featureStore uses Database constructed @294:3-298:3
     override field 0 Pool @295:5-295:17
       field 2 pool2 : @stdlib/common.sdl:ResourcePool @295:12-295:17
@@ -581,21 +581,21 @@ component MatchingServiceV3 @286:1-344:1
       return @342:5-342:21
         local 6 published : bool @342:12-342:21
 component PricingServiceV3 @347:1-385:1
-  field 0 pool uses @stdlib/common.sdl:ResourcePool constructed @348:3-348:56
-    override field 0 Size @348:26-348:36
-      const RV(int: 200) : int @348:33-348:36
-    override field 2 AvgHoldTime @348:38-348:56
-      const RV(float: 0.015) : float @348:52-348:56
-  field 1 rulesCache uses @stdlib/common.sdl:Cache constructed @351:3-351:62
-    override field 0 HitRate @351:25-351:39
-      const RV(float: 0.95) : float @351:35-351:39
-    override field 1 MaxThroughput @351:41-351:62
-      const RV(int: 50000) : int @351:57-351:62
-  field 2 pool2 uses @stdlib/common.sdl:ResourcePool constructed @354:3-354:58
-    override field 0 Size @354:27-354:36
-      const RV(int: 30) : int @354:34-354:36
-    override field 2 AvgHoldTime @354:38-354:58
-      const RV(float: 0.0375) : float @354:52-354:58
+  field 0 pool uses @stdlib/common.sdl:ResourcePool constructed @348:3-348:58
+    override field 0 Size @348:28-348:38
+      const RV(int: 200) : int @348:35-348:38
+    override field 2 AvgHoldTime @348:40-348:58
+      const RV(float: 0.015) : float @348:54-348:58
+  field 1 rulesCache uses @stdlib/common.sdl:Cache constructed @351:3-351:64
+    override field 0 HitRate @351:27-351:41
+      const RV(float: 0.95) : float @351:37-351:41
+    override field 1 MaxThroughput @351:43-351:64
+      const RV(int: 50000) : int @351:59-351:64
+  field 2 pool2 uses @stdlib/common.sdl:ResourcePool constructed @354:3-354:60
+    override field 0 Size @354:29-354:38
+      const RV(int: 30) : int @354:36-354:38
+    override field 2 AvgHoldTime @354:40-354:60
+      const RV(float: 0.0375) : float @354:54-354:60
   field 3 pricingDB uses Database constructed @355:3-359:3
     override field 0 Pool @356:5-356:17
       field 2 pool2 : @stdlib/common.sdl:ResourcePool @356:12-356:17
@@ -658,11 +658,11 @@ component PricingServiceV3 @347:1-385:1
       return @383:5-383:16
         const RV(bool: true) : bool @383:12-383:16
 component PriorityQueue @388:1-412:1
-  field 0 pool uses @stdlib/common.sdl:ResourcePool constructed @389:3-389:56
-    override field 0 Size @389:26-389:37
-      const RV(int: 1000) : int @389:33-389:37
-    override field 2 AvgHoldTime @389:39-389:56
-      const RV(float: 0.001) : float @389:53-389:56
+  field 0 pool uses @stdlib/common.sdl:ResourcePool constructed @389:3-389:58
+    override field 0 Size @389:28-389:39
+      const RV(int: 1000) : int @389:35-389:39
+    override field 2 AvgHoldTime @389:41-389:58
+      const RV(float: 0.001) : float @389:55-389:58
   field 1 MaxSize param int @391:3-391:29
     default
       const RV(int: 100000) : int @391:23-391:29
@@ -749,28 +749,28 @@ component ExternalService @415:1-435:1
           field 2 SuccessOutcome : ref ExternalService.Outcomes[bool] @433:19-433:38
             self : ExternalService @433:19-433:23
 component NotificationServiceV3 @438:1-495:1
-  field 0 pool uses @stdlib/common.sdl:ResourcePool constructed @439:3-439:56
-    override field 0 Size @439:26-439:37
-      const RV(int: 1000) : int @439:33-439:37
-    override field 2 AvgHoldTime @439:39-439:56
-      const RV(float: 0.002) : float @439:53-439:56
-  field 1 pool1 uses @stdlib/common.sdl:ResourcePool constructed @440:3-440:57
-    override field 0 Size @440:27-440:37
-      const RV(int: 200) : int @440:34-440:37
-    override field 2 AvgHoldTime @440:39-440:57
-      const RV(float: 0.055) : float @440:53-440:57
-  field 2 pool2 uses @stdlib/common.sdl:ResourcePool constructed @441:3-441:58
-    override field 0 Size @441:27-441:37
-      const RV(int: 100) : int @441:34-441:37
-    override field 2 AvgHoldTime @441:39-441:58
-      const RV(float: 0.21) : float @441:53-441:58
-  field 3 priorityQueue uses PriorityQueue constructed @444:3-444:96
-    override field 1 MaxSize @444:36-444:52
-      const RV(int: 100000) : int @444:46-444:52
-    override field 2 EnqueueLatency @444:54-444:74
-      const RV(float: 0.001) : float @444:71-444:74
-    override field 3 DequeueLatency @444:76-444:96
-      const RV(float: 0.001) : float @444:93-444:96
+  field 0 pool uses @stdlib/common.sdl:ResourcePool constructed @439:3-439:58
+    override field 0 Size @439:28-439:39
+      const RV(int: 1000) : int @439:35-439:39
+    override field 2 AvgHoldTime @439:41-439:58
+      const RV(float: 0.002) : float @439:55-439:58
+  field 1 pool1 uses @stdlib/common.sdl:ResourcePool constructed @440:3-440:59
+    override field 0 Size @440:29-440:39
+      const RV(int: 200) : int @440:36-440:39
+    override field 2 AvgHoldTime @440:41-440:59
+      const RV(float: 0.055) : float @440:55-440:59
+  field 2 pool2 uses @stdlib/common.sdl:ResourcePool constructed @441:3-441:60
+    override field 0 Size @441:29-441:39
+      const RV(int: 100) : int @441:36-441:39
+    override field 2 AvgHoldTime @441:41-441:60
+      const RV(float: 0.21) : float @441:55-441:60
+  field 3 priorityQueue uses PriorityQueue constructed @444:3-444:98
+    override field 1 MaxSize @444:38-444:54
+      const RV(int: 100000) : int @444:48-444:54
+    override field 2 EnqueueLatency @444:56-444:76
+      const RV(float: 0.001) : float @444:73-444:76
+    override field 3 DequeueLatency @444:78-444:98
+      const RV(float: 0.001) : float @444:95-444:98
   field 4 pushService uses ExternalService constructed @447:3-454:3
     override field 0 Pool @448:5-448:17
       field 1 pool1 : @stdlib/common.sdl:ResourcePool @448:12-448:17
@@ -853,11 +853,11 @@ component NotificationServiceV3 @438:1-495:1
       return @493:5-493:17
         const RV(bool: false) : bool @493:12-493:17
 component RateLimiter @498:1-518:1
-  field 0 pool uses @stdlib/common.sdl:ResourcePool constructed @499:3-499:57
-    override field 0 Size @499:26-499:36
-      const RV(int: 100) : int @499:33-499:36
-    override field 2 AvgHoldTime @499:38-499:57
-      const RV(float: 0.0005) : float @499:52-499:57
+  field 0 pool uses @stdlib/common.sdl:ResourcePool constructed @499:3-499:59
+    override field 0 Size @499:28-499:38
+      const RV(int: 100) : int @499:35-499:38
+    override field 2 AvgHoldTime @499:40-499:59
+      const RV(float: 0.0005) : float @499:54-499:59
   field 1 RequestsPerSecond param float @501:3-501:40
     default
       const RV(float: 100) : float @501:35-501:40
@@ -892,11 +892,11 @@ component RateLimiter @498:1-518:1
           field 3 AllowOutcome : ref RateLimiter.Outcomes[bool] @516:19-516:36
             self : RateLimiter @516:19-516:23
 component StreamProcessor @521:1-554:1
-  field 0 pool uses @stdlib/common.sdl:ResourcePool constructed @522:3-522:55
-    override field 0 Size @522:26-522:36
-      const RV(int: 100) : int @522:33-522:36
-    override field 2 AvgHoldTime @522:38-522:55
-      const RV(float: 0.005) : float @522:52-522:55
+  field 0 pool uses @stdlib/common.sdl:ResourcePool constructed @522:3-522:57
+    override field 0 Size @522:28-522:38
+      const RV(int: 100) : int @522:35-522:38
+    override field 2 AvgHoldTime @522:40-522:57
+      const RV(float: 0.005) : float @522:54-522:57
   field 1 WindowSize param float @524:3-524:31
     default
       const RV(float: 60) : float @524:28-524:31
@@ -952,16 +952,16 @@ component StreamProcessor @521:1-554:1
       return @552:5-552:16
         const RV(bool: true) : bool @552:12-552:16
 component APIGatewayV3 @557:1-632:1
-  field 0 pool uses @stdlib/common.sdl:ResourcePool constructed @558:3-558:56
-    override field 0 Size @558:26-558:36
-      const RV(int: 500) : int @558:33-558:36
-    override field 2 AvgHoldTime @558:38-558:56
-      const RV(float: 0.02) : float @558:52-558:56
-  field 1 rateLimiter uses RateLimiter constructed @561:3-561:74
-    override field 1 RequestsPerSecond @561:32-561:57
-      const RV(float: 100) : float @561:52-561:57
-    override field 2 BurstSize @561:59-561:74
-      const RV(int: 200) : int @561:71-561:74
+  field 0 pool uses @stdlib/common.sdl:ResourcePool constructed @558:3-558:58
+    override field 0 Size @558:28-558:38
+      const RV(int: 500) : int @558:35-558:38
+    override field 2 AvgHoldTime @558:40-558:58
+      const RV(float: 0.02) : float @558:54-558:58
+  field 1 rateLimiter uses RateLimiter constructed @561:3-561:76
+    override field 1 RequestsPerSecond @561:34-561:59
+      const RV(float: 100) : float @561:54-561:59
+    override field 2 BurstSize @561:61-561:76
+      const RV(int: 200) : int @561:73-561:76
   field 2 userService uses UserServiceV3 wired by parent @564:3-564:33
   field 3 locationService uses LocationServiceV3 wired by parent @565:3-565:41
   field 4 matchingService uses MatchingServiceV3 wired by parent @566:3-566:41
@@ -1085,21 +1085,21 @@ component APIGatewayV3 @557:1-632:1
       return @630:5-630:29
         enum @stdlib/common.sdl:HttpStatusCode.Ok (0) : enum @stdlib/common.sdl:HttpStatusCode @630:12-630:29
 component AnalyticsServiceV3 @635:1-700:1
-  field 0 pool uses @stdlib/common.sdl:ResourcePool constructed @636:3-636:56
-    override field 0 Size @636:26-636:36
-      const RV(int: 200) : int @636:33-636:36
-    override field 2 AvgHoldTime @636:38-636:56
-      const RV(float: 0.01) : float @636:52-636:56
-  field 1 streamProcessor uses StreamProcessor constructed @639:3-639:77
-    override field 1 WindowSize @639:40-639:56
-      const RV(float: 60) : float @639:53-639:56
-    override field 2 SlideInterval @639:58-639:77
-      const RV(float: 10) : float @639:74-639:77
-  field 2 pool2 uses @stdlib/common.sdl:ResourcePool constructed @642:3-642:56
-    override field 0 Size @642:27-642:36
-      const RV(int: 50) : int @642:34-642:36
-    override field 2 AvgHoldTime @642:38-642:56
-      const RV(float: 0.06) : float @642:52-642:56
+  field 0 pool uses @stdlib/common.sdl:ResourcePool constructed @636:3-636:58
+    override field 0 Size @636:28-636:38
+      const RV(int: 200) : int @636:35-636:38
+    override field 2 AvgHoldTime @636:40-636:58
+      const RV(float: 0.01) : float @636:54-636:58
+  field 1 streamProcessor uses StreamProcessor constructed @639:3-639:79
+    override field 1 WindowSize @639:42-639:58
+      const RV(float: 60) : float @639:55-639:58
+    override field 2 SlideInterval @639:60-639:79
+      const RV(float: 10) : float @639:76-639:79
+  field 2 pool2 uses @stdlib/common.sdl:ResourcePool constructed @642:3-642:58
+    override field 0 Size @642:29-642:38
+      const RV(int: 50) : int @642:36-642:38
+    override field 2 AvgHoldTime @642:40-642:58
+      const RV(float: 0.06) : float @642:54-642:58
   field 3 analyticsDB uses Database constructed @643:3-647:3
     override field 0 Pool @644:5-644:17
       field 2 pool2 : @stdlib/common.sdl:ResourcePool @644:12-644:17
@@ -1233,14 +1233,14 @@ component UberModernArch @703:1-727:1
     override field 7 eventBus @711:5-711:24
       field 6 eventBus : EventBus @711:16-711:24
         self (implicit) : UberModernArch @711:16-711:24
-  field 1 userService uses UserServiceV3 constructed @714:3-714:53
-    override field 6 eventBus @714:34-714:53
-      field 6 eventBus : EventBus @714:45-714:53
-        self (implicit) : UberModernArch @714:45-714:53
-  field 2 locationService uses LocationServiceV3 constructed @715:3-715:61
-    override field 4 eventBus @715:42-715:61
-      field 6 eventBus : EventBus @715:53-715:61
-        self (implicit) : UberModernArch @715:53-715:61
+  field 1 userService uses UserServiceV3 constructed @714:3-714:55
+    override field 6 eventBus @714:36-714:55
+      field 6 eventBus : EventBus @714:47-714:55
+        self (implicit) : UberModernArch @714:47-714:55
+  field 2 locationService uses LocationServiceV3 constructed @715:3-715:63
+    override field 4 eventBus @715:44-715:63
+      field 6 eventBus : EventBus @715:55-715:63
+        self (implicit) : UberModernArch @715:55-715:63
   field 3 matchingService uses MatchingServiceV3 constructed @716:3-720:3
     override field 4 locationService @717:5-717:38
       field 2 locationService : LocationServiceV3 @717:23-717:38
@@ -1251,16 +1251,16 @@ component UberModernArch @703:1-727:1
     override field 6 eventBus @719:5-719:24
       field 6 eventBus : EventBus @719:16-719:24
         self (implicit) : UberModernArch @719:16-719:24
-  field 4 pricingService uses PricingServiceV3 constructed @721:3-721:40
-  field 5 notificationService uses NotificationServiceV3 constructed @722:3-722:69
-    override field 6 eventBus @722:50-722:69
-      field 6 eventBus : EventBus @722:61-722:69
-        self (implicit) : UberModernArch @722:61-722:69
-  field 6 eventBus uses EventBus constructed @723:3-723:26
-  field 7 analytics uses AnalyticsServiceV3 constructed @726:3-726:56
-    override field 4 eventBus @726:37-726:56
-      field 6 eventBus : EventBus @726:48-726:56
-        self (implicit) : UberModernArch @726:48-726:56
+  field 4 pricingService uses PricingServiceV3 constructed @721:3-721:42
+  field 5 notificationService uses NotificationServiceV3 constructed @722:3-722:71
+    override field 6 eventBus @722:52-722:71
+      field 6 eventBus : EventBus @722:63-722:71
+        self (implicit) : UberModernArch @722:63-722:71
+  field 6 eventBus uses EventBus constructed @723:3-723:28
+  field 7 analytics uses AnalyticsServiceV3 constructed @726:3-726:58
+    override field 4 eventBus @726:39-726:58
+      field 6 eventBus : EventBus @726:50-726:58
+        self (implicit) : UberModernArch @726:50-726:58
 system UberModern @729:1-735:1
   param 0 arch UberModernArch @729:19-729:38
   generator "baseline" param 0 arch / field 0 gateway / method APIGatewayV3.RequestRide rate=100/1s duration=0s @730:5-730:61

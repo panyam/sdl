@@ -277,14 +277,14 @@ const appSrc = `
 import Store from "./dep.sdl"
 
 component App {
-    uses store Store(Size = 20)
+    uses store = Store(Size = 20)
     method Handle() Bool {
         return store.Get()
     }
 }
 
 component Arch {
-    uses app App()
+    uses app = App()
 }
 
 system Shop(arch Arch) {

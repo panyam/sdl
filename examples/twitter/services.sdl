@@ -4,13 +4,13 @@ import WaitAll, WaitAny, HttpStatusCode, delay, log from "@stdlib/common.sdl"
 import Database from "./dbs.sdl"
 
 component TwitterArch {
-  uses tdb Database()
-  uses ts TweetService(TweetsDB = tdb)
+  uses tdb = Database()
+  uses ts = TweetService(TweetsDB = tdb)
 
-  uses fdb Database()
-  uses fs FollowsService(FollowsDB = fdb)
+  uses fdb = Database()
+  uses fs = FollowsService(FollowsDB = fdb)
 
-  uses tls TimelineService(TweetsSvc = ts, FollowsSvc = fs)
+  uses tls = TimelineService(TweetsSvc = ts, FollowsSvc = fs)
 }
 
 system Twitter(arch TwitterArch) {

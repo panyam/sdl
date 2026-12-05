@@ -11,8 +11,8 @@ component Database {
     // would need an seperate index each
     // This model is simplistic in that it holds the entire DB in a single node
 
-    uses ItemsById HashIndex()
-    uses ItemList BTreeIndex()
+    uses ItemsById = HashIndex()
+    uses ItemList = BTreeIndex()
 
     // Tries to get an entry by short URL
     method Create() Bool {

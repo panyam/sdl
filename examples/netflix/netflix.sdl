@@ -5,7 +5,7 @@ import ResourcePool, delay from "@stdlib/common.sdl"
 
 // Content Delivery Network with geographic distribution
 component CDN {
-    uses pool ResourcePool(Size = 100)        // 100 concurrent connections per edge
+    uses pool = ResourcePool(Size = 100)        // 100 concurrent connections per edge
     param AvgHoldTime = 50ms                  // Time to serve cached content
     param AvgHoldTimeWithCacheMiss = 250ms    // Time to serve cached content
     param CacheHitRate = 0.85                 // 85% cache hit rate
@@ -39,7 +39,7 @@ component CDN {
 
 // Video encoding service for new content
 component VideoEncoder {
-    uses pool ResourcePool(Size = 10)   // Limited encoding capacity
+    uses pool = ResourcePool(Size = 10)   // Limited encoding capacity
     param EncodingTime = 30000ms        // 30 seconds to encode
     
     method EncodeVideo() Bool {
@@ -58,7 +58,7 @@ component VideoEncoder {
 
 // Database for metadata (user preferences, video catalog)
 component VideoDatabase {
-    uses pool ResourcePool(Size = 50)   // Connection pool
+    uses pool = ResourcePool(Size = 50)   // Connection pool
     param QueryTime = 5ms               // Fast metadata queries
     
     method GetVideoMetadata() Bool {
@@ -77,7 +77,7 @@ component VideoDatabase {
 
 // Load balancer distributing traffic
 component LoadBalancer {
-    uses pool ResourcePool(Size = 1000) // High capacity
+    uses pool = ResourcePool(Size = 1000) // High capacity
     param RoutingTime = 1ms             // Fast routing decisions
     
     method RouteRequest() Bool {
@@ -137,11 +137,11 @@ component VideoService {
 
 // Complete Netflix-style system
 component NetflixSystemArch {
-    uses videoService VideoService(loadBalancer = loadBalancer, cdn = cdn, database = database, encoder = encoder)
-    uses loadBalancer LoadBalancer()
-    uses cdn CDN()
-    uses database VideoDatabase()
-    uses encoder VideoEncoder()
+    uses videoService = VideoService(loadBalancer = loadBalancer, cdn = cdn, database = database, encoder = encoder)
+    uses loadBalancer = LoadBalancer()
+    uses cdn = CDN()
+    uses database = VideoDatabase()
+    uses encoder = VideoEncoder()
 }
 
 system NetflixSystem(arch NetflixSystemArch) {

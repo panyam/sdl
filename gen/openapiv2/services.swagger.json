@@ -2116,14 +2116,6 @@
             "format": "double"
           },
           "title": "Current component.method rates"
-        },
-        "manualOverrides": {
-          "type": "object",
-          "additionalProperties": {
-            "type": "number",
-            "format": "double"
-          },
-          "title": "Manual rate overrides"
         }
       },
       "title": "Current flow state"

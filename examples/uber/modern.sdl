@@ -55,7 +55,7 @@ component Database {
 
 // Circuit Breaker component for resilience
 component CircuitBreaker {
-  uses pool ResourcePool(Size = 10, AvgHoldTime = 1ms)
+  uses pool = ResourcePool(Size = 10, AvgHoldTime = 1ms)
   
   param ErrorThreshold Float = 0.5
   param Timeout Float = 30s
@@ -82,7 +82,7 @@ component CircuitBreaker {
 
 // Event Bus for async communication
 component EventBus {
-  uses pool ResourcePool(Size = 1000, AvgHoldTime = 3ms)
+  uses pool = ResourcePool(Size = 1000, AvgHoldTime = 3ms)
 
   // Kafka-like characteristics
   param PublishLatency Float = 5ms
@@ -109,29 +109,29 @@ component EventBus {
 
 // User Service with CQRS pattern
 component UserServiceV3 {
-  uses pool ResourcePool(Size = 200, AvgHoldTime = 10ms)
+  uses pool = ResourcePool(Size = 200, AvgHoldTime = 10ms)
 
   // Dedicated cache with write-through
-  uses cache Cache(HitRate = 0.85, MaxThroughput = 100000)
+  uses cache = Cache(HitRate = 0.85, MaxThroughput = 100000)
 
   // Sharded user database
-  uses pool2 ResourcePool(Size = 50, AvgHoldTime = 25ms)
-  uses writeDB Database(
+  uses pool2 = ResourcePool(Size = 50, AvgHoldTime = 25ms)
+  uses writeDB = Database(
     Pool = pool2,
     ReadLatency = 20ms,   // SSD + optimized schema
     WriteLatency = 30ms
   )
 
   // Read replicas for queries
-  uses pool3 ResourcePool(Size = 100, AvgHoldTime = 11ms)
-  uses readDB Database(
+  uses pool3 = ResourcePool(Size = 100, AvgHoldTime = 11ms)
+  uses readDB = Database(
     Pool = pool3,
     ReadLatency = 10ms,   // Read-optimized replicas
     WriteLatency = 1000ms // Not used for writes
   )
 
   uses eventBus EventBus
-  uses circuitBreaker CircuitBreaker()
+  uses circuitBreaker = CircuitBreaker()
 
   method GetUser() Bool {
     let acquired = self.pool.Acquire()
@@ -188,7 +188,7 @@ component UserServiceV3 {
 
 // Geo Cache component for location data
 component GeoCache {
-  uses pool ResourcePool(Size = 500, AvgHoldTime = 1.5ms)
+  uses pool = ResourcePool(Size = 500, AvgHoldTime = 1.5ms)
   
   param HitRate Float = 0.95
   param ReadLatency Float = 1ms
@@ -226,14 +226,14 @@ component GeoCache {
 
 // Location Service with geo-distributed storage
 component LocationServiceV3 {
-  uses pool ResourcePool(Size = 500, AvgHoldTime = 3ms)  // High throughput service
+  uses pool = ResourcePool(Size = 500, AvgHoldTime = 3ms)  // High throughput service
 
   // In-memory geo cache (Redis with geo commands)
-  uses geoCache GeoCache(HitRate = 0.95, ReadLatency = 1ms, WriteLatency = 2ms, TTL = 30s)
+  uses geoCache = GeoCache(HitRate = 0.95, ReadLatency = 1ms, WriteLatency = 2ms, TTL = 30s)
 
   // Time-series database for historical data
-  uses pool2 ResourcePool(Size = 100, AvgHoldTime = 12.5ms)
-  uses timeSeriesDB Database(
+  uses pool2 = ResourcePool(Size = 100, AvgHoldTime = 12.5ms)
+  uses timeSeriesDB = Database(
     Pool = pool2,
     ReadLatency = 15ms,
     WriteLatency = 10ms  // Optimized for writes
@@ -284,14 +284,14 @@ component LocationServiceV3 {
 
 // ML-powered Matching Service
 component MatchingServiceV3 {
-  uses pool ResourcePool(Size = 300, AvgHoldTime = 50ms)
+  uses pool = ResourcePool(Size = 300, AvgHoldTime = 50ms)
 
   // ML model cache
-  uses modelCache Cache(HitRate = 0.99, MaxThroughput = 10000)  // Models rarely change
+  uses modelCache = Cache(HitRate = 0.99, MaxThroughput = 10000)  // Models rarely change
 
   // Feature store for ML
-  uses pool2 ResourcePool(Size = 50, AvgHoldTime = 60ms)
-  uses featureStore Database(
+  uses pool2 = ResourcePool(Size = 50, AvgHoldTime = 60ms)
+  uses featureStore = Database(
     Pool = pool2,
     ReadLatency = 20ms,
     WriteLatency = 100ms
@@ -345,14 +345,14 @@ component MatchingServiceV3 {
 
 // Dynamic Pricing Service
 component PricingServiceV3 {
-  uses pool ResourcePool(Size = 200, AvgHoldTime = 15ms)
+  uses pool = ResourcePool(Size = 200, AvgHoldTime = 15ms)
 
   // Pricing rules cache
-  uses rulesCache Cache(HitRate = 0.95, MaxThroughput = 50000)
+  uses rulesCache = Cache(HitRate = 0.95, MaxThroughput = 50000)
 
   // Historical pricing data
-  uses pool2 ResourcePool(Size = 30, AvgHoldTime = 37.5ms)
-  uses pricingDB Database(
+  uses pool2 = ResourcePool(Size = 30, AvgHoldTime = 37.5ms)
+  uses pricingDB = Database(
     Pool = pool2,
     ReadLatency = 25ms,
     WriteLatency = 50ms
@@ -386,7 +386,7 @@ component PricingServiceV3 {
 
 // Priority Queue for notifications
 component PriorityQueue {
-  uses pool ResourcePool(Size = 1000, AvgHoldTime = 1ms)
+  uses pool = ResourcePool(Size = 1000, AvgHoldTime = 1ms)
   
   param MaxSize Int = 100000
   param EnqueueLatency Float = 1ms
@@ -436,15 +436,15 @@ component ExternalService {
 
 // Notification Service with multiple channels
 component NotificationServiceV3 {
-  uses pool ResourcePool(Size = 1000, AvgHoldTime = 2ms)  // Very high throughput
-  uses pool1 ResourcePool(Size = 200, AvgHoldTime = 55ms)
-  uses pool2 ResourcePool(Size = 100, AvgHoldTime = 210ms)
+  uses pool = ResourcePool(Size = 1000, AvgHoldTime = 2ms)  // Very high throughput
+  uses pool1 = ResourcePool(Size = 200, AvgHoldTime = 55ms)
+  uses pool2 = ResourcePool(Size = 100, AvgHoldTime = 210ms)
 
   // Priority queue for notifications
-  uses priorityQueue PriorityQueue(MaxSize = 100000, EnqueueLatency = 1ms, DequeueLatency = 1ms)
+  uses priorityQueue = PriorityQueue(MaxSize = 100000, EnqueueLatency = 1ms, DequeueLatency = 1ms)
 
   // Channel-specific services
-  uses pushService ExternalService(
+  uses pushService = ExternalService(
     Pool = pool1,
     Latency = 50ms,
     SuccessOutcome = dist {
@@ -453,7 +453,7 @@ component NotificationServiceV3 {
     }
   )
 
-  uses smsService ExternalService(
+  uses smsService = ExternalService(
     Pool = pool2,
     Latency = 200ms,
     SuccessOutcome = dist {
@@ -496,7 +496,7 @@ component NotificationServiceV3 {
 
 // Rate Limiter component
 component RateLimiter {
-  uses pool ResourcePool(Size = 100, AvgHoldTime = 0.5ms)
+  uses pool = ResourcePool(Size = 100, AvgHoldTime = 0.5ms)
   
   param RequestsPerSecond Float = 100.0  // Per user
   param BurstSize Int = 200
@@ -519,7 +519,7 @@ component RateLimiter {
 
 // Stream Processor for analytics
 component StreamProcessor {
-  uses pool ResourcePool(Size = 100, AvgHoldTime = 5ms)
+  uses pool = ResourcePool(Size = 100, AvgHoldTime = 5ms)
   
   param WindowSize Float = 60s
   param SlideInterval Float = 10s
@@ -555,10 +555,10 @@ component StreamProcessor {
 
 // API Gateway with GraphQL and rate limiting
 component APIGatewayV3 {
-  uses pool ResourcePool(Size = 500, AvgHoldTime = 20ms)
+  uses pool = ResourcePool(Size = 500, AvgHoldTime = 20ms)
 
   // Rate limiter
-  uses rateLimiter RateLimiter(RequestsPerSecond = 100.0, BurstSize = 200)
+  uses rateLimiter = RateLimiter(RequestsPerSecond = 100.0, BurstSize = 200)
 
   // Services
   uses userService UserServiceV3
@@ -633,14 +633,14 @@ component APIGatewayV3 {
 
 // Analytics Service for real-time metrics
 component AnalyticsServiceV3 {
-  uses pool ResourcePool(Size = 200, AvgHoldTime = 10ms)
+  uses pool = ResourcePool(Size = 200, AvgHoldTime = 10ms)
 
   // Stream processing for real-time analytics
-  uses streamProcessor StreamProcessor(WindowSize = 60s, SlideInterval = 10s)
+  uses streamProcessor = StreamProcessor(WindowSize = 60s, SlideInterval = 10s)
 
   // Analytics database (ClickHouse-like)
-  uses pool2 ResourcePool(Size = 50, AvgHoldTime = 60ms)
-  uses analyticsDB Database(
+  uses pool2 = ResourcePool(Size = 50, AvgHoldTime = 60ms)
+  uses analyticsDB = Database(
     Pool = pool2,
     ReadLatency = 100ms,  // Complex queries
     WriteLatency = 20ms   // Batch writes
@@ -702,7 +702,7 @@ component AnalyticsServiceV3 {
 // Modern Architecture - event-driven microservices with ML matching
 component UberModernArch {
   // Core services
-  uses gateway APIGatewayV3(
+  uses gateway = APIGatewayV3(
     userService = userService,
     locationService = locationService,
     matchingService = matchingService,
@@ -711,19 +711,19 @@ component UberModernArch {
     eventBus = eventBus
   )
 
-  uses userService UserServiceV3(eventBus = eventBus)
-  uses locationService LocationServiceV3(eventBus = eventBus)
-  uses matchingService MatchingServiceV3(
+  uses userService = UserServiceV3(eventBus = eventBus)
+  uses locationService = LocationServiceV3(eventBus = eventBus)
+  uses matchingService = MatchingServiceV3(
     locationService = locationService,
     pricingService = pricingService,
     eventBus = eventBus
   )
-  uses pricingService PricingServiceV3()
-  uses notificationService NotificationServiceV3(eventBus = eventBus)
-  uses eventBus EventBus()
+  uses pricingService = PricingServiceV3()
+  uses notificationService = NotificationServiceV3(eventBus = eventBus)
+  uses eventBus = EventBus()
 
   // Analytics running in background
-  uses analytics AnalyticsServiceV3(eventBus = eventBus)
+  uses analytics = AnalyticsServiceV3(eventBus = eventBus)
 }
 
 system UberModern(arch UberModernArch) {

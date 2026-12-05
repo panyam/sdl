@@ -231,7 +231,7 @@ func TestParseComponentParams(t *testing.T) {
 // components support literal overrides. This replaces the old test for
 // 'use' in system blocks — override syntax is now component-level only.
 func TestParseUsesWithLiteralOverride(t *testing.T) {
-	input := `component C { uses i1 D ( p = 5 ) }` // Override p with int literal 5
+	input := `component C { uses i1 = D( p = 5 ) }` // Override p with int literal 5
 	ast := parseString(t, input)
 	comp := firstDecl(t, ast).(*ComponentDecl)
 	require.Len(t, comp.Body, 1)
@@ -240,6 +240,27 @@ func TestParseUsesWithLiteralOverride(t *testing.T) {
 	assign := uses.Overrides[0]
 	assert.Equal(t, "p", assign.Var.Value)
 	assertLiteralWithValue(t, assign.Value, IntType, int64(5))
+}
+
+// An owned field has non-nil Overrides, even with empty parens, and a
+// reference has nil (#187).
+func TestParseOwnedAndReferenceFields(t *testing.T) {
+	ast := parseString(t, `component C { uses own = D() uses ref D }`)
+	comp := firstDecl(t, ast).(*ComponentDecl)
+	require.Len(t, comp.Body, 2)
+	own := comp.Body[0].(*UsesDecl)
+	ref := comp.Body[1].(*UsesDecl)
+	assertIdentifier(t, own.Name, "own")
+	assertIdentifier(t, own.ComponentName, "D")
+	assert.NotNil(t, own.Overrides)
+	assert.Empty(t, own.Overrides)
+	assertIdentifier(t, ref.ComponentName, "D")
+	assert.Nil(t, ref.Overrides)
+
+	_, err := parseStringWithError(t, `component C { uses own D() }`)
+	assert.Contains(t, err.Error(), "Line: 1, Col: 15 - 'uses own D(...)' is the old form of an owned field: write 'uses own = D(...)'")
+	_, err = parseStringWithError(t, `component C { uses a = D() uses b = a }`)
+	assert.Contains(t, err.Error(), "'uses b = a': only a constructor call constructs")
 }
 
 func TestParseComponent(t *testing.T) {

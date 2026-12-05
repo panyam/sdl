@@ -79,7 +79,7 @@ func TestWaitQuorumReturnsAtTheKthSuccess(t *testing.T) {
 func TestFlowSendsAQuorumsFullRateToEveryReplica(t *testing.T) {
 	src := leafSDL + `import HttpStatusCode, WaitQuorum from "@stdlib/common.sdl"
 component Store {
-  uses leaf Leaf()
+  uses leaf = Leaf()
   param Replicas = 5
   method Write() Bool {
     let acks = gobatch self.Replicas {

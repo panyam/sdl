@@ -63,7 +63,7 @@ Welcome to the SDL (System Design Language) documentation. This guide will help 
 ```sdl
 component WebService {
     uses db Database
-    uses cache Cache(HitRate = 0.8)
+    uses cache = Cache(HitRate = 0.8)
     
     method HandleRequest() Bool {
         // Check cache first
@@ -80,11 +80,11 @@ component WebService {
 ### System with Load Balancing
 ```sdl
 component ScalableAPIArch {
-    uses lb LoadBalancer()
-    uses api1 APIServer(db = database)
-    uses api2 APIServer(db = database)
-    uses api3 APIServer(db = database)
-    uses database Database(ConnectionPoolSize = 100)
+    uses lb = LoadBalancer()
+    uses api1 = APIServer(db = database)
+    uses api2 = APIServer(db = database)
+    uses api3 = APIServer(db = database)
+    uses database = Database(ConnectionPoolSize = 100)
 }
 
 system ScalableAPI(arch ScalableAPIArch) {

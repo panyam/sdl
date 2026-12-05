@@ -1,7 +1,7 @@
 import ResourcePool from "@stdlib/common.sdl"
 
 component Arch {
-    uses pool ResourcePool(Sise = 100)
+    uses pool = ResourcePool(Sise = 100)
 
     method Get() Bool {
         return self.pool.Acquire()

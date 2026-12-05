@@ -13,7 +13,7 @@ component IdAllocator {
   param BlockSize Int = 1000
   param CoordinationLatency Float = 10ms
 
-  uses servers ResourcePool(Size = self.Instances * self.Concurrency, AvgHoldTime = self.AllocLatency)
+  uses servers = ResourcePool(Size = self.Instances * self.Concurrency, AvgHoldTime = self.AllocLatency)
 
   method Next() Bool {
     let ok = self.servers.Acquire()
@@ -62,7 +62,7 @@ component WorkflowEngine {
   param StepFailure Float = 0.01
   param CheckpointLatency Float = 5ms
 
-  uses workers ResourcePool(Size = self.Workers, AvgHoldTime = self.StepLatency)
+  uses workers = ResourcePool(Size = self.Workers, AvgHoldTime = self.StepLatency)
 
   method Run() Bool {
     for self.Steps {
@@ -98,8 +98,8 @@ component Coordinator {
   param WriteLatency Float = 10ms
   param ReadLatency Float = 1ms
 
-  uses replicas ResourcePool(Size = self.Replicas * self.ConcurrencyPerReplica, AvgHoldTime = self.WriteLatency)
-  uses leader ResourcePool(Size = self.ConcurrencyPerReplica, AvgHoldTime = self.ReadLatency)
+  uses replicas = ResourcePool(Size = self.Replicas * self.ConcurrencyPerReplica, AvgHoldTime = self.WriteLatency)
+  uses leader = ResourcePool(Size = self.ConcurrencyPerReplica, AvgHoldTime = self.ReadLatency)
 
   method Write() Bool {
     let acks = gobatch self.Replicas {

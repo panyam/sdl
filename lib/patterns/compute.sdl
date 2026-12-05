@@ -11,7 +11,7 @@ component AppServer {
   param Concurrency Int = 8
   param ServiceTime Float = 20ms
 
-  uses pool ResourcePool(Size = self.Instances * self.Concurrency, AvgHoldTime = self.ServiceTime)
+  uses pool = ResourcePool(Size = self.Instances * self.Concurrency, AvgHoldTime = self.ServiceTime)
 
   method Handle() Bool {
     let ok = self.pool.Acquire()
@@ -32,7 +32,7 @@ component WorkerPool {
   param QueueCapacity Int = 0
   param FailureRate Float = 0.0
 
-  uses queue MMCKQueue(Servers = self.Workers, AvgServiceTime = self.ServiceTime, Capacity = self.QueueCapacity)
+  uses queue = MMCKQueue(Servers = self.Workers, AvgServiceTime = self.ServiceTime, Capacity = self.QueueCapacity)
 
   method Submit() Bool {
     let queued = self.queue.Enqueue()
@@ -55,7 +55,7 @@ component ExternalService {
   param FailureRate Float = 0.01
   param MaxConcurrent Int = 100
 
-  uses limit ResourcePool(Size = self.MaxConcurrent, AvgHoldTime = self.Latency)
+  uses limit = ResourcePool(Size = self.MaxConcurrent, AvgHoldTime = self.Latency)
 
   method Call() Bool {
     let ok = self.limit.Acquire()
@@ -78,8 +78,8 @@ component StatefulShard {
   param OpLatency Float = 2ms
   param HotKeyShare Float = 0.01
 
-  uses shards ResourcePool(Size = self.Shards * self.ConcurrencyPerShard, AvgHoldTime = self.OpLatency)
-  uses hot ResourcePool(Size = self.ConcurrencyPerShard, AvgHoldTime = self.OpLatency)
+  uses shards = ResourcePool(Size = self.Shards * self.ConcurrencyPerShard, AvgHoldTime = self.OpLatency)
+  uses hot = ResourcePool(Size = self.ConcurrencyPerShard, AvgHoldTime = self.OpLatency)
 
   method Op() Bool {
     let isHot = sample dist {
@@ -108,7 +108,7 @@ component Placer {
   param Slots Int = 4
   param PlacementTime Float = 10ms
 
-  uses slots ResourcePool(Size = self.Slots, AvgHoldTime = self.PlacementTime)
+  uses slots = ResourcePool(Size = self.Slots, AvgHoldTime = self.PlacementTime)
 
   method Place() Bool {
     let ok = self.slots.Acquire()
@@ -127,7 +127,7 @@ component Hsm {
   param ConcurrencyPerDevice Int = 4
   param OpLatency Float = 5ms
 
-  uses devices ResourcePool(Size = self.Devices * self.ConcurrencyPerDevice, AvgHoldTime = self.OpLatency)
+  uses devices = ResourcePool(Size = self.Devices * self.ConcurrencyPerDevice, AvgHoldTime = self.OpLatency)
 
   method Op() Bool {
     let ok = self.devices.Acquire()
@@ -149,7 +149,7 @@ component Sandbox {
   param ColdStart Float = 500ms
   param RunTime Float = 200ms
 
-  uses pool ResourcePool(Size = self.Sandboxes, AvgHoldTime = self.RunTime)
+  uses pool = ResourcePool(Size = self.Sandboxes, AvgHoldTime = self.RunTime)
 
   method Run() Bool {
     let ok = self.pool.Acquire()
@@ -178,7 +178,7 @@ component ModelServer {
   param ConcurrencyPerDevice Int = 8
   param RequestLatency Float = 300ms
 
-  uses devices ResourcePool(Size = self.Devices * self.ConcurrencyPerDevice, AvgHoldTime = self.RequestLatency)
+  uses devices = ResourcePool(Size = self.Devices * self.ConcurrencyPerDevice, AvgHoldTime = self.RequestLatency)
 
   method Infer() Bool {
     let ok = self.devices.Acquire()
@@ -203,7 +203,7 @@ component Fanout {
   param Writers Int = 64
   param WriteLatency Float = 5ms
 
-  uses writers ResourcePool(Size = self.Writers, AvgHoldTime = self.WriteLatency)
+  uses writers = ResourcePool(Size = self.Writers, AvgHoldTime = self.WriteLatency)
 
   method Send() Bool {
     let n = sample self.Size

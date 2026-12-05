@@ -194,7 +194,8 @@ func (i *Inference) EvalForComponent(compDecl *ComponentDecl, rootScope *TypeSco
 }
 
 // checkDependencyOverrides checks that an override wiring a dependency
-// (`Store(d = disk)`) passes the component type the dependency declares. It
+// (`Store(d = disk)`) names a reference field, not one the child owns (#187),
+// and passes the component type the dependency declares. It
 // runs after every component in the file, so a sibling `uses` declared below
 // the override has its type. Calls on the field run the declared type's
 // methods, so a different component would run the wrong code (#130).
@@ -209,6 +210,11 @@ func (i *Inference) checkDependencyOverrides(compDecl *ComponentDecl, scope *Typ
 			dep, _ := compDefinition.GetDependency(o.Var.Value)
 			if dep == nil {
 				continue
+			}
+			if dep.Overrides != nil {
+				i.Errorf(o.Pos(), "dependency '%s': '%s' is owned by %s, which constructs it, so a parent can't wire it. To share it, %s declares it as 'uses %s %s'",
+					usesDecl.Name.Value, o.Var.Value, compDefinition.Name.Value, compDefinition.Name.Value, dep.Name.Value, dep.ComponentName.Value)
+				return false
 			}
 			wantDecl := i.facts.Uses.Of(dep)
 			if wantDecl == nil {

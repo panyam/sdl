@@ -95,9 +95,9 @@ component InfiniteBandwidthDisk @6:1-49:1
       return @47:5-47:19
         local 0 outcome : bool @47:12-47:19
 component DiskWithCapacity @53:1-85:1
-  field 0 _pool uses @stdlib/common.sdl:ResourcePool constructed @56:5-56:37
-    override field 0 Size @56:29-56:37
-      const RV(int: 1) : int @56:36-56:37
+  field 0 _pool uses @stdlib/common.sdl:ResourcePool constructed @56:5-56:39
+    override field 0 Size @56:31-56:39
+      const RV(int: 1) : int @56:38-56:39
   field 1 _rawReadLatency param Outcomes[float] @59:5-63:5
     default
       dist : Outcomes[float] @59:29-63:5
@@ -139,7 +139,7 @@ component DiskWithCapacity @53:1-85:1
               const RV(int: 1) : int @82:15-82:16
               const RV(bool: false) : bool @82:20-82:25
 component TestCapacitySystemArch @88:1-90:1
-  field 0 MyDisk uses DiskWithCapacity constructed @89:5-89:34
+  field 0 MyDisk uses DiskWithCapacity constructed @89:5-89:36
 system TestCapacitySystem @92:1-95:1
   param 0 arch TestCapacitySystemArch @92:27-92:54
   generator "reads" param 0 arch / field 0 MyDisk / method DiskWithCapacity.Read rate=100/1s duration=0s @93:5-93:50

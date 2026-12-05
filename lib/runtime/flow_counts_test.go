@@ -46,7 +46,7 @@ component Leaf {
 func TestFlowMultipliesLoopsByTheirExpectedCount(t *testing.T) {
 	src := leafSDL + `
 component Fanout {
-  uses leaf Leaf()
+  uses leaf = Leaf()
   param Size = dist { 0.5 => 1  0.4 => 10  0.1 => 100 }
   param Count = 3
   method Send() Bool {
@@ -68,7 +68,7 @@ system S(f Fanout) {}
 func TestFlowCountsCallsInsideGo(t *testing.T) {
 	src := leafSDL + `
 component Scatter {
-  uses leaf Leaf()
+  uses leaf = Leaf()
   param Shards = 4
   method Query() Bool {
     let f = gobatch self.Shards {
@@ -88,7 +88,7 @@ system S(s Scatter) {}
 func TestFlowSplitsOnASampledDistByItsWeights(t *testing.T) {
 	src := leafSDL + `
 component Shard {
-  uses leaf Leaf()
+  uses leaf = Leaf()
   param HotKeyShare = 0.25
   method Op() Bool {
     let isHot = sample dist {
@@ -108,7 +108,7 @@ system S(s Shard) {}
 func TestFlowFollowsCallsToTheComponentsOwnMethods(t *testing.T) {
 	src := leafSDL + `
 component Store {
-  uses leaf Leaf()
+  uses leaf = Leaf()
   method acquire() Bool { return self.leaf.A() }
   method Get() Bool {
     let ok = self.acquire()
@@ -123,7 +123,7 @@ system S(s Store) {}
 func TestFlowCountsRetries(t *testing.T) {
 	src := leafSDL + `
 component Client {
-  uses leaf Leaf()
+  uses leaf = Leaf()
   method Bounded() Bool {
     for 3 {
       let ok = sample dist { 0.5 => true  0.5 => false }
@@ -156,7 +156,7 @@ system S(c Client) {}
 func TestFlowStopsCountingAfterAReturn(t *testing.T) {
 	src := leafSDL + `
 component Cache {
-  uses leaf Leaf()
+  uses leaf = Leaf()
   method Get() Bool {
     let hit = sample dist { 0.8 => true  0.2 => false }
     if hit {

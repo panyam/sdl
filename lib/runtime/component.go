@@ -77,7 +77,7 @@ func NewComponentInstance(id string, file *FileInstance, ref ir.Ref) (comp *Comp
 // default sees the owner's values and the params above it (#149). Then every
 // other uses field that constructs its component gets a new instance. All of
 // them are made before any is initialized, so an override can name a sibling
-// declared after it, as in `uses cdn CDN(origin = origin)`. Then, in
+// declared after it, as in `uses cdn = CDN(origin = origin)`. Then, in
 // declaration order, each new instance gets this instance's overrides and is
 // initialized itself. Defaults and override values are evaluated in the
 // instance's scope, a frame with no locals. A uses field without Construct

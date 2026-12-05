@@ -1,0 +1,1 @@
+uses_owned_rewired.sdl: panic: Line 10, Col 26: dependency 'server': 'db' is owned by Server, which constructs it, so a parent can't wire it. To share it, Server declares it as 'uses db DB'

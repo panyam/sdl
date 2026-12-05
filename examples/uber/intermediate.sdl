@@ -64,16 +64,16 @@ component Database {
 
 // Intermediate Architecture - service boundaries with caching
 component UberIntermediateArch {
-  uses gateway APIGateway(
+  uses gateway = APIGateway(
     userService = userService,
     driverService = driverService,
     matchingService = matchingService,
     notificationService = notificationService
   )
-  uses userService UserService()
-  uses driverService DriverService()
-  uses matchingService MatchingService(driverService = driverService)
-  uses notificationService NotificationService()
+  uses userService = UserService()
+  uses driverService = DriverService()
+  uses matchingService = MatchingService(driverService = driverService)
+  uses notificationService = NotificationService()
 }
 
 system UberIntermediate(arch UberIntermediateArch) {
@@ -85,12 +85,12 @@ system UberIntermediate(arch UberIntermediateArch) {
 }
 
 component UserService {
-  uses pool1 ResourcePool(Size = 50, AvgHoldTime = 20ms)  // Utilization tracking enabled
-  uses pool2 ResourcePool(Size = 20, AvgHoldTime = 25ms)
+  uses pool1 = ResourcePool(Size = 50, AvgHoldTime = 20ms)  // Utilization tracking enabled
+  uses pool2 = ResourcePool(Size = 20, AvgHoldTime = 25ms)
 
-  uses redis Cache(HitRate = 0.7, MaxThroughput = 50000)  // 70% cache hit for user data
+  uses redis = Cache(HitRate = 0.7, MaxThroughput = 50000)  // 70% cache hit for user data
 
-  uses userDB Database(
+  uses userDB = Database(
     Pool = pool2,         // Better connection pooling with utilization 
     ReadLatency = 50ms,   // Indexed queries
     WriteLatency = 100ms
@@ -149,12 +149,12 @@ component UserService {
 }
 
 component DriverService {
-  uses pool ResourcePool(Size = 50, AvgHoldTime = 15ms)  // Driver operations are faster
+  uses pool = ResourcePool(Size = 50, AvgHoldTime = 15ms)  // Driver operations are faster
 
-  uses locationCache Cache(HitRate = 0.9, MaxThroughput = 100000)  // Driver locations heavily cached
+  uses locationCache = Cache(HitRate = 0.9, MaxThroughput = 100000)  // Driver locations heavily cached
 
-  uses pool2 ResourcePool(Size = 20, AvgHoldTime = 20ms)
-  uses driverDB Database(
+  uses pool2 = ResourcePool(Size = 20, AvgHoldTime = 20ms)
+  uses driverDB = Database(
     Pool = pool2,
     ReadLatency = 30ms,   // Geo-indexed queries
     WriteLatency = 50ms
@@ -225,11 +225,11 @@ component DriverService {
 }
 
 component MatchingService {
-  uses pool ResourcePool(Size = 100, AvgHoldTime = 30ms)  // Handles the heavy lifting - longer operations
+  uses pool = ResourcePool(Size = 100, AvgHoldTime = 30ms)  // Handles the heavy lifting - longer operations
 
-  uses routeCache Cache(HitRate = 0.6, MaxThroughput = 30000)  // Route caching helps
+  uses routeCache = Cache(HitRate = 0.6, MaxThroughput = 30000)  // Route caching helps
 
-  uses mapsAPI ResourcePool(Size = 30, AvgHoldTime = 100ms)  // External API rate limits
+  uses mapsAPI = ResourcePool(Size = 30, AvgHoldTime = 100ms)  // External API rate limits
   
   uses driverService DriverService
 
@@ -273,8 +273,8 @@ component MatchingService {
 }
 
 component NotificationService {
-  uses pool ResourcePool(Size = 200, AvgHoldTime = 10ms)  // Async, can handle more
-  uses queue MM1Queue(ArrivalRate = 100.0, AvgServiceTime = 50ms)  // Notification queue with utilization tracking
+  uses pool = ResourcePool(Size = 200, AvgHoldTime = 10ms)  // Async, can handle more
+  uses queue = MM1Queue(ArrivalRate = 100.0, AvgServiceTime = 50ms)  // Notification queue with utilization tracking
 
   method NotifyDriver() NotificationResult {
     let acquired = self.pool.Acquire()
@@ -316,7 +316,7 @@ component NotificationService {
 }
 
 component APIGateway {
-  uses pool ResourcePool(Size = 100, AvgHoldTime = 15ms)  // API gateway processing time
+  uses pool = ResourcePool(Size = 100, AvgHoldTime = 15ms)  // API gateway processing time
 
   uses userService UserService
   uses driverService DriverService  

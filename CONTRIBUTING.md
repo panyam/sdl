@@ -200,14 +200,14 @@ Example:
 ```sdl
 component DatabaseService {
     // Connection pool configuration
-    uses pool ResourcePool(
+    uses pool = ResourcePool(
         Size = 20,
         ArrivalRate = 100.0,
         AvgHoldTime = 50ms
     )
     
     // Cache configuration
-    uses cache Cache(HitRate = 0.85)
+    uses cache = Cache(HitRate = 0.85)
     
     method Query() Bool {
         // Try cache first for better performance

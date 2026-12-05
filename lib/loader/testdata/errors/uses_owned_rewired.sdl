@@ -1,0 +1,12 @@
+component DB {
+    method Get() Bool { return true }
+}
+
+component Server {
+    uses db = DB()
+}
+
+component Arch {
+    uses server = Server(db = database)
+    uses database = DB()
+}

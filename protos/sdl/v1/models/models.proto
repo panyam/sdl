@@ -284,7 +284,8 @@ message FlowEdge {
 message FlowState {
   string strategy = 1;                       // Current strategy being used
   map<string, double> rates = 2;            // Current component.method rates
-  map<string, double> manual_overrides = 3; // Manual rate overrides
+  reserved 3;
+  reserved "manual_overrides";
 }
 
 // ----- Trace Data Messages -----
