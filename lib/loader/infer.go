@@ -157,17 +157,6 @@ func (i *Inference) EvalForComponent(compDecl *ComponentDecl, rootScope *TypeSco
 					usesDecl.Name.Value, compDefinition.Name.Value, o.Var.Value)
 				return false
 			}
-			if param == nil {
-				continue
-			}
-			want := i.facts.Types.Of(param.Name)
-			got, ok := i.EvalForExprType(o.Value, rootScope)
-			got = derefType(got)
-			if ok && want != nil && got != nil && !assignable(got, want) {
-				i.Errorf(o.Value.Pos(), "dependency '%s': '%s' is %s, but the override gives %s",
-					usesDecl.Name.Value, o.Var.Value, want.String(), got.String())
-				return false
-			}
 		}
 	}
 
@@ -189,11 +178,12 @@ func (i *Inference) EvalForComponent(compDecl *ComponentDecl, rootScope *TypeSco
 	return
 }
 
-// checkDependencyOverrides checks that an override wiring a dependency
+// checkDependencyOverrides checks that an override setting a param gives a
+// value of the param's type, and that an override wiring a dependency
 // (`Store(d = disk)`) names a reference field, not one the child owns (#187),
 // and passes a component the dependency accepts. It runs after every
 // component in the file, so a sibling `uses` declared below the override has
-// its type. A field typed by an interface or a native accepts any component
+// its type, and so does a param of a component inferred later (#201). A field typed by an interface or a native accepts any component
 // with its methods, and calls on it dispatch on the wired instance (#188).
 // Any other field takes only its declared component, since calls on it run
 // the declared type's methods (#130).
@@ -205,6 +195,17 @@ func (i *Inference) checkDependencyOverrides(compDecl *ComponentDecl, scope *Typ
 			continue
 		}
 		for _, o := range usesDecl.Overrides {
+			if param, _ := compDefinition.GetParam(o.Var.Value); param != nil {
+				want := i.facts.Types.Of(param.Name)
+				got, ok := i.EvalForExprType(o.Value, scope)
+				got = derefType(got)
+				if ok && want != nil && got != nil && !assignable(got, want) {
+					i.Errorf(o.Value.Pos(), "dependency '%s': '%s' is %s, but the override gives %s",
+						usesDecl.Name.Value, o.Var.Value, want.String(), got.String())
+					return false
+				}
+				continue
+			}
 			dep, _ := compDefinition.GetDependency(o.Var.Value)
 			if dep == nil {
 				continue
