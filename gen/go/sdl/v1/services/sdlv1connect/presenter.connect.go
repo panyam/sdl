@@ -47,6 +47,9 @@ const (
 	// WorkspacePresenterFileSavedProcedure is the fully-qualified name of the WorkspacePresenter's
 	// FileSaved RPC.
 	WorkspacePresenterFileSavedProcedure = "/sdl.v1.WorkspacePresenter/FileSaved"
+	// WorkspacePresenterValidateFileProcedure is the fully-qualified name of the WorkspacePresenter's
+	// ValidateFile RPC.
+	WorkspacePresenterValidateFileProcedure = "/sdl.v1.WorkspacePresenter/ValidateFile"
 	// WorkspacePresenterUseSystemProcedure is the fully-qualified name of the WorkspacePresenter's
 	// UseSystem RPC.
 	WorkspacePresenterUseSystemProcedure = "/sdl.v1.WorkspacePresenter/UseSystem"
@@ -107,6 +110,8 @@ type WorkspacePresenterClient interface {
 	FileSelected(context.Context, *models.FileSelectedRequest) (*models.FileSelectedResponse, error)
 	// Called when user saves a file
 	FileSaved(context.Context, *models.FileSavedRequest) (*models.FileSavedResponse, error)
+	// Called as the user edits a file, to mark its errors in the editor
+	ValidateFile(context.Context, *models.ValidateFileRequest) (*models.ValidateFileResponse, error)
 	// Called when user wants to load/use a system
 	UseSystem(context.Context, *models.UseSystemRequest) (*models.UseSystemResponse, error)
 	// Called when user adds a generator
@@ -175,6 +180,12 @@ func NewWorkspacePresenterClient(httpClient connect.HTTPClient, baseURL string, 
 			httpClient,
 			baseURL+WorkspacePresenterFileSavedProcedure,
 			connect.WithSchema(workspacePresenterMethods.ByName("FileSaved")),
+			connect.WithClientOptions(opts...),
+		),
+		validateFile: connect.NewClient[models.ValidateFileRequest, models.ValidateFileResponse](
+			httpClient,
+			baseURL+WorkspacePresenterValidateFileProcedure,
+			connect.WithSchema(workspacePresenterMethods.ByName("ValidateFile")),
 			connect.WithClientOptions(opts...),
 		),
 		useSystem: connect.NewClient[models.UseSystemRequest, models.UseSystemResponse](
@@ -282,6 +293,7 @@ type workspacePresenterClient struct {
 	clientReady             *connect.Client[models.ClientReadyRequest, models.ClientReadyResponse]
 	fileSelected            *connect.Client[models.FileSelectedRequest, models.FileSelectedResponse]
 	fileSaved               *connect.Client[models.FileSavedRequest, models.FileSavedResponse]
+	validateFile            *connect.Client[models.ValidateFileRequest, models.ValidateFileResponse]
 	useSystem               *connect.Client[models.UseSystemRequest, models.UseSystemResponse]
 	addGenerator            *connect.Client[models.AddGeneratorRequest, models.AddGeneratorResponse]
 	deleteGenerator         *connect.Client[models.DeleteGeneratorRequest, models.DeleteGeneratorResponse]
@@ -330,6 +342,15 @@ func (c *workspacePresenterClient) FileSelected(ctx context.Context, req *models
 // FileSaved calls sdl.v1.WorkspacePresenter.FileSaved.
 func (c *workspacePresenterClient) FileSaved(ctx context.Context, req *models.FileSavedRequest) (*models.FileSavedResponse, error) {
 	response, err := c.fileSaved.CallUnary(ctx, connect.NewRequest(req))
+	if response != nil {
+		return response.Msg, err
+	}
+	return nil, err
+}
+
+// ValidateFile calls sdl.v1.WorkspacePresenter.ValidateFile.
+func (c *workspacePresenterClient) ValidateFile(ctx context.Context, req *models.ValidateFileRequest) (*models.ValidateFileResponse, error) {
+	response, err := c.validateFile.CallUnary(ctx, connect.NewRequest(req))
 	if response != nil {
 		return response.Msg, err
 	}
@@ -486,6 +507,8 @@ type WorkspacePresenterHandler interface {
 	FileSelected(context.Context, *models.FileSelectedRequest) (*models.FileSelectedResponse, error)
 	// Called when user saves a file
 	FileSaved(context.Context, *models.FileSavedRequest) (*models.FileSavedResponse, error)
+	// Called as the user edits a file, to mark its errors in the editor
+	ValidateFile(context.Context, *models.ValidateFileRequest) (*models.ValidateFileResponse, error)
 	// Called when user wants to load/use a system
 	UseSystem(context.Context, *models.UseSystemRequest) (*models.UseSystemResponse, error)
 	// Called when user adds a generator
@@ -550,6 +573,12 @@ func NewWorkspacePresenterHandler(svc WorkspacePresenterHandler, opts ...connect
 		WorkspacePresenterFileSavedProcedure,
 		svc.FileSaved,
 		connect.WithSchema(workspacePresenterMethods.ByName("FileSaved")),
+		connect.WithHandlerOptions(opts...),
+	)
+	workspacePresenterValidateFileHandler := connect.NewUnaryHandlerSimple(
+		WorkspacePresenterValidateFileProcedure,
+		svc.ValidateFile,
+		connect.WithSchema(workspacePresenterMethods.ByName("ValidateFile")),
 		connect.WithHandlerOptions(opts...),
 	)
 	workspacePresenterUseSystemHandler := connect.NewUnaryHandlerSimple(
@@ -658,6 +687,8 @@ func NewWorkspacePresenterHandler(svc WorkspacePresenterHandler, opts ...connect
 			workspacePresenterFileSelectedHandler.ServeHTTP(w, r)
 		case WorkspacePresenterFileSavedProcedure:
 			workspacePresenterFileSavedHandler.ServeHTTP(w, r)
+		case WorkspacePresenterValidateFileProcedure:
+			workspacePresenterValidateFileHandler.ServeHTTP(w, r)
 		case WorkspacePresenterUseSystemProcedure:
 			workspacePresenterUseSystemHandler.ServeHTTP(w, r)
 		case WorkspacePresenterAddGeneratorProcedure:
@@ -713,6 +744,10 @@ func (UnimplementedWorkspacePresenterHandler) FileSelected(context.Context, *mod
 
 func (UnimplementedWorkspacePresenterHandler) FileSaved(context.Context, *models.FileSavedRequest) (*models.FileSavedResponse, error) {
 	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("sdl.v1.WorkspacePresenter.FileSaved is not implemented"))
+}
+
+func (UnimplementedWorkspacePresenterHandler) ValidateFile(context.Context, *models.ValidateFileRequest) (*models.ValidateFileResponse, error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("sdl.v1.WorkspacePresenter.ValidateFile is not implemented"))
 }
 
 func (UnimplementedWorkspacePresenterHandler) UseSystem(context.Context, *models.UseSystemRequest) (*models.UseSystemResponse, error) {

@@ -1,7 +1,7 @@
 import { LCMComponent } from '@panyam/tsappkit';
 import { createDock, Dock, PanelDef } from '@panyam/tsappkit-dock';
 import { Graphviz } from "@hpcc-js/wasm-graphviz";
-import { WorkspaceViewerPageBase, PanelId, PresenterClient } from './WorkspaceViewerPageBase';
+import { WorkspaceViewerPageBase, PanelId, PresenterClient, DESIGNS_MOUNT } from './WorkspaceViewerPageBase';
 import type { SystemDiagram, Generator, Metric } from '../../../gen/sdl/v1/models/models_pb';
 import { TabbedEditor } from '../../components/tabbed-editor';
 import { ConsolePanel } from '../../components/console-panel';
@@ -398,6 +398,15 @@ export class WorkspaceViewerPageDockView extends WorkspaceViewerPageBase {
         const editor = this.panelHost('editor');
         this.editorContainer = editor;
         this.tabbedEditor = new TabbedEditor(editor, this.dock!.api);
+        this.tabbedEditor.setValidator(async (path, fsId, content) => {
+            if (fsId !== DESIGNS_MOUNT) return [];
+            const resp = await this.workspacePresenterClient.validateFile({
+                workspaceId: this.workspaceId(),
+                filePath: `/${DESIGNS_MOUNT}/${path}`,
+                content,
+            });
+            return resp.diagnostics.map(d => ({ line: d.line, column: d.column, message: d.message }));
+        });
 
         this.diagramContainer = this.panelHost('diagram');
         this.diagramContainer.innerHTML = '<div class="p-4 text-gray-500">Load an SDL file to see the system diagram</div>';

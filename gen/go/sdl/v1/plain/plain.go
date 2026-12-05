@@ -94,6 +94,13 @@ type DevEnvUpdateMetricRequest struct {
 	Metric *Metric `json:"metric,omitempty"`
 }
 
+// Diagnostic is sdl.v1.Diagnostic.
+type Diagnostic struct {
+	Line    int32  `json:"line,omitempty"`
+	Column  int32  `json:"column,omitempty"`
+	Message string `json:"message,omitempty"`
+}
+
 // DiagramComponentClickedRequest is sdl.v1.DiagramComponentClickedRequest.
 type DiagramComponentClickedRequest struct {
 	WorkspaceId   string `json:"workspaceId,omitempty"`
@@ -393,6 +400,18 @@ type UseSystemRequest struct {
 
 // UseSystemResponse is sdl.v1.UseSystemResponse.
 type UseSystemResponse struct {
+}
+
+// ValidateFileRequest is sdl.v1.ValidateFileRequest.
+type ValidateFileRequest struct {
+	WorkspaceId string `json:"workspaceId,omitempty"`
+	FilePath    string `json:"filePath,omitempty"`
+	Content     string `json:"content,omitempty"`
+}
+
+// ValidateFileResponse is sdl.v1.ValidateFileResponse.
+type ValidateFileResponse struct {
+	Diagnostics []*Diagnostic `json:"diagnostics,omitempty"`
 }
 
 // WatchWorkspaceRequest is sdl.v1.WatchWorkspaceRequest.

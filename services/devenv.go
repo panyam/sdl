@@ -51,6 +51,9 @@ type DevEnv struct {
 	// Page handler (single panel endpoint, like CanvasDashboardPage)
 	page     WorkspacePage
 	pageLock sync.RWMutex
+
+	// ValidateFile's own loader, apart from the runtime's (#110)
+	validator *validator
 }
 
 // NewDevEnv creates a new DevEnv with the given file resolver.
@@ -62,6 +65,7 @@ func NewDevEnv(resolver loader.FileResolver) *DevEnv {
 		loadedSystems:       make(map[string]*runtime.SystemInstance),
 		generators:          make(map[string]*runtime.Generator),
 		manualRateOverrides: make(map[string]float64),
+		validator:           newValidator(resolver),
 	}
 }
 
