@@ -1,0 +1,37 @@
+system Orders
+
+svc OrderService.PlaceOrder
+  svc.api AppServer.Handle
+  svc.db RelationalDB.Transact
+  svc.emails WorkerPool.Submit
+  svc.gateway ApiGateway.Handle
+
+svc OrderService.GetOrder
+  svc.api AppServer.Handle
+  svc.db RelationalDB.Query
+  svc.gateway ApiGateway.Handle
+
+svc OrderService.BuildReport
+  svc.report BatchJob.Run
+
+svc.api AppServer.Handle
+  svc.api.pool ResourcePool.Acquire
+
+svc.db RelationalDB.Query
+  svc.db.connections ResourcePool.Acquire
+
+svc.db RelationalDB.Transact
+  svc.db.connections ResourcePool.Acquire
+
+svc.emails WorkerPool.Submit
+  svc.emails.queue MMCKQueue.Dequeue
+  svc.emails.queue MMCKQueue.Enqueue
+
+svc.gateway ApiGateway.Handle
+  svc.gateway.limiter RateLimiter.Allow
+  svc.gateway.servers ResourcePool.Acquire
+
+svc.gateway.limiter RateLimiter.Allow
+  svc.gateway.limiter.tokens ResourcePool.Acquire
+
+svc.report BatchJob.Run
