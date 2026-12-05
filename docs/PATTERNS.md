@@ -166,7 +166,7 @@ component InferenceService {
 | Ticket | What's missing | Patterns it blocks |
 |---|---|---|
 | #27, #28 | Gauges: memory held, and levels that build up | `ModelServer` (GPU and KV-cache memory), `Log` (consumer lag), `Sandbox` (warm pool), `ConnectionGateway` (open connections) |
-| #88 | `delay()` has no jitter | Optional everywhere; tail latency looks too clean without it |
+| #201, #202 | `delay()` has no jitter; ranges (`8ms .. 12ms`) add it, design in `designs/JITTER.md` | Optional everywhere; tail latency looks too clean without it |
 
 Every entry is built. The open tickets add detail to a pattern that already runs, such as a gauge for `Log`'s consumer lag.
 
@@ -238,7 +238,7 @@ With the stdlib's `Cache` and `Queue`, these cover all 123 leetcoach problems.
 
 A few patterns approximate what they can't model yet:
 - `Sandbox` uses a warm-hit share until #28 gives it a pool level.
-- Every replica takes the same time until `delay()` gets jitter (#88), so a quorum differs from waiting for all only when a replica fails.
+- Every replica takes the same time until ranges give `delay()` jitter (#201), so a quorum differs from waiting for all only when a replica fails.
 - `SearchIndex` runs a query on every shard by holding its slot for `Shards` times the per-shard latency, which keeps utilization exact without a loop.
 - `Fanout` has no cap param. A problem caps it by giving a `Size` dist whose largest case is the cap, since a `let` can't be reassigned and a comparison of a sampled count splits 50/50 in flow analysis.
 - `RelayTree` takes `ReceiversPerRegion` as well as `Children` and `Depth`, since SDL has no power operator to work it out.
