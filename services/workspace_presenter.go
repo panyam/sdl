@@ -1,13 +1,17 @@
 package services
 
 import (
+	"cmp"
 	"context"
+	"errors"
 	"fmt"
 	"math"
+	"slices"
 	"strconv"
 	"time"
 
 	"github.com/panyam/sdl/gen/go/sdl/v1/plain"
+	"github.com/panyam/sdl/lib/decl"
 	"github.com/panyam/sdl/lib/runtime"
 )
 
@@ -81,6 +85,29 @@ func (p *WorkspacePresenter) FileSaved(ctx context.Context, req *plain.FileSaved
 		return nil, fmt.Errorf("failed to reload file: %w", err)
 	}
 	return &plain.FileSavedResponse{}, nil
+}
+
+// ValidateFile returns the errors in an edited buffer, in line order, for
+// the editor's markers. It saves nothing and leaves the active system alone.
+func (p *WorkspacePresenter) ValidateFile(ctx context.Context, req *plain.ValidateFileRequest) (*plain.ValidateFileResponse, error) {
+	resp := &plain.ValidateFileResponse{}
+	for _, err := range p.DevEnv.ValidateFile(req.FilePath, req.Content) {
+		resp.Diagnostics = append(resp.Diagnostics, diagnostic(req.FilePath, err))
+	}
+	slices.SortStableFunc(resp.Diagnostics, func(a, b *plain.Diagnostic) int {
+		return cmp.Or(cmp.Compare(a.Line, b.Line), cmp.Compare(a.Column, b.Column))
+	})
+	return resp, nil
+}
+
+// diagnostic places err in path. An error with no position in path goes on
+// line 1, with its full text.
+func diagnostic(path string, err error) *plain.Diagnostic {
+	var se *decl.SourceError
+	if errors.As(err, &se) && se.File == path && se.Pos.Line > 0 {
+		return &plain.Diagnostic{Line: int32(se.Pos.Line), Column: int32(max(se.Pos.Col, 1)), Message: se.Msg}
+	}
+	return &plain.Diagnostic{Line: 1, Column: 1, Message: err.Error()}
 }
 
 func (p *WorkspacePresenter) UseSystem(ctx context.Context, req *plain.UseSystemRequest) (*plain.UseSystemResponse, error) {

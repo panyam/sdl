@@ -1,11 +1,13 @@
 package services
 
 import (
+	"context"
 	"errors"
 	"os"
 	"path/filepath"
 	"testing"
 
+	"github.com/panyam/sdl/gen/go/sdl/v1/plain"
 	"github.com/panyam/sdl/lib/decl"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
@@ -69,4 +71,22 @@ func TestValidateFileLeavesTheActiveSystemAlone(t *testing.T) {
 
 	assert.NotEmpty(t, dev.ValidateFile(path, "component A {"))
 	assert.Same(t, active, dev.ActiveSystem())
+}
+
+func TestPresenterValidateFileGivesSortedDiagnostics(t *testing.T) {
+	dir := t.TempDir()
+	path := writeDesign(t, dir, "a.sdl", validSDL)
+	p := NewWorkspacePresenter(newTestDevEnv())
+
+	edited := "component A {\n  method X() Bool { return 1 }\n  method Y() Int { return true }\n}\nsystem S(a A) {\n  generator(\"g\", a.Z, rate(10))\n}\n"
+	resp, err := p.ValidateFile(context.Background(), &plain.ValidateFileRequest{FilePath: path, Content: edited})
+	require.NoError(t, err)
+	require.Len(t, resp.Diagnostics, 3)
+	assert.Equal(t, &plain.Diagnostic{Line: 2, Column: 21, Message: "method 'A.X' returns int but declares bool"}, resp.Diagnostics[0])
+	assert.Equal(t, int32(3), resp.Diagnostics[1].Line)
+	assert.Equal(t, int32(6), resp.Diagnostics[2].Line)
+
+	resp, err = p.ValidateFile(context.Background(), &plain.ValidateFileRequest{FilePath: filepath.Join(dir, "gone.sdl"), Content: validSDL})
+	require.NoError(t, err)
+	assert.Empty(t, resp.Diagnostics, "an unsaved file validates from its buffer")
 }

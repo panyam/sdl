@@ -64,6 +64,27 @@ message FileSavedResponse {
   string error = 2;
 }
 
+// ValidateFileRequest asks for the errors in content as if it were saved at
+// file_path. Nothing is saved or reloaded.
+message ValidateFileRequest {
+  string workspace_id = 1;
+  string file_path = 2;
+  string content = 3;
+}
+
+// Diagnostic is one parse or validation error in the file being validated.
+// line and column count from 1. An error with no position has line 1 and
+// column 1.
+message Diagnostic {
+  int32 line = 1;
+  int32 column = 2;
+  string message = 3;
+}
+
+message ValidateFileResponse {
+  repeated Diagnostic diagnostics = 1;
+}
+
 // ============================================================================
 // Diagram Interaction Messages
 // ============================================================================

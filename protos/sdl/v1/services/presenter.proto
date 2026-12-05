@@ -37,6 +37,9 @@ service WorkspacePresenter {
   // Called when user saves a file
   rpc FileSaved(FileSavedRequest) returns (FileSavedResponse);
 
+  // Called as the user edits a file, to mark its errors in the editor
+  rpc ValidateFile(ValidateFileRequest) returns (ValidateFileResponse);
+
   // === System Operations ===
 
   // Called when user wants to load/use a system

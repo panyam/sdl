@@ -47,6 +47,11 @@ class WorkspacePresenterStub:
                 request_serializer=sdl_dot_v1_dot_models_dot_presenter__pb2.FileSavedRequest.SerializeToString,
                 response_deserializer=sdl_dot_v1_dot_models_dot_presenter__pb2.FileSavedResponse.FromString,
                 _registered_method=True)
+        self.ValidateFile = channel.unary_unary(
+                '/sdl.v1.WorkspacePresenter/ValidateFile',
+                request_serializer=sdl_dot_v1_dot_models_dot_presenter__pb2.ValidateFileRequest.SerializeToString,
+                response_deserializer=sdl_dot_v1_dot_models_dot_presenter__pb2.ValidateFileResponse.FromString,
+                _registered_method=True)
         self.UseSystem = channel.unary_unary(
                 '/sdl.v1.WorkspacePresenter/UseSystem',
                 request_serializer=sdl_dot_v1_dot_models_dot_canvas__service__pb2.UseSystemRequest.SerializeToString,
@@ -169,6 +174,13 @@ class WorkspacePresenterServicer:
 
     def FileSaved(self, request, context):
         """Called when user saves a file
+        """
+        context.set_code(grpc.StatusCode.UNIMPLEMENTED)
+        context.set_details('Method not implemented!')
+        raise NotImplementedError('Method not implemented!')
+
+    def ValidateFile(self, request, context):
+        """Called as the user edits a file, to mark its errors in the editor
         """
         context.set_code(grpc.StatusCode.UNIMPLEMENTED)
         context.set_details('Method not implemented!')
@@ -321,6 +333,11 @@ def add_WorkspacePresenterServicer_to_server(servicer, server):
                     servicer.FileSaved,
                     request_deserializer=sdl_dot_v1_dot_models_dot_presenter__pb2.FileSavedRequest.FromString,
                     response_serializer=sdl_dot_v1_dot_models_dot_presenter__pb2.FileSavedResponse.SerializeToString,
+            ),
+            'ValidateFile': grpc.unary_unary_rpc_method_handler(
+                    servicer.ValidateFile,
+                    request_deserializer=sdl_dot_v1_dot_models_dot_presenter__pb2.ValidateFileRequest.FromString,
+                    response_serializer=sdl_dot_v1_dot_models_dot_presenter__pb2.ValidateFileResponse.SerializeToString,
             ),
             'UseSystem': grpc.unary_unary_rpc_method_handler(
                     servicer.UseSystem,
@@ -523,6 +540,33 @@ class WorkspacePresenter:
             '/sdl.v1.WorkspacePresenter/FileSaved',
             sdl_dot_v1_dot_models_dot_presenter__pb2.FileSavedRequest.SerializeToString,
             sdl_dot_v1_dot_models_dot_presenter__pb2.FileSavedResponse.FromString,
+            options,
+            channel_credentials,
+            insecure,
+            call_credentials,
+            compression,
+            wait_for_ready,
+            timeout,
+            metadata,
+            _registered_method=True)
+
+    @staticmethod
+    def ValidateFile(request,
+            target,
+            options=(),
+            channel_credentials=None,
+            call_credentials=None,
+            insecure=False,
+            compression=None,
+            wait_for_ready=None,
+            timeout=None,
+            metadata=None):
+        return grpc.experimental.unary_unary(
+            request,
+            target,
+            '/sdl.v1.WorkspacePresenter/ValidateFile',
+            sdl_dot_v1_dot_models_dot_presenter__pb2.ValidateFileRequest.SerializeToString,
+            sdl_dot_v1_dot_models_dot_presenter__pb2.ValidateFileResponse.FromString,
             options,
             channel_credentials,
             insecure,
