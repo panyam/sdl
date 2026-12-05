@@ -1,0 +1,47 @@
+// A paste service built from @patterns: a load balancer in front of an API
+// tier. A paste's metadata goes in a replicated key-value store, and its
+// body goes in an object store. A write waits for 2 of 3 replicas.
+
+import LoadBalancer from "@patterns/edge.sdl"
+import AppServer from "@patterns/compute.sdl"
+import KVStore, ObjectStore from "@patterns/storage.sdl"
+
+component PasteService {
+  uses lb = LoadBalancer(AddedLatency = 1ms)
+  uses api = AppServer(Instances = 4, Concurrency = 16, ServiceTime = 3ms)
+  uses meta = KVStore(Shards = 4, Replicas = 3, WriteQuorum = 2, ReadLatency = 2ms, WriteLatency = 4ms)
+  uses blobs = ObjectStore(FirstByteLatency = 20ms, ObjectSize = 10000.0)
+
+  method Create() Bool {
+    self.lb.Route()
+    let accepted = self.api.Handle()
+    if not accepted {
+      return false
+    }
+    let stored = self.blobs.Put()
+    if not stored {
+      return false
+    }
+    return self.meta.Put()
+  }
+
+  method Read() Bool {
+    self.lb.Route()
+    let accepted = self.api.Handle()
+    if not accepted {
+      return false
+    }
+    let found = self.meta.Get()
+    if not found {
+      return false
+    }
+    return self.blobs.Get()
+  }
+}
+
+system Pastebin(svc PasteService) {
+  generator("reads", svc.Read, rate(200))
+  generator("writes", svc.Create, rate(20))
+  metric("read_latency", svc.Read, "latency", "p95", 5s)
+  metric("write_latency", svc.Create, "latency", "p95", 5s)
+}
