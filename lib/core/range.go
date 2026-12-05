@@ -66,7 +66,9 @@ func (r Range) Quantile(p float64) float64 {
 			q = r.High - math.Sqrt((1-p)*width*(r.High-r.Mode))
 		}
 	} else {
-		q = r.Low + p*(r.High-r.Low)
+		// The conversion rounds the product, so arm64 doesn't fuse it into a
+		// multiply-add and draw different last digits than amd64.
+		q = r.Low + float64(p*(r.High-r.Low))
 	}
 	if r.Integer {
 		q = math.Round(q)
