@@ -1,1 +1,1 @@
-undefined_identifier.sdl: panic: Line 3, Col 16: identifier 'missing' not found
+undefined_identifier.sdl:3:16: identifier 'missing' not found

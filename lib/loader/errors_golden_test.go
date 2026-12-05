@@ -2,7 +2,6 @@ package loader
 
 import (
 	"flag"
-	"fmt"
 	"os"
 	"path/filepath"
 	"sort"
@@ -45,42 +44,23 @@ func TestCompileErrorPositions(t *testing.T) {
 	}
 }
 
-// compileErrors loads and validates file, and returns each error as
-// "<file>: <message>", with the file relative to testdata/errors.
+// compileErrors loads and validates file, and returns the error of every file
+// it loaded, one per line, with paths relative to testdata/errors.
 func compileErrors(t *testing.T, file string) string {
 	t.Helper()
 	abs, err := filepath.Abs(file)
 	if err != nil {
 		t.Fatal(err)
 	}
-	dir := filepath.Dir(abs)
+	dir := filepath.Dir(file) + string(filepath.Separator)
 	l := NewLoader(nil, nil, 10)
-	fs, _ := l.LoadFile(abs, "", 0)
-	var lines []string
-	if fs != nil && !fs.HasErrors() {
-		func() {
-			// Inference stops at its first error by panicking with it, before
-			// Validate copies it into fs.Errors.
-			defer func() {
-				if r := recover(); r != nil {
-					e, ok := r.(error)
-					if !ok {
-						panic(r)
-					}
-					lines = append(lines, fmt.Sprintf("%s: panic: %s", filepath.Base(file), e))
-				}
-			}()
-			l.Validate(fs)
-		}()
+	if fs, _ := l.LoadFile(abs, "", 0); fs != nil && !fs.HasErrors() {
+		l.Validate(fs)
 	}
-
-	for path, status := range l.GetAllLoadedFiles() {
-		rel, err := filepath.Rel(dir, path)
-		if err != nil || strings.HasPrefix(rel, "..") {
-			rel = path
-		}
+	var lines []string
+	for _, status := range l.GetAllLoadedFiles() {
 		for _, e := range status.Errors {
-			lines = append(lines, fmt.Sprintf("%s: %s", rel, strings.ReplaceAll(e.Error(), dir+string(filepath.Separator), "")))
+			lines = append(lines, strings.ReplaceAll(e.Error(), dir, ""))
 		}
 	}
 	sort.Strings(lines)

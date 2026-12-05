@@ -6,6 +6,8 @@ import (
     "log"
     "fmt"
     "io"
+
+    "github.com/panyam/sdl/lib/decl"
 )
 
 // Function to be called by SDLParse on error.
@@ -951,7 +953,7 @@ func Parse(input io.Reader) (*Lexer, *FileDecl, error) {
 			return lexer, nil, lexer.lastError
 		}
 		// Fallback error message if lexer didn't store one
-		return lexer, nil, fmt.Errorf("syntax error near byte %d (Line %d, Col %d)", lexer.location.Pos, lexer.location.Line, lexer.location.Col)
+		return lexer, nil, &decl.SourceError{Pos: lexer.location, Msg: "syntax error"}
 	}
 
 	// Parsing succeeded

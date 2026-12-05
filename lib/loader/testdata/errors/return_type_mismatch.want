@@ -1,1 +1,1 @@
-return_type_mismatch.sdl: panic: Line 3, Col 9: method 'App.Get' returns int but declares bool
+return_type_mismatch.sdl:3:9: method 'App.Get' returns int but declares bool

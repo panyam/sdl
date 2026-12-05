@@ -1,1 +1,1 @@
-interface_missing_method.sdl: panic: Line 19, Col 28: dependency 'store': 'd' needs Disk, but MyDisk has no method 'Write'
+interface_missing_method.sdl:19:28: dependency 'store': 'd' needs Disk, but MyDisk has no method 'Write'

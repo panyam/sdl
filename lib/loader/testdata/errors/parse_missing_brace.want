@@ -1,1 +1,1 @@
-parse_missing_brace.sdl: in 'parse_missing_brace.sdl': Line: 5, Col: 1 - Error near '}' --- syntax error
+parse_missing_brace.sdl:5:1: syntax error near '}'

@@ -1,1 +1,1 @@
-interface_system_param.sdl: panic: Line 5, Col 15: system parameter 'disk': 'Disk' is an interface, so the system can't construct it
+interface_system_param.sdl:5:15: system parameter 'disk': 'Disk' is an interface, so the system can't construct it

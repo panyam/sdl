@@ -1,1 +1,1 @@
-default_forward_ref.sdl: panic: Line 2, Col 19: 'Late' is declared after this in component 'Pool'; a param's default can refer only to params declared before it
+default_forward_ref.sdl:2:19: 'Late' is declared after this in component 'Pool'; a param's default can refer only to params declared before it
