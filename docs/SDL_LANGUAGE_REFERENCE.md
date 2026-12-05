@@ -455,7 +455,20 @@ delay(sample dist {
 })
 ```
 
-Flow analysis uses a range's mean: `(low + high) / 2`, or `(low + mode + high) / 3` for a triangle. A comparison against a sampled range splits 50/50, as it does for a `dist` of numbers. `designs/JITTER.md` has the design.
+A two-part range can draw from a named family instead of uniformly (#202):
+
+```sdl
+delay(sample 5ms .. 500ms using lognormal(20ms, 120ms))
+```
+
+- `lognormal(median, p99)` is a log-normal curve with the given median and 99th percentile. Both numbers can be read off a latency chart.
+- The bounds cut the curve off. Draws outside them are dropped and the rest of the curve is rescaled to fill the range. So the arguments describe the curve before the cut. Bounds well outside the curve's body leave the median and p99 close to the arguments. The range above draws a median near 20.7ms and a p99 near 121ms.
+- A bound that cuts into the body moves them further. `15ms .. 500ms` with the same curve draws a median near 28.5ms.
+- `lognormal` needs `0 < median`, `low <= median < p99 <= high`, and Float bounds, so write durations or floats. Constant arguments out of order are a compile error, and computed ones are an evaluation error.
+- `using` takes no three-part range, since the mode already names the triangle.
+- A family name means something only after `using`, so `let lognormal = 3` still works. An unknown name is a compile error that lists the known families.
+
+Flow analysis uses a range's mean: `(low + high) / 2`, `(low + mode + high) / 3` for a triangle, or the cut-off curve's mean for a family. A comparison against a sampled range splits 50/50, as it does for a `dist` of numbers. `designs/JITTER.md` has the design.
 
 ### Sample Expression
 ```sdl
