@@ -16,8 +16,20 @@ export interface FileTab {
   viewState?: monaco.editor.ICodeEditorViewState;
   decorations?: string[];
   executionDecorations?: string[];
-  errorDecorations?: string[];
+  validateTimer?: ReturnType<typeof setTimeout>;
 }
+
+/** One error in a file, from the validator. line and column count from 1. */
+export interface EditorDiagnostic {
+  line: number;
+  column: number;
+  message: string;
+}
+
+/** Returns the errors in content, as if it were saved at path. */
+export type EditorValidator = (path: string, fsId: string, content: string) => Promise<EditorDiagnostic[]>;
+
+const VALIDATE_DELAY_MS = 400;
 
 export class TabbedEditor {
   private container: HTMLElement;
@@ -26,7 +38,7 @@ export class TabbedEditor {
   private activeTab: string | null = null;
   private onChange?: (path: string, content: string, modified: boolean, fsId?: string) => void;
   private onTabSwitch?: (path: string, fsId: string) => void;
-  private onRecipeContentChange?: (tabKey: string) => void;
+  private validator?: EditorValidator;
   private tabBar: HTMLElement | null = null;
   private editorContainer: HTMLElement | null = null;
   
@@ -258,8 +270,9 @@ export class TabbedEditor {
     this.onTabSwitch = handler;
   }
 
-  setRecipeContentChangeHandler(handler: (tabKey: string) => void) {
-    this.onRecipeContentChange = handler;
+  /** Sets the validator that marks errors in .sdl tabs as they're edited (#110). */
+  setValidator(validator: EditorValidator) {
+    this.validator = validator;
   }
 
 
@@ -322,11 +335,7 @@ export class TabbedEditor {
             this.onChange(path, editor.getValue(), true, fsId);
           }
         }
-        
-        // Notify about recipe content changes for validation
-        if (path.endsWith('.recipe') && this.onRecipeContentChange) {
-          this.onRecipeContentChange(tabKey);
-        }
+        this.scheduleValidation(tabKey);
       }
     });
 
@@ -347,6 +356,7 @@ export class TabbedEditor {
       editor,
       model
     });
+    this.scheduleValidation(tabKey);
 
     // Add editor to container
     if (this.editorContainer) {
@@ -510,6 +520,8 @@ export class TabbedEditor {
       }
     }
 
+    clearTimeout(tab.validateTimer);
+
     // Remove tab element
     const tabElement = this.tabBar?.querySelector(`[data-tab-key="${CSS.escape(tabKey)}"]`);
     if (tabElement) {
@@ -597,6 +609,7 @@ export class TabbedEditor {
 
   dispose() {
     for (const tab of this.tabs.values()) {
+      clearTimeout(tab.validateTimer);
       if (tab.editor) {
         tab.editor.dispose();
       }
@@ -654,61 +667,47 @@ export class TabbedEditor {
     return this.activeTab;
   }
 
-  updateErrorDecorations(tabKey: string, errors: Array<{lineNumber: number, message: string, severity: 'error' | 'warning'}>) {
+  /** Validates a .sdl tab once its edits pause, and marks the errors. */
+  private scheduleValidation(tabKey: string) {
     const tab = this.tabs.get(tabKey);
-    if (!tab || !tab.editor) return;
-    
-    // Clear existing error decorations
-    if (tab.errorDecorations) {
-      tab.editor.deltaDecorations(tab.errorDecorations, []);
-    }
-    
-    // Create model markers for errors
-    const model = tab.editor.getModel();
-    if (!model) return;
-    
-    // Convert errors to Monaco markers
-    const markers = errors.map(error => ({
-      severity: error.severity === 'error' ? monaco.MarkerSeverity.Error : monaco.MarkerSeverity.Warning,
-      startLineNumber: error.lineNumber,
-      startColumn: 1,
-      endLineNumber: error.lineNumber,
-      endColumn: model.getLineMaxColumn(error.lineNumber),
-      message: error.message,
-      source: 'Recipe Validator'
-    }));
-    
-    // Set markers on the model
-    monaco.editor.setModelMarkers(model, 'recipe-validator', markers);
-    
-    // Also add decorations for visual feedback
-    const decorations = errors.map(error => ({
-      range: new monaco.Range(error.lineNumber, 1, error.lineNumber, 1),
-      options: {
-        isWholeLine: true,
-        className: error.severity === 'error' ? 'recipe-error-line' : 'recipe-warning-line',
-        glyphMarginClassName: error.severity === 'error' ? 'recipe-error-glyph' : 'recipe-warning-glyph',
-        glyphMarginHoverMessage: { value: error.message }
-      }
-    }));
-    
-    tab.errorDecorations = tab.editor.deltaDecorations([], decorations);
+    if (!tab || !this.validator || !tab.path.endsWith('.sdl')) return;
+    clearTimeout(tab.validateTimer);
+    tab.validateTimer = setTimeout(() => this.validate(tabKey), VALIDATE_DELAY_MS);
   }
 
-  clearErrorDecorations(tabKey: string) {
+  private async validate(tabKey: string) {
     const tab = this.tabs.get(tabKey);
-    if (!tab || !tab.editor) return;
-    
-    // Clear decorations
-    if (tab.errorDecorations) {
-      tab.editor.deltaDecorations(tab.errorDecorations, []);
-      tab.errorDecorations = undefined;
+    const model = tab?.editor?.getModel();
+    if (!tab || !model || !this.validator) return;
+    const version = model.getVersionId();
+    let diagnostics: EditorDiagnostic[];
+    try {
+      diagnostics = await this.validator(tab.path, tab.fsId, model.getValue());
+    } catch (err) {
+      console.warn(`[TabbedEditor] validating ${tab.path} failed:`, err);
+      return;
     }
-    
-    // Clear markers
-    const model = tab.editor.getModel();
-    if (model) {
-      monaco.editor.setModelMarkers(model, 'recipe-validator', []);
-    }
+    // A newer edit has its own validation coming.
+    if (model.isDisposed() || model.getVersionId() !== version) return;
+    monaco.editor.setModelMarkers(model, 'sdl-validator', diagnostics.map(d => TabbedEditor.marker(model, d)));
+  }
+
+  /** Underlines the word at the diagnostic's position, or the rest of its line. */
+  private static marker(model: monaco.editor.ITextModel, d: EditorDiagnostic): monaco.editor.IMarkerData {
+    const line = Math.min(Math.max(d.line, 1), model.getLineCount());
+    const column = Math.min(Math.max(d.column, 1), model.getLineMaxColumn(line));
+    const word = model.getWordAtPosition({ lineNumber: line, column });
+    const startColumn = word ? word.startColumn : column;
+    let endColumn = word ? word.endColumn : model.getLineMaxColumn(line);
+    if (endColumn <= startColumn) endColumn = startColumn + 1;
+    return {
+      severity: monaco.MarkerSeverity.Error,
+      startLineNumber: line,
+      startColumn,
+      endLineNumber: line,
+      endColumn,
+      message: d.message,
+      source: 'sdl',
+    };
   }
 }

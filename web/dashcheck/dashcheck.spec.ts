@@ -277,6 +277,28 @@ test('editor tab title follows the open design', async ({ page }) => {
   expect(unexpected(errors)).toEqual([]);
 });
 
+// An error typed into the open design is underlined, and fixing it clears the marker (#110).
+test('editor marks SDL errors as you type', async ({ page }) => {
+  const errors = collectErrors(page);
+  await useTheme(page, 'light');
+  await page.goto('/workspaces/uber/view');
+  await waitForWorkspace(page);
+  await page.locator('#workspace-toolbar select').selectOption('UberMVP');
+  const editor = page.locator('.monaco-editor').first();
+  const squiggles = editor.locator('.squiggly-error');
+  await expect(squiggles).toHaveCount(0);
+
+  await editor.locator('.view-lines').click();
+  await page.keyboard.press('ControlOrMeta+End');
+  const typo = '\nbogus(';
+  await page.keyboard.type(typo);
+  await expect(squiggles.first()).toBeVisible({ timeout: 5_000 });
+
+  for (let i = 0; i < typo.length; i++) await page.keyboard.press('Backspace');
+  await expect(squiggles).toHaveCount(0, { timeout: 5_000 });
+  expect(unexpected(errors)).toEqual([]);
+});
+
 // The flow from #65: start the MVP's traffic and see a latency chart get a value.
 test('uber MVP traffic reaches the metrics chart', async ({ page }) => {
   const errors = collectErrors(page);
