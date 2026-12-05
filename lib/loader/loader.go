@@ -4,6 +4,7 @@ import (
 	"bytes"
 	"crypto/sha256"
 	"encoding/hex"
+	"errors"
 	"fmt"
 	"io"
 	"log"
@@ -202,8 +203,12 @@ func (l *Loader) load(filePath string, importerPath string, depth int, checked m
 	// 6. Parse the file content
 	fileDecl, err := l.parser.Parse(bytes.NewReader(source), canonicalPath)
 	if err != nil {
+		var se *decl.SourceError
+		if errors.As(err, &se) && se.File == "" {
+			se.File = canonicalPath
+		}
 		fileStatus.Errors = append(fileStatus.Errors, err)
-		return fileStatus, fmt.Errorf("parsing error in '%s': %w", canonicalPath, err)
+		return fileStatus, err
 	}
 
 	// 7. Store the successfully parsed file
@@ -336,7 +341,7 @@ func (l *Loader) validateFileDecl(fs *FileStatus, fileDecl *decl.FileDecl, visit
 	// Validate imported files first
 	resolvedImports, err := fileDecl.Imports() // Returns map[alias]*ImportDecl
 	if err != nil {
-		fs.AddErrors(fmt.Errorf("in file %s: error getting imports for validation: %w", fs.FullPath, err))
+		fs.AddErrors(fmt.Errorf("%s: error getting imports for validation: %w", decl.DisplayPath(fs.FullPath), err))
 		log.Println(fs.Errors[len(fs.Errors)-1])
 		return false
 	}
@@ -345,7 +350,7 @@ func (l *Loader) validateFileDecl(fs *FileStatus, fileDecl *decl.FileDecl, visit
 		// Ensure import path is valid string
 		importPathValue := LiteralValue(importDeclNode.Path)
 		if importPathValue.IsNil() {
-			err := fmt.Errorf("in file %s: import for alias '%s' has nil path value", fs.FullPath, alias)
+			err := fmt.Errorf("%s: import for alias '%s' has nil path value", decl.DisplayPath(fs.FullPath), alias)
 			fs.AddErrors(err)
 			log.Println(err)
 			// Potentially return false or continue to collect more errors
@@ -353,7 +358,7 @@ func (l *Loader) validateFileDecl(fs *FileStatus, fileDecl *decl.FileDecl, visit
 		}
 		importPathStr, ok := importPathValue.Value.(string)
 		if !ok {
-			err := fmt.Errorf("in file %s: import path for alias '%s' is not a string: %T", fs.FullPath, alias, importPathValue.Value)
+			err := fmt.Errorf("%s: import path for alias '%s' is not a string: %T", decl.DisplayPath(fs.FullPath), alias, importPathValue.Value)
 			fs.AddErrors(err)
 			log.Println(err)
 			continue
@@ -362,14 +367,13 @@ func (l *Loader) validateFileDecl(fs *FileStatus, fileDecl *decl.FileDecl, visit
 		importedFS := l.GetFileStatus(importPathStr, fs.FullPath)
 		if importedFS == nil {
 			// This should ideally not happen if LoadFile worked, but defensive.
-			err := fmt.Errorf("in file %s: could not find loaded file status for import '%s' (alias '%s')", fs.FullPath, importPathStr, alias)
+			err := fmt.Errorf("%s: could not find loaded file status for import '%s' (alias '%s')", decl.DisplayPath(fs.FullPath), importPathStr, alias)
 			fs.AddErrors(err)
 			log.Println(err)
 			return false // Cannot proceed without the imported file's status
 		}
 		if !l.Validate(importedFS) { // Recursive call
-			fs.AddErrors(fmt.Errorf("in file %s: validation failed for imported file '%s' (alias '%s')", fs.FullPath, importPathStr, alias))
-			log.Printf("Validation for import %s (alias %s) in %s failed because %s failed validation.", importPathStr, alias, fs.FullPath, importedFS.FullPath)
+			fs.AddErrors(fmt.Errorf("%s: import %q failed: %w", decl.DisplayPath(fs.FullPath), importPathStr, errors.Join(importedFS.Errors...)))
 			// Even if an import fails, continue validating other imports and then this file to collect all errors.
 			// The final return false will propagate.
 		}
@@ -400,10 +404,13 @@ func (l *Loader) validateFileDecl(fs *FileStatus, fileDecl *decl.FileDecl, visit
 	// PP(fileDecl)
 	inf := NewInference(fs.FullPath, fileDecl, fs.Facts)
 	inf.MaxErrors = 1
-	inf.Eval(currentScope)
-	if inf.HasErrors() {
-		fs.AddErrors(inf.Errors...)
+	evalUntilFirstError(inf, currentScope)
+	for _, err := range inf.Errors {
+		if se, ok := err.(*decl.SourceError); ok && se.File == "" {
+			se.File = fs.FullPath
+		}
 	}
+	fs.AddErrors(inf.Errors...)
 
 	if !fs.HasErrors() {
 		fs.LastValidated = time.Now()
@@ -412,12 +419,25 @@ func (l *Loader) validateFileDecl(fs *FileStatus, fileDecl *decl.FileDecl, visit
 	return !fs.HasErrors()
 }
 
+// evalUntilFirstError runs inference, which stops at its first error by
+// panicking with errorLimit. The error is already in inf.Errors.
+func evalUntilFirstError(inf *Inference, scope *value.Env[decl.Node]) {
+	defer func() {
+		if r := recover(); r != nil {
+			if _, ok := r.(errorLimit); !ok {
+				panic(r)
+			}
+		}
+	}()
+	inf.Eval(scope)
+}
+
 func (l *Loader) AddImportedAliasesToScope(fs *FileStatus, currentScope *value.Env[decl.Node]) {
 	fileDecl := fs.FileDecl
 	// 2. Add imported symbols to the scope, respecting aliases
 	resolvedImportsAfterLocal, err := fileDecl.Imports()
 	if err != nil {
-		fs.AddErrors(fmt.Errorf("in file %s: error re-getting resolved imports for scope population: %w", fs.FullPath, err))
+		fs.AddErrors(fmt.Errorf("%s: error re-getting resolved imports for scope population: %w", decl.DisplayPath(fs.FullPath), err))
 		return
 	}
 
@@ -428,19 +448,19 @@ func (l *Loader) AddImportedAliasesToScope(fs *FileStatus, currentScope *value.E
 
 		importedFS := l.GetFileStatus(importPathStr, fs.FullPath)
 		if importedFS == nil || importedFS.FileDecl == nil {
-			fs.AddErrors(fmt.Errorf("in file %s: internal error - imported file %s not found or parsed", fs.FullPath, importPathStr))
+			fs.AddErrors(fmt.Errorf("%s: internal error - imported file %s not found or parsed", decl.DisplayPath(fs.FullPath), importPathStr))
 			continue
 		}
 
 		if importedFS.HasErrors() {
-			fs.AddErrors(fmt.Errorf("in file %s: cannot import from '%s' (alias '%s') because it has validation errors", fs.FullPath, importPathStr, aliasName))
+			fs.AddErrors(fmt.Errorf("%s: cannot import from '%s' (alias '%s') because it has validation errors", decl.DisplayPath(fs.FullPath), importPathStr, aliasName))
 			continue
 		}
 
 		// Use GetDefinition to find the imported symbol
 		def, err := importedFS.FileDecl.GetDefinition(importedItemOriginalName)
 		if err != nil {
-			fs.AddErrors(fmt.Errorf("in file %s: error getting definition for '%s' from '%s': %w", fs.FullPath, importedItemOriginalName, importPathStr, err))
+			fs.AddErrors(fmt.Errorf("%s: error getting definition for '%s' from '%s': %w", decl.DisplayPath(fs.FullPath), importedItemOriginalName, importPathStr, err))
 			continue
 		}
 
@@ -448,8 +468,8 @@ func (l *Loader) AddImportedAliasesToScope(fs *FileStatus, currentScope *value.E
 		if def != nil {
 			// Check for alias collision in the current scope
 			if existingRef := currentScope.GetRef(aliasName); existingRef != nil {
-				fs.AddErrors(fmt.Errorf("in file %s: import alias '%s' for '%s' from '%s' conflicts with an existing symbol",
-					fs.FullPath, aliasName, importedItemOriginalName, importPathStr))
+				fs.AddErrors(fmt.Errorf("%s: import alias '%s' for '%s' from '%s' conflicts with an existing symbol",
+					decl.DisplayPath(fs.FullPath), aliasName, importedItemOriginalName, importPathStr))
 				continue // Skip this import due to conflict
 			}
 
@@ -465,8 +485,8 @@ func (l *Loader) AddImportedAliasesToScope(fs *FileStatus, currentScope *value.E
 
 		// Report error if symbol was not found or not an importable type
 		if !foundSymbol {
-			fs.AddErrors(fmt.Errorf("in file %s: imported symbol '%s' (aliased as '%s') not found in '%s' or is not an importable type",
-				fs.FullPath, importedItemOriginalName, aliasName, importPathStr))
+			fs.AddErrors(fmt.Errorf("%s: imported symbol '%s' (aliased as '%s') not found in '%s' or is not an importable type",
+				decl.DisplayPath(fs.FullPath), importedItemOriginalName, aliasName, importPathStr))
 		}
 	}
 }

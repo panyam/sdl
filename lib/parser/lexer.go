@@ -8,6 +8,8 @@ import (
 	"strconv"
 	"strings"
 	"unicode"
+
+	"github.com/panyam/sdl/lib/decl"
 )
 
 // Ensure EOF is defined
@@ -50,17 +52,16 @@ func NewLexer(r io.Reader) *Lexer {
 // Error is called by the parser (or lexer itself) on an error.
 func (l *Lexer) Error(s string) {
 	if l.Text() != "" {
-		l.lastError = fmt.Errorf("Line: %d, Col: %d - Error near '%s' --- %s", l.tokenStart.Line, l.tokenStart.Col, l.Text(), s)
-	} else {
-		l.lastError = fmt.Errorf("Line: %d, Col: %d - %s", l.tokenStart.Line, l.tokenStart.Col, s)
+		s = fmt.Sprintf("%s near '%s'", s, l.Text())
 	}
+	l.lastError = &decl.SourceError{Pos: l.tokenStart, Msg: s}
 	// fmt.Println(s) // For immediate feedback during development
 }
 
 // ErrorAt records an error at pos, for a grammar action that rejects a
 // construct after the parser has read past its start.
 func (l *Lexer) ErrorAt(pos Location, s string) {
-	l.lastError = fmt.Errorf("Line: %d, Col: %d - %s", pos.Line, pos.Col, s)
+	l.lastError = &decl.SourceError{Pos: pos, Msg: s}
 }
 
 // Pos returns the start byte offset of the most recently lexed token.

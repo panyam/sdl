@@ -1,1 +1,1 @@
-override_dependency_type_mismatch.sdl: panic: Line 18, Col 28: dependency 'store': 'd' is Component(Disk), but the override gives Component(MyDisk)
+override_dependency_type_mismatch.sdl:18:28: dependency 'store': 'd' is Component(Disk), but the override gives Component(MyDisk)

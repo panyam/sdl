@@ -258,7 +258,7 @@ func TestParseOwnedAndReferenceFields(t *testing.T) {
 	assert.Nil(t, ref.Overrides)
 
 	_, err := parseStringWithError(t, `component C { uses own D() }`)
-	assert.Contains(t, err.Error(), "Line: 1, Col: 15 - 'uses own D(...)' is the old form of an owned field: write 'uses own = D(...)'")
+	assert.Contains(t, err.Error(), "1:15: 'uses own D(...)' is the old form of an owned field: write 'uses own = D(...)'")
 	_, err = parseStringWithError(t, `component C { uses a = D() uses b = a }`)
 	assert.Contains(t, err.Error(), "'uses b = a': only a constructor call constructs")
 }

@@ -8,24 +8,14 @@ import (
 	"strings"
 
 	"github.com/panyam/goutils/fn"
+	"github.com/panyam/sdl/lib/decl"
 	"github.com/panyam/sdl/lib/value"
 	// "log" // Uncomment for debugging
 )
 
-type InferenceError struct {
-	Pos Location
-	Msg string
-}
-
-func InfErrorf(pos Location, format string, args ...any) *InferenceError {
-	return &InferenceError{
-		Pos: pos,
-		Msg: fmt.Sprintf(format, args...),
-	}
-}
-
-func (i *InferenceError) Error() string {
-	return fmt.Sprintf("%s: %s", i.Pos.LineColStr(), i.Msg)
+// InfErrorf makes an inference error at pos. Validate fills in its file.
+func InfErrorf(pos Location, format string, args ...any) *decl.SourceError {
+	return &decl.SourceError{Pos: pos, Msg: fmt.Sprintf(format, args...)}
 }
 
 type Inference struct {

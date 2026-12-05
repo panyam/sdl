@@ -1,1 +1,1 @@
-metric_bad_type.sdl: panic: Line 12, Col 5: invalid metric() call: invalid metric type "throughput" (expected count, latency, or utilization)
+metric_bad_type.sdl:12:5: invalid metric() call: invalid metric type "throughput" (expected count, latency, or utilization)

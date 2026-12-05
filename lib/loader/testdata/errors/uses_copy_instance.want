@@ -1,1 +1,1 @@
-uses_copy_instance.sdl: in 'uses_copy_instance.sdl': Line: 7, Col: 19 - 'uses backup = disk': only a constructor call constructs. Write 'uses backup = Type(...)' to own a new instance, or 'uses backup Type' to take a reference
+uses_copy_instance.sdl:7:19: 'uses backup = disk': only a constructor call constructs. Write 'uses backup = Type(...)' to own a new instance, or 'uses backup Type' to take a reference

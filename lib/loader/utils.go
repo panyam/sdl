@@ -1,6 +1,7 @@
 package loader
 
 import (
+	"errors"
 	"fmt"
 	"io"
 
@@ -18,7 +19,10 @@ func (pa *SDLParserAdapter) Parse(input io.Reader, sourceName string) (*decl.Fil
 	_, ast, err := parser.Parse(input) // Assuming parser.Parse has func(io.Reader) (*Lexer, *FileDecl, error) signature
 	// We ignore the lexer instance returned by the current parser.Parse
 	if err != nil {
-		// Wrap the error to include sourceName if the parser didn't already
+		var se *decl.SourceError
+		if errors.As(err, &se) {
+			return nil, err // LoadFile sets its File
+		}
 		return nil, fmt.Errorf("in '%s': %w", sourceName, err)
 	}
 	if ast == nil {
