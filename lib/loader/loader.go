@@ -240,8 +240,7 @@ func (l *Loader) load(filePath string, importerPath string, depth int, checked m
 
 		importedFS, err := l.load(importPathStr, canonicalPath, depth+1, checked)
 		if err != nil {
-			// Wrap the error to show the import chain
-			err := fmt.Errorf("failed to load import '%s' from '%s': \n    %w", importPathStr, canonicalPath, err)
+			err := &decl.SourceError{File: canonicalPath, Pos: importDecl.Path.Pos(), Msg: fmt.Sprintf("failed to load import '%s': %v", importPathStr, err)}
 			fileStatus.Errors = append(fileStatus.Errors, err)
 			return fileStatus, err
 		}

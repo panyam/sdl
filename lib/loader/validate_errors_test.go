@@ -84,3 +84,15 @@ func TestValidateReportsEveryInferenceError(t *testing.T) {
 	}
 	assert.ElementsMatch(t, []int{2, 3, 6}, lines)
 }
+
+func TestAnImportThatDoesNotLoadIsReportedAtItsPath(t *testing.T) {
+	path := writeSDL(t, t.TempDir(), "main.sdl", "import Disk from \"./nowhere.sdl\"\n")
+	fs, err := NewLoader(nil, nil, 10).LoadFile(path, "", 0)
+	require.Error(t, err)
+	require.Len(t, fs.Errors, 1)
+	var se *decl.SourceError
+	require.True(t, errors.As(fs.Errors[0], &se), fs.Errors[0].Error())
+	assert.Equal(t, path, se.File)
+	assert.Equal(t, 1, se.Pos.Line)
+	assert.Equal(t, 18, se.Pos.Col)
+}
