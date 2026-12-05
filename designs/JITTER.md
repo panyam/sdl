@@ -63,9 +63,12 @@ delay(sample dist {
 
 ### Types (D4)
 
-- Both bounds and the mode are Float or Duration, and `sample` on a range gives a `float`. A range types as `Range[float]`.
-- When the bounds are constants, inference checks `low <= high`, `low <= mode <= high`, and the family's own parameters, such as `low <= median <= p99 <= high` for `lognormal`.
-- Int ranges, such as `1 .. 5` retries giving a whole number, wait until a problem needs them.
+- A range types as `Range[T]`, and T is `int` or `float`. If both bounds are ints, the range is `Range[int]`, and `1 .. 5` draws a whole number from 1 to 5, both ends included. If either bound is a float or a duration, the range is `Range[float]`. Durations are floats, so `8ms .. 12ms` is `Range[float]`.
+- `sample` on a `Range[T]` gives a T. An int triangle rounds its draw.
+- `using` families take float ranges only for now. `1 .. 5 using lognormal(2, 4)` is a compile error.
+- A bound can be any numeric expression, such as `self.Base * 0.8 .. self.Base * 1.2` or `X.y() .. Y.z()`. The bounds are evaluated each time the range expression runs, and a call in a bound adds its latency as any call does.
+- A bound must be a number. `dist { ... } .. 5` is a type error, and `(sample d) .. 5` works, which matches the rule for operators on a `dist`.
+- When the bounds are constants, inference checks `low <= high`, `low <= mode <= high`, and the family's own parameters, such as `low <= median <= p99 <= high` for `lognormal`. When a bound is computed, the runtime checks the same order and raises an error.
 - Ranges hold numbers only. `true .. false` is a type error, and a discrete `dist` covers Bools and enums.
 
 ### Grammar (D5)
@@ -77,15 +80,26 @@ delay(sample dist {
 ### Runtime (D6)
 
 - A range value holds its bounds, its mode or family, and the family's parameters, evaluated when the range is.
-- Each family implements `Sample(rng)` with `SimpleEval.Rand`, which `NewSimpleEvalWithSeed` seeds. A file without ranges draws from the RNG exactly as before, so no existing golden changes.
+- Each family implements `Sample(rng)`, `Mean()` and `Quantile(p)`. `Sample` draws with `SimpleEval.Rand`, which `NewSimpleEvalWithSeed` seeds. A file without ranges draws from the RNG exactly as before, so no existing golden changes.
 - `delay` receives a number, as it does today. Ranges don't change `Native_delay`.
 
 ### Analyses (D7)
 
 - Each family implements `Mean()`. A uniform range's mean is `(low + high) / 2`, and a triangle's is `(low + mode + high) / 3`. A cut-off log-normal's mean has a closed form.
+- When a bound is a call, flow analysis can't know the mean and treats the range as unknown, as it treats the call.
 - `expect` in `flowexpect.go` returns a range's `Mean()`, as it returns a numeric `dist`'s weighted mean. So `let t = sample self.Lat` records the mean for later expressions, as a sampled `dist` does.
-- A comparison such as `if (sample self.Lat) > 50ms` still splits 50/50. `expect` handles `&&`, `||` and `not` but no comparisons, and that's already true for a sampled `dist` of numbers. Each family has a CDF, so a later comparison rule could get the exact share above a threshold for ranges, and the same rule could cover a `dist`'s buckets. It isn't part of these tickets.
+- A comparison such as `if (sample self.Lat) > 50ms` still splits 50/50. `expect` handles `&&`, `||` and `not` but no comparisons, and that's already true for a sampled `dist` of numbers. Each family has `Quantile`, and so a CDF, so a later comparison rule could get the exact share above a threshold for ranges, and the same rule could cover a `dist`'s buckets. It isn't part of these tickets.
 - Path traversal and the neighbor walk visit a range's bounds and arguments, as they visit a `dist`'s weights and values.
+
+### Ranges and `Outcomes` share an interface, not a type (D8)
+
+A `dist` types as `Outcomes[T]`. SDL applies no operators to it: `let x = dist { 50 => 1  50 => 2 }` then `return x + 1` fails with `cannot apply to Outcomes[int] and int`, and `(sample x) + 1` works.
+
+- `Outcomes` and ranges implement one runtime interface with `Sample`, `Mean` and `Quantile`. Inference has one check that asks whether a type is sampleable and what `sample` gives. `sample` and `dist` buckets accept either kind, and flow analysis asks the interface for a mean.
+- They stay two types. `Outcomes[T]` holds any T, including bools, enums and tuples, and `Range[T]` holds numbers. The natives' bucket algebra (`Split`, `If`, `And`, `Then`) works on discrete buckets, and a continuous bucket has no closed form under `And`.
+- A range takes no operators, so `r + 5` is a compile error and `(sample r) + 5` works. Lifting would give exact answers for shift and scale, then fail at `r1 + r2`, whose sum is no longer a range. The one operator worth lifting later is comparison: `r > 50ms` would give an `Outcomes[bool]` weighted by the CDF, for ranges and `dist` alike.
+
+An analytical evaluator would need a single representation. The SDL evaluator samples today, but the natives in `lib/components` still combine `Outcomes[AccessResult]` with `And` and shrink it with `TrimToSize`, and `core.RangedResult` already holds a bucket with a min/mode/max triangle. Such an evaluator would treat every value as a mixture, where each bucket holds a weight and either a point or a range. It would expand each range into K buckets with `Quantile`, take cross products and reduce. So `Quantile` is the one thing this design adds for it, and the merge would happen in the runtime representation rather than the surface types. Such an evaluator also has to know when two uses come from one draw: after `let x = sample r`, `x - x` is always 0, and treating the uses as independent gives a spread. Sampling gets that right without tracking anything, which is a reason to keep sampling as the default.
 
 ## Questions from #88 that didn't need a decision
 
