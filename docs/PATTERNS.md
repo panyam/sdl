@@ -135,6 +135,8 @@ Retries are a `for` loop. A loop on a sampled condition, such as `for sample sel
 
 A fan-out runs its writes in a `gobatch` and waits for them, so the event takes about one write's latency. Flow analysis multiplies the writes by the expected count, as it does a loop's. `Fanout` and `PubSub` work this way.
 
+A batch calls `self.batcher.Wait()` and then does the batch's work. Each caller waits for its batch to form and then for the work, and flow analysis runs the work once per batch (#151). `ModelServer` and `ShardRouter`'s `Route` batch this way, with `MaxBatch` and `BatchTimeout`. Both default to `MaxBatch = 1`, which doesn't batch. `Batched` runs any `BatchTarget` once per batch.
+
 A problem wires them by calling one after another. `examples/patterns/inference.sdl` puts a `LoadBalancer` in front of an `AppServer`, then calls a `ModelServer` and appends to a `Log`:
 
 ```
@@ -163,7 +165,6 @@ component InferenceService {
 
 | Ticket | What's missing | Patterns it blocks |
 |---|---|---|
-| #151 | `Batcher` isn't reachable from SDL. It waits for interfaces (#130), so its downstream can be any component | `ModelServer`, `ShardRouter`'s batching delay |
 | #27, #28 | Gauges: memory held, and levels that build up | `ModelServer` (GPU and KV-cache memory), `Log` (consumer lag), `Sandbox` (warm pool), `ConnectionGateway` (open connections) |
 | #88 | `delay()` has no jitter | Optional everywhere; tail latency looks too clean without it |
 
@@ -181,13 +182,13 @@ Every entry is built. The open tickets add detail to a pattern that already runs
 | `ConnectionGateway` | 23 | tier | `ResourcePool` per server, `delay` | #28 for connections held |
 | `MediaForwarder` | 2 | tier | `ResourcePool`, `delay` | |
 | `RateLimiter` | 4 | front | a sampled reject share computed from limit and rate | |
-| `ShardRouter` | 14 | front | `delay`, a replica pool, `WaitQuorum` | #151 for batching |
+| `ShardRouter` | 14 | front | `delay`, a replica pool, `WaitQuorum`, `Batcher` | |
 | `DnsServer` | 2 | tier | `ResourcePool`, `delay` | |
 | `AppServer` | 95 | tier | `ResourcePool`, `delay` | |
 | `WorkerPool` | 52 | async | `MMCKQueue`, `delay` | |
 | `Placer` | 4 | tier | `ResourcePool`, `delay` per pass | |
 | `Fanout` | 10 | async | `gobatch` over a sampled count | |
-| `ModelServer` | 29 | tier | `ResourcePool` per device, `Batcher` | #151, #27, #28 |
+| `ModelServer` | 29 | tier | `ResourcePool` per device, `Batcher` | #27, #28 |
 | `StatefulShard` | 13 | store | shard pool, hot-key pool | |
 | `ExternalService` | 24 | tier | `delay`, a success `dist`, `ResourcePool` as a rate limit | |
 | `Hsm` | 1 | tier | `ResourcePool` per device, `delay` | |
@@ -227,7 +228,7 @@ Every entry is built. The open tickets add detail to a pattern that already runs
 
 | File | Patterns | Still to come |
 |---|---|---|
-| `@patterns/compute.sdl` | `AppServer`, `WorkerPool`, `ExternalService`, `StatefulShard`, `Placer`, `Hsm`, `Sandbox`, `ModelServer`, `Fanout` | |
+| `@patterns/compute.sdl` | `AppServer`, `WorkerPool`, `ExternalService`, `StatefulShard`, `Placer`, `Hsm`, `Sandbox`, `ModelServer`, `Fanout`, `Batched` | |
 | `@patterns/messaging.sdl` | `Log`, `BatchJob`, `StreamProcessor`, `DelayQueue`, `PubSub`, `RelayTree` | |
 | `@patterns/edge.sdl` | `LoadBalancer`, `CDN`, `ApiGateway`, `ConnectionGateway`, `RateLimiter`, `DnsServer`, `MediaForwarder`, `ShardRouter` | |
 | `@patterns/storage.sdl` | `KVStore`, `RelationalDB`, `ObjectStore`, `StorageNode`, `SearchIndex`, `GeoIndex`, `VectorIndex`, `TimeSeriesStore`, `OlapStore`, `SortedSet`, `PrefixIndex`, `GraphIndex` | |
@@ -236,8 +237,7 @@ Every entry is built. The open tickets add detail to a pattern that already runs
 With the stdlib's `Cache` and `Queue`, these cover all 123 leetcoach problems.
 
 A few patterns approximate what they can't model yet:
-- `ModelServer` has no batching until #151, and `Sandbox` uses a warm-hit share until #28 gives it a pool level.
-- `ShardRouter` has no batching delay until #151.
+- `Sandbox` uses a warm-hit share until #28 gives it a pool level.
 - Every replica takes the same time until `delay()` gets jitter (#88), so a quorum differs from waiting for all only when a replica fails.
 - `SearchIndex` runs a query on every shard by holding its slot for `Shards` times the per-shard latency, which keeps utilization exact without a loop.
 - `Fanout` has no cap param. A problem caps it by giving a `Size` dist whose largest case is the cap, since a `let` can't be reassigned and a comparison of a sampled count splits 50/50 in flow analysis.

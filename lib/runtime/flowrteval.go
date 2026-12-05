@@ -5,6 +5,7 @@ import (
 	"math"
 	"strings"
 
+	"github.com/panyam/sdl/lib/components"
 	"github.com/panyam/sdl/lib/ir"
 )
 
@@ -86,14 +87,41 @@ func FlowEvalRuntime(component *ComponentInstance, method string, inputRate floa
 // it, and a loop can count how many tries run before one returns.
 
 // analyzeStatementsRuntime runs each statement at the rate left after the
-// ones before it returned.
+// ones before it returned, scaled by any RateScaler call before it.
 func analyzeStatementsRuntime(statements []ir.Stmt, inputRate float64, scope *FlowScope, outflows RateMap) float64 {
 	returned := 0.0
 	for _, stmt := range statements {
-		r := analyzeStatementRuntime(stmt, inputRate*(1-returned), scope, outflows)
+		rate := inputRate * (1 - returned)
+		r := analyzeStatementRuntime(stmt, rate, scope, outflows)
 		returned += (1 - returned) * r
+		inputRate *= rateScale(stmt, rate, scope)
 	}
 	return returned
+}
+
+// rateScale is the factor a statement applies to the rate of the statements
+// after it: a native RateScaler's, when the statement is a call to one on its
+// own or as a let's value, and 1 otherwise.
+func rateScale(stmt ir.Stmt, rate float64, scope *FlowScope) float64 {
+	var call *ir.Call
+	switch s := stmt.(type) {
+	case *ir.ExprStmt:
+		call, _ = s.X.(*ir.Call)
+	case *ir.Let:
+		call, _ = s.Value.(*ir.Call)
+	}
+	if call == nil || rate <= 0 {
+		return 1
+	}
+	comp, method := extractCallTargetRuntime(call, scope)
+	if comp == nil || !comp.IsNative {
+		return 1
+	}
+	scaler, ok := comp.NativeInstance.(components.RateScaler)
+	if !ok {
+		return 1
+	}
+	return scaler.RateScale(method, rate)
 }
 
 // analyzeStatementRuntime processes a single statement with runtime flow analysis

@@ -8,11 +8,13 @@ paths svc.Complete
       AppServer.Handle
         edge edge_2 calls
           ResourcePool.Acquire
-    edge edge_5 calls
+    edge edge_6 calls
       ModelServer.Infer
         edge edge_4 calls
+          Batcher.Wait
+        edge edge_5 calls
           ResourcePool.Acquire
-    edge edge_7 calls
+    edge edge_8 calls
       Log.Append
-        edge edge_6 calls
+        edge edge_7 calls
           ResourcePool.Acquire

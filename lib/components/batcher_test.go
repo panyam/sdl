@@ -2,48 +2,19 @@
 package components
 
 import (
-	"fmt" // Added
-	"math"
 	"testing"
 
 	sc "github.com/panyam/sdl/lib/core"
 )
 
-// MockProcessor and NewMockProcessor remain the same...
-type MockProcessor struct {
-	OutcomeMap     map[uint]*Outcomes[sc.AccessResult]
-	DefaultOutcome *Outcomes[sc.AccessResult]
-}
-
-func (mp *MockProcessor) ProcessBatch(batchSize uint) *Outcomes[sc.AccessResult] {
-	if out, ok := mp.OutcomeMap[batchSize]; ok {
-		return out
-	}
-	if mp.DefaultOutcome != nil {
-		return mp.DefaultOutcome
-	}
-	return (&Outcomes[sc.AccessResult]{}).Add(1.0, sc.AccessResult{Success: true, Latency: sc.Millis(5)})
-}
-func NewMockProcessor() *MockProcessor {
-	defaultOutcome := (&Outcomes[sc.AccessResult]{}).
-		Add(0.98, sc.AccessResult{Success: true, Latency: sc.Millis(10)}).
-		Add(0.02, sc.AccessResult{Success: false, Latency: sc.Millis(5)})
-	return &MockProcessor{
-		OutcomeMap:     make(map[uint]*Outcomes[sc.AccessResult]),
-		DefaultOutcome: defaultOutcome,
-	}
-}
-
 // Test Init remains the same...
 func TestBatcher_Init(t *testing.T) {
-	mockProc := NewMockProcessor()
 	// Use standardized pattern: configure struct, then call Init()
 	bSize := &Batcher{
 		Name:        "SizeB",
 		Policy:      SizeBased,
 		BatchSize:   10,
 		ArrivalRate: 50.0,
-		Downstream:  mockProc,
 	}
 	bSize.Init()
 	expWaitSize := 0.09
@@ -59,7 +30,6 @@ func TestBatcher_Init(t *testing.T) {
 		Policy:      TimeBased,
 		Timeout:     sc.Millis(200),
 		ArrivalRate: 60.0,
-		Downstream:  mockProc,
 	}
 	bTime.Init()
 	expWaitTime := sc.Millis(200) / 2.0
@@ -75,7 +45,6 @@ func TestBatcher_Init(t *testing.T) {
 		Policy:      TimeBased,
 		Timeout:     sc.Millis(200),
 		ArrivalRate: 2.0,
-		Downstream:  mockProc,
 	}
 	bTimeLow.Init()
 	expNTimeLow := 1.0
@@ -84,92 +53,59 @@ func TestBatcher_Init(t *testing.T) {
 	}
 }
 
-func TestBatcher_Submit_Metrics_Policies(t *testing.T) {
-	mockProc := NewMockProcessor()
-	// Setup mock outcomes
-	procOutcomeN8 := (&Outcomes[sc.AccessResult]{}).Add(0.95, sc.AccessResult{Success: true, Latency: sc.Millis(50)}).Add(0.05, sc.AccessResult{Success: false, Latency: sc.Millis(20)})
-	mockProc.OutcomeMap[8] = procOutcomeN8
-	procOutcomeN12 := (&Outcomes[sc.AccessResult]{}).Add(0.93, sc.AccessResult{Success: true, Latency: sc.Millis(70)}).Add(0.07, sc.AccessResult{Success: false, Latency: sc.Millis(30)})
-	mockProc.OutcomeMap[12] = procOutcomeN12
+func TestBatcher_Combined(t *testing.T) {
+	cases := []struct {
+		name               string
+		lambda             float64
+		wantWait, wantSize float64
+	}{
+		// 1000/s fills 32 in 32ms, before the 50ms timeout.
+		{"fills first", 1000, 31.0 / 2000, 32},
+		// 100/s gathers 5 in 50ms, so the timeout closes the batch.
+		{"timeout first", 100, sc.Millis(50) / 2, 5},
+		// Under one item per timeout, a batch is a single item.
+		{"trickle", 1, sc.Millis(50) / 2, 1},
+	}
+	for _, c := range cases {
+		b := &Batcher{BatchSize: 32, Timeout: sc.Millis(50), ArrivalRate: c.lambda}
+		b.Init()
+		if !approxEqualTest(b.avgWaitTime, c.wantWait, 1e-9) {
+			t.Errorf("%s: wait %.6f, want %.6f", c.name, b.avgWaitTime, c.wantWait)
+		}
+		if !approxEqualTest(b.AvgBatchSize(), c.wantSize, 1e-9) {
+			t.Errorf("%s: batch %.2f, want %.2f", c.name, b.AvgBatchSize(), c.wantSize)
+		}
+		if got := b.RateScale("Wait", c.lambda); !approxEqualTest(got, 1/c.wantSize, 1e-9) {
+			t.Errorf("%s: rate scale %.4f, want %.4f", c.name, got, 1/c.wantSize)
+		}
+	}
+}
 
-	// --- Test SizeBased ---
-	batchSizeN := uint(8)
-	arrivalRateN := 100.0
-	bSize := &Batcher{
-		Name:        "SizeSubmit",
-		Policy:      SizeBased,
-		BatchSize:   batchSizeN,
-		ArrivalRate: arrivalRateN,
-		Downstream:  mockProc,
+func TestBatcher_BatchOfOneNeverWaits(t *testing.T) {
+	for _, lambda := range []float64{0, 1, 1000} {
+		b := &Batcher{BatchSize: 1, Timeout: sc.Millis(50), ArrivalRate: lambda}
+		b.Init()
+		if b.avgWaitTime != 0 || b.AvgBatchSize() != 1 {
+			t.Errorf("lambda %.0f: wait %.6f and batch %.2f, want 0 and 1", lambda, b.avgWaitTime, b.AvgBatchSize())
+		}
 	}
-	bSize.Init()
-	submitNOutcomes := bSize.Submit()
-	// Manual
-	submitNAvail := sc.Availability(submitNOutcomes)
-	submitNMean := sc.MeanLatency(submitNOutcomes)
-	submitNP99 := sc.PercentileLatency(submitNOutcomes, 0.99)
-	t.Logf("Manual Log - Submit SizeBased (N=%d, lambda=%.0f): Avail=%.4f, Mean=%.6fs, P99=%.6fs (Buckets: %d)",
-		batchSizeN, arrivalRateN, submitNAvail, submitNMean, submitNP99, submitNOutcomes.Len())
-	// Analyze
-	expAvailN := sc.Availability(procOutcomeN8)
-	expMeanN := bSize.avgWaitTime + sc.MeanLatency(procOutcomeN8)
-	submitNExpectations := []sc.Expectation{
-		sc.ExpectAvailability(sc.GTE, expAvailN*0.99),
-		sc.ExpectAvailability(sc.LTE, expAvailN*1.01),
-		sc.ExpectMeanLatency(sc.GTE, expMeanN*0.8), // Allow wider range due to wait time approx
-		sc.ExpectMeanLatency(sc.LTE, expMeanN*1.2),
-	}
-	submitNAnalysis := sc.Analyze(fmt.Sprintf("Submit SizeBased N=%d", batchSizeN), func() *sc.Outcomes[sc.AccessResult] { return submitNOutcomes }, submitNExpectations...)
-	submitNAnalysis.Assert(t)
+}
 
-	// Manual checks
-	if !approxEqualTest(submitNAvail, expAvailN, 1e-9) {
-		t.Errorf("Manual Check - Size Submit Avail %.4f mismatch: exp %.4f", submitNAvail, expAvailN)
-	}
-	if !approxEqualTest(submitNMean, expMeanN, expMeanN*0.3) {
-		t.Errorf("Manual Check - Size Submit Mean %.6fs mismatch: exp near %.6fs", submitNMean, expMeanN)
-	}
+func TestBatcher_WaitUsesFieldsSetAfterInit(t *testing.T) {
+	b := NewBatcher("b")
+	b.BatchSize = 32
+	b.Timeout = sc.Millis(50)
+	b.SetArrivalRate("Wait", 100)
 
-	// --- Test TimeBased ---
-	timeoutT := sc.Millis(200)
-	arrivalRateT := 60.0
-	bTime := &Batcher{
-		Name:        "TimeSubmit",
-		Policy:      TimeBased,
-		Timeout:     timeoutT,
-		ArrivalRate: arrivalRateT,
-		Downstream:  mockProc,
+	wait := b.Wait()
+	if got := sc.Availability(wait); got != 1 {
+		t.Errorf("wait availability %.2f, want 1", got)
 	}
-	bTime.Init()
-	calculatedAvgN := bTime.avgBatchSize
-	expectedDownstreamN := uint(math.Ceil(calculatedAvgN))
-	if expectedDownstreamN != 12 {
-		t.Fatalf("Test logic error: Expected downstream N=12, but calculated %.1f", calculatedAvgN)
+	want := sc.Millis(25)
+	if got := sc.MeanLatency(wait); !approxEqualTest(got, want, want*0.2) {
+		t.Errorf("mean wait %.6fs, want near %.6fs", got, want)
 	}
-	submitTOutcomes := bTime.Submit()
-	// Manual
-	submitTAvail := sc.Availability(submitTOutcomes)
-	submitTMean := sc.MeanLatency(submitTOutcomes)
-	submitTP99 := sc.PercentileLatency(submitTOutcomes, 0.99)
-	t.Logf("Manual Log - Submit TimeBased (T=%.3fs, lambda=%.0f, avgN=%.1f -> Use N=%d): Avail=%.4f, Mean=%.6fs, P99=%.6fs (Buckets: %d)",
-		timeoutT, arrivalRateT, calculatedAvgN, expectedDownstreamN, submitTAvail, submitTMean, submitTP99, submitTOutcomes.Len())
-	// Analyze
-	expAvailT := sc.Availability(procOutcomeN12)
-	expMeanT := bTime.avgWaitTime + sc.MeanLatency(procOutcomeN12)
-	submitTExpectations := []sc.Expectation{
-		sc.ExpectAvailability(sc.GTE, expAvailT*0.99),
-		sc.ExpectAvailability(sc.LTE, expAvailT*1.01),
-		sc.ExpectMeanLatency(sc.GTE, expMeanT*0.8),
-		sc.ExpectMeanLatency(sc.LTE, expMeanT*1.2),
-	}
-	submitTAnalysis := sc.Analyze(fmt.Sprintf("Submit TimeBased T=%.3f", timeoutT), func() *sc.Outcomes[sc.AccessResult] { return submitTOutcomes }, submitTExpectations...)
-	submitTAnalysis.Assert(t)
-
-	// Manual checks
-	if !approxEqualTest(submitTAvail, expAvailT, 1e-9) {
-		t.Errorf("Manual Check - Time Submit Avail %.4f mismatch: exp %.4f", submitTAvail, expAvailT)
-	}
-	if !approxEqualTest(submitTMean, expMeanT, expMeanT*0.3) {
-		t.Errorf("Manual Check - Time Submit Mean %.6fs mismatch: exp near %.6fs", submitTMean, expMeanT)
+	if got := b.RateScale("Other", 100); got != 1 {
+		t.Errorf("rate scale for another method %.2f, want 1", got)
 	}
 }

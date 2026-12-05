@@ -1,8 +1,7 @@
 // Edge and routing patterns (#155). Design and parameters: docs/PATTERNS.md.
-// Durations are seconds, written as 1ms. ShardRouter has no batching delay
-// until Batcher can reach SDL (#151).
+// Durations are seconds, written as 1ms.
 
-import Cache, ResourcePool, HttpStatusCode, WaitAll, WaitQuorum, delay from "@stdlib/common.sdl"
+import Cache, ResourcePool, Batcher, HttpStatusCode, WaitAll, WaitQuorum, delay from "@stdlib/common.sdl"
 
 // LoadBalancer spreads requests over a stateless tier and adds
 // AddedLatency. The tier's own capacity lives in the component a problem
@@ -152,7 +151,9 @@ component MediaForwarder {
 // returns once Quorum answer. Scatter asks one replica on each of
 // ShardsPerQuery shards and merges once all answer. The router models the
 // shards behind it, Shards * Replicas copies running ConcurrencyPerShard
-// requests each for ShardLatency.
+// requests each for ShardLatency. Route gathers requests into batches of up
+// to MaxBatch, waiting at most BatchTimeout, and sends one request per batch.
+// MaxBatch 1 sends each request alone.
 component ShardRouter {
   param Shards Int = 16
   param Replicas Int = 3
@@ -161,11 +162,15 @@ component ShardRouter {
   param ConcurrencyPerShard Int = 32
   param AddedLatency Float = 1ms
   param ShardLatency Float = 5ms
+  param MaxBatch Int = 1
+  param BatchTimeout Float = 2ms
 
+  uses batcher = Batcher(BatchSize = self.MaxBatch, Timeout = self.BatchTimeout)
   uses copies = ResourcePool(Size = self.Shards * self.Replicas * self.ConcurrencyPerShard, AvgHoldTime = self.ShardLatency)
 
   method Route() Bool {
     delay(self.AddedLatency)
+    self.batcher.Wait()
     let replies = gobatch self.Replicas {
       let ok = self.copies.Acquire()
       if not ok {

@@ -372,110 +372,157 @@ component Sandbox @145:1-171:1
             self : Sandbox @168:11-168:15
       return @169:5-169:16
         const RV(bool: true) : bool @169:12-169:16
-component ModelServer @176:1-191:1
-  field 0 Devices param int @177:3-177:24
+component ModelServer @178:1-197:1
+  field 0 Devices param int @179:3-179:24
     default
-      const RV(int: 4) : int @177:23-177:24
-  field 1 ConcurrencyPerDevice param int @178:3-178:37
+      const RV(int: 4) : int @179:23-179:24
+  field 1 ConcurrencyPerDevice param int @180:3-180:37
     default
-      const RV(int: 8) : int @178:36-178:37
-  field 2 RequestLatency param float @179:3-179:37
+      const RV(int: 8) : int @180:36-180:37
+  field 2 RequestLatency param float @181:3-181:37
     default
-      const RV(float: 0.3) : float @179:32-179:37
-  field 3 devices uses @stdlib/common.sdl:ResourcePool constructed @181:3-181:113
-    override field 0 Size @181:31-181:78
-      binary * : int @181:38-181:78
-        field 0 Devices : ref ModelServer.int @181:38-181:50
-          self : ModelServer @181:38-181:42
-        field 1 ConcurrencyPerDevice : ref ModelServer.int @181:53-181:78
-          self : ModelServer @181:53-181:57
-    override field 2 AvgHoldTime @181:80-181:113
-      field 2 RequestLatency : ref ModelServer.float @181:94-181:113
-        self : ModelServer @181:94-181:98
-  method Infer() bool @183:10-190:3
-    local 0 ok bool @184:9-184:11
-    block @183:23-190:3
-      let 0 ok @184:5-184:35
-        dispatch @stdlib/common.sdl:ResourcePool.Acquire : bool @184:14-184:35
+      const RV(float: 0.3) : float @181:32-181:37
+  field 3 MaxBatch param int @182:3-182:25
+    default
+      const RV(int: 1) : int @182:24-182:25
+  field 4 BatchTimeout param float @183:3-183:33
+    default
+      const RV(float: 0.005) : float @183:30-183:33
+  field 5 batcher uses @stdlib/common.sdl:Batcher constructed @185:3-185:80
+    override field 0 BatchSize @185:26-185:51
+      field 3 MaxBatch : ref ModelServer.int @185:38-185:51
+        self : ModelServer @185:38-185:42
+    override field 1 Timeout @185:53-185:80
+      field 4 BatchTimeout : ref ModelServer.float @185:63-185:80
+        self : ModelServer @185:63-185:67
+  field 6 devices uses @stdlib/common.sdl:ResourcePool constructed @186:3-186:113
+    override field 0 Size @186:31-186:78
+      binary * : int @186:38-186:78
+        field 0 Devices : ref ModelServer.int @186:38-186:50
+          self : ModelServer @186:38-186:42
+        field 1 ConcurrencyPerDevice : ref ModelServer.int @186:53-186:78
+          self : ModelServer @186:53-186:57
+    override field 2 AvgHoldTime @186:80-186:113
+      field 2 RequestLatency : ref ModelServer.float @186:94-186:113
+        self : ModelServer @186:94-186:98
+  method Infer() bool @188:10-196:3
+    local 0 ok bool @190:9-190:11
+    block @188:23-196:3
+      expr @189:5-189:23
+        dispatch @stdlib/common.sdl:Batcher.Wait : bool @189:5-189:23
           on
-            field 3 devices : ref ModelServer.@stdlib/common.sdl:ResourcePool @184:14-184:26
-              self : ModelServer @184:14-184:18
-      if @185:5-187:5
-        unary not : bool @185:8-185:14
-          local 0 ok : bool @185:12-185:14
-        block @185:15-187:5
-          return @186:7-186:19
-            const RV(bool: false) : bool @186:14-186:19
-      expr @188:5-188:30
-        call @stdlib/common.sdl:delay : nil @188:5-188:30
-          field 2 RequestLatency : ref ModelServer.float @188:11-188:30
-            self : ModelServer @188:11-188:15
-      return @189:5-189:16
-        const RV(bool: true) : bool @189:12-189:16
-component Fanout @197:1-221:1
-  field 0 Size param Outcomes[int] @198:3-202:3
+            field 5 batcher : ref ModelServer.@stdlib/common.sdl:Batcher @189:5-189:17
+              self : ModelServer @189:5-189:9
+      let 0 ok @190:5-190:35
+        dispatch @stdlib/common.sdl:ResourcePool.Acquire : bool @190:14-190:35
+          on
+            field 6 devices : ref ModelServer.@stdlib/common.sdl:ResourcePool @190:14-190:26
+              self : ModelServer @190:14-190:18
+      if @191:5-193:5
+        unary not : bool @191:8-191:14
+          local 0 ok : bool @191:12-191:14
+        block @191:15-193:5
+          return @192:7-192:19
+            const RV(bool: false) : bool @192:14-192:19
+      expr @194:5-194:30
+        call @stdlib/common.sdl:delay : nil @194:5-194:30
+          field 2 RequestLatency : ref ModelServer.float @194:11-194:30
+            self : ModelServer @194:11-194:15
+      return @195:5-195:16
+        const RV(bool: true) : bool @195:12-195:16
+interface BatchTarget @200:1-202:1
+  method Process() bool @201:10-201:24
+component Batched @207:1-218:1
+  field 0 MaxBatch param int @208:3-208:26
     default
-      dist : Outcomes[int] @198:16-202:3
-        case @199:5-199:13
-          const RV(float: 0.5) : float @199:5-199:8
-          const RV(int: 1) : int @199:12-199:13
-        case @200:5-200:14
-          const RV(float: 0.4) : float @200:5-200:8
-          const RV(int: 10) : int @200:12-200:14
-        case @201:5-201:15
-          const RV(float: 0.1) : float @201:5-201:8
-          const RV(int: 100) : int @201:12-201:15
-  field 1 Writers param int @203:3-203:25
+      const RV(int: 32) : int @208:24-208:26
+  field 1 BatchTimeout param float @209:3-209:33
     default
-      const RV(int: 64) : int @203:23-203:25
-  field 2 WriteLatency param float @204:3-204:33
+      const RV(float: 0.005) : float @209:30-209:33
+  field 2 batcher uses @stdlib/common.sdl:Batcher constructed @211:3-211:80
+    override field 0 BatchSize @211:26-211:51
+      field 0 MaxBatch : ref Batched.int @211:38-211:51
+        self : Batched @211:38-211:42
+    override field 1 Timeout @211:53-211:80
+      field 1 BatchTimeout : ref Batched.float @211:63-211:80
+        self : Batched @211:63-211:67
+  field 3 target uses BatchTarget wired by parent @212:3-212:26
+  method Submit() bool @214:10-217:3
+    block @214:24-217:3
+      expr @215:5-215:23
+        dispatch @stdlib/common.sdl:Batcher.Wait : bool @215:5-215:23
+          on
+            field 2 batcher : ref Batched.@stdlib/common.sdl:Batcher @215:5-215:17
+              self : Batched @215:5-215:9
+      return @216:5-216:32
+        dispatch BatchTarget.Process : bool @216:12-216:32
+          on
+            field 3 target : ref Batched.BatchTarget @216:12-216:23
+              self : Batched @216:12-216:16
+component Fanout @224:1-248:1
+  field 0 Size param Outcomes[int] @225:3-229:3
     default
-      const RV(float: 0.005) : float @204:30-204:33
-  field 3 writers uses @stdlib/common.sdl:ResourcePool constructed @206:3-206:83
-    override field 0 Size @206:31-206:50
-      field 1 Writers : ref Fanout.int @206:38-206:50
-        self : Fanout @206:38-206:42
-    override field 2 AvgHoldTime @206:52-206:83
-      field 2 WriteLatency : ref Fanout.float @206:66-206:83
-        self : Fanout @206:66-206:70
-  method Send() bool @208:10-220:3
-    local 0 n int @209:9-209:10
-    local 1 ok bool @211:11-211:13
-    local 2 writes Future[enum @stdlib/common.sdl:HttpStatusCode x int] @210:9-210:15
-    local 3 done enum @stdlib/common.sdl:HttpStatusCode @218:9-218:13
-    block @208:22-220:3
-      let 0 n @209:5-209:29
-        sample : int @209:13-209:29
-          field 0 Size : ref Fanout.Outcomes[int] @209:20-209:29
-            self : Fanout @209:20-209:24
-      let 2 writes @210:5-217:5
-        go : Future[enum @stdlib/common.sdl:HttpStatusCode x int] @210:18-217:5
+      dist : Outcomes[int] @225:16-229:3
+        case @226:5-226:13
+          const RV(float: 0.5) : float @226:5-226:8
+          const RV(int: 1) : int @226:12-226:13
+        case @227:5-227:14
+          const RV(float: 0.4) : float @227:5-227:8
+          const RV(int: 10) : int @227:12-227:14
+        case @228:5-228:15
+          const RV(float: 0.1) : float @228:5-228:8
+          const RV(int: 100) : int @228:12-228:15
+  field 1 Writers param int @230:3-230:25
+    default
+      const RV(int: 64) : int @230:23-230:25
+  field 2 WriteLatency param float @231:3-231:33
+    default
+      const RV(float: 0.005) : float @231:30-231:33
+  field 3 writers uses @stdlib/common.sdl:ResourcePool constructed @233:3-233:83
+    override field 0 Size @233:31-233:50
+      field 1 Writers : ref Fanout.int @233:38-233:50
+        self : Fanout @233:38-233:42
+    override field 2 AvgHoldTime @233:52-233:83
+      field 2 WriteLatency : ref Fanout.float @233:66-233:83
+        self : Fanout @233:66-233:70
+  method Send() bool @235:10-247:3
+    local 0 n int @236:9-236:10
+    local 1 ok bool @238:11-238:13
+    local 2 writes Future[enum @stdlib/common.sdl:HttpStatusCode x int] @237:9-237:15
+    local 3 done enum @stdlib/common.sdl:HttpStatusCode @245:9-245:13
+    block @235:22-247:3
+      let 0 n @236:5-236:29
+        sample : int @236:13-236:29
+          field 0 Size : ref Fanout.Outcomes[int] @236:20-236:29
+            self : Fanout @236:20-236:24
+      let 2 writes @237:5-244:5
+        go : Future[enum @stdlib/common.sdl:HttpStatusCode x int] @237:18-244:5
           loop
-            local 0 n : int @210:26-210:27
-          block @210:28-217:5
-            let 1 ok @211:7-211:37
-              dispatch @stdlib/common.sdl:ResourcePool.Acquire : bool @211:16-211:37
+            local 0 n : int @237:26-237:27
+          block @237:28-244:5
+            let 1 ok @238:7-238:37
+              dispatch @stdlib/common.sdl:ResourcePool.Acquire : bool @238:16-238:37
                 on
-                  field 3 writers : ref Fanout.@stdlib/common.sdl:ResourcePool @211:16-211:28
-                    self : Fanout @211:16-211:20
-            if @212:7-214:7
-              unary not : bool @212:10-212:16
-                local 1 ok : bool @212:14-212:16
-              block @212:17-214:7
-                return @213:9-213:49
-                  enum @stdlib/common.sdl:HttpStatusCode.ServiceUnavailable (8) : enum @stdlib/common.sdl:HttpStatusCode @213:16-213:49
-            expr @215:7-215:30
-              call @stdlib/common.sdl:delay : nil @215:7-215:30
-                field 2 WriteLatency : ref Fanout.float @215:13-215:30
-                  self : Fanout @215:13-215:17
-            return @216:7-216:31
-              enum @stdlib/common.sdl:HttpStatusCode.Ok (0) : enum @stdlib/common.sdl:HttpStatusCode @216:14-216:31
-      let 3 done @218:5-218:27
-        wait using @stdlib/common.sdl:WaitAll : enum @stdlib/common.sdl:HttpStatusCode @218:16-218:27
-          local 2 writes : Future[enum @stdlib/common.sdl:HttpStatusCode x int] @218:21-218:27
+                  field 3 writers : ref Fanout.@stdlib/common.sdl:ResourcePool @238:16-238:28
+                    self : Fanout @238:16-238:20
+            if @239:7-241:7
+              unary not : bool @239:10-239:16
+                local 1 ok : bool @239:14-239:16
+              block @239:17-241:7
+                return @240:9-240:49
+                  enum @stdlib/common.sdl:HttpStatusCode.ServiceUnavailable (8) : enum @stdlib/common.sdl:HttpStatusCode @240:16-240:49
+            expr @242:7-242:30
+              call @stdlib/common.sdl:delay : nil @242:7-242:30
+                field 2 WriteLatency : ref Fanout.float @242:13-242:30
+                  self : Fanout @242:13-242:17
+            return @243:7-243:31
+              enum @stdlib/common.sdl:HttpStatusCode.Ok (0) : enum @stdlib/common.sdl:HttpStatusCode @243:14-243:31
+      let 3 done @245:5-245:27
+        wait using @stdlib/common.sdl:WaitAll : enum @stdlib/common.sdl:HttpStatusCode @245:16-245:27
+          local 2 writes : Future[enum @stdlib/common.sdl:HttpStatusCode x int] @245:21-245:27
           arg 
-            enum @stdlib/common.sdl:HttpStatusCode.Ok (0) : enum @stdlib/common.sdl:HttpStatusCode @218:42-218:59
-      return @219:5-219:37
-        binary == : bool @219:12-219:37
-          local 3 done : enum @stdlib/common.sdl:HttpStatusCode @219:12-219:16
-          enum @stdlib/common.sdl:HttpStatusCode.Ok (0) : enum @stdlib/common.sdl:HttpStatusCode @219:20-219:37
+            enum @stdlib/common.sdl:HttpStatusCode.Ok (0) : enum @stdlib/common.sdl:HttpStatusCode @245:42-245:59
+      return @246:5-246:37
+        binary == : bool @246:12-246:37
+          local 3 done : enum @stdlib/common.sdl:HttpStatusCode @246:12-246:16
+          enum @stdlib/common.sdl:HttpStatusCode.Ok (0) : enum @stdlib/common.sdl:HttpStatusCode @246:20-246:37

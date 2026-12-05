@@ -88,9 +88,14 @@ native component ResourcePool @135:1-142:1
   field 2 AvgHoldTime param float @138:3-138:26
   field 3 AcquireTimeout param float @139:3-139:29
   native method Acquire() bool @141:10-141:24
-native component Link @144:1-151:1
-  field 0 BaseLatency param float @145:3-145:26
-  field 1 MaxJitter param float @146:3-146:24
-  field 2 PacketLossProb param float @147:3-147:29
-  field 3 LatencyBuckets param int @148:3-148:27
-  native method Transfer() bool @150:10-150:25
+native component Batcher @147:1-153:1
+  field 0 BatchSize param int @148:3-148:22
+  field 1 Timeout param float @149:3-149:22
+  field 2 ArrivalRate param float @150:3-150:26
+  native method Wait() bool @152:10-152:21
+native component Link @155:1-162:1
+  field 0 BaseLatency param float @156:3-156:26
+  field 1 MaxJitter param float @157:3-157:24
+  field 2 PacketLossProb param float @158:3-158:29
+  field 3 LatencyBuckets param int @159:3-159:27
+  native method Transfer() bool @161:10-161:25

@@ -209,3 +209,67 @@ func TestAppServerSizesItsPoolFromItsParams(t *testing.T) {
 		}
 	}
 }
+
+// meanLatency averages the latency of calls run with seeds 1 to n.
+func meanLatency(t *testing.T, sys *runtime.SystemInstance, comp, method string, n int) float64 {
+	t.Helper()
+	total := 0.0
+	for seed := int64(1); seed <= int64(n); seed++ {
+		eval := runtime.NewSimpleEvalWithSeed(sys.File, nil, seed)
+		var tm core.Duration
+		if _, err := eval.Call(sys.Env.Push(), comp, method, &tm); err != nil {
+			t.Fatalf("%s.%s: %v", comp, method, err)
+		}
+		total += float64(tm)
+	}
+	return total / float64(n)
+}
+
+func arrivalRate(sys *runtime.SystemInstance, path string) float64 {
+	v, _ := sys.FindComponent(path).Get("ArrivalRate")
+	got, _ := v.Value.(float64)
+	return got
+}
+
+// At 1000/s a batch of 16 fills in 15ms, before the 20ms timeout, so the
+// devices see 1000/16 acquires a second and a request waits 7.5ms on average
+// for its batch.
+func TestModelServerAcquiresOncePerBatch(t *testing.T) {
+	sys := loadAll(t)
+	batcher := sys.FindComponent("p.model.batcher")
+	batcher.Set("BatchSize", runtime.IntValue(16))
+	batcher.Set("Timeout", runtime.FloatValue(0.020))
+	gens := []runtime.GeneratorConfigAPI{{ID: "g", Component: "p.model", Method: "Infer", Rate: 1000}}
+	if _, err := runtime.EvaluateFlowStrategy(runtime.GetDefaultFlowStrategy(), sys, gens); err != nil {
+		t.Fatal(err)
+	}
+	if got := arrivalRate(sys, "p.model.batcher"); math.Abs(got-1000) > 10 {
+		t.Errorf("batcher gets %v/s, want 1000", got)
+	}
+	if got := arrivalRate(sys, "p.model.devices"); math.Abs(got-62.5) > 1 {
+		t.Errorf("devices get %v/s, want 62.5", got)
+	}
+	if got := meanLatency(t, sys, "p.model", "Infer", 200); got < 0.304 || got > 0.315 {
+		t.Errorf("Infer takes %.6fs on average, want 0.300s plus about 7.5ms of batching", got)
+	}
+}
+
+// Batched calls its target through the BatchTarget interface. At 100/s a
+// batch gathers 1 per 10ms timeout, so Gpu.Process runs at 100/s; at 2000/s a
+// batch of 8 fills first, so it runs at 250/s.
+func TestBatchedRunsItsTargetOncePerBatch(t *testing.T) {
+	sys := loadAll(t)
+	for _, tc := range []struct{ rate, want float64 }{{100, 100}, {2000, 250}} {
+		gens := []runtime.GeneratorConfigAPI{{ID: "g", Component: "p.batched", Method: "Submit", Rate: tc.rate}}
+		res, err := runtime.EvaluateFlowStrategy(runtime.GetDefaultFlowStrategy(), sys, gens)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if got := res.Flows.ComponentRates["p.gpu.Process"]; math.Abs(got-tc.want) > 0.01*tc.want {
+			t.Errorf("at %v/s, Gpu.Process runs %v/s, want %v (rates: %v)", tc.rate, got, tc.want, res.Flows.ComponentRates)
+		}
+	}
+	if ok, latency := call(t, sys, "p.batched", "Submit"); !ok || latency < 0.050 {
+		t.Errorf("Submit = %v in %.6fs, want true in at least Gpu's 50ms", ok, latency)
+	}
+}
