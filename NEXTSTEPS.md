@@ -11,7 +11,7 @@ Maintained by /checkpoint: one thread per branch, pruned when the branch merges.
 - #197 (scenario-level fault injection) has no priority or mission yet.
 - sdl's first tag is v0.1.0; goapplib and tsappkit are at 0.8.0. #105 and #68 wait on their triggers.
 - GitHub lists 4 Go Dependabot alerts (grpc, x/net) for versions go.mod is already past; not rescanned since 2026-09-02.
-- This run: #199 merged (353562f); its branch is gone. Earlier: #195 and #198 merged. Remote branches `quorum-152` and `validate-errors-194` are merged but not deleted.
+- This run: #199 merged (353562f); its branch is gone. Earlier: #195 and #198 merged.
 
 ## Across threads
 
