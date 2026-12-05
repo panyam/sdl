@@ -7,14 +7,14 @@
 - When modifying files just focus on areas where the change is required instead of diving into a full fledged refactor.
 - Make sure you ignore 'gen' and 'node_modules' as it has a lot of files you wont need for most things and are either auto generated or just package dependencies
 - When updating .md files and in commit messages use emojis and flowerly languages sparingly.  We dont want to be too grandios or overpromising.
-- Make sure the playwright tool is setup so you can inspect the browser when we are implementing and testing the Dashboard features.
+- Use the Playwright tool to inspect the browser when working on the dashboard.
 - Do not refer to claude or anthropic or gemini in your commit messages
 - Do not rebuild the server - it will be continuosly be rebuilt and run by the air configs.  Output of the server will be written to /tmp/sdlserver.log.  Build errors will also be shown in this log file.
 - Find the root cause of an issue before figuring out a solution.  Fix problems.
 - Do not create workarounds for issues without asking.  Always find the root cause of an issue and fix it.
 - Do not use `as any` casts to suppress TypeScript errors.  Find and fix the root cause.
-- The web module automatically builds when files are changed - DO NOT run npm build or npm run build commands.
-- Proto files are automatically regenerated when changed - DO NOT run buf generate commands.
+- devloop rebuilds the web module, wasm and protos on change. When it's down, run `make buf`, `make wasmbin` or `make dash`, never `npm run build`.
+- PR screenshots go on the `pr-assets` branch in `pr-<N>/`, linked as `.../blob/pr-assets/pr-<N>/<file>.png?raw=true`.
 
 ## Continuous Builds
 
@@ -61,7 +61,7 @@ system Twitter(arch TwitterArch) {
 
 ## Available commands
 
-- `cd protos && make buf` - To generate protos (or `make buf` from top level)
+- `make buf` - Generate protos
 - `make` or `make all` - Build everything (order: parser -> WASM -> dash -> binary -> run)
 - `make dash` - To rebuild the web dashboard
 - `make run` - To start the server (go run cmd/sdl/main.go serve)
@@ -81,7 +81,7 @@ system Twitter(arch TwitterArch) {
 - **Asset cache busting**: Vite generates `.vite/manifest.json` in dist/. The Go server reads it at startup and provides `viteJS`/`viteCSS` template functions. No post-build script needed — templates use `{{ viteJS "index.html" }}` and `{{ viteCSS "index.html" }}`.
 - **Tailwind content paths**: `web/tailwind.config.js` must scan `./templates/**/*.html` (not `../templates/`). Wrong paths cause Tailwind to purge all utility classes used in Go templates.
 - **Test directory**: Tests live in `web/src/.__tests__/` (with dot prefix). Vitest config must reference `.__tests__` not `__tests__`.
-- **`make buf`** deletes `gen/` and `web/gen/` before it checks for `protos/buf.yaml` and `buf.gen.yaml`, which are gitignored symlinks to the `.dev` files. Link them first, and install the local plugins `buf.gen.yaml` names at the versions in the committed `gen/` headers. `git checkout -- gen web/gen` undoes a failed run (#65).
+- **`make buf`** deletes `gen/` and `web/gen/` before it checks for `protos/buf.yaml` and `buf.gen.yaml`, which are gitignored symlinks to the `.dev` files. Link them first, and install the local plugins `buf.gen.yaml` names, including `protoc-gen-dal-gorm` and `-datastore` from `github.com/panyam/protoc-gen-dal`. `git checkout -- gen web/gen` undoes a failed run (#65).
 - **CI** runs on local-ci (#56). `make ci` runs `scripts/ci.sh`: `ci-go` (workflow check, parser and plain-struct regen checks, vet, `go test ./...`, `go test -race` on `lib` and `services` (#125), `make exercise`, `make recipes`, #74) and `ci-dash` (wasm, dashboard, `make webtest`, `make dashcheck`, #82). Workflows only set up tools and call `make ci-<group>`; new CI commands go in `scripts/ci.sh`. `make hooks` installs the pre-push hook. `main` requires `test` and `dashcheck` on an up-to-date branch, so a PR behind main merges it and reruns CI; admins push directly (#169).
 
 ## CLI Gotchas
