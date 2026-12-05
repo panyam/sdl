@@ -588,14 +588,23 @@ func (s *SimpleEval) evalDist(dist *ir.Dist, fr *frame, currTime *core.Duration)
 		totalProb = probability(totalValue)
 	}
 	totalCasesProb := 0.0
-	var weights []float64
-	var bodies []Value
+	outcomes := &core.Outcomes[Value]{}
+	var outcomeType, rangeType *value.Type
+	add := func(prob float64, body Value) {
+		if outcomeType == nil {
+			outcomeType = body.Type
+		}
+		if rangeType == nil && body.Type.Tag == value.TypeTagRange {
+			rangeType = body.Type
+		}
+		outcomes.Add(prob, body)
+	}
 	for _, c := range dist.Cases {
 		condVal, _ := s.Exec(c.Weight, fr, currTime)
 		condProb := probability(condVal)
 		totalCasesProb += condProb
 		bodyVal, _ := s.Exec(c.Body, fr, currTime)
-		weights, bodies = append(weights, condProb), append(bodies, bodyVal)
+		add(condProb, bodyVal)
 	}
 	if dist.Default != nil {
 		if dist.Total == nil {
@@ -603,28 +612,19 @@ func (s *SimpleEval) evalDist(dist *ir.Dist, fr *frame, currTime *core.Duration)
 		}
 		defaultValue, _ := s.Exec(dist.Default, fr, currTime)
 		if defaultProb := totalProb - totalCasesProb; defaultProb > 0 {
-			weights, bodies = append(weights, defaultProb), append(bodies, defaultValue)
+			add(defaultProb, defaultValue)
 		}
 	}
 	// A plain bucket next to a range bucket becomes the range `V .. V` (#201).
-	var outcomeType *value.Type
-	for _, b := range bodies {
-		if outcomeType == nil || b.Type.Tag == value.TypeTagRange {
-			outcomeType = b.Type
-		}
-		if b.Type.Tag == value.TypeTagRange {
-			break
-		}
+	if rangeType != nil {
+		outcomeType = rangeType
 	}
-	outcomes := &core.Outcomes[Value]{}
-	for idx, b := range bodies {
-		if outcomeType.Tag == value.TypeTagRange && b.Type.Tag != value.TypeTagRange {
-			b = pointRange(b, outcomeType)
-		}
-		if !b.Type.Equals(outcomeType) {
+	for i, b := range outcomes.Buckets {
+		if rangeType != nil && b.Value.Type.Tag != value.TypeTagRange {
+			outcomes.Buckets[i].Value = pointRange(b.Value, rangeType)
+		} else if !b.Value.Type.Equals(outcomeType) {
 			panic("type mismatch - should have been checked by type checker")
 		}
-		outcomes.Add(weights[idx], b)
 	}
 	outVal, err := NewValue(value.OutcomesType(outcomeType), outcomes)
 	ensureNoErr(err, "unexpected error.  should have been caught by validator?")
