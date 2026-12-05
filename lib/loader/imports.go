@@ -63,6 +63,7 @@ type MemberAccessExpr = decl.MemberAccessExpr
 type CallExpr = decl.CallExpr
 type TupleExpr = decl.TupleExpr
 type SampleExpr = decl.SampleExpr
+type RangeExpr = decl.RangeExpr
 type IndexExpr = decl.IndexExpr
 
 var BoolType = value.BoolType
@@ -73,6 +74,7 @@ var FloatType = value.FloatType
 var ListType = value.ListType
 var TupleType = value.TupleType
 var OutcomesType = value.OutcomesType
+var RangeType = value.RangeType
 var UnionType = value.UnionType
 var FutureType = value.FutureType
 

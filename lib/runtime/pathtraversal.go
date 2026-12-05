@@ -344,6 +344,9 @@ func (pt *PathTraversal) analyzeExpression(currentCompName string, currentComp *
 	case *ir.Unary:
 		err = walk(e.X)
 
+	case *ir.Range:
+		err = walk(e.Low, e.Mode, e.High)
+
 	case *ir.Sample:
 		err = walk(e.From)
 

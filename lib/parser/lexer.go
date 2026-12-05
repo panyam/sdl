@@ -415,6 +415,15 @@ func (l *Lexer) Lex(lval *SDLSymType) int {
 		return tok
 	}
 
+	// ".." comes before the number scan, so the 2 in "1..2" isn't read as ".2".
+	if r == '.' && l.peekN(1) == '.' {
+		l.read()
+		l.read()
+		l.tokenText = ".."
+		lval.node = NewTokenNode(startPosSnapshot, l.location, l.tokenText)
+		return DOTDOT
+	}
+
 	if unicode.IsDigit(r) || (r == '.' && unicode.IsDigit(l.peekN(1))) {
 		numTok, numText := l.scanNumber()
 		numEndPos := l.location
@@ -588,6 +597,7 @@ var testTokenNames = map[int]string{
 	RPAREN:     "RPAREN",
 	COMMA:      "COMMA",
 	DOT:        "DOT",
+	DOTDOT:     "DOTDOT",
 	ARROW:      "ARROW",
 	LET_ASSIGN: "LET_ASSIGN",
 	BINARY_OP:  "BINARY_OP",

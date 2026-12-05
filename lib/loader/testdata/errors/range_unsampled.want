@@ -1,0 +1,1 @@
+range_unsampled.sdl:5:15: type mismatch for argument 0 of call to 'delay': expected float, got Range[float]; draw a value from it with 'sample'

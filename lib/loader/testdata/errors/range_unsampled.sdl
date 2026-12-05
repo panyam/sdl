@@ -1,0 +1,8 @@
+import delay from "@stdlib/common.sdl"
+
+component Hop {
+    method Call() Bool {
+        delay(8ms .. 12ms)
+        return true
+    }
+}

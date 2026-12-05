@@ -668,7 +668,7 @@ func (lw *lowerer) typ(t *value.Type) *value.Type {
 			mapped[i] = lw.typ(el)
 		}
 		out = &value.Type{Tag: t.Tag, Info: mapped}
-	case value.TypeTagList, value.TypeTagOutcomes, value.TypeTagExpr:
+	case value.TypeTagList, value.TypeTagOutcomes, value.TypeTagRange, value.TypeTagExpr:
 		out = &value.Type{Tag: t.Tag, Info: lw.typ(t.Info.(*value.Type))}
 	case value.TypeTagFuture:
 		info := t.Info.(*value.FutureTypeInfo)
@@ -799,6 +799,15 @@ func (lw *lowerer) expr(e decl.Expr) ir.Expr {
 		return &ir.Unary{ExprBase: lw.base(n), Op: n.Operator, X: lw.expr(n.Right)}
 	case *decl.SampleExpr:
 		return &ir.Sample{ExprBase: lw.base(n), From: lw.expr(n.FromExpr)}
+	case *decl.RangeExpr:
+		out := &ir.Range{ExprBase: lw.base(n), Low: lw.expr(n.Low), High: lw.expr(n.High)}
+		if n.Mode != nil {
+			out.Mode = lw.expr(n.Mode)
+		}
+		if t := lw.facts.Types.Of(n); t != nil && t.Tag == value.TypeTagRange {
+			out.Int = t.Info.(*value.Type).Equals(value.IntType)
+		}
+		return out
 	case *decl.DistributeExpr:
 		out := &ir.Dist{ExprBase: lw.base(n), Total: lw.expr(n.TotalProb), Default: lw.expr(n.Default)}
 		for _, c := range n.Cases {

@@ -1,0 +1,5 @@
+component Hop {
+    method Lat() Float {
+        return sample 12ms .. 8ms
+    }
+}

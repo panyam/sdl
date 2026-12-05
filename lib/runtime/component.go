@@ -86,7 +86,8 @@ func (ci *ComponentInstance) initialize(s *SimpleEval, set map[string]bool, curr
 	scope := &frame{self: ci.self}
 	for _, f := range ci.Component.Fields {
 		if f.Kind == ir.FieldParam && f.Default != nil && !set[f.Name] {
-			ci.fields[f.Slot], _ = s.Exec(f.Default, scope, currTime)
+			v, _ := s.Exec(f.Default, scope, currTime)
+			ci.fields[f.Slot] = fitField(f, v)
 		}
 	}
 	var constructed []*ir.Field
@@ -120,8 +121,28 @@ func (ci *ComponentInstance) Set(name string, v Value) error {
 	if f == nil {
 		return fmt.Errorf("component %s has no field %s", ci.Component.Name, name)
 	}
-	ci.fields[f.Slot] = v
+	ci.fields[f.Slot] = fitField(f, v)
 	return nil
+}
+
+// fitField gives the value a field stores for v. On a Range param, a plain
+// value becomes the range `v .. v`, and an int range set on a float param
+// draws floats, as inference allows (#201).
+func fitField(f *ir.Field, v Value) Value {
+	if f.Type == nil || f.Type.Tag != value.TypeTagRange || v.Type == nil {
+		return v
+	}
+	if v.Type.Tag != value.TypeTagRange {
+		return pointRange(v, f.Type)
+	}
+	if r, err := v.GetRange(); err == nil && !f.Type.Equals(v.Type) {
+		asFloat := *r
+		asFloat.Integer = false
+		out, err := NewValue(f.Type, &asFloat)
+		ensureNoErr(err, "unexpected error converting a range")
+		return out
+	}
+	return v
 }
 
 // Get returns the field named name, and false when the instance doesn't
@@ -357,6 +378,12 @@ func (ci *ComponentInstance) NeighborsFromMethod(methodName string) []*NeighborM
 			if neighbors[neighKey] == nil {
 				neighbors[neighKey] = &NeighborMethod{Component: targetComponent, MethodName: methodName}
 			}
+		case *ir.Range:
+			appendNode(n.Low)
+			if n.Mode != nil {
+				appendNode(n.Mode)
+			}
+			appendNode(n.High)
 		case *ir.Sample:
 			appendNode(n.From)
 		case *ir.Dist:

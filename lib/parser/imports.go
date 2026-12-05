@@ -58,6 +58,7 @@ type IndexExpr = decl.IndexExpr
 type CallExpr = decl.CallExpr
 type TupleExpr = decl.TupleExpr
 type SampleExpr = decl.SampleExpr
+type RangeExpr = decl.RangeExpr
 
 var BoolType = value.BoolType
 var StrType = value.StrType

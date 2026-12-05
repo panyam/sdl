@@ -6,6 +6,7 @@ import (
 	"slices"
 	"strconv"
 	"strings"
+	"sync/atomic"
 	"time"
 
 	"github.com/panyam/sdl/lib/core"
@@ -42,9 +43,15 @@ type SimpleEval struct {
 	Errors   []error
 }
 
+// NewSimpleEval creates an evaluator with its own seed. Evaluators made in
+// the same instant, such as the workers of a batch run, draw different
+// sequences (#201).
 func NewSimpleEval(fi *FileInstance, tracer Tracer) *SimpleEval {
-	return NewSimpleEvalWithSeed(fi, tracer, time.Now().UnixMicro())
+	return NewSimpleEvalWithSeed(fi, tracer, time.Now().UnixNano()+evalSeeds.Add(1))
 }
+
+// evalSeeds counts the unseeded evaluators made so far.
+var evalSeeds atomic.Int64
 
 // NewSimpleEvalWithSeed creates an evaluator whose sampled outcomes come from
 // a fixed seed, so the same calls on the same system give the same results.
@@ -252,8 +259,10 @@ func (s *SimpleEval) Exec(node ir.Node, fr *frame, currTime *core.Duration) (res
 		return s.evalUnary(n, fr, currTime), false
 	case *ir.Sample:
 		from, _ := s.Exec(n.From, fr, currTime)
-		result, _ = from.OutcomesVal().Sample(s.Rand)
+		result, _ = s.draw(from)
 		return result, false
+	case *ir.Range:
+		return s.evalRange(n, fr, currTime), false
 	case *ir.Dist:
 		return s.evalDist(n, fr, currTime), false
 	case *ir.Tuple:
@@ -363,7 +372,7 @@ func (s *SimpleEval) evalUnary(u *ir.Unary, fr *frame, currTime *core.Duration) 
 		lr.Value = !lr.Value.(bool)
 	} else if lr.Type.Tag == value.TypeTagOutcomes {
 		// Sample from outcomes and apply 'not' to the result
-		sampledVal, ok := lr.OutcomesVal().Sample(s.Rand)
+		sampledVal, ok := s.draw(lr)
 		if !ok {
 			panic("failed to sample from outcomes in unary not expression")
 		}
@@ -444,13 +453,75 @@ func (s *SimpleEval) execValue(e ir.Expr, fr *frame, currTime *core.Duration) Va
 	return v
 }
 
+// draw takes one value from an Outcomes or a Range, and reports false for
+// anything else. A bucket that holds a range is drawn from as well, so one
+// draw from Outcomes[Range[T]] gives a T (#201).
+func (s *SimpleEval) draw(v Value) (Value, bool) {
+	if v.Type == nil {
+		return v, false
+	}
+	switch v.Type.Tag {
+	case value.TypeTagOutcomes:
+		drawn, ok := v.OutcomesVal().Sample(s.Rand)
+		if ok && drawn.Type != nil && drawn.Type.Tag == value.TypeTagRange {
+			return s.draw(drawn)
+		}
+		return drawn, ok
+	case value.TypeTagRange:
+		r, err := v.GetRange()
+		if err != nil {
+			return v, false
+		}
+		x := r.Sample(s.Rand)
+		if r.Integer {
+			return IntValue(int64(x)), true
+		}
+		return FloatValue(x), true
+	}
+	return v, false
+}
+
+// evalRange evaluates the bounds in source order and builds the range. A
+// computed low bound above the high bound, or a mode outside them, is an
+// evaluation error; inference already rejects constant ones.
+func (s *SimpleEval) evalRange(n *ir.Range, fr *frame, currTime *core.Duration) Value {
+	r := &core.Range{Low: probability(s.execValue(n.Low, fr, currTime)), Integer: n.Int}
+	if n.Mode != nil {
+		r.Mode, r.Triangular = probability(s.execValue(n.Mode, fr, currTime)), true
+	}
+	r.High = probability(s.execValue(n.High, fr, currTime))
+	if r.Low > r.High || (r.Triangular && (r.Mode < r.Low || r.Mode > r.High)) {
+		start := n.Pos().Start
+		s.AddErrors(fmt.Errorf("Line %d, Col %d: range %s has a bound out of order", start.Line, start.Col, r))
+		r = &core.Range{Low: r.Low, Mode: r.Low, High: r.Low, Integer: n.Int}
+	}
+	elem := FloatType
+	if n.Int {
+		elem = IntType
+	}
+	out, err := NewValue(value.RangeType(elem), r)
+	ensureNoErr(err, "unexpected error building a range")
+	return out
+}
+
+// pointRange is the range `v .. v` of type t, for a plain value that sits
+// where a Range is expected: a dist bucket next to range buckets, or a range
+// param's default or override (#201).
+func pointRange(v Value, t *value.Type) Value {
+	x := probability(v)
+	r := &core.Range{Low: x, Mode: x, High: x, Integer: t.Info.(*value.Type).Equals(IntType)}
+	out, err := NewValue(t, r)
+	ensureNoErr(err, "unexpected error building a point range")
+	return out
+}
+
 // sampled draws a value from an Outcomes operand, adding the draw's time, so
 // a binary operator sees the drawn value as unary not does.
 func (s *SimpleEval) sampled(b *ir.Binary, v Value, currTime *core.Duration) Value {
 	if v.Type == nil || v.Type.Tag != value.TypeTagOutcomes {
 		return v
 	}
-	drawn, ok := v.OutcomesVal().Sample(s.Rand)
+	drawn, ok := s.draw(v)
 	if !ok {
 		s.binaryError(b, "could not sample an operand")
 	}
@@ -518,29 +589,41 @@ func (s *SimpleEval) evalDist(dist *ir.Dist, fr *frame, currTime *core.Duration)
 	}
 	totalCasesProb := 0.0
 	outcomes := &core.Outcomes[Value]{}
-	var outcomeType *value.Type
-	for idx, c := range dist.Cases {
+	var outcomeType, rangeType *value.Type
+	add := func(prob float64, body Value) {
+		if outcomeType == nil {
+			outcomeType = body.Type
+		}
+		if rangeType == nil && body.Type.Tag == value.TypeTagRange {
+			rangeType = body.Type
+		}
+		outcomes.Add(prob, body)
+	}
+	for _, c := range dist.Cases {
 		condVal, _ := s.Exec(c.Weight, fr, currTime)
 		condProb := probability(condVal)
 		totalCasesProb += condProb
 		bodyVal, _ := s.Exec(c.Body, fr, currTime)
-		if idx == 0 {
-			outcomeType = bodyVal.Type
-		} else if !bodyVal.Type.Equals(outcomeType) {
-			panic("type mismatch - should have been checked by type checker")
-		}
-		outcomes.Add(condProb, bodyVal)
+		add(condProb, bodyVal)
 	}
 	if dist.Default != nil {
 		if dist.Total == nil {
 			panic("Default cannot exist when total prob exists - type checker cannot check this??")
 		}
 		defaultValue, _ := s.Exec(dist.Default, fr, currTime)
-		if !defaultValue.Type.Equals(outcomeType) {
-			panic("type mismatch - should have been checked by type checker")
-		}
 		if defaultProb := totalProb - totalCasesProb; defaultProb > 0 {
-			outcomes.Add(defaultProb, defaultValue)
+			add(defaultProb, defaultValue)
+		}
+	}
+	// A plain bucket next to a range bucket becomes the range `V .. V` (#201).
+	if rangeType != nil {
+		outcomeType = rangeType
+	}
+	for i, b := range outcomes.Buckets {
+		if rangeType != nil && b.Value.Type.Tag != value.TypeTagRange {
+			outcomes.Buckets[i].Value = pointRange(b.Value, rangeType)
+		} else if !b.Value.Type.Equals(outcomeType) {
+			panic("type mismatch - should have been checked by type checker")
 		}
 	}
 	outVal, err := NewValue(value.OutcomesType(outcomeType), outcomes)
