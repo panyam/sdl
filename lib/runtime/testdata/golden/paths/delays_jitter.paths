@@ -1,0 +1,10 @@
+system JitterDemo
+
+paths arch.Handle
+  App.Handle
+    edge edge_1 calls
+      Hop.Call
+    edge edge_2 calls
+      Hop.Call
+    edge edge_3 calls
+      Store.Get

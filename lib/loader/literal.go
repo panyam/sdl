@@ -38,9 +38,8 @@ func literalValue(l *decl.LiteralExpr) value.Value {
 	return value.Nil
 }
 
-// durationSeconds converts a duration literal to seconds. "min" and "hr"
-// aren't converted, so 5min is 5 seconds, as the lexer computed it before
-// #131 moved this here.
+// durationSeconds converts a duration literal to seconds, so 5min is 300
+// (#173).
 func durationSeconds(numText, unit string) (out float64) {
 	numText = strings.TrimSpace(numText)
 	if v, err := strconv.ParseInt(numText, 10, 64); err == nil {
@@ -58,6 +57,10 @@ func durationSeconds(numText, unit string) (out float64) {
 		out /= 1000000.0
 	case "ns":
 		out /= 1000000000.0
+	case "min":
+		out *= 60
+	case "hr":
+		out *= 3600
 	}
 	return
 }

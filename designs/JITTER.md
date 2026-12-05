@@ -61,6 +61,8 @@ delay(sample dist {
 
 `sample` picks a bucket by weight. If the bucket holds a range, the same `sample` draws from it, so one `sample` gives one number. The weights stay exact for the analyses.
 
+When any bucket is a `Range[T]`, every plain T bucket becomes the one-point range `V .. V`, and the dist types as `Outcomes[Range[T]]`. `sample` on that gives a T. So every bucket of a dist has one type, and a plain value is a range of width zero, as in D8's mixture. A dist with no range bucket stays `Outcomes[T]`. A one-point range returns its value without drawing from the RNG, so a plain bucket costs no extra draw.
+
 ### Types (D4)
 
 - A range types as `Range[T]`, and T is `int` or `float`. If both bounds are ints, the range is `Range[int]`, and `1 .. 5` draws a whole number from 1 to 5, both ends included. If either bound is a float or a duration, the range is `Range[float]`. Durations are floats, so `8ms .. 12ms` is `Range[float]`.
@@ -70,11 +72,13 @@ delay(sample dist {
 - A bound must be a number. `dist { ... } .. 5` is a type error, and `(sample d) .. 5` works. Operators on a `dist` follow the same rule.
 - When the bounds are constants, inference checks `low <= high`, `low <= mode <= high`, and the family's own parameters, such as `low <= median <= p99 <= high` for `lognormal`. When a bound is computed, the runtime checks the same order and raises an error.
 - Ranges hold numbers only. `true .. false` is a type error, and a discrete `dist` covers Bools and enums.
+- A `Range[T]` param accepts a plain T as its default or override, and the runtime stores the range `V .. V`. So `Hop(Lat = 10ms)` gives a fixed 10ms on a param declared `Range[Float]`. A `Range[int]` fits a `Range[float]` param and draws floats there. These are the only places a plain value becomes a range: dist buckets and range params.
+- The type is written `Range[Int]`, `Range[Float]` or `Range[Duration]`. `Duration` names Float, as duration literals already are.
 
 ### Grammar (D5)
 
 - `..` binds looser than arithmetic, so `self.Base * 0.8 .. self.Base * 1.2` takes both products as bounds. `using` binds to the range before it.
-- `sample` takes the whole range. Today `SAMPLE` has the highest precedence (`%right SAMPLE` in `lib/parser/grammar.y`), so `sample 8ms .. 12ms` would parse as `(sample 8ms) .. 12ms`. The operand of `sample` becomes a range or an expression.
+- `sample` takes the whole expression to its right, ranges included, so `sample 8ms .. 12ms` is `sample (8ms .. 12ms)` with no grammar change for `sample`. That was already true: `sample d + 1` parses as `sample (d + 1)`.
 - The lexer has `.` but no `..`. A number followed by `..` must end at the number, so `1..2` lexes as `1 .. 2`, not `1.` and `.2`.
 
 ### Runtime (D6)
@@ -95,7 +99,7 @@ delay(sample dist {
 
 A `dist` types as `Outcomes[T]`. SDL applies no operators to it: `let x = dist { 50 => 1  50 => 2 }` then `return x + 1` fails with `cannot apply to Outcomes[int] and int`, and `(sample x) + 1` works.
 
-- `Outcomes` and ranges implement one runtime interface with `Sample`, `Mean` and `Quantile`. Inference has one check that asks whether a type is sampleable and what `sample` gives. `sample` and `dist` buckets accept either kind, and flow analysis asks the interface for a mean.
+- `core.Range` implements `Sample`, `Mean` and `Quantile`. The runtime has one `draw` for both kinds, used by `sample`, by operands from natives and by `not`. Inference has one check that asks whether a type is sampleable and what `sample` gives. `sample` and `dist` buckets accept either kind, and flow analysis reads a mean from either. `Outcomes` gets Go `Mean` and `Quantile` methods when the comparison rule in D7 needs them.
 - They stay two types. `Outcomes[T]` holds any T, including bools, enums and tuples, and `Range[T]` holds numbers. The natives' bucket algebra (`Split`, `If`, `And`, `Then`) works on discrete buckets, and a continuous bucket has no closed form under `And`.
 - A range takes no operators, so `r + 5` is a compile error and `(sample r) + 5` works. Lifting would give exact answers for shift and scale, then fail at `r1 + r2`, whose sum is no longer a range. The one operator worth lifting later is comparison: `r > 50ms` would give an `Outcomes[bool]` weighted by the CDF, for ranges and `dist` alike.
 

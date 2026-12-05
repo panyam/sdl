@@ -1,0 +1,10 @@
+module 0 @stdlib/common.sdl
+module 1 examples/delays/jitter.sdl
+system examples/delays/jitter.sdl:JitterDemo
+component 0 examples/delays/jitter.sdl:Hop
+component 1 examples/delays/jitter.sdl:Store
+component 2 examples/delays/jitter.sdl:App
+method 0 @stdlib/common.sdl:delay
+method 1 examples/delays/jitter.sdl:Hop.Call
+method 2 examples/delays/jitter.sdl:Store.Get
+method 3 examples/delays/jitter.sdl:App.Handle

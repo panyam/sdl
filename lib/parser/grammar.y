@@ -103,7 +103,7 @@ func yyerrok(lexer SDLLexer) {
 %token<node> USE NATIVE INTERFACE LSQUARE RSQUARE LBRACE RBRACE OPTIONS ENUM COMPONENT PARAM IMPORT FROM AS
 
 // Operators and Punctuation (assume lexer returns token type, use $N.(Node).Pos() if $N is a literal/ident)
-%token<node> ASSIGN COLON LPAREN RPAREN COMMA DOT ARROW LET_ASSIGN  SEMICOLON 
+%token<node> ASSIGN COLON LPAREN RPAREN COMMA DOT DOTDOT ARROW LET_ASSIGN  SEMICOLON 
 
 %token<node>  INT FLOAT BOOL STRING DURATION
 
@@ -710,6 +710,19 @@ GoExpr:
 Expression: ChainedExpr {
         $1.Unchain(nil)
         $$ = $1.UnchainedExpr
+    }
+    | ChainedExpr DOTDOT ChainedExpr {
+        $1.Unchain(nil)
+        $3.Unchain(nil)
+        $$ = &RangeExpr{Low: $1.UnchainedExpr, High: $3.UnchainedExpr}
+        $$.(*RangeExpr).NodeInfo = NewNodeInfo($1.UnchainedExpr.Pos(), $3.UnchainedExpr.End())
+    }
+    | ChainedExpr DOTDOT ChainedExpr DOTDOT ChainedExpr {
+        $1.Unchain(nil)
+        $3.Unchain(nil)
+        $5.Unchain(nil)
+        $$ = &RangeExpr{Low: $1.UnchainedExpr, Mode: $3.UnchainedExpr, High: $5.UnchainedExpr}
+        $$.(*RangeExpr).NodeInfo = NewNodeInfo($1.UnchainedExpr.Pos(), $5.UnchainedExpr.End())
     }
     | GoExpr          { $$ = $1 }
     | WaitExpr          { $$ = $1 }

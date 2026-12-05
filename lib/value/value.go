@@ -184,6 +184,15 @@ func (r *Value) Set(v any) error {
 		return nil
 	}
 
+	if r.Type.Tag == TypeTagRange {
+		rangeVal, ok := v.(*core.Range)
+		if !ok {
+			return fmt.Errorf("expected Range, got %T", v)
+		}
+		r.Value = rangeVal
+		return nil
+	}
+
 	if r.Type.Tag == TypeTagFuture {
 		outval, ok := v.(*FutureValue)
 		if !ok {
@@ -427,6 +436,19 @@ func (r *Value) GetOutcomes() (*core.Outcomes[Value], error) {
 	val, ok := r.Value.(*core.Outcomes[Value])
 	if !ok {
 		return nil, fmt.Errorf("internal error: Outcomes value is not Go []Value (%T)", r.Value)
+	}
+	return val, err
+}
+
+// GetRange returns the range a Range[T] value holds (#201).
+func (r *Value) GetRange() (*core.Range, error) {
+	r, err := r.Deref()
+	if r.Type == nil || r.Type.Tag != TypeTagRange {
+		return nil, fmt.Errorf("type mismatch: cannot get Range, value is type %s", r.Type.String())
+	}
+	val, ok := r.Value.(*core.Range)
+	if !ok {
+		return nil, fmt.Errorf("internal error: Range value is not *core.Range (%T)", r.Value)
 	}
 	return val, err
 }

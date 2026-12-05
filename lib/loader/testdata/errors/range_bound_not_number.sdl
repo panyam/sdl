@@ -1,0 +1,6 @@
+component Hop {
+    method Lat() Float {
+        let d = dist { 50 => 1.0  50 => 2.0 }
+        return sample d .. 5.0
+    }
+}

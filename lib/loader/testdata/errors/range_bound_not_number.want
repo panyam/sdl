@@ -1,0 +1,1 @@
+range_bound_not_number.sdl:4:23: a range bound must be an Int or a Float, got Outcomes[float]
