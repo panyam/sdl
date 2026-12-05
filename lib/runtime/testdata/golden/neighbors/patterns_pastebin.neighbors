@@ -1,0 +1,32 @@
+system Pastebin
+
+svc PasteService.Create
+  svc.api AppServer.Handle
+  svc.blobs ObjectStore.Put
+  svc.lb LoadBalancer.Route
+  svc.meta KVStore.Put
+
+svc PasteService.Read
+  svc.api AppServer.Handle
+  svc.blobs ObjectStore.Get
+  svc.lb LoadBalancer.Route
+  svc.meta KVStore.Get
+
+svc.api AppServer.Handle
+  svc.api.pool ResourcePool.Acquire
+
+svc.blobs ObjectStore.Get
+  svc.blobs.requests ResourcePool.Acquire
+
+svc.blobs ObjectStore.Put
+  svc.blobs.requests ResourcePool.Acquire
+
+svc.lb LoadBalancer.Route
+
+svc.meta KVStore.Get
+  svc.meta.hot ResourcePool.Acquire
+  svc.meta.shards ResourcePool.Acquire
+
+svc.meta KVStore.Put
+  svc.meta.hot ResourcePool.Acquire
+  svc.meta.shards ResourcePool.Acquire

@@ -34,6 +34,10 @@ This package contains example system models with a primary focus on **workshop d
     *   **Files:** `dbs.sdl`, `services.sdl` - Database and service architectures.
     *   **Workshop Potential:** Excellent for demonstrating timeline generation, fan-out patterns, and social graph challenges.
 
+5.  **`patterns/` - Systems wired from `@patterns/`:**
+    *   Each file wires library patterns together and declares its generators and metrics. The patterns hold the capacity and latency (`docs/PATTERNS.md`).
+    *   **Files:** `inference.sdl` (`LoadBalancer`, `AppServer`, `ModelServer`, `Log`), `pastebin.sdl` (`KVStore` with a write quorum, `ObjectStore`), `orders.sdl` (`ApiGateway`, `RelationalDB`, `WorkerPool` for async email, `BatchJob` on an hourly generator).
+
 **Foundation SDL Files:**
 
 *   **`common.sdl`**: Core native component signatures and types used across workshop examples. Defines components like `ResourcePool`, `Cache`, `HashIndex`, and enums like `HttpStatusCode`. Essential foundation for all workshop scenarios.

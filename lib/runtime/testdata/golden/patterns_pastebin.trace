@@ -1,0 +1,1264 @@
+system Pastebin seed=1 calls=20
+
+generator reads svc.Read
+call 0 ret=RV(bool: true) t=0.026099999999999998
+  1<0 enter PasteService.Read ts=0
+  2<1 enter LoadBalancer.Route ts=0
+  3<2 enter .delay ts=0 args=RV(float: 0.001)
+  4<2 exit .delay ts=0.001 dur=0.001 ret=RV(float: 0.001)
+  5<1 exit LoadBalancer.Route ts=0.001 dur=0.001 ret=RV(bool: true)
+  6<1 enter AppServer.Handle ts=0.001
+  7<6 enter ResourcePool.Acquire ts=0.001
+  8<6 exit ResourcePool.Acquire ts=0.001 dur=0 ret=RV(bool: true)
+  9<6 enter .delay ts=0.001 args=RV(float: 0.003)
+  10<6 exit .delay ts=0.004 dur=0.003 ret=RV(float: 0.003)
+  11<1 exit AppServer.Handle ts=0.004 dur=0.003 ret=RV(bool: true)
+  12<1 enter KVStore.Get ts=0.004
+  13<12 go . ts=0.004 args=1
+  14<13 enter ResourcePool.Acquire ts=0
+  15<13 exit ResourcePool.Acquire ts=0 dur=0 ret=RV(bool: true)
+  16<13 enter .delay ts=0 args=RV(float: 0.002)
+  17<13 exit .delay ts=0.002 dur=0.002 ret=RV(float: 0.002)
+  18<12 exit . ts=0.004 dur=0.002 ret=RV(enum HttpStatusCode { Ok, Conflict, NotFound, Unauthorized, BadRequest, TooManyRequests, InternalError, InternalServerError, ServiceUnavailable };: 0)
+  19<0 exit KVStore.Get ts=0.006 dur=0.002 ret=RV(bool: true)
+  20<0 enter ObjectStore.Get ts=0.006
+  21<20 enter ResourcePool.Acquire ts=0.006
+  22<20 exit ResourcePool.Acquire ts=0.006 dur=0 ret=RV(bool: true)
+  23<20 enter .delay ts=0.006 args=RV(float: 0.0201)
+  24<20 exit .delay ts=0.026099999999999998 dur=0.0201 ret=RV(float: 0.0201)
+  25<0 exit ObjectStore.Get ts=0.026099999999999998 dur=0.0201 ret=RV(bool: true)
+  26<0 exit PasteService.Read ts=0.026099999999999998 dur=0.026099999999999998 ret=RV(bool: true)
+call 1 ret=RV(bool: true) t=0.026099999999999998
+  27<0 enter PasteService.Read ts=0
+  28<27 enter LoadBalancer.Route ts=0
+  29<28 enter .delay ts=0 args=RV(float: 0.001)
+  30<28 exit .delay ts=0.001 dur=0.001 ret=RV(float: 0.001)
+  31<27 exit LoadBalancer.Route ts=0.001 dur=0.001 ret=RV(bool: true)
+  32<27 enter AppServer.Handle ts=0.001
+  33<32 enter ResourcePool.Acquire ts=0.001
+  34<32 exit ResourcePool.Acquire ts=0.001 dur=0 ret=RV(bool: true)
+  35<32 enter .delay ts=0.001 args=RV(float: 0.003)
+  36<32 exit .delay ts=0.004 dur=0.003 ret=RV(float: 0.003)
+  37<27 exit AppServer.Handle ts=0.004 dur=0.003 ret=RV(bool: true)
+  38<27 enter KVStore.Get ts=0.004
+  39<38 go . ts=0.004 args=1
+  40<39 enter ResourcePool.Acquire ts=0
+  41<39 exit ResourcePool.Acquire ts=0 dur=0 ret=RV(bool: true)
+  42<39 enter .delay ts=0 args=RV(float: 0.002)
+  43<39 exit .delay ts=0.002 dur=0.002 ret=RV(float: 0.002)
+  44<38 exit . ts=0.004 dur=0.002 ret=RV(enum HttpStatusCode { Ok, Conflict, NotFound, Unauthorized, BadRequest, TooManyRequests, InternalError, InternalServerError, ServiceUnavailable };: 0)
+  45<0 exit KVStore.Get ts=0.006 dur=0.002 ret=RV(bool: true)
+  46<0 enter ObjectStore.Get ts=0.006
+  47<46 enter ResourcePool.Acquire ts=0.006
+  48<46 exit ResourcePool.Acquire ts=0.006 dur=0 ret=RV(bool: true)
+  49<46 enter .delay ts=0.006 args=RV(float: 0.0201)
+  50<46 exit .delay ts=0.026099999999999998 dur=0.0201 ret=RV(float: 0.0201)
+  51<0 exit ObjectStore.Get ts=0.026099999999999998 dur=0.0201 ret=RV(bool: true)
+  52<0 exit PasteService.Read ts=0.026099999999999998 dur=0.026099999999999998 ret=RV(bool: true)
+call 2 ret=RV(bool: true) t=0.026099999999999998
+  53<0 enter PasteService.Read ts=0
+  54<53 enter LoadBalancer.Route ts=0
+  55<54 enter .delay ts=0 args=RV(float: 0.001)
+  56<54 exit .delay ts=0.001 dur=0.001 ret=RV(float: 0.001)
+  57<53 exit LoadBalancer.Route ts=0.001 dur=0.001 ret=RV(bool: true)
+  58<53 enter AppServer.Handle ts=0.001
+  59<58 enter ResourcePool.Acquire ts=0.001
+  60<58 exit ResourcePool.Acquire ts=0.001 dur=0 ret=RV(bool: true)
+  61<58 enter .delay ts=0.001 args=RV(float: 0.003)
+  62<58 exit .delay ts=0.004 dur=0.003 ret=RV(float: 0.003)
+  63<53 exit AppServer.Handle ts=0.004 dur=0.003 ret=RV(bool: true)
+  64<53 enter KVStore.Get ts=0.004
+  65<64 go . ts=0.004 args=1
+  66<65 enter ResourcePool.Acquire ts=0
+  67<65 exit ResourcePool.Acquire ts=0 dur=0 ret=RV(bool: true)
+  68<65 enter .delay ts=0 args=RV(float: 0.002)
+  69<65 exit .delay ts=0.002 dur=0.002 ret=RV(float: 0.002)
+  70<64 exit . ts=0.004 dur=0.002 ret=RV(enum HttpStatusCode { Ok, Conflict, NotFound, Unauthorized, BadRequest, TooManyRequests, InternalError, InternalServerError, ServiceUnavailable };: 0)
+  71<0 exit KVStore.Get ts=0.006 dur=0.002 ret=RV(bool: true)
+  72<0 enter ObjectStore.Get ts=0.006
+  73<72 enter ResourcePool.Acquire ts=0.006
+  74<72 exit ResourcePool.Acquire ts=0.006 dur=0 ret=RV(bool: true)
+  75<72 enter .delay ts=0.006 args=RV(float: 0.0201)
+  76<72 exit .delay ts=0.026099999999999998 dur=0.0201 ret=RV(float: 0.0201)
+  77<0 exit ObjectStore.Get ts=0.026099999999999998 dur=0.0201 ret=RV(bool: true)
+  78<0 exit PasteService.Read ts=0.026099999999999998 dur=0.026099999999999998 ret=RV(bool: true)
+call 3 ret=RV(bool: true) t=0.026099999999999998
+  79<0 enter PasteService.Read ts=0
+  80<79 enter LoadBalancer.Route ts=0
+  81<80 enter .delay ts=0 args=RV(float: 0.001)
+  82<80 exit .delay ts=0.001 dur=0.001 ret=RV(float: 0.001)
+  83<79 exit LoadBalancer.Route ts=0.001 dur=0.001 ret=RV(bool: true)
+  84<79 enter AppServer.Handle ts=0.001
+  85<84 enter ResourcePool.Acquire ts=0.001
+  86<84 exit ResourcePool.Acquire ts=0.001 dur=0 ret=RV(bool: true)
+  87<84 enter .delay ts=0.001 args=RV(float: 0.003)
+  88<84 exit .delay ts=0.004 dur=0.003 ret=RV(float: 0.003)
+  89<79 exit AppServer.Handle ts=0.004 dur=0.003 ret=RV(bool: true)
+  90<79 enter KVStore.Get ts=0.004
+  91<90 go . ts=0.004 args=1
+  92<91 enter ResourcePool.Acquire ts=0
+  93<91 exit ResourcePool.Acquire ts=0 dur=0 ret=RV(bool: true)
+  94<91 enter .delay ts=0 args=RV(float: 0.002)
+  95<91 exit .delay ts=0.002 dur=0.002 ret=RV(float: 0.002)
+  96<90 exit . ts=0.004 dur=0.002 ret=RV(enum HttpStatusCode { Ok, Conflict, NotFound, Unauthorized, BadRequest, TooManyRequests, InternalError, InternalServerError, ServiceUnavailable };: 0)
+  97<0 exit KVStore.Get ts=0.006 dur=0.002 ret=RV(bool: true)
+  98<0 enter ObjectStore.Get ts=0.006
+  99<98 enter ResourcePool.Acquire ts=0.006
+  100<98 exit ResourcePool.Acquire ts=0.006 dur=0 ret=RV(bool: true)
+  101<98 enter .delay ts=0.006 args=RV(float: 0.0201)
+  102<98 exit .delay ts=0.026099999999999998 dur=0.0201 ret=RV(float: 0.0201)
+  103<0 exit ObjectStore.Get ts=0.026099999999999998 dur=0.0201 ret=RV(bool: true)
+  104<0 exit PasteService.Read ts=0.026099999999999998 dur=0.026099999999999998 ret=RV(bool: true)
+call 4 ret=RV(bool: true) t=0.026099999999999998
+  105<0 enter PasteService.Read ts=0
+  106<105 enter LoadBalancer.Route ts=0
+  107<106 enter .delay ts=0 args=RV(float: 0.001)
+  108<106 exit .delay ts=0.001 dur=0.001 ret=RV(float: 0.001)
+  109<105 exit LoadBalancer.Route ts=0.001 dur=0.001 ret=RV(bool: true)
+  110<105 enter AppServer.Handle ts=0.001
+  111<110 enter ResourcePool.Acquire ts=0.001
+  112<110 exit ResourcePool.Acquire ts=0.001 dur=0 ret=RV(bool: true)
+  113<110 enter .delay ts=0.001 args=RV(float: 0.003)
+  114<110 exit .delay ts=0.004 dur=0.003 ret=RV(float: 0.003)
+  115<105 exit AppServer.Handle ts=0.004 dur=0.003 ret=RV(bool: true)
+  116<105 enter KVStore.Get ts=0.004
+  117<116 go . ts=0.004 args=1
+  118<117 enter ResourcePool.Acquire ts=0
+  119<117 exit ResourcePool.Acquire ts=0 dur=0 ret=RV(bool: true)
+  120<117 enter .delay ts=0 args=RV(float: 0.002)
+  121<117 exit .delay ts=0.002 dur=0.002 ret=RV(float: 0.002)
+  122<116 exit . ts=0.004 dur=0.002 ret=RV(enum HttpStatusCode { Ok, Conflict, NotFound, Unauthorized, BadRequest, TooManyRequests, InternalError, InternalServerError, ServiceUnavailable };: 0)
+  123<0 exit KVStore.Get ts=0.006 dur=0.002 ret=RV(bool: true)
+  124<0 enter ObjectStore.Get ts=0.006
+  125<124 enter ResourcePool.Acquire ts=0.006
+  126<124 exit ResourcePool.Acquire ts=0.006 dur=0 ret=RV(bool: true)
+  127<124 enter .delay ts=0.006 args=RV(float: 0.0201)
+  128<124 exit .delay ts=0.026099999999999998 dur=0.0201 ret=RV(float: 0.0201)
+  129<0 exit ObjectStore.Get ts=0.026099999999999998 dur=0.0201 ret=RV(bool: true)
+  130<0 exit PasteService.Read ts=0.026099999999999998 dur=0.026099999999999998 ret=RV(bool: true)
+call 5 ret=RV(bool: true) t=0.026099999999999998
+  131<0 enter PasteService.Read ts=0
+  132<131 enter LoadBalancer.Route ts=0
+  133<132 enter .delay ts=0 args=RV(float: 0.001)
+  134<132 exit .delay ts=0.001 dur=0.001 ret=RV(float: 0.001)
+  135<131 exit LoadBalancer.Route ts=0.001 dur=0.001 ret=RV(bool: true)
+  136<131 enter AppServer.Handle ts=0.001
+  137<136 enter ResourcePool.Acquire ts=0.001
+  138<136 exit ResourcePool.Acquire ts=0.001 dur=0 ret=RV(bool: true)
+  139<136 enter .delay ts=0.001 args=RV(float: 0.003)
+  140<136 exit .delay ts=0.004 dur=0.003 ret=RV(float: 0.003)
+  141<131 exit AppServer.Handle ts=0.004 dur=0.003 ret=RV(bool: true)
+  142<131 enter KVStore.Get ts=0.004
+  143<142 go . ts=0.004 args=1
+  144<143 enter ResourcePool.Acquire ts=0
+  145<143 exit ResourcePool.Acquire ts=0 dur=0 ret=RV(bool: true)
+  146<143 enter .delay ts=0 args=RV(float: 0.002)
+  147<143 exit .delay ts=0.002 dur=0.002 ret=RV(float: 0.002)
+  148<142 exit . ts=0.004 dur=0.002 ret=RV(enum HttpStatusCode { Ok, Conflict, NotFound, Unauthorized, BadRequest, TooManyRequests, InternalError, InternalServerError, ServiceUnavailable };: 0)
+  149<0 exit KVStore.Get ts=0.006 dur=0.002 ret=RV(bool: true)
+  150<0 enter ObjectStore.Get ts=0.006
+  151<150 enter ResourcePool.Acquire ts=0.006
+  152<150 exit ResourcePool.Acquire ts=0.006 dur=0 ret=RV(bool: true)
+  153<150 enter .delay ts=0.006 args=RV(float: 0.0201)
+  154<150 exit .delay ts=0.026099999999999998 dur=0.0201 ret=RV(float: 0.0201)
+  155<0 exit ObjectStore.Get ts=0.026099999999999998 dur=0.0201 ret=RV(bool: true)
+  156<0 exit PasteService.Read ts=0.026099999999999998 dur=0.026099999999999998 ret=RV(bool: true)
+call 6 ret=RV(bool: true) t=0.026099999999999998
+  157<0 enter PasteService.Read ts=0
+  158<157 enter LoadBalancer.Route ts=0
+  159<158 enter .delay ts=0 args=RV(float: 0.001)
+  160<158 exit .delay ts=0.001 dur=0.001 ret=RV(float: 0.001)
+  161<157 exit LoadBalancer.Route ts=0.001 dur=0.001 ret=RV(bool: true)
+  162<157 enter AppServer.Handle ts=0.001
+  163<162 enter ResourcePool.Acquire ts=0.001
+  164<162 exit ResourcePool.Acquire ts=0.001 dur=0 ret=RV(bool: true)
+  165<162 enter .delay ts=0.001 args=RV(float: 0.003)
+  166<162 exit .delay ts=0.004 dur=0.003 ret=RV(float: 0.003)
+  167<157 exit AppServer.Handle ts=0.004 dur=0.003 ret=RV(bool: true)
+  168<157 enter KVStore.Get ts=0.004
+  169<168 go . ts=0.004 args=1
+  170<169 enter ResourcePool.Acquire ts=0
+  171<169 exit ResourcePool.Acquire ts=0 dur=0 ret=RV(bool: true)
+  172<169 enter .delay ts=0 args=RV(float: 0.002)
+  173<169 exit .delay ts=0.002 dur=0.002 ret=RV(float: 0.002)
+  174<168 exit . ts=0.004 dur=0.002 ret=RV(enum HttpStatusCode { Ok, Conflict, NotFound, Unauthorized, BadRequest, TooManyRequests, InternalError, InternalServerError, ServiceUnavailable };: 0)
+  175<0 exit KVStore.Get ts=0.006 dur=0.002 ret=RV(bool: true)
+  176<0 enter ObjectStore.Get ts=0.006
+  177<176 enter ResourcePool.Acquire ts=0.006
+  178<176 exit ResourcePool.Acquire ts=0.006 dur=0 ret=RV(bool: true)
+  179<176 enter .delay ts=0.006 args=RV(float: 0.0201)
+  180<176 exit .delay ts=0.026099999999999998 dur=0.0201 ret=RV(float: 0.0201)
+  181<0 exit ObjectStore.Get ts=0.026099999999999998 dur=0.0201 ret=RV(bool: true)
+  182<0 exit PasteService.Read ts=0.026099999999999998 dur=0.026099999999999998 ret=RV(bool: true)
+call 7 ret=RV(bool: true) t=0.026099999999999998
+  183<0 enter PasteService.Read ts=0
+  184<183 enter LoadBalancer.Route ts=0
+  185<184 enter .delay ts=0 args=RV(float: 0.001)
+  186<184 exit .delay ts=0.001 dur=0.001 ret=RV(float: 0.001)
+  187<183 exit LoadBalancer.Route ts=0.001 dur=0.001 ret=RV(bool: true)
+  188<183 enter AppServer.Handle ts=0.001
+  189<188 enter ResourcePool.Acquire ts=0.001
+  190<188 exit ResourcePool.Acquire ts=0.001 dur=0 ret=RV(bool: true)
+  191<188 enter .delay ts=0.001 args=RV(float: 0.003)
+  192<188 exit .delay ts=0.004 dur=0.003 ret=RV(float: 0.003)
+  193<183 exit AppServer.Handle ts=0.004 dur=0.003 ret=RV(bool: true)
+  194<183 enter KVStore.Get ts=0.004
+  195<194 go . ts=0.004 args=1
+  196<195 enter ResourcePool.Acquire ts=0
+  197<195 exit ResourcePool.Acquire ts=0 dur=0 ret=RV(bool: true)
+  198<195 enter .delay ts=0 args=RV(float: 0.002)
+  199<195 exit .delay ts=0.002 dur=0.002 ret=RV(float: 0.002)
+  200<194 exit . ts=0.004 dur=0.002 ret=RV(enum HttpStatusCode { Ok, Conflict, NotFound, Unauthorized, BadRequest, TooManyRequests, InternalError, InternalServerError, ServiceUnavailable };: 0)
+  201<0 exit KVStore.Get ts=0.006 dur=0.002 ret=RV(bool: true)
+  202<0 enter ObjectStore.Get ts=0.006
+  203<202 enter ResourcePool.Acquire ts=0.006
+  204<202 exit ResourcePool.Acquire ts=0.006 dur=0 ret=RV(bool: true)
+  205<202 enter .delay ts=0.006 args=RV(float: 0.0201)
+  206<202 exit .delay ts=0.026099999999999998 dur=0.0201 ret=RV(float: 0.0201)
+  207<0 exit ObjectStore.Get ts=0.026099999999999998 dur=0.0201 ret=RV(bool: true)
+  208<0 exit PasteService.Read ts=0.026099999999999998 dur=0.026099999999999998 ret=RV(bool: true)
+call 8 ret=RV(bool: true) t=0.026099999999999998
+  209<0 enter PasteService.Read ts=0
+  210<209 enter LoadBalancer.Route ts=0
+  211<210 enter .delay ts=0 args=RV(float: 0.001)
+  212<210 exit .delay ts=0.001 dur=0.001 ret=RV(float: 0.001)
+  213<209 exit LoadBalancer.Route ts=0.001 dur=0.001 ret=RV(bool: true)
+  214<209 enter AppServer.Handle ts=0.001
+  215<214 enter ResourcePool.Acquire ts=0.001
+  216<214 exit ResourcePool.Acquire ts=0.001 dur=0 ret=RV(bool: true)
+  217<214 enter .delay ts=0.001 args=RV(float: 0.003)
+  218<214 exit .delay ts=0.004 dur=0.003 ret=RV(float: 0.003)
+  219<209 exit AppServer.Handle ts=0.004 dur=0.003 ret=RV(bool: true)
+  220<209 enter KVStore.Get ts=0.004
+  221<220 go . ts=0.004 args=1
+  222<221 enter ResourcePool.Acquire ts=0
+  223<221 exit ResourcePool.Acquire ts=0 dur=0 ret=RV(bool: true)
+  224<221 enter .delay ts=0 args=RV(float: 0.002)
+  225<221 exit .delay ts=0.002 dur=0.002 ret=RV(float: 0.002)
+  226<220 exit . ts=0.004 dur=0.002 ret=RV(enum HttpStatusCode { Ok, Conflict, NotFound, Unauthorized, BadRequest, TooManyRequests, InternalError, InternalServerError, ServiceUnavailable };: 0)
+  227<0 exit KVStore.Get ts=0.006 dur=0.002 ret=RV(bool: true)
+  228<0 enter ObjectStore.Get ts=0.006
+  229<228 enter ResourcePool.Acquire ts=0.006
+  230<228 exit ResourcePool.Acquire ts=0.006 dur=0 ret=RV(bool: true)
+  231<228 enter .delay ts=0.006 args=RV(float: 0.0201)
+  232<228 exit .delay ts=0.026099999999999998 dur=0.0201 ret=RV(float: 0.0201)
+  233<0 exit ObjectStore.Get ts=0.026099999999999998 dur=0.0201 ret=RV(bool: true)
+  234<0 exit PasteService.Read ts=0.026099999999999998 dur=0.026099999999999998 ret=RV(bool: true)
+call 9 ret=RV(bool: true) t=0.026099999999999998
+  235<0 enter PasteService.Read ts=0
+  236<235 enter LoadBalancer.Route ts=0
+  237<236 enter .delay ts=0 args=RV(float: 0.001)
+  238<236 exit .delay ts=0.001 dur=0.001 ret=RV(float: 0.001)
+  239<235 exit LoadBalancer.Route ts=0.001 dur=0.001 ret=RV(bool: true)
+  240<235 enter AppServer.Handle ts=0.001
+  241<240 enter ResourcePool.Acquire ts=0.001
+  242<240 exit ResourcePool.Acquire ts=0.001 dur=0 ret=RV(bool: true)
+  243<240 enter .delay ts=0.001 args=RV(float: 0.003)
+  244<240 exit .delay ts=0.004 dur=0.003 ret=RV(float: 0.003)
+  245<235 exit AppServer.Handle ts=0.004 dur=0.003 ret=RV(bool: true)
+  246<235 enter KVStore.Get ts=0.004
+  247<246 go . ts=0.004 args=1
+  248<247 enter ResourcePool.Acquire ts=0
+  249<247 exit ResourcePool.Acquire ts=0 dur=0 ret=RV(bool: true)
+  250<247 enter .delay ts=0 args=RV(float: 0.002)
+  251<247 exit .delay ts=0.002 dur=0.002 ret=RV(float: 0.002)
+  252<246 exit . ts=0.004 dur=0.002 ret=RV(enum HttpStatusCode { Ok, Conflict, NotFound, Unauthorized, BadRequest, TooManyRequests, InternalError, InternalServerError, ServiceUnavailable };: 0)
+  253<0 exit KVStore.Get ts=0.006 dur=0.002 ret=RV(bool: true)
+  254<0 enter ObjectStore.Get ts=0.006
+  255<254 enter ResourcePool.Acquire ts=0.006
+  256<254 exit ResourcePool.Acquire ts=0.006 dur=0 ret=RV(bool: true)
+  257<254 enter .delay ts=0.006 args=RV(float: 0.0201)
+  258<254 exit .delay ts=0.026099999999999998 dur=0.0201 ret=RV(float: 0.0201)
+  259<0 exit ObjectStore.Get ts=0.026099999999999998 dur=0.0201 ret=RV(bool: true)
+  260<0 exit PasteService.Read ts=0.026099999999999998 dur=0.026099999999999998 ret=RV(bool: true)
+call 10 ret=RV(bool: true) t=0.026099999999999998
+  261<0 enter PasteService.Read ts=0
+  262<261 enter LoadBalancer.Route ts=0
+  263<262 enter .delay ts=0 args=RV(float: 0.001)
+  264<262 exit .delay ts=0.001 dur=0.001 ret=RV(float: 0.001)
+  265<261 exit LoadBalancer.Route ts=0.001 dur=0.001 ret=RV(bool: true)
+  266<261 enter AppServer.Handle ts=0.001
+  267<266 enter ResourcePool.Acquire ts=0.001
+  268<266 exit ResourcePool.Acquire ts=0.001 dur=0 ret=RV(bool: true)
+  269<266 enter .delay ts=0.001 args=RV(float: 0.003)
+  270<266 exit .delay ts=0.004 dur=0.003 ret=RV(float: 0.003)
+  271<261 exit AppServer.Handle ts=0.004 dur=0.003 ret=RV(bool: true)
+  272<261 enter KVStore.Get ts=0.004
+  273<272 go . ts=0.004 args=1
+  274<273 enter ResourcePool.Acquire ts=0
+  275<273 exit ResourcePool.Acquire ts=0 dur=0 ret=RV(bool: true)
+  276<273 enter .delay ts=0 args=RV(float: 0.002)
+  277<273 exit .delay ts=0.002 dur=0.002 ret=RV(float: 0.002)
+  278<272 exit . ts=0.004 dur=0.002 ret=RV(enum HttpStatusCode { Ok, Conflict, NotFound, Unauthorized, BadRequest, TooManyRequests, InternalError, InternalServerError, ServiceUnavailable };: 0)
+  279<0 exit KVStore.Get ts=0.006 dur=0.002 ret=RV(bool: true)
+  280<0 enter ObjectStore.Get ts=0.006
+  281<280 enter ResourcePool.Acquire ts=0.006
+  282<280 exit ResourcePool.Acquire ts=0.006 dur=0 ret=RV(bool: true)
+  283<280 enter .delay ts=0.006 args=RV(float: 0.0201)
+  284<280 exit .delay ts=0.026099999999999998 dur=0.0201 ret=RV(float: 0.0201)
+  285<0 exit ObjectStore.Get ts=0.026099999999999998 dur=0.0201 ret=RV(bool: true)
+  286<0 exit PasteService.Read ts=0.026099999999999998 dur=0.026099999999999998 ret=RV(bool: true)
+call 11 ret=RV(bool: true) t=0.026099999999999998
+  287<0 enter PasteService.Read ts=0
+  288<287 enter LoadBalancer.Route ts=0
+  289<288 enter .delay ts=0 args=RV(float: 0.001)
+  290<288 exit .delay ts=0.001 dur=0.001 ret=RV(float: 0.001)
+  291<287 exit LoadBalancer.Route ts=0.001 dur=0.001 ret=RV(bool: true)
+  292<287 enter AppServer.Handle ts=0.001
+  293<292 enter ResourcePool.Acquire ts=0.001
+  294<292 exit ResourcePool.Acquire ts=0.001 dur=0 ret=RV(bool: true)
+  295<292 enter .delay ts=0.001 args=RV(float: 0.003)
+  296<292 exit .delay ts=0.004 dur=0.003 ret=RV(float: 0.003)
+  297<287 exit AppServer.Handle ts=0.004 dur=0.003 ret=RV(bool: true)
+  298<287 enter KVStore.Get ts=0.004
+  299<298 go . ts=0.004 args=1
+  300<299 enter ResourcePool.Acquire ts=0
+  301<299 exit ResourcePool.Acquire ts=0 dur=0 ret=RV(bool: true)
+  302<299 enter .delay ts=0 args=RV(float: 0.002)
+  303<299 exit .delay ts=0.002 dur=0.002 ret=RV(float: 0.002)
+  304<298 exit . ts=0.004 dur=0.002 ret=RV(enum HttpStatusCode { Ok, Conflict, NotFound, Unauthorized, BadRequest, TooManyRequests, InternalError, InternalServerError, ServiceUnavailable };: 0)
+  305<0 exit KVStore.Get ts=0.006 dur=0.002 ret=RV(bool: true)
+  306<0 enter ObjectStore.Get ts=0.006
+  307<306 enter ResourcePool.Acquire ts=0.006
+  308<306 exit ResourcePool.Acquire ts=0.006 dur=0 ret=RV(bool: true)
+  309<306 enter .delay ts=0.006 args=RV(float: 0.0201)
+  310<306 exit .delay ts=0.026099999999999998 dur=0.0201 ret=RV(float: 0.0201)
+  311<0 exit ObjectStore.Get ts=0.026099999999999998 dur=0.0201 ret=RV(bool: true)
+  312<0 exit PasteService.Read ts=0.026099999999999998 dur=0.026099999999999998 ret=RV(bool: true)
+call 12 ret=RV(bool: true) t=0.026099999999999998
+  313<0 enter PasteService.Read ts=0
+  314<313 enter LoadBalancer.Route ts=0
+  315<314 enter .delay ts=0 args=RV(float: 0.001)
+  316<314 exit .delay ts=0.001 dur=0.001 ret=RV(float: 0.001)
+  317<313 exit LoadBalancer.Route ts=0.001 dur=0.001 ret=RV(bool: true)
+  318<313 enter AppServer.Handle ts=0.001
+  319<318 enter ResourcePool.Acquire ts=0.001
+  320<318 exit ResourcePool.Acquire ts=0.001 dur=0 ret=RV(bool: true)
+  321<318 enter .delay ts=0.001 args=RV(float: 0.003)
+  322<318 exit .delay ts=0.004 dur=0.003 ret=RV(float: 0.003)
+  323<313 exit AppServer.Handle ts=0.004 dur=0.003 ret=RV(bool: true)
+  324<313 enter KVStore.Get ts=0.004
+  325<324 go . ts=0.004 args=1
+  326<325 enter ResourcePool.Acquire ts=0
+  327<325 exit ResourcePool.Acquire ts=0 dur=0 ret=RV(bool: true)
+  328<325 enter .delay ts=0 args=RV(float: 0.002)
+  329<325 exit .delay ts=0.002 dur=0.002 ret=RV(float: 0.002)
+  330<324 exit . ts=0.004 dur=0.002 ret=RV(enum HttpStatusCode { Ok, Conflict, NotFound, Unauthorized, BadRequest, TooManyRequests, InternalError, InternalServerError, ServiceUnavailable };: 0)
+  331<0 exit KVStore.Get ts=0.006 dur=0.002 ret=RV(bool: true)
+  332<0 enter ObjectStore.Get ts=0.006
+  333<332 enter ResourcePool.Acquire ts=0.006
+  334<332 exit ResourcePool.Acquire ts=0.006 dur=0 ret=RV(bool: true)
+  335<332 enter .delay ts=0.006 args=RV(float: 0.0201)
+  336<332 exit .delay ts=0.026099999999999998 dur=0.0201 ret=RV(float: 0.0201)
+  337<0 exit ObjectStore.Get ts=0.026099999999999998 dur=0.0201 ret=RV(bool: true)
+  338<0 exit PasteService.Read ts=0.026099999999999998 dur=0.026099999999999998 ret=RV(bool: true)
+call 13 ret=RV(bool: true) t=0.026099999999999998
+  339<0 enter PasteService.Read ts=0
+  340<339 enter LoadBalancer.Route ts=0
+  341<340 enter .delay ts=0 args=RV(float: 0.001)
+  342<340 exit .delay ts=0.001 dur=0.001 ret=RV(float: 0.001)
+  343<339 exit LoadBalancer.Route ts=0.001 dur=0.001 ret=RV(bool: true)
+  344<339 enter AppServer.Handle ts=0.001
+  345<344 enter ResourcePool.Acquire ts=0.001
+  346<344 exit ResourcePool.Acquire ts=0.001 dur=0 ret=RV(bool: true)
+  347<344 enter .delay ts=0.001 args=RV(float: 0.003)
+  348<344 exit .delay ts=0.004 dur=0.003 ret=RV(float: 0.003)
+  349<339 exit AppServer.Handle ts=0.004 dur=0.003 ret=RV(bool: true)
+  350<339 enter KVStore.Get ts=0.004
+  351<350 go . ts=0.004 args=1
+  352<351 enter ResourcePool.Acquire ts=0
+  353<351 exit ResourcePool.Acquire ts=0 dur=0 ret=RV(bool: true)
+  354<351 enter .delay ts=0 args=RV(float: 0.002)
+  355<351 exit .delay ts=0.002 dur=0.002 ret=RV(float: 0.002)
+  356<350 exit . ts=0.004 dur=0.002 ret=RV(enum HttpStatusCode { Ok, Conflict, NotFound, Unauthorized, BadRequest, TooManyRequests, InternalError, InternalServerError, ServiceUnavailable };: 0)
+  357<0 exit KVStore.Get ts=0.006 dur=0.002 ret=RV(bool: true)
+  358<0 enter ObjectStore.Get ts=0.006
+  359<358 enter ResourcePool.Acquire ts=0.006
+  360<358 exit ResourcePool.Acquire ts=0.006 dur=0 ret=RV(bool: true)
+  361<358 enter .delay ts=0.006 args=RV(float: 0.0201)
+  362<358 exit .delay ts=0.026099999999999998 dur=0.0201 ret=RV(float: 0.0201)
+  363<0 exit ObjectStore.Get ts=0.026099999999999998 dur=0.0201 ret=RV(bool: true)
+  364<0 exit PasteService.Read ts=0.026099999999999998 dur=0.026099999999999998 ret=RV(bool: true)
+call 14 ret=RV(bool: true) t=0.026099999999999998
+  365<0 enter PasteService.Read ts=0
+  366<365 enter LoadBalancer.Route ts=0
+  367<366 enter .delay ts=0 args=RV(float: 0.001)
+  368<366 exit .delay ts=0.001 dur=0.001 ret=RV(float: 0.001)
+  369<365 exit LoadBalancer.Route ts=0.001 dur=0.001 ret=RV(bool: true)
+  370<365 enter AppServer.Handle ts=0.001
+  371<370 enter ResourcePool.Acquire ts=0.001
+  372<370 exit ResourcePool.Acquire ts=0.001 dur=0 ret=RV(bool: true)
+  373<370 enter .delay ts=0.001 args=RV(float: 0.003)
+  374<370 exit .delay ts=0.004 dur=0.003 ret=RV(float: 0.003)
+  375<365 exit AppServer.Handle ts=0.004 dur=0.003 ret=RV(bool: true)
+  376<365 enter KVStore.Get ts=0.004
+  377<376 go . ts=0.004 args=1
+  378<377 enter ResourcePool.Acquire ts=0
+  379<377 exit ResourcePool.Acquire ts=0 dur=0 ret=RV(bool: true)
+  380<377 enter .delay ts=0 args=RV(float: 0.002)
+  381<377 exit .delay ts=0.002 dur=0.002 ret=RV(float: 0.002)
+  382<376 exit . ts=0.004 dur=0.002 ret=RV(enum HttpStatusCode { Ok, Conflict, NotFound, Unauthorized, BadRequest, TooManyRequests, InternalError, InternalServerError, ServiceUnavailable };: 0)
+  383<0 exit KVStore.Get ts=0.006 dur=0.002 ret=RV(bool: true)
+  384<0 enter ObjectStore.Get ts=0.006
+  385<384 enter ResourcePool.Acquire ts=0.006
+  386<384 exit ResourcePool.Acquire ts=0.006 dur=0 ret=RV(bool: true)
+  387<384 enter .delay ts=0.006 args=RV(float: 0.0201)
+  388<384 exit .delay ts=0.026099999999999998 dur=0.0201 ret=RV(float: 0.0201)
+  389<0 exit ObjectStore.Get ts=0.026099999999999998 dur=0.0201 ret=RV(bool: true)
+  390<0 exit PasteService.Read ts=0.026099999999999998 dur=0.026099999999999998 ret=RV(bool: true)
+call 15 ret=RV(bool: true) t=0.026099999999999998
+  391<0 enter PasteService.Read ts=0
+  392<391 enter LoadBalancer.Route ts=0
+  393<392 enter .delay ts=0 args=RV(float: 0.001)
+  394<392 exit .delay ts=0.001 dur=0.001 ret=RV(float: 0.001)
+  395<391 exit LoadBalancer.Route ts=0.001 dur=0.001 ret=RV(bool: true)
+  396<391 enter AppServer.Handle ts=0.001
+  397<396 enter ResourcePool.Acquire ts=0.001
+  398<396 exit ResourcePool.Acquire ts=0.001 dur=0 ret=RV(bool: true)
+  399<396 enter .delay ts=0.001 args=RV(float: 0.003)
+  400<396 exit .delay ts=0.004 dur=0.003 ret=RV(float: 0.003)
+  401<391 exit AppServer.Handle ts=0.004 dur=0.003 ret=RV(bool: true)
+  402<391 enter KVStore.Get ts=0.004
+  403<402 go . ts=0.004 args=1
+  404<403 enter ResourcePool.Acquire ts=0
+  405<403 exit ResourcePool.Acquire ts=0 dur=0 ret=RV(bool: true)
+  406<403 enter .delay ts=0 args=RV(float: 0.002)
+  407<403 exit .delay ts=0.002 dur=0.002 ret=RV(float: 0.002)
+  408<402 exit . ts=0.004 dur=0.002 ret=RV(enum HttpStatusCode { Ok, Conflict, NotFound, Unauthorized, BadRequest, TooManyRequests, InternalError, InternalServerError, ServiceUnavailable };: 0)
+  409<0 exit KVStore.Get ts=0.006 dur=0.002 ret=RV(bool: true)
+  410<0 enter ObjectStore.Get ts=0.006
+  411<410 enter ResourcePool.Acquire ts=0.006
+  412<410 exit ResourcePool.Acquire ts=0.006 dur=0 ret=RV(bool: true)
+  413<410 enter .delay ts=0.006 args=RV(float: 0.0201)
+  414<410 exit .delay ts=0.026099999999999998 dur=0.0201 ret=RV(float: 0.0201)
+  415<0 exit ObjectStore.Get ts=0.026099999999999998 dur=0.0201 ret=RV(bool: true)
+  416<0 exit PasteService.Read ts=0.026099999999999998 dur=0.026099999999999998 ret=RV(bool: true)
+call 16 ret=RV(bool: true) t=0.026099999999999998
+  417<0 enter PasteService.Read ts=0
+  418<417 enter LoadBalancer.Route ts=0
+  419<418 enter .delay ts=0 args=RV(float: 0.001)
+  420<418 exit .delay ts=0.001 dur=0.001 ret=RV(float: 0.001)
+  421<417 exit LoadBalancer.Route ts=0.001 dur=0.001 ret=RV(bool: true)
+  422<417 enter AppServer.Handle ts=0.001
+  423<422 enter ResourcePool.Acquire ts=0.001
+  424<422 exit ResourcePool.Acquire ts=0.001 dur=0 ret=RV(bool: true)
+  425<422 enter .delay ts=0.001 args=RV(float: 0.003)
+  426<422 exit .delay ts=0.004 dur=0.003 ret=RV(float: 0.003)
+  427<417 exit AppServer.Handle ts=0.004 dur=0.003 ret=RV(bool: true)
+  428<417 enter KVStore.Get ts=0.004
+  429<428 go . ts=0.004 args=1
+  430<429 enter ResourcePool.Acquire ts=0
+  431<429 exit ResourcePool.Acquire ts=0 dur=0 ret=RV(bool: true)
+  432<429 enter .delay ts=0 args=RV(float: 0.002)
+  433<429 exit .delay ts=0.002 dur=0.002 ret=RV(float: 0.002)
+  434<428 exit . ts=0.004 dur=0.002 ret=RV(enum HttpStatusCode { Ok, Conflict, NotFound, Unauthorized, BadRequest, TooManyRequests, InternalError, InternalServerError, ServiceUnavailable };: 0)
+  435<0 exit KVStore.Get ts=0.006 dur=0.002 ret=RV(bool: true)
+  436<0 enter ObjectStore.Get ts=0.006
+  437<436 enter ResourcePool.Acquire ts=0.006
+  438<436 exit ResourcePool.Acquire ts=0.006 dur=0 ret=RV(bool: true)
+  439<436 enter .delay ts=0.006 args=RV(float: 0.0201)
+  440<436 exit .delay ts=0.026099999999999998 dur=0.0201 ret=RV(float: 0.0201)
+  441<0 exit ObjectStore.Get ts=0.026099999999999998 dur=0.0201 ret=RV(bool: true)
+  442<0 exit PasteService.Read ts=0.026099999999999998 dur=0.026099999999999998 ret=RV(bool: true)
+call 17 ret=RV(bool: true) t=0.026099999999999998
+  443<0 enter PasteService.Read ts=0
+  444<443 enter LoadBalancer.Route ts=0
+  445<444 enter .delay ts=0 args=RV(float: 0.001)
+  446<444 exit .delay ts=0.001 dur=0.001 ret=RV(float: 0.001)
+  447<443 exit LoadBalancer.Route ts=0.001 dur=0.001 ret=RV(bool: true)
+  448<443 enter AppServer.Handle ts=0.001
+  449<448 enter ResourcePool.Acquire ts=0.001
+  450<448 exit ResourcePool.Acquire ts=0.001 dur=0 ret=RV(bool: true)
+  451<448 enter .delay ts=0.001 args=RV(float: 0.003)
+  452<448 exit .delay ts=0.004 dur=0.003 ret=RV(float: 0.003)
+  453<443 exit AppServer.Handle ts=0.004 dur=0.003 ret=RV(bool: true)
+  454<443 enter KVStore.Get ts=0.004
+  455<454 go . ts=0.004 args=1
+  456<455 enter ResourcePool.Acquire ts=0
+  457<455 exit ResourcePool.Acquire ts=0 dur=0 ret=RV(bool: true)
+  458<455 enter .delay ts=0 args=RV(float: 0.002)
+  459<455 exit .delay ts=0.002 dur=0.002 ret=RV(float: 0.002)
+  460<454 exit . ts=0.004 dur=0.002 ret=RV(enum HttpStatusCode { Ok, Conflict, NotFound, Unauthorized, BadRequest, TooManyRequests, InternalError, InternalServerError, ServiceUnavailable };: 0)
+  461<0 exit KVStore.Get ts=0.006 dur=0.002 ret=RV(bool: true)
+  462<0 enter ObjectStore.Get ts=0.006
+  463<462 enter ResourcePool.Acquire ts=0.006
+  464<462 exit ResourcePool.Acquire ts=0.006 dur=0 ret=RV(bool: true)
+  465<462 enter .delay ts=0.006 args=RV(float: 0.0201)
+  466<462 exit .delay ts=0.026099999999999998 dur=0.0201 ret=RV(float: 0.0201)
+  467<0 exit ObjectStore.Get ts=0.026099999999999998 dur=0.0201 ret=RV(bool: true)
+  468<0 exit PasteService.Read ts=0.026099999999999998 dur=0.026099999999999998 ret=RV(bool: true)
+call 18 ret=RV(bool: true) t=0.026099999999999998
+  469<0 enter PasteService.Read ts=0
+  470<469 enter LoadBalancer.Route ts=0
+  471<470 enter .delay ts=0 args=RV(float: 0.001)
+  472<470 exit .delay ts=0.001 dur=0.001 ret=RV(float: 0.001)
+  473<469 exit LoadBalancer.Route ts=0.001 dur=0.001 ret=RV(bool: true)
+  474<469 enter AppServer.Handle ts=0.001
+  475<474 enter ResourcePool.Acquire ts=0.001
+  476<474 exit ResourcePool.Acquire ts=0.001 dur=0 ret=RV(bool: true)
+  477<474 enter .delay ts=0.001 args=RV(float: 0.003)
+  478<474 exit .delay ts=0.004 dur=0.003 ret=RV(float: 0.003)
+  479<469 exit AppServer.Handle ts=0.004 dur=0.003 ret=RV(bool: true)
+  480<469 enter KVStore.Get ts=0.004
+  481<480 go . ts=0.004 args=1
+  482<481 enter ResourcePool.Acquire ts=0
+  483<481 exit ResourcePool.Acquire ts=0 dur=0 ret=RV(bool: true)
+  484<481 enter .delay ts=0 args=RV(float: 0.002)
+  485<481 exit .delay ts=0.002 dur=0.002 ret=RV(float: 0.002)
+  486<480 exit . ts=0.004 dur=0.002 ret=RV(enum HttpStatusCode { Ok, Conflict, NotFound, Unauthorized, BadRequest, TooManyRequests, InternalError, InternalServerError, ServiceUnavailable };: 0)
+  487<0 exit KVStore.Get ts=0.006 dur=0.002 ret=RV(bool: true)
+  488<0 enter ObjectStore.Get ts=0.006
+  489<488 enter ResourcePool.Acquire ts=0.006
+  490<488 exit ResourcePool.Acquire ts=0.006 dur=0 ret=RV(bool: true)
+  491<488 enter .delay ts=0.006 args=RV(float: 0.0201)
+  492<488 exit .delay ts=0.026099999999999998 dur=0.0201 ret=RV(float: 0.0201)
+  493<0 exit ObjectStore.Get ts=0.026099999999999998 dur=0.0201 ret=RV(bool: true)
+  494<0 exit PasteService.Read ts=0.026099999999999998 dur=0.026099999999999998 ret=RV(bool: true)
+call 19 ret=RV(bool: true) t=0.026099999999999998
+  495<0 enter PasteService.Read ts=0
+  496<495 enter LoadBalancer.Route ts=0
+  497<496 enter .delay ts=0 args=RV(float: 0.001)
+  498<496 exit .delay ts=0.001 dur=0.001 ret=RV(float: 0.001)
+  499<495 exit LoadBalancer.Route ts=0.001 dur=0.001 ret=RV(bool: true)
+  500<495 enter AppServer.Handle ts=0.001
+  501<500 enter ResourcePool.Acquire ts=0.001
+  502<500 exit ResourcePool.Acquire ts=0.001 dur=0 ret=RV(bool: true)
+  503<500 enter .delay ts=0.001 args=RV(float: 0.003)
+  504<500 exit .delay ts=0.004 dur=0.003 ret=RV(float: 0.003)
+  505<495 exit AppServer.Handle ts=0.004 dur=0.003 ret=RV(bool: true)
+  506<495 enter KVStore.Get ts=0.004
+  507<506 go . ts=0.004 args=1
+  508<507 enter ResourcePool.Acquire ts=0
+  509<507 exit ResourcePool.Acquire ts=0 dur=0 ret=RV(bool: true)
+  510<507 enter .delay ts=0 args=RV(float: 0.002)
+  511<507 exit .delay ts=0.002 dur=0.002 ret=RV(float: 0.002)
+  512<506 exit . ts=0.004 dur=0.002 ret=RV(enum HttpStatusCode { Ok, Conflict, NotFound, Unauthorized, BadRequest, TooManyRequests, InternalError, InternalServerError, ServiceUnavailable };: 0)
+  513<0 exit KVStore.Get ts=0.006 dur=0.002 ret=RV(bool: true)
+  514<0 enter ObjectStore.Get ts=0.006
+  515<514 enter ResourcePool.Acquire ts=0.006
+  516<514 exit ResourcePool.Acquire ts=0.006 dur=0 ret=RV(bool: true)
+  517<514 enter .delay ts=0.006 args=RV(float: 0.0201)
+  518<514 exit .delay ts=0.026099999999999998 dur=0.0201 ret=RV(float: 0.0201)
+  519<0 exit ObjectStore.Get ts=0.026099999999999998 dur=0.0201 ret=RV(bool: true)
+  520<0 exit PasteService.Read ts=0.026099999999999998 dur=0.026099999999999998 ret=RV(bool: true)
+
+generator writes svc.Create
+call 0 ret=RV(bool: true) t=0.0281
+  1<0 enter PasteService.Create ts=0
+  2<1 enter LoadBalancer.Route ts=0
+  3<2 enter .delay ts=0 args=RV(float: 0.001)
+  4<2 exit .delay ts=0.001 dur=0.001 ret=RV(float: 0.001)
+  5<1 exit LoadBalancer.Route ts=0.001 dur=0.001 ret=RV(bool: true)
+  6<1 enter AppServer.Handle ts=0.001
+  7<6 enter ResourcePool.Acquire ts=0.001
+  8<6 exit ResourcePool.Acquire ts=0.001 dur=0 ret=RV(bool: true)
+  9<6 enter .delay ts=0.001 args=RV(float: 0.003)
+  10<6 exit .delay ts=0.004 dur=0.003 ret=RV(float: 0.003)
+  11<1 exit AppServer.Handle ts=0.004 dur=0.003 ret=RV(bool: true)
+  12<1 enter ObjectStore.Put ts=0.004
+  13<12 enter ResourcePool.Acquire ts=0.004
+  14<12 exit ResourcePool.Acquire ts=0.004 dur=0 ret=RV(bool: true)
+  15<12 enter .delay ts=0.004 args=RV(float: 0.0201)
+  16<12 exit .delay ts=0.0241 dur=0.0201 ret=RV(float: 0.0201)
+  17<1 exit ObjectStore.Put ts=0.0241 dur=0.0201 ret=RV(bool: true)
+  18<1 enter KVStore.Put ts=0.0241
+  19<18 go . ts=0.0241 args=3
+  20<19 enter ResourcePool.Acquire ts=0
+  21<19 exit ResourcePool.Acquire ts=0 dur=0 ret=RV(bool: true)
+  22<19 enter .delay ts=0 args=RV(float: 0.004)
+  23<19 exit .delay ts=0.004 dur=0.004 ret=RV(float: 0.004)
+  24<19 enter ResourcePool.Acquire ts=0
+  25<19 exit ResourcePool.Acquire ts=0 dur=0 ret=RV(bool: true)
+  26<19 enter .delay ts=0 args=RV(float: 0.004)
+  27<19 exit .delay ts=0.004 dur=0.004 ret=RV(float: 0.004)
+  28<19 enter ResourcePool.Acquire ts=0
+  29<19 exit ResourcePool.Acquire ts=0 dur=0 ret=RV(bool: true)
+  30<19 enter .delay ts=0 args=RV(float: 0.004)
+  31<19 exit .delay ts=0.004 dur=0.004 ret=RV(float: 0.004)
+  32<18 exit . ts=0.0241 dur=0.004 ret=RV(enum HttpStatusCode { Ok, Conflict, NotFound, Unauthorized, BadRequest, TooManyRequests, InternalError, InternalServerError, ServiceUnavailable };: 0)
+  33<0 exit KVStore.Put ts=0.0281 dur=0.004 ret=RV(bool: true)
+  34<0 exit PasteService.Create ts=0.0281 dur=0.0281 ret=RV(bool: true)
+call 1 ret=RV(bool: true) t=0.0281
+  35<0 enter PasteService.Create ts=0
+  36<35 enter LoadBalancer.Route ts=0
+  37<36 enter .delay ts=0 args=RV(float: 0.001)
+  38<36 exit .delay ts=0.001 dur=0.001 ret=RV(float: 0.001)
+  39<35 exit LoadBalancer.Route ts=0.001 dur=0.001 ret=RV(bool: true)
+  40<35 enter AppServer.Handle ts=0.001
+  41<40 enter ResourcePool.Acquire ts=0.001
+  42<40 exit ResourcePool.Acquire ts=0.001 dur=0 ret=RV(bool: true)
+  43<40 enter .delay ts=0.001 args=RV(float: 0.003)
+  44<40 exit .delay ts=0.004 dur=0.003 ret=RV(float: 0.003)
+  45<35 exit AppServer.Handle ts=0.004 dur=0.003 ret=RV(bool: true)
+  46<35 enter ObjectStore.Put ts=0.004
+  47<46 enter ResourcePool.Acquire ts=0.004
+  48<46 exit ResourcePool.Acquire ts=0.004 dur=0 ret=RV(bool: true)
+  49<46 enter .delay ts=0.004 args=RV(float: 0.0201)
+  50<46 exit .delay ts=0.0241 dur=0.0201 ret=RV(float: 0.0201)
+  51<35 exit ObjectStore.Put ts=0.0241 dur=0.0201 ret=RV(bool: true)
+  52<35 enter KVStore.Put ts=0.0241
+  53<52 go . ts=0.0241 args=3
+  54<53 enter ResourcePool.Acquire ts=0
+  55<53 exit ResourcePool.Acquire ts=0 dur=0 ret=RV(bool: true)
+  56<53 enter .delay ts=0 args=RV(float: 0.004)
+  57<53 exit .delay ts=0.004 dur=0.004 ret=RV(float: 0.004)
+  58<53 enter ResourcePool.Acquire ts=0
+  59<53 exit ResourcePool.Acquire ts=0 dur=0 ret=RV(bool: true)
+  60<53 enter .delay ts=0 args=RV(float: 0.004)
+  61<53 exit .delay ts=0.004 dur=0.004 ret=RV(float: 0.004)
+  62<53 enter ResourcePool.Acquire ts=0
+  63<53 exit ResourcePool.Acquire ts=0 dur=0 ret=RV(bool: true)
+  64<53 enter .delay ts=0 args=RV(float: 0.004)
+  65<53 exit .delay ts=0.004 dur=0.004 ret=RV(float: 0.004)
+  66<52 exit . ts=0.0241 dur=0.004 ret=RV(enum HttpStatusCode { Ok, Conflict, NotFound, Unauthorized, BadRequest, TooManyRequests, InternalError, InternalServerError, ServiceUnavailable };: 0)
+  67<0 exit KVStore.Put ts=0.0281 dur=0.004 ret=RV(bool: true)
+  68<0 exit PasteService.Create ts=0.0281 dur=0.0281 ret=RV(bool: true)
+call 2 ret=RV(bool: true) t=0.0281
+  69<0 enter PasteService.Create ts=0
+  70<69 enter LoadBalancer.Route ts=0
+  71<70 enter .delay ts=0 args=RV(float: 0.001)
+  72<70 exit .delay ts=0.001 dur=0.001 ret=RV(float: 0.001)
+  73<69 exit LoadBalancer.Route ts=0.001 dur=0.001 ret=RV(bool: true)
+  74<69 enter AppServer.Handle ts=0.001
+  75<74 enter ResourcePool.Acquire ts=0.001
+  76<74 exit ResourcePool.Acquire ts=0.001 dur=0 ret=RV(bool: true)
+  77<74 enter .delay ts=0.001 args=RV(float: 0.003)
+  78<74 exit .delay ts=0.004 dur=0.003 ret=RV(float: 0.003)
+  79<69 exit AppServer.Handle ts=0.004 dur=0.003 ret=RV(bool: true)
+  80<69 enter ObjectStore.Put ts=0.004
+  81<80 enter ResourcePool.Acquire ts=0.004
+  82<80 exit ResourcePool.Acquire ts=0.004 dur=0 ret=RV(bool: true)
+  83<80 enter .delay ts=0.004 args=RV(float: 0.0201)
+  84<80 exit .delay ts=0.0241 dur=0.0201 ret=RV(float: 0.0201)
+  85<69 exit ObjectStore.Put ts=0.0241 dur=0.0201 ret=RV(bool: true)
+  86<69 enter KVStore.Put ts=0.0241
+  87<86 go . ts=0.0241 args=3
+  88<87 enter ResourcePool.Acquire ts=0
+  89<87 exit ResourcePool.Acquire ts=0 dur=0 ret=RV(bool: true)
+  90<87 enter .delay ts=0 args=RV(float: 0.004)
+  91<87 exit .delay ts=0.004 dur=0.004 ret=RV(float: 0.004)
+  92<87 enter ResourcePool.Acquire ts=0
+  93<87 exit ResourcePool.Acquire ts=0 dur=0 ret=RV(bool: true)
+  94<87 enter .delay ts=0 args=RV(float: 0.004)
+  95<87 exit .delay ts=0.004 dur=0.004 ret=RV(float: 0.004)
+  96<87 enter ResourcePool.Acquire ts=0
+  97<87 exit ResourcePool.Acquire ts=0 dur=0 ret=RV(bool: true)
+  98<87 enter .delay ts=0 args=RV(float: 0.004)
+  99<87 exit .delay ts=0.004 dur=0.004 ret=RV(float: 0.004)
+  100<86 exit . ts=0.0241 dur=0.004 ret=RV(enum HttpStatusCode { Ok, Conflict, NotFound, Unauthorized, BadRequest, TooManyRequests, InternalError, InternalServerError, ServiceUnavailable };: 0)
+  101<0 exit KVStore.Put ts=0.0281 dur=0.004 ret=RV(bool: true)
+  102<0 exit PasteService.Create ts=0.0281 dur=0.0281 ret=RV(bool: true)
+call 3 ret=RV(bool: true) t=0.0281
+  103<0 enter PasteService.Create ts=0
+  104<103 enter LoadBalancer.Route ts=0
+  105<104 enter .delay ts=0 args=RV(float: 0.001)
+  106<104 exit .delay ts=0.001 dur=0.001 ret=RV(float: 0.001)
+  107<103 exit LoadBalancer.Route ts=0.001 dur=0.001 ret=RV(bool: true)
+  108<103 enter AppServer.Handle ts=0.001
+  109<108 enter ResourcePool.Acquire ts=0.001
+  110<108 exit ResourcePool.Acquire ts=0.001 dur=0 ret=RV(bool: true)
+  111<108 enter .delay ts=0.001 args=RV(float: 0.003)
+  112<108 exit .delay ts=0.004 dur=0.003 ret=RV(float: 0.003)
+  113<103 exit AppServer.Handle ts=0.004 dur=0.003 ret=RV(bool: true)
+  114<103 enter ObjectStore.Put ts=0.004
+  115<114 enter ResourcePool.Acquire ts=0.004
+  116<114 exit ResourcePool.Acquire ts=0.004 dur=0 ret=RV(bool: true)
+  117<114 enter .delay ts=0.004 args=RV(float: 0.0201)
+  118<114 exit .delay ts=0.0241 dur=0.0201 ret=RV(float: 0.0201)
+  119<103 exit ObjectStore.Put ts=0.0241 dur=0.0201 ret=RV(bool: true)
+  120<103 enter KVStore.Put ts=0.0241
+  121<120 go . ts=0.0241 args=3
+  122<121 enter ResourcePool.Acquire ts=0
+  123<121 exit ResourcePool.Acquire ts=0 dur=0 ret=RV(bool: true)
+  124<121 enter .delay ts=0 args=RV(float: 0.004)
+  125<121 exit .delay ts=0.004 dur=0.004 ret=RV(float: 0.004)
+  126<121 enter ResourcePool.Acquire ts=0
+  127<121 exit ResourcePool.Acquire ts=0 dur=0 ret=RV(bool: true)
+  128<121 enter .delay ts=0 args=RV(float: 0.004)
+  129<121 exit .delay ts=0.004 dur=0.004 ret=RV(float: 0.004)
+  130<121 enter ResourcePool.Acquire ts=0
+  131<121 exit ResourcePool.Acquire ts=0 dur=0 ret=RV(bool: true)
+  132<121 enter .delay ts=0 args=RV(float: 0.004)
+  133<121 exit .delay ts=0.004 dur=0.004 ret=RV(float: 0.004)
+  134<120 exit . ts=0.0241 dur=0.004 ret=RV(enum HttpStatusCode { Ok, Conflict, NotFound, Unauthorized, BadRequest, TooManyRequests, InternalError, InternalServerError, ServiceUnavailable };: 0)
+  135<0 exit KVStore.Put ts=0.0281 dur=0.004 ret=RV(bool: true)
+  136<0 exit PasteService.Create ts=0.0281 dur=0.0281 ret=RV(bool: true)
+call 4 ret=RV(bool: true) t=0.0281
+  137<0 enter PasteService.Create ts=0
+  138<137 enter LoadBalancer.Route ts=0
+  139<138 enter .delay ts=0 args=RV(float: 0.001)
+  140<138 exit .delay ts=0.001 dur=0.001 ret=RV(float: 0.001)
+  141<137 exit LoadBalancer.Route ts=0.001 dur=0.001 ret=RV(bool: true)
+  142<137 enter AppServer.Handle ts=0.001
+  143<142 enter ResourcePool.Acquire ts=0.001
+  144<142 exit ResourcePool.Acquire ts=0.001 dur=0 ret=RV(bool: true)
+  145<142 enter .delay ts=0.001 args=RV(float: 0.003)
+  146<142 exit .delay ts=0.004 dur=0.003 ret=RV(float: 0.003)
+  147<137 exit AppServer.Handle ts=0.004 dur=0.003 ret=RV(bool: true)
+  148<137 enter ObjectStore.Put ts=0.004
+  149<148 enter ResourcePool.Acquire ts=0.004
+  150<148 exit ResourcePool.Acquire ts=0.004 dur=0 ret=RV(bool: true)
+  151<148 enter .delay ts=0.004 args=RV(float: 0.0201)
+  152<148 exit .delay ts=0.0241 dur=0.0201 ret=RV(float: 0.0201)
+  153<137 exit ObjectStore.Put ts=0.0241 dur=0.0201 ret=RV(bool: true)
+  154<137 enter KVStore.Put ts=0.0241
+  155<154 go . ts=0.0241 args=3
+  156<155 enter ResourcePool.Acquire ts=0
+  157<155 exit ResourcePool.Acquire ts=0 dur=0 ret=RV(bool: true)
+  158<155 enter .delay ts=0 args=RV(float: 0.004)
+  159<155 exit .delay ts=0.004 dur=0.004 ret=RV(float: 0.004)
+  160<155 enter ResourcePool.Acquire ts=0
+  161<155 exit ResourcePool.Acquire ts=0 dur=0 ret=RV(bool: true)
+  162<155 enter .delay ts=0 args=RV(float: 0.004)
+  163<155 exit .delay ts=0.004 dur=0.004 ret=RV(float: 0.004)
+  164<155 enter ResourcePool.Acquire ts=0
+  165<155 exit ResourcePool.Acquire ts=0 dur=0 ret=RV(bool: true)
+  166<155 enter .delay ts=0 args=RV(float: 0.004)
+  167<155 exit .delay ts=0.004 dur=0.004 ret=RV(float: 0.004)
+  168<154 exit . ts=0.0241 dur=0.004 ret=RV(enum HttpStatusCode { Ok, Conflict, NotFound, Unauthorized, BadRequest, TooManyRequests, InternalError, InternalServerError, ServiceUnavailable };: 0)
+  169<0 exit KVStore.Put ts=0.0281 dur=0.004 ret=RV(bool: true)
+  170<0 exit PasteService.Create ts=0.0281 dur=0.0281 ret=RV(bool: true)
+call 5 ret=RV(bool: true) t=0.0281
+  171<0 enter PasteService.Create ts=0
+  172<171 enter LoadBalancer.Route ts=0
+  173<172 enter .delay ts=0 args=RV(float: 0.001)
+  174<172 exit .delay ts=0.001 dur=0.001 ret=RV(float: 0.001)
+  175<171 exit LoadBalancer.Route ts=0.001 dur=0.001 ret=RV(bool: true)
+  176<171 enter AppServer.Handle ts=0.001
+  177<176 enter ResourcePool.Acquire ts=0.001
+  178<176 exit ResourcePool.Acquire ts=0.001 dur=0 ret=RV(bool: true)
+  179<176 enter .delay ts=0.001 args=RV(float: 0.003)
+  180<176 exit .delay ts=0.004 dur=0.003 ret=RV(float: 0.003)
+  181<171 exit AppServer.Handle ts=0.004 dur=0.003 ret=RV(bool: true)
+  182<171 enter ObjectStore.Put ts=0.004
+  183<182 enter ResourcePool.Acquire ts=0.004
+  184<182 exit ResourcePool.Acquire ts=0.004 dur=0 ret=RV(bool: true)
+  185<182 enter .delay ts=0.004 args=RV(float: 0.0201)
+  186<182 exit .delay ts=0.0241 dur=0.0201 ret=RV(float: 0.0201)
+  187<171 exit ObjectStore.Put ts=0.0241 dur=0.0201 ret=RV(bool: true)
+  188<171 enter KVStore.Put ts=0.0241
+  189<188 go . ts=0.0241 args=3
+  190<189 enter ResourcePool.Acquire ts=0
+  191<189 exit ResourcePool.Acquire ts=0 dur=0 ret=RV(bool: true)
+  192<189 enter .delay ts=0 args=RV(float: 0.004)
+  193<189 exit .delay ts=0.004 dur=0.004 ret=RV(float: 0.004)
+  194<189 enter ResourcePool.Acquire ts=0
+  195<189 exit ResourcePool.Acquire ts=0 dur=0 ret=RV(bool: true)
+  196<189 enter .delay ts=0 args=RV(float: 0.004)
+  197<189 exit .delay ts=0.004 dur=0.004 ret=RV(float: 0.004)
+  198<189 enter ResourcePool.Acquire ts=0
+  199<189 exit ResourcePool.Acquire ts=0 dur=0 ret=RV(bool: true)
+  200<189 enter .delay ts=0 args=RV(float: 0.004)
+  201<189 exit .delay ts=0.004 dur=0.004 ret=RV(float: 0.004)
+  202<188 exit . ts=0.0241 dur=0.004 ret=RV(enum HttpStatusCode { Ok, Conflict, NotFound, Unauthorized, BadRequest, TooManyRequests, InternalError, InternalServerError, ServiceUnavailable };: 0)
+  203<0 exit KVStore.Put ts=0.0281 dur=0.004 ret=RV(bool: true)
+  204<0 exit PasteService.Create ts=0.0281 dur=0.0281 ret=RV(bool: true)
+call 6 ret=RV(bool: true) t=0.0281
+  205<0 enter PasteService.Create ts=0
+  206<205 enter LoadBalancer.Route ts=0
+  207<206 enter .delay ts=0 args=RV(float: 0.001)
+  208<206 exit .delay ts=0.001 dur=0.001 ret=RV(float: 0.001)
+  209<205 exit LoadBalancer.Route ts=0.001 dur=0.001 ret=RV(bool: true)
+  210<205 enter AppServer.Handle ts=0.001
+  211<210 enter ResourcePool.Acquire ts=0.001
+  212<210 exit ResourcePool.Acquire ts=0.001 dur=0 ret=RV(bool: true)
+  213<210 enter .delay ts=0.001 args=RV(float: 0.003)
+  214<210 exit .delay ts=0.004 dur=0.003 ret=RV(float: 0.003)
+  215<205 exit AppServer.Handle ts=0.004 dur=0.003 ret=RV(bool: true)
+  216<205 enter ObjectStore.Put ts=0.004
+  217<216 enter ResourcePool.Acquire ts=0.004
+  218<216 exit ResourcePool.Acquire ts=0.004 dur=0 ret=RV(bool: true)
+  219<216 enter .delay ts=0.004 args=RV(float: 0.0201)
+  220<216 exit .delay ts=0.0241 dur=0.0201 ret=RV(float: 0.0201)
+  221<205 exit ObjectStore.Put ts=0.0241 dur=0.0201 ret=RV(bool: true)
+  222<205 enter KVStore.Put ts=0.0241
+  223<222 go . ts=0.0241 args=3
+  224<223 enter ResourcePool.Acquire ts=0
+  225<223 exit ResourcePool.Acquire ts=0 dur=0 ret=RV(bool: true)
+  226<223 enter .delay ts=0 args=RV(float: 0.004)
+  227<223 exit .delay ts=0.004 dur=0.004 ret=RV(float: 0.004)
+  228<223 enter ResourcePool.Acquire ts=0
+  229<223 exit ResourcePool.Acquire ts=0 dur=0 ret=RV(bool: true)
+  230<223 enter .delay ts=0 args=RV(float: 0.004)
+  231<223 exit .delay ts=0.004 dur=0.004 ret=RV(float: 0.004)
+  232<223 enter ResourcePool.Acquire ts=0
+  233<223 exit ResourcePool.Acquire ts=0 dur=0 ret=RV(bool: true)
+  234<223 enter .delay ts=0 args=RV(float: 0.004)
+  235<223 exit .delay ts=0.004 dur=0.004 ret=RV(float: 0.004)
+  236<222 exit . ts=0.0241 dur=0.004 ret=RV(enum HttpStatusCode { Ok, Conflict, NotFound, Unauthorized, BadRequest, TooManyRequests, InternalError, InternalServerError, ServiceUnavailable };: 0)
+  237<0 exit KVStore.Put ts=0.0281 dur=0.004 ret=RV(bool: true)
+  238<0 exit PasteService.Create ts=0.0281 dur=0.0281 ret=RV(bool: true)
+call 7 ret=RV(bool: true) t=0.0281
+  239<0 enter PasteService.Create ts=0
+  240<239 enter LoadBalancer.Route ts=0
+  241<240 enter .delay ts=0 args=RV(float: 0.001)
+  242<240 exit .delay ts=0.001 dur=0.001 ret=RV(float: 0.001)
+  243<239 exit LoadBalancer.Route ts=0.001 dur=0.001 ret=RV(bool: true)
+  244<239 enter AppServer.Handle ts=0.001
+  245<244 enter ResourcePool.Acquire ts=0.001
+  246<244 exit ResourcePool.Acquire ts=0.001 dur=0 ret=RV(bool: true)
+  247<244 enter .delay ts=0.001 args=RV(float: 0.003)
+  248<244 exit .delay ts=0.004 dur=0.003 ret=RV(float: 0.003)
+  249<239 exit AppServer.Handle ts=0.004 dur=0.003 ret=RV(bool: true)
+  250<239 enter ObjectStore.Put ts=0.004
+  251<250 enter ResourcePool.Acquire ts=0.004
+  252<250 exit ResourcePool.Acquire ts=0.004 dur=0 ret=RV(bool: true)
+  253<250 enter .delay ts=0.004 args=RV(float: 0.0201)
+  254<250 exit .delay ts=0.0241 dur=0.0201 ret=RV(float: 0.0201)
+  255<239 exit ObjectStore.Put ts=0.0241 dur=0.0201 ret=RV(bool: true)
+  256<239 enter KVStore.Put ts=0.0241
+  257<256 go . ts=0.0241 args=3
+  258<257 enter ResourcePool.Acquire ts=0
+  259<257 exit ResourcePool.Acquire ts=0 dur=0 ret=RV(bool: true)
+  260<257 enter .delay ts=0 args=RV(float: 0.004)
+  261<257 exit .delay ts=0.004 dur=0.004 ret=RV(float: 0.004)
+  262<257 enter ResourcePool.Acquire ts=0
+  263<257 exit ResourcePool.Acquire ts=0 dur=0 ret=RV(bool: true)
+  264<257 enter .delay ts=0 args=RV(float: 0.004)
+  265<257 exit .delay ts=0.004 dur=0.004 ret=RV(float: 0.004)
+  266<257 enter ResourcePool.Acquire ts=0
+  267<257 exit ResourcePool.Acquire ts=0 dur=0 ret=RV(bool: true)
+  268<257 enter .delay ts=0 args=RV(float: 0.004)
+  269<257 exit .delay ts=0.004 dur=0.004 ret=RV(float: 0.004)
+  270<256 exit . ts=0.0241 dur=0.004 ret=RV(enum HttpStatusCode { Ok, Conflict, NotFound, Unauthorized, BadRequest, TooManyRequests, InternalError, InternalServerError, ServiceUnavailable };: 0)
+  271<0 exit KVStore.Put ts=0.0281 dur=0.004 ret=RV(bool: true)
+  272<0 exit PasteService.Create ts=0.0281 dur=0.0281 ret=RV(bool: true)
+call 8 ret=RV(bool: true) t=0.0281
+  273<0 enter PasteService.Create ts=0
+  274<273 enter LoadBalancer.Route ts=0
+  275<274 enter .delay ts=0 args=RV(float: 0.001)
+  276<274 exit .delay ts=0.001 dur=0.001 ret=RV(float: 0.001)
+  277<273 exit LoadBalancer.Route ts=0.001 dur=0.001 ret=RV(bool: true)
+  278<273 enter AppServer.Handle ts=0.001
+  279<278 enter ResourcePool.Acquire ts=0.001
+  280<278 exit ResourcePool.Acquire ts=0.001 dur=0 ret=RV(bool: true)
+  281<278 enter .delay ts=0.001 args=RV(float: 0.003)
+  282<278 exit .delay ts=0.004 dur=0.003 ret=RV(float: 0.003)
+  283<273 exit AppServer.Handle ts=0.004 dur=0.003 ret=RV(bool: true)
+  284<273 enter ObjectStore.Put ts=0.004
+  285<284 enter ResourcePool.Acquire ts=0.004
+  286<284 exit ResourcePool.Acquire ts=0.004 dur=0 ret=RV(bool: true)
+  287<284 enter .delay ts=0.004 args=RV(float: 0.0201)
+  288<284 exit .delay ts=0.0241 dur=0.0201 ret=RV(float: 0.0201)
+  289<273 exit ObjectStore.Put ts=0.0241 dur=0.0201 ret=RV(bool: true)
+  290<273 enter KVStore.Put ts=0.0241
+  291<290 go . ts=0.0241 args=3
+  292<291 enter ResourcePool.Acquire ts=0
+  293<291 exit ResourcePool.Acquire ts=0 dur=0 ret=RV(bool: true)
+  294<291 enter .delay ts=0 args=RV(float: 0.004)
+  295<291 exit .delay ts=0.004 dur=0.004 ret=RV(float: 0.004)
+  296<291 enter ResourcePool.Acquire ts=0
+  297<291 exit ResourcePool.Acquire ts=0 dur=0 ret=RV(bool: true)
+  298<291 enter .delay ts=0 args=RV(float: 0.004)
+  299<291 exit .delay ts=0.004 dur=0.004 ret=RV(float: 0.004)
+  300<291 enter ResourcePool.Acquire ts=0
+  301<291 exit ResourcePool.Acquire ts=0 dur=0 ret=RV(bool: true)
+  302<291 enter .delay ts=0 args=RV(float: 0.004)
+  303<291 exit .delay ts=0.004 dur=0.004 ret=RV(float: 0.004)
+  304<290 exit . ts=0.0241 dur=0.004 ret=RV(enum HttpStatusCode { Ok, Conflict, NotFound, Unauthorized, BadRequest, TooManyRequests, InternalError, InternalServerError, ServiceUnavailable };: 0)
+  305<0 exit KVStore.Put ts=0.0281 dur=0.004 ret=RV(bool: true)
+  306<0 exit PasteService.Create ts=0.0281 dur=0.0281 ret=RV(bool: true)
+call 9 ret=RV(bool: true) t=0.0281
+  307<0 enter PasteService.Create ts=0
+  308<307 enter LoadBalancer.Route ts=0
+  309<308 enter .delay ts=0 args=RV(float: 0.001)
+  310<308 exit .delay ts=0.001 dur=0.001 ret=RV(float: 0.001)
+  311<307 exit LoadBalancer.Route ts=0.001 dur=0.001 ret=RV(bool: true)
+  312<307 enter AppServer.Handle ts=0.001
+  313<312 enter ResourcePool.Acquire ts=0.001
+  314<312 exit ResourcePool.Acquire ts=0.001 dur=0 ret=RV(bool: true)
+  315<312 enter .delay ts=0.001 args=RV(float: 0.003)
+  316<312 exit .delay ts=0.004 dur=0.003 ret=RV(float: 0.003)
+  317<307 exit AppServer.Handle ts=0.004 dur=0.003 ret=RV(bool: true)
+  318<307 enter ObjectStore.Put ts=0.004
+  319<318 enter ResourcePool.Acquire ts=0.004
+  320<318 exit ResourcePool.Acquire ts=0.004 dur=0 ret=RV(bool: true)
+  321<318 enter .delay ts=0.004 args=RV(float: 0.0201)
+  322<318 exit .delay ts=0.0241 dur=0.0201 ret=RV(float: 0.0201)
+  323<307 exit ObjectStore.Put ts=0.0241 dur=0.0201 ret=RV(bool: true)
+  324<307 enter KVStore.Put ts=0.0241
+  325<324 go . ts=0.0241 args=3
+  326<325 enter ResourcePool.Acquire ts=0
+  327<325 exit ResourcePool.Acquire ts=0 dur=0 ret=RV(bool: true)
+  328<325 enter .delay ts=0 args=RV(float: 0.004)
+  329<325 exit .delay ts=0.004 dur=0.004 ret=RV(float: 0.004)
+  330<325 enter ResourcePool.Acquire ts=0
+  331<325 exit ResourcePool.Acquire ts=0 dur=0 ret=RV(bool: true)
+  332<325 enter .delay ts=0 args=RV(float: 0.004)
+  333<325 exit .delay ts=0.004 dur=0.004 ret=RV(float: 0.004)
+  334<325 enter ResourcePool.Acquire ts=0
+  335<325 exit ResourcePool.Acquire ts=0 dur=0 ret=RV(bool: true)
+  336<325 enter .delay ts=0 args=RV(float: 0.004)
+  337<325 exit .delay ts=0.004 dur=0.004 ret=RV(float: 0.004)
+  338<324 exit . ts=0.0241 dur=0.004 ret=RV(enum HttpStatusCode { Ok, Conflict, NotFound, Unauthorized, BadRequest, TooManyRequests, InternalError, InternalServerError, ServiceUnavailable };: 0)
+  339<0 exit KVStore.Put ts=0.0281 dur=0.004 ret=RV(bool: true)
+  340<0 exit PasteService.Create ts=0.0281 dur=0.0281 ret=RV(bool: true)
+call 10 ret=RV(bool: true) t=0.0281
+  341<0 enter PasteService.Create ts=0
+  342<341 enter LoadBalancer.Route ts=0
+  343<342 enter .delay ts=0 args=RV(float: 0.001)
+  344<342 exit .delay ts=0.001 dur=0.001 ret=RV(float: 0.001)
+  345<341 exit LoadBalancer.Route ts=0.001 dur=0.001 ret=RV(bool: true)
+  346<341 enter AppServer.Handle ts=0.001
+  347<346 enter ResourcePool.Acquire ts=0.001
+  348<346 exit ResourcePool.Acquire ts=0.001 dur=0 ret=RV(bool: true)
+  349<346 enter .delay ts=0.001 args=RV(float: 0.003)
+  350<346 exit .delay ts=0.004 dur=0.003 ret=RV(float: 0.003)
+  351<341 exit AppServer.Handle ts=0.004 dur=0.003 ret=RV(bool: true)
+  352<341 enter ObjectStore.Put ts=0.004
+  353<352 enter ResourcePool.Acquire ts=0.004
+  354<352 exit ResourcePool.Acquire ts=0.004 dur=0 ret=RV(bool: true)
+  355<352 enter .delay ts=0.004 args=RV(float: 0.0201)
+  356<352 exit .delay ts=0.0241 dur=0.0201 ret=RV(float: 0.0201)
+  357<341 exit ObjectStore.Put ts=0.0241 dur=0.0201 ret=RV(bool: true)
+  358<341 enter KVStore.Put ts=0.0241
+  359<358 go . ts=0.0241 args=3
+  360<359 enter ResourcePool.Acquire ts=0
+  361<359 exit ResourcePool.Acquire ts=0 dur=0 ret=RV(bool: true)
+  362<359 enter .delay ts=0 args=RV(float: 0.004)
+  363<359 exit .delay ts=0.004 dur=0.004 ret=RV(float: 0.004)
+  364<359 enter ResourcePool.Acquire ts=0
+  365<359 exit ResourcePool.Acquire ts=0 dur=0 ret=RV(bool: true)
+  366<359 enter .delay ts=0 args=RV(float: 0.004)
+  367<359 exit .delay ts=0.004 dur=0.004 ret=RV(float: 0.004)
+  368<359 enter ResourcePool.Acquire ts=0
+  369<359 exit ResourcePool.Acquire ts=0 dur=0 ret=RV(bool: true)
+  370<359 enter .delay ts=0 args=RV(float: 0.004)
+  371<359 exit .delay ts=0.004 dur=0.004 ret=RV(float: 0.004)
+  372<358 exit . ts=0.0241 dur=0.004 ret=RV(enum HttpStatusCode { Ok, Conflict, NotFound, Unauthorized, BadRequest, TooManyRequests, InternalError, InternalServerError, ServiceUnavailable };: 0)
+  373<0 exit KVStore.Put ts=0.0281 dur=0.004 ret=RV(bool: true)
+  374<0 exit PasteService.Create ts=0.0281 dur=0.0281 ret=RV(bool: true)
+call 11 ret=RV(bool: true) t=0.0281
+  375<0 enter PasteService.Create ts=0
+  376<375 enter LoadBalancer.Route ts=0
+  377<376 enter .delay ts=0 args=RV(float: 0.001)
+  378<376 exit .delay ts=0.001 dur=0.001 ret=RV(float: 0.001)
+  379<375 exit LoadBalancer.Route ts=0.001 dur=0.001 ret=RV(bool: true)
+  380<375 enter AppServer.Handle ts=0.001
+  381<380 enter ResourcePool.Acquire ts=0.001
+  382<380 exit ResourcePool.Acquire ts=0.001 dur=0 ret=RV(bool: true)
+  383<380 enter .delay ts=0.001 args=RV(float: 0.003)
+  384<380 exit .delay ts=0.004 dur=0.003 ret=RV(float: 0.003)
+  385<375 exit AppServer.Handle ts=0.004 dur=0.003 ret=RV(bool: true)
+  386<375 enter ObjectStore.Put ts=0.004
+  387<386 enter ResourcePool.Acquire ts=0.004
+  388<386 exit ResourcePool.Acquire ts=0.004 dur=0 ret=RV(bool: true)
+  389<386 enter .delay ts=0.004 args=RV(float: 0.0201)
+  390<386 exit .delay ts=0.0241 dur=0.0201 ret=RV(float: 0.0201)
+  391<375 exit ObjectStore.Put ts=0.0241 dur=0.0201 ret=RV(bool: true)
+  392<375 enter KVStore.Put ts=0.0241
+  393<392 go . ts=0.0241 args=3
+  394<393 enter ResourcePool.Acquire ts=0
+  395<393 exit ResourcePool.Acquire ts=0 dur=0 ret=RV(bool: true)
+  396<393 enter .delay ts=0 args=RV(float: 0.004)
+  397<393 exit .delay ts=0.004 dur=0.004 ret=RV(float: 0.004)
+  398<393 enter ResourcePool.Acquire ts=0
+  399<393 exit ResourcePool.Acquire ts=0 dur=0 ret=RV(bool: true)
+  400<393 enter .delay ts=0 args=RV(float: 0.004)
+  401<393 exit .delay ts=0.004 dur=0.004 ret=RV(float: 0.004)
+  402<393 enter ResourcePool.Acquire ts=0
+  403<393 exit ResourcePool.Acquire ts=0 dur=0 ret=RV(bool: true)
+  404<393 enter .delay ts=0 args=RV(float: 0.004)
+  405<393 exit .delay ts=0.004 dur=0.004 ret=RV(float: 0.004)
+  406<392 exit . ts=0.0241 dur=0.004 ret=RV(enum HttpStatusCode { Ok, Conflict, NotFound, Unauthorized, BadRequest, TooManyRequests, InternalError, InternalServerError, ServiceUnavailable };: 0)
+  407<0 exit KVStore.Put ts=0.0281 dur=0.004 ret=RV(bool: true)
+  408<0 exit PasteService.Create ts=0.0281 dur=0.0281 ret=RV(bool: true)
+call 12 ret=RV(bool: true) t=0.0281
+  409<0 enter PasteService.Create ts=0
+  410<409 enter LoadBalancer.Route ts=0
+  411<410 enter .delay ts=0 args=RV(float: 0.001)
+  412<410 exit .delay ts=0.001 dur=0.001 ret=RV(float: 0.001)
+  413<409 exit LoadBalancer.Route ts=0.001 dur=0.001 ret=RV(bool: true)
+  414<409 enter AppServer.Handle ts=0.001
+  415<414 enter ResourcePool.Acquire ts=0.001
+  416<414 exit ResourcePool.Acquire ts=0.001 dur=0 ret=RV(bool: true)
+  417<414 enter .delay ts=0.001 args=RV(float: 0.003)
+  418<414 exit .delay ts=0.004 dur=0.003 ret=RV(float: 0.003)
+  419<409 exit AppServer.Handle ts=0.004 dur=0.003 ret=RV(bool: true)
+  420<409 enter ObjectStore.Put ts=0.004
+  421<420 enter ResourcePool.Acquire ts=0.004
+  422<420 exit ResourcePool.Acquire ts=0.004 dur=0 ret=RV(bool: true)
+  423<420 enter .delay ts=0.004 args=RV(float: 0.0201)
+  424<420 exit .delay ts=0.0241 dur=0.0201 ret=RV(float: 0.0201)
+  425<409 exit ObjectStore.Put ts=0.0241 dur=0.0201 ret=RV(bool: true)
+  426<409 enter KVStore.Put ts=0.0241
+  427<426 go . ts=0.0241 args=3
+  428<427 enter ResourcePool.Acquire ts=0
+  429<427 exit ResourcePool.Acquire ts=0 dur=0 ret=RV(bool: true)
+  430<427 enter .delay ts=0 args=RV(float: 0.004)
+  431<427 exit .delay ts=0.004 dur=0.004 ret=RV(float: 0.004)
+  432<427 enter ResourcePool.Acquire ts=0
+  433<427 exit ResourcePool.Acquire ts=0 dur=0 ret=RV(bool: true)
+  434<427 enter .delay ts=0 args=RV(float: 0.004)
+  435<427 exit .delay ts=0.004 dur=0.004 ret=RV(float: 0.004)
+  436<427 enter ResourcePool.Acquire ts=0
+  437<427 exit ResourcePool.Acquire ts=0 dur=0 ret=RV(bool: true)
+  438<427 enter .delay ts=0 args=RV(float: 0.004)
+  439<427 exit .delay ts=0.004 dur=0.004 ret=RV(float: 0.004)
+  440<426 exit . ts=0.0241 dur=0.004 ret=RV(enum HttpStatusCode { Ok, Conflict, NotFound, Unauthorized, BadRequest, TooManyRequests, InternalError, InternalServerError, ServiceUnavailable };: 0)
+  441<0 exit KVStore.Put ts=0.0281 dur=0.004 ret=RV(bool: true)
+  442<0 exit PasteService.Create ts=0.0281 dur=0.0281 ret=RV(bool: true)
+call 13 ret=RV(bool: true) t=0.0281
+  443<0 enter PasteService.Create ts=0
+  444<443 enter LoadBalancer.Route ts=0
+  445<444 enter .delay ts=0 args=RV(float: 0.001)
+  446<444 exit .delay ts=0.001 dur=0.001 ret=RV(float: 0.001)
+  447<443 exit LoadBalancer.Route ts=0.001 dur=0.001 ret=RV(bool: true)
+  448<443 enter AppServer.Handle ts=0.001
+  449<448 enter ResourcePool.Acquire ts=0.001
+  450<448 exit ResourcePool.Acquire ts=0.001 dur=0 ret=RV(bool: true)
+  451<448 enter .delay ts=0.001 args=RV(float: 0.003)
+  452<448 exit .delay ts=0.004 dur=0.003 ret=RV(float: 0.003)
+  453<443 exit AppServer.Handle ts=0.004 dur=0.003 ret=RV(bool: true)
+  454<443 enter ObjectStore.Put ts=0.004
+  455<454 enter ResourcePool.Acquire ts=0.004
+  456<454 exit ResourcePool.Acquire ts=0.004 dur=0 ret=RV(bool: true)
+  457<454 enter .delay ts=0.004 args=RV(float: 0.0201)
+  458<454 exit .delay ts=0.0241 dur=0.0201 ret=RV(float: 0.0201)
+  459<443 exit ObjectStore.Put ts=0.0241 dur=0.0201 ret=RV(bool: true)
+  460<443 enter KVStore.Put ts=0.0241
+  461<460 go . ts=0.0241 args=3
+  462<461 enter ResourcePool.Acquire ts=0
+  463<461 exit ResourcePool.Acquire ts=0 dur=0 ret=RV(bool: true)
+  464<461 enter .delay ts=0 args=RV(float: 0.004)
+  465<461 exit .delay ts=0.004 dur=0.004 ret=RV(float: 0.004)
+  466<461 enter ResourcePool.Acquire ts=0
+  467<461 exit ResourcePool.Acquire ts=0 dur=0 ret=RV(bool: true)
+  468<461 enter .delay ts=0 args=RV(float: 0.004)
+  469<461 exit .delay ts=0.004 dur=0.004 ret=RV(float: 0.004)
+  470<461 enter ResourcePool.Acquire ts=0
+  471<461 exit ResourcePool.Acquire ts=0 dur=0 ret=RV(bool: true)
+  472<461 enter .delay ts=0 args=RV(float: 0.004)
+  473<461 exit .delay ts=0.004 dur=0.004 ret=RV(float: 0.004)
+  474<460 exit . ts=0.0241 dur=0.004 ret=RV(enum HttpStatusCode { Ok, Conflict, NotFound, Unauthorized, BadRequest, TooManyRequests, InternalError, InternalServerError, ServiceUnavailable };: 0)
+  475<0 exit KVStore.Put ts=0.0281 dur=0.004 ret=RV(bool: true)
+  476<0 exit PasteService.Create ts=0.0281 dur=0.0281 ret=RV(bool: true)
+call 14 ret=RV(bool: true) t=0.0281
+  477<0 enter PasteService.Create ts=0
+  478<477 enter LoadBalancer.Route ts=0
+  479<478 enter .delay ts=0 args=RV(float: 0.001)
+  480<478 exit .delay ts=0.001 dur=0.001 ret=RV(float: 0.001)
+  481<477 exit LoadBalancer.Route ts=0.001 dur=0.001 ret=RV(bool: true)
+  482<477 enter AppServer.Handle ts=0.001
+  483<482 enter ResourcePool.Acquire ts=0.001
+  484<482 exit ResourcePool.Acquire ts=0.001 dur=0 ret=RV(bool: true)
+  485<482 enter .delay ts=0.001 args=RV(float: 0.003)
+  486<482 exit .delay ts=0.004 dur=0.003 ret=RV(float: 0.003)
+  487<477 exit AppServer.Handle ts=0.004 dur=0.003 ret=RV(bool: true)
+  488<477 enter ObjectStore.Put ts=0.004
+  489<488 enter ResourcePool.Acquire ts=0.004
+  490<488 exit ResourcePool.Acquire ts=0.004 dur=0 ret=RV(bool: true)
+  491<488 enter .delay ts=0.004 args=RV(float: 0.0201)
+  492<488 exit .delay ts=0.0241 dur=0.0201 ret=RV(float: 0.0201)
+  493<477 exit ObjectStore.Put ts=0.0241 dur=0.0201 ret=RV(bool: true)
+  494<477 enter KVStore.Put ts=0.0241
+  495<494 go . ts=0.0241 args=3
+  496<495 enter ResourcePool.Acquire ts=0
+  497<495 exit ResourcePool.Acquire ts=0 dur=0 ret=RV(bool: true)
+  498<495 enter .delay ts=0 args=RV(float: 0.004)
+  499<495 exit .delay ts=0.004 dur=0.004 ret=RV(float: 0.004)
+  500<495 enter ResourcePool.Acquire ts=0
+  501<495 exit ResourcePool.Acquire ts=0 dur=0 ret=RV(bool: true)
+  502<495 enter .delay ts=0 args=RV(float: 0.004)
+  503<495 exit .delay ts=0.004 dur=0.004 ret=RV(float: 0.004)
+  504<495 enter ResourcePool.Acquire ts=0
+  505<495 exit ResourcePool.Acquire ts=0 dur=0 ret=RV(bool: true)
+  506<495 enter .delay ts=0 args=RV(float: 0.004)
+  507<495 exit .delay ts=0.004 dur=0.004 ret=RV(float: 0.004)
+  508<494 exit . ts=0.0241 dur=0.004 ret=RV(enum HttpStatusCode { Ok, Conflict, NotFound, Unauthorized, BadRequest, TooManyRequests, InternalError, InternalServerError, ServiceUnavailable };: 0)
+  509<0 exit KVStore.Put ts=0.0281 dur=0.004 ret=RV(bool: true)
+  510<0 exit PasteService.Create ts=0.0281 dur=0.0281 ret=RV(bool: true)
+call 15 ret=RV(bool: true) t=0.0281
+  511<0 enter PasteService.Create ts=0
+  512<511 enter LoadBalancer.Route ts=0
+  513<512 enter .delay ts=0 args=RV(float: 0.001)
+  514<512 exit .delay ts=0.001 dur=0.001 ret=RV(float: 0.001)
+  515<511 exit LoadBalancer.Route ts=0.001 dur=0.001 ret=RV(bool: true)
+  516<511 enter AppServer.Handle ts=0.001
+  517<516 enter ResourcePool.Acquire ts=0.001
+  518<516 exit ResourcePool.Acquire ts=0.001 dur=0 ret=RV(bool: true)
+  519<516 enter .delay ts=0.001 args=RV(float: 0.003)
+  520<516 exit .delay ts=0.004 dur=0.003 ret=RV(float: 0.003)
+  521<511 exit AppServer.Handle ts=0.004 dur=0.003 ret=RV(bool: true)
+  522<511 enter ObjectStore.Put ts=0.004
+  523<522 enter ResourcePool.Acquire ts=0.004
+  524<522 exit ResourcePool.Acquire ts=0.004 dur=0 ret=RV(bool: true)
+  525<522 enter .delay ts=0.004 args=RV(float: 0.0201)
+  526<522 exit .delay ts=0.0241 dur=0.0201 ret=RV(float: 0.0201)
+  527<511 exit ObjectStore.Put ts=0.0241 dur=0.0201 ret=RV(bool: true)
+  528<511 enter KVStore.Put ts=0.0241
+  529<528 go . ts=0.0241 args=3
+  530<529 enter ResourcePool.Acquire ts=0
+  531<529 exit ResourcePool.Acquire ts=0 dur=0 ret=RV(bool: true)
+  532<529 enter .delay ts=0 args=RV(float: 0.004)
+  533<529 exit .delay ts=0.004 dur=0.004 ret=RV(float: 0.004)
+  534<529 enter ResourcePool.Acquire ts=0
+  535<529 exit ResourcePool.Acquire ts=0 dur=0 ret=RV(bool: true)
+  536<529 enter .delay ts=0 args=RV(float: 0.004)
+  537<529 exit .delay ts=0.004 dur=0.004 ret=RV(float: 0.004)
+  538<529 enter ResourcePool.Acquire ts=0
+  539<529 exit ResourcePool.Acquire ts=0 dur=0 ret=RV(bool: true)
+  540<529 enter .delay ts=0 args=RV(float: 0.004)
+  541<529 exit .delay ts=0.004 dur=0.004 ret=RV(float: 0.004)
+  542<528 exit . ts=0.0241 dur=0.004 ret=RV(enum HttpStatusCode { Ok, Conflict, NotFound, Unauthorized, BadRequest, TooManyRequests, InternalError, InternalServerError, ServiceUnavailable };: 0)
+  543<0 exit KVStore.Put ts=0.0281 dur=0.004 ret=RV(bool: true)
+  544<0 exit PasteService.Create ts=0.0281 dur=0.0281 ret=RV(bool: true)
+call 16 ret=RV(bool: true) t=0.0281
+  545<0 enter PasteService.Create ts=0
+  546<545 enter LoadBalancer.Route ts=0
+  547<546 enter .delay ts=0 args=RV(float: 0.001)
+  548<546 exit .delay ts=0.001 dur=0.001 ret=RV(float: 0.001)
+  549<545 exit LoadBalancer.Route ts=0.001 dur=0.001 ret=RV(bool: true)
+  550<545 enter AppServer.Handle ts=0.001
+  551<550 enter ResourcePool.Acquire ts=0.001
+  552<550 exit ResourcePool.Acquire ts=0.001 dur=0 ret=RV(bool: true)
+  553<550 enter .delay ts=0.001 args=RV(float: 0.003)
+  554<550 exit .delay ts=0.004 dur=0.003 ret=RV(float: 0.003)
+  555<545 exit AppServer.Handle ts=0.004 dur=0.003 ret=RV(bool: true)
+  556<545 enter ObjectStore.Put ts=0.004
+  557<556 enter ResourcePool.Acquire ts=0.004
+  558<556 exit ResourcePool.Acquire ts=0.004 dur=0 ret=RV(bool: true)
+  559<556 enter .delay ts=0.004 args=RV(float: 0.0201)
+  560<556 exit .delay ts=0.0241 dur=0.0201 ret=RV(float: 0.0201)
+  561<545 exit ObjectStore.Put ts=0.0241 dur=0.0201 ret=RV(bool: true)
+  562<545 enter KVStore.Put ts=0.0241
+  563<562 go . ts=0.0241 args=3
+  564<563 enter ResourcePool.Acquire ts=0
+  565<563 exit ResourcePool.Acquire ts=0 dur=0 ret=RV(bool: true)
+  566<563 enter .delay ts=0 args=RV(float: 0.004)
+  567<563 exit .delay ts=0.004 dur=0.004 ret=RV(float: 0.004)
+  568<563 enter ResourcePool.Acquire ts=0
+  569<563 exit ResourcePool.Acquire ts=0 dur=0 ret=RV(bool: true)
+  570<563 enter .delay ts=0 args=RV(float: 0.004)
+  571<563 exit .delay ts=0.004 dur=0.004 ret=RV(float: 0.004)
+  572<563 enter ResourcePool.Acquire ts=0
+  573<563 exit ResourcePool.Acquire ts=0 dur=0 ret=RV(bool: true)
+  574<563 enter .delay ts=0 args=RV(float: 0.004)
+  575<563 exit .delay ts=0.004 dur=0.004 ret=RV(float: 0.004)
+  576<562 exit . ts=0.0241 dur=0.004 ret=RV(enum HttpStatusCode { Ok, Conflict, NotFound, Unauthorized, BadRequest, TooManyRequests, InternalError, InternalServerError, ServiceUnavailable };: 0)
+  577<0 exit KVStore.Put ts=0.0281 dur=0.004 ret=RV(bool: true)
+  578<0 exit PasteService.Create ts=0.0281 dur=0.0281 ret=RV(bool: true)
+call 17 ret=RV(bool: true) t=0.0281
+  579<0 enter PasteService.Create ts=0
+  580<579 enter LoadBalancer.Route ts=0
+  581<580 enter .delay ts=0 args=RV(float: 0.001)
+  582<580 exit .delay ts=0.001 dur=0.001 ret=RV(float: 0.001)
+  583<579 exit LoadBalancer.Route ts=0.001 dur=0.001 ret=RV(bool: true)
+  584<579 enter AppServer.Handle ts=0.001
+  585<584 enter ResourcePool.Acquire ts=0.001
+  586<584 exit ResourcePool.Acquire ts=0.001 dur=0 ret=RV(bool: true)
+  587<584 enter .delay ts=0.001 args=RV(float: 0.003)
+  588<584 exit .delay ts=0.004 dur=0.003 ret=RV(float: 0.003)
+  589<579 exit AppServer.Handle ts=0.004 dur=0.003 ret=RV(bool: true)
+  590<579 enter ObjectStore.Put ts=0.004
+  591<590 enter ResourcePool.Acquire ts=0.004
+  592<590 exit ResourcePool.Acquire ts=0.004 dur=0 ret=RV(bool: true)
+  593<590 enter .delay ts=0.004 args=RV(float: 0.0201)
+  594<590 exit .delay ts=0.0241 dur=0.0201 ret=RV(float: 0.0201)
+  595<579 exit ObjectStore.Put ts=0.0241 dur=0.0201 ret=RV(bool: true)
+  596<579 enter KVStore.Put ts=0.0241
+  597<596 go . ts=0.0241 args=3
+  598<597 enter ResourcePool.Acquire ts=0
+  599<597 exit ResourcePool.Acquire ts=0 dur=0 ret=RV(bool: true)
+  600<597 enter .delay ts=0 args=RV(float: 0.004)
+  601<597 exit .delay ts=0.004 dur=0.004 ret=RV(float: 0.004)
+  602<597 enter ResourcePool.Acquire ts=0
+  603<597 exit ResourcePool.Acquire ts=0 dur=0 ret=RV(bool: true)
+  604<597 enter .delay ts=0 args=RV(float: 0.004)
+  605<597 exit .delay ts=0.004 dur=0.004 ret=RV(float: 0.004)
+  606<597 enter ResourcePool.Acquire ts=0
+  607<597 exit ResourcePool.Acquire ts=0 dur=0 ret=RV(bool: true)
+  608<597 enter .delay ts=0 args=RV(float: 0.004)
+  609<597 exit .delay ts=0.004 dur=0.004 ret=RV(float: 0.004)
+  610<596 exit . ts=0.0241 dur=0.004 ret=RV(enum HttpStatusCode { Ok, Conflict, NotFound, Unauthorized, BadRequest, TooManyRequests, InternalError, InternalServerError, ServiceUnavailable };: 0)
+  611<0 exit KVStore.Put ts=0.0281 dur=0.004 ret=RV(bool: true)
+  612<0 exit PasteService.Create ts=0.0281 dur=0.0281 ret=RV(bool: true)
+call 18 ret=RV(bool: true) t=0.0281
+  613<0 enter PasteService.Create ts=0
+  614<613 enter LoadBalancer.Route ts=0
+  615<614 enter .delay ts=0 args=RV(float: 0.001)
+  616<614 exit .delay ts=0.001 dur=0.001 ret=RV(float: 0.001)
+  617<613 exit LoadBalancer.Route ts=0.001 dur=0.001 ret=RV(bool: true)
+  618<613 enter AppServer.Handle ts=0.001
+  619<618 enter ResourcePool.Acquire ts=0.001
+  620<618 exit ResourcePool.Acquire ts=0.001 dur=0 ret=RV(bool: true)
+  621<618 enter .delay ts=0.001 args=RV(float: 0.003)
+  622<618 exit .delay ts=0.004 dur=0.003 ret=RV(float: 0.003)
+  623<613 exit AppServer.Handle ts=0.004 dur=0.003 ret=RV(bool: true)
+  624<613 enter ObjectStore.Put ts=0.004
+  625<624 enter ResourcePool.Acquire ts=0.004
+  626<624 exit ResourcePool.Acquire ts=0.004 dur=0 ret=RV(bool: true)
+  627<624 enter .delay ts=0.004 args=RV(float: 0.0201)
+  628<624 exit .delay ts=0.0241 dur=0.0201 ret=RV(float: 0.0201)
+  629<613 exit ObjectStore.Put ts=0.0241 dur=0.0201 ret=RV(bool: true)
+  630<613 enter KVStore.Put ts=0.0241
+  631<630 go . ts=0.0241 args=3
+  632<631 enter ResourcePool.Acquire ts=0
+  633<631 exit ResourcePool.Acquire ts=0 dur=0 ret=RV(bool: true)
+  634<631 enter .delay ts=0 args=RV(float: 0.004)
+  635<631 exit .delay ts=0.004 dur=0.004 ret=RV(float: 0.004)
+  636<631 enter ResourcePool.Acquire ts=0
+  637<631 exit ResourcePool.Acquire ts=0 dur=0 ret=RV(bool: true)
+  638<631 enter .delay ts=0 args=RV(float: 0.004)
+  639<631 exit .delay ts=0.004 dur=0.004 ret=RV(float: 0.004)
+  640<631 enter ResourcePool.Acquire ts=0
+  641<631 exit ResourcePool.Acquire ts=0 dur=0 ret=RV(bool: true)
+  642<631 enter .delay ts=0 args=RV(float: 0.004)
+  643<631 exit .delay ts=0.004 dur=0.004 ret=RV(float: 0.004)
+  644<630 exit . ts=0.0241 dur=0.004 ret=RV(enum HttpStatusCode { Ok, Conflict, NotFound, Unauthorized, BadRequest, TooManyRequests, InternalError, InternalServerError, ServiceUnavailable };: 0)
+  645<0 exit KVStore.Put ts=0.0281 dur=0.004 ret=RV(bool: true)
+  646<0 exit PasteService.Create ts=0.0281 dur=0.0281 ret=RV(bool: true)
+call 19 ret=RV(bool: true) t=0.0281
+  647<0 enter PasteService.Create ts=0
+  648<647 enter LoadBalancer.Route ts=0
+  649<648 enter .delay ts=0 args=RV(float: 0.001)
+  650<648 exit .delay ts=0.001 dur=0.001 ret=RV(float: 0.001)
+  651<647 exit LoadBalancer.Route ts=0.001 dur=0.001 ret=RV(bool: true)
+  652<647 enter AppServer.Handle ts=0.001
+  653<652 enter ResourcePool.Acquire ts=0.001
+  654<652 exit ResourcePool.Acquire ts=0.001 dur=0 ret=RV(bool: true)
+  655<652 enter .delay ts=0.001 args=RV(float: 0.003)
+  656<652 exit .delay ts=0.004 dur=0.003 ret=RV(float: 0.003)
+  657<647 exit AppServer.Handle ts=0.004 dur=0.003 ret=RV(bool: true)
+  658<647 enter ObjectStore.Put ts=0.004
+  659<658 enter ResourcePool.Acquire ts=0.004
+  660<658 exit ResourcePool.Acquire ts=0.004 dur=0 ret=RV(bool: true)
+  661<658 enter .delay ts=0.004 args=RV(float: 0.0201)
+  662<658 exit .delay ts=0.0241 dur=0.0201 ret=RV(float: 0.0201)
+  663<647 exit ObjectStore.Put ts=0.0241 dur=0.0201 ret=RV(bool: true)
+  664<647 enter KVStore.Put ts=0.0241
+  665<664 go . ts=0.0241 args=3
+  666<665 enter ResourcePool.Acquire ts=0
+  667<665 exit ResourcePool.Acquire ts=0 dur=0 ret=RV(bool: true)
+  668<665 enter .delay ts=0 args=RV(float: 0.004)
+  669<665 exit .delay ts=0.004 dur=0.004 ret=RV(float: 0.004)
+  670<665 enter ResourcePool.Acquire ts=0
+  671<665 exit ResourcePool.Acquire ts=0 dur=0 ret=RV(bool: true)
+  672<665 enter .delay ts=0 args=RV(float: 0.004)
+  673<665 exit .delay ts=0.004 dur=0.004 ret=RV(float: 0.004)
+  674<665 enter ResourcePool.Acquire ts=0
+  675<665 exit ResourcePool.Acquire ts=0 dur=0 ret=RV(bool: true)
+  676<665 enter .delay ts=0 args=RV(float: 0.004)
+  677<665 exit .delay ts=0.004 dur=0.004 ret=RV(float: 0.004)
+  678<664 exit . ts=0.0241 dur=0.004 ret=RV(enum HttpStatusCode { Ok, Conflict, NotFound, Unauthorized, BadRequest, TooManyRequests, InternalError, InternalServerError, ServiceUnavailable };: 0)
+  679<0 exit KVStore.Put ts=0.0281 dur=0.004 ret=RV(bool: true)
+  680<0 exit PasteService.Create ts=0.0281 dur=0.0281 ret=RV(bool: true)
+
+flows
+status=converged iterations=10
+rate svc.Create 20
+rate svc.Read 200
+rate svc.api.Handle 219.995
+rate svc.blobs.Get 199.995
+rate svc.blobs.Put 19.9995
+rate svc.lb.Route 219.995
+rate svc.meta.Get 199.995
+rate svc.meta.Put 19.9995
+edge svc.Create -> svc.api.Handle 20
+edge svc.Create -> svc.blobs.Put 20
+edge svc.Create -> svc.lb.Route 20
+edge svc.Create -> svc.meta.Put 20
+edge svc.Read -> svc.api.Handle 200
+edge svc.Read -> svc.blobs.Get 200
+edge svc.Read -> svc.lb.Route 200
+edge svc.Read -> svc.meta.Get 200

@@ -1,0 +1,24 @@
+module 0 @stdlib/common.sdl
+module 1 @patterns/edge.sdl
+module 2 @patterns/compute.sdl
+module 3 @patterns/storage.sdl
+module 4 examples/patterns/pastebin.sdl
+system examples/patterns/pastebin.sdl:Pastebin
+enum 0 @stdlib/common.sdl:HttpStatusCode
+component 0 @stdlib/common.sdl:ResourcePool
+component 1 @patterns/edge.sdl:LoadBalancer
+component 2 @patterns/compute.sdl:AppServer
+component 3 @patterns/storage.sdl:KVStore
+component 4 @patterns/storage.sdl:ObjectStore
+component 5 examples/patterns/pastebin.sdl:PasteService
+method 0 @stdlib/common.sdl:ResourcePool.Acquire
+method 1 @stdlib/common.sdl:delay
+method 2 @patterns/edge.sdl:LoadBalancer.Route
+method 3 @patterns/compute.sdl:AppServer.Handle
+method 4 @patterns/storage.sdl:KVStore.Get
+method 5 @patterns/storage.sdl:KVStore.Put
+method 6 @patterns/storage.sdl:ObjectStore.Get
+method 7 @patterns/storage.sdl:ObjectStore.Put
+method 8 examples/patterns/pastebin.sdl:PasteService.Create
+method 9 examples/patterns/pastebin.sdl:PasteService.Read
+aggregator 0 @stdlib/common.sdl:WaitQuorum

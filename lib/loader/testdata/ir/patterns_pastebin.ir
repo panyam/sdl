@@ -1,0 +1,109 @@
+module examples/patterns/pastebin.sdl
+  import @patterns/edge.sdl
+  import @patterns/compute.sdl
+  import @patterns/storage.sdl
+component PasteService @9:1-40:1
+  field 0 lb uses @patterns/edge.sdl:LoadBalancer constructed @10:3-10:44
+    override field 0 AddedLatency @10:26-10:44
+      const RV(float: 0.001) : float @10:41-10:44
+  field 1 api uses @patterns/compute.sdl:AppServer constructed @11:3-11:74
+    override field 0 Instances @11:24-11:37
+      const RV(int: 4) : int @11:36-11:37
+    override field 1 Concurrency @11:39-11:55
+      const RV(int: 16) : int @11:53-11:55
+    override field 2 ServiceTime @11:57-11:74
+      const RV(float: 0.003) : float @11:71-11:74
+  field 2 meta uses @patterns/storage.sdl:KVStore constructed @12:3-12:103
+    override field 0 Shards @12:23-12:33
+      const RV(int: 4) : int @12:32-12:33
+    override field 5 Replicas @12:35-12:47
+      const RV(int: 3) : int @12:46-12:47
+    override field 7 WriteQuorum @12:49-12:64
+      const RV(int: 2) : int @12:63-12:64
+    override field 2 ReadLatency @12:66-12:83
+      const RV(float: 0.002) : float @12:80-12:83
+    override field 3 WriteLatency @12:85-12:103
+      const RV(float: 0.004) : float @12:100-12:103
+  field 3 blobs uses @patterns/storage.sdl:ObjectStore constructed @13:3-13:73
+    override field 0 FirstByteLatency @13:28-13:51
+      const RV(float: 0.02) : float @13:47-13:51
+    override field 1 ObjectSize @13:53-13:73
+      const RV(float: 10000) : float @13:66-13:73
+  method Create() bool @15:10-26:3
+    local 0 accepted bool @17:9-17:17
+    local 1 stored bool @21:9-21:15
+    block @15:24-26:3
+      expr @16:5-16:19
+        call @patterns/edge.sdl:LoadBalancer.Route : bool @16:5-16:19
+          on
+            field 0 lb : ref PasteService.@patterns/edge.sdl:LoadBalancer @16:5-16:12
+              self : PasteService @16:5-16:9
+      let 0 accepted @17:5-17:36
+        call @patterns/compute.sdl:AppServer.Handle : bool @17:20-17:36
+          on
+            field 1 api : ref PasteService.@patterns/compute.sdl:AppServer @17:20-17:28
+              self : PasteService @17:20-17:24
+      if @18:5-20:5
+        unary not : bool @18:8-18:20
+          local 0 accepted : bool @18:12-18:20
+        block @18:21-20:5
+          return @19:7-19:19
+            const RV(bool: false) : bool @19:14-19:19
+      let 1 stored @21:5-21:33
+        call @patterns/storage.sdl:ObjectStore.Put : bool @21:18-21:33
+          on
+            field 3 blobs : ref PasteService.@patterns/storage.sdl:ObjectStore @21:18-21:28
+              self : PasteService @21:18-21:22
+      if @22:5-24:5
+        unary not : bool @22:8-22:18
+          local 1 stored : bool @22:12-22:18
+        block @22:19-24:5
+          return @23:7-23:19
+            const RV(bool: false) : bool @23:14-23:19
+      return @25:5-25:26
+        call @patterns/storage.sdl:KVStore.Put : bool @25:12-25:26
+          on
+            field 2 meta : ref PasteService.@patterns/storage.sdl:KVStore @25:12-25:21
+              self : PasteService @25:12-25:16
+  method Read() bool @28:10-39:3
+    local 0 accepted bool @30:9-30:17
+    local 1 found bool @34:9-34:14
+    block @28:22-39:3
+      expr @29:5-29:19
+        call @patterns/edge.sdl:LoadBalancer.Route : bool @29:5-29:19
+          on
+            field 0 lb : ref PasteService.@patterns/edge.sdl:LoadBalancer @29:5-29:12
+              self : PasteService @29:5-29:9
+      let 0 accepted @30:5-30:36
+        call @patterns/compute.sdl:AppServer.Handle : bool @30:20-30:36
+          on
+            field 1 api : ref PasteService.@patterns/compute.sdl:AppServer @30:20-30:28
+              self : PasteService @30:20-30:24
+      if @31:5-33:5
+        unary not : bool @31:8-31:20
+          local 0 accepted : bool @31:12-31:20
+        block @31:21-33:5
+          return @32:7-32:19
+            const RV(bool: false) : bool @32:14-32:19
+      let 1 found @34:5-34:31
+        call @patterns/storage.sdl:KVStore.Get : bool @34:17-34:31
+          on
+            field 2 meta : ref PasteService.@patterns/storage.sdl:KVStore @34:17-34:26
+              self : PasteService @34:17-34:21
+      if @35:5-37:5
+        unary not : bool @35:8-35:17
+          local 1 found : bool @35:12-35:17
+        block @35:18-37:5
+          return @36:7-36:19
+            const RV(bool: false) : bool @36:14-36:19
+      return @38:5-38:27
+        call @patterns/storage.sdl:ObjectStore.Get : bool @38:12-38:27
+          on
+            field 3 blobs : ref PasteService.@patterns/storage.sdl:ObjectStore @38:12-38:22
+              self : PasteService @38:12-38:16
+system Pastebin @42:1-47:1
+  param 0 svc PasteService @42:17-42:33
+  generator "reads" param 0 svc / method PasteService.Read rate=200/1s duration=0s @43:3-43:40
+  generator "writes" param 0 svc / method PasteService.Create rate=20/1s duration=0s @44:3-44:42
+  metric "read_latency" param 0 svc / method PasteService.Read latency p95 window=5s @45:3-45:56
+  metric "write_latency" param 0 svc / method PasteService.Create latency p95 window=5s @46:3-46:59

@@ -222,7 +222,7 @@ Every entry is built. The open tickets add detail to a pattern that already runs
 
 ## Build order
 
-#103's sub-issues follow the catalog sections, ordered by how many problems each unblocks: compute (#154), edge and routing (#155), storage (#156), messaging and streams (#158), and coordination (#159). #154 also creates `lib/patterns/` and the `@patterns/` embed, so the others wait on it. Each sub-issue is blocked by the tickets in its rows above. Every pattern gets a test that loads it, runs its generator and checks the flow rates, and the patterns used most get an example in `examples/`.
+#103's sub-issues follow the catalog sections, ordered by how many problems each unblocks: compute (#154), edge and routing (#155), storage (#156), messaging and streams (#158), and coordination (#159). #154 also creates `lib/patterns/` and the `@patterns/` embed, so the others wait on it. Each sub-issue is blocked by the tickets in its rows above. Every pattern gets a test that loads it, runs its generator and checks the flow rates. The patterns used by 40 or more problems also appear in an example under `examples/patterns/`: `inference.sdl`, `pastebin.sdl` and `orders.sdl` (#103).
 
 ## What's built
 

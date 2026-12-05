@@ -1,0 +1,50 @@
+system Orders
+
+paths svc.PlaceOrder
+  OrderService.PlaceOrder
+    edge edge_4 calls
+      ApiGateway.Handle
+        edge edge_2 calls
+          RateLimiter.Allow
+            edge edge_1 calls
+              ResourcePool.Acquire
+        edge edge_3 calls
+          ResourcePool.Acquire
+    edge edge_6 calls
+      AppServer.Handle
+        edge edge_5 calls
+          ResourcePool.Acquire
+    edge edge_8 calls
+      RelationalDB.Transact
+        edge edge_7 calls
+          ResourcePool.Acquire
+    edge edge_11 calls async
+      WorkerPool.Submit
+        edge edge_9 calls
+          MMCKQueue.Enqueue
+        edge edge_10 calls
+          MMCKQueue.Dequeue
+
+paths svc.GetOrder
+  OrderService.GetOrder
+    edge edge_4 calls
+      ApiGateway.Handle
+        edge edge_2 calls
+          RateLimiter.Allow
+            edge edge_1 calls
+              ResourcePool.Acquire
+        edge edge_3 calls
+          ResourcePool.Acquire
+    edge edge_6 calls
+      AppServer.Handle
+        edge edge_5 calls
+          ResourcePool.Acquire
+    edge edge_8 calls
+      RelationalDB.Query
+        edge edge_7 calls
+          ResourcePool.Acquire
+
+paths svc.BuildReport
+  OrderService.BuildReport
+    edge edge_1 calls
+      BatchJob.Run
