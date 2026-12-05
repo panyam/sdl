@@ -1396,12 +1396,11 @@ func (x *FlowEdge) GetCondition() string {
 
 // Current flow state
 type FlowState struct {
-	state           protoimpl.MessageState `protogen:"open.v1"`
-	Strategy        string                 `protobuf:"bytes,1,opt,name=strategy,proto3" json:"strategy,omitempty"`                                                                                                                  // Current strategy being used
-	Rates           map[string]float64     `protobuf:"bytes,2,rep,name=rates,proto3" json:"rates,omitempty" protobuf_key:"bytes,1,opt,name=key" protobuf_val:"fixed64,2,opt,name=value"`                                            // Current component.method rates
-	ManualOverrides map[string]float64     `protobuf:"bytes,3,rep,name=manual_overrides,json=manualOverrides,proto3" json:"manual_overrides,omitempty" protobuf_key:"bytes,1,opt,name=key" protobuf_val:"fixed64,2,opt,name=value"` // Manual rate overrides
-	unknownFields   protoimpl.UnknownFields
-	sizeCache       protoimpl.SizeCache
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Strategy      string                 `protobuf:"bytes,1,opt,name=strategy,proto3" json:"strategy,omitempty"`                                                                       // Current strategy being used
+	Rates         map[string]float64     `protobuf:"bytes,2,rep,name=rates,proto3" json:"rates,omitempty" protobuf_key:"bytes,1,opt,name=key" protobuf_val:"fixed64,2,opt,name=value"` // Current component.method rates
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
 }
 
 func (x *FlowState) Reset() {
@@ -1444,13 +1443,6 @@ func (x *FlowState) GetStrategy() string {
 func (x *FlowState) GetRates() map[string]float64 {
 	if x != nil {
 		return x.Rates
-	}
-	return nil
-}
-
-func (x *FlowState) GetManualOverrides() map[string]float64 {
-	if x != nil {
-		return x.ManualOverrides
 	}
 	return nil
 }
@@ -2248,18 +2240,14 @@ const file_sdl_v1_models_models_proto_rawDesc = "" +
 	"\fto_component\x18\x03 \x01(\tR\vtoComponent\x12\x1b\n" +
 	"\tto_method\x18\x04 \x01(\tR\btoMethod\x12\x12\n" +
 	"\x04rate\x18\x05 \x01(\x01R\x04rate\x12\x1c\n" +
-	"\tcondition\x18\x06 \x01(\tR\tcondition\"\xac\x02\n" +
+	"\tcondition\x18\x06 \x01(\tR\tcondition\"\xad\x01\n" +
 	"\tFlowState\x12\x1a\n" +
 	"\bstrategy\x18\x01 \x01(\tR\bstrategy\x122\n" +
-	"\x05rates\x18\x02 \x03(\v2\x1c.sdl.v1.FlowState.RatesEntryR\x05rates\x12Q\n" +
-	"\x10manual_overrides\x18\x03 \x03(\v2&.sdl.v1.FlowState.ManualOverridesEntryR\x0fmanualOverrides\x1a8\n" +
+	"\x05rates\x18\x02 \x03(\v2\x1c.sdl.v1.FlowState.RatesEntryR\x05rates\x1a8\n" +
 	"\n" +
 	"RatesEntry\x12\x10\n" +
 	"\x03key\x18\x01 \x01(\tR\x03key\x12\x14\n" +
-	"\x05value\x18\x02 \x01(\x01R\x05value:\x028\x01\x1aB\n" +
-	"\x14ManualOverridesEntry\x12\x10\n" +
-	"\x03key\x18\x01 \x01(\tR\x03key\x12\x14\n" +
-	"\x05value\x18\x02 \x01(\x01R\x05value:\x028\x01\"p\n" +
+	"\x05value\x18\x02 \x01(\x01R\x05value:\x028\x01J\x04\b\x03\x10\x04R\x10manual_overrides\"p\n" +
 	"\tTraceData\x12\x16\n" +
 	"\x06system\x18\x01 \x01(\tR\x06system\x12\x1f\n" +
 	"\ventry_point\x18\x02 \x01(\tR\n" +
@@ -2330,7 +2318,7 @@ func file_sdl_v1_models_models_proto_rawDescGZIP() []byte {
 	return file_sdl_v1_models_models_proto_rawDescData
 }
 
-var file_sdl_v1_models_models_proto_msgTypes = make([]protoimpl.MessageInfo, 29)
+var file_sdl_v1_models_models_proto_msgTypes = make([]protoimpl.MessageInfo, 28)
 var file_sdl_v1_models_models_proto_goTypes = []any{
 	(*Pagination)(nil),            // 0: sdl.v1.Pagination
 	(*PaginationResponse)(nil),    // 1: sdl.v1.PaginationResponse
@@ -2360,12 +2348,11 @@ var file_sdl_v1_models_models_proto_goTypes = []any{
 	(*AggregateResult)(nil),       // 25: sdl.v1.AggregateResult
 	nil,                           // 26: sdl.v1.Workspace.SourcesEntry
 	nil,                           // 27: sdl.v1.FlowState.RatesEntry
-	nil,                           // 28: sdl.v1.FlowState.ManualOverridesEntry
-	(*timestamppb.Timestamp)(nil), // 29: google.protobuf.Timestamp
+	(*timestamppb.Timestamp)(nil), // 28: google.protobuf.Timestamp
 }
 var file_sdl_v1_models_models_proto_depIdxs = []int32{
-	29, // 0: sdl.v1.Workspace.created_at:type_name -> google.protobuf.Timestamp
-	29, // 1: sdl.v1.Workspace.updated_at:type_name -> google.protobuf.Timestamp
+	28, // 0: sdl.v1.Workspace.created_at:type_name -> google.protobuf.Timestamp
+	28, // 1: sdl.v1.Workspace.updated_at:type_name -> google.protobuf.Timestamp
 	26, // 2: sdl.v1.Workspace.sources:type_name -> sdl.v1.Workspace.SourcesEntry
 	3,  // 3: sdl.v1.Workspace.designs:type_name -> sdl.v1.WorkspaceDesign
 	8,  // 4: sdl.v1.MetricUpdate.point:type_name -> sdl.v1.MetricPoint
@@ -2373,18 +2360,17 @@ var file_sdl_v1_models_models_proto_depIdxs = []int32{
 	13, // 6: sdl.v1.SystemDiagram.edges:type_name -> sdl.v1.DiagramEdge
 	12, // 7: sdl.v1.DiagramNode.methods:type_name -> sdl.v1.MethodInfo
 	27, // 8: sdl.v1.FlowState.rates:type_name -> sdl.v1.FlowState.RatesEntry
-	28, // 9: sdl.v1.FlowState.manual_overrides:type_name -> sdl.v1.FlowState.ManualOverridesEntry
-	18, // 10: sdl.v1.TraceData.events:type_name -> sdl.v1.TraceEvent
-	20, // 11: sdl.v1.AllPathsTraceData.root:type_name -> sdl.v1.TraceNode
-	21, // 12: sdl.v1.TraceNode.edges:type_name -> sdl.v1.Edge
-	22, // 13: sdl.v1.TraceNode.groups:type_name -> sdl.v1.GroupInfo
-	20, // 14: sdl.v1.Edge.next_node:type_name -> sdl.v1.TraceNode
-	4,  // 15: sdl.v1.Workspace.SourcesEntry.value:type_name -> sdl.v1.ImportSource
-	16, // [16:16] is the sub-list for method output_type
-	16, // [16:16] is the sub-list for method input_type
-	16, // [16:16] is the sub-list for extension type_name
-	16, // [16:16] is the sub-list for extension extendee
-	0,  // [0:16] is the sub-list for field type_name
+	18, // 9: sdl.v1.TraceData.events:type_name -> sdl.v1.TraceEvent
+	20, // 10: sdl.v1.AllPathsTraceData.root:type_name -> sdl.v1.TraceNode
+	21, // 11: sdl.v1.TraceNode.edges:type_name -> sdl.v1.Edge
+	22, // 12: sdl.v1.TraceNode.groups:type_name -> sdl.v1.GroupInfo
+	20, // 13: sdl.v1.Edge.next_node:type_name -> sdl.v1.TraceNode
+	4,  // 14: sdl.v1.Workspace.SourcesEntry.value:type_name -> sdl.v1.ImportSource
+	15, // [15:15] is the sub-list for method output_type
+	15, // [15:15] is the sub-list for method input_type
+	15, // [15:15] is the sub-list for extension type_name
+	15, // [15:15] is the sub-list for extension extendee
+	0,  // [0:15] is the sub-list for field type_name
 }
 
 func init() { file_sdl_v1_models_models_proto_init() }
@@ -2398,7 +2384,7 @@ func file_sdl_v1_models_models_proto_init() {
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_sdl_v1_models_models_proto_rawDesc), len(file_sdl_v1_models_models_proto_rawDesc)),
 			NumEnums:      0,
-			NumMessages:   29,
+			NumMessages:   28,
 			NumExtensions: 0,
 			NumServices:   0,
 		},

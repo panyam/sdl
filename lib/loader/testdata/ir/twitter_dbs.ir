@@ -3,8 +3,8 @@ module examples/twitter/dbs.sdl
 enum DBResult {FOUND, NOT_FOUND, INTERNAL_ERROR} @5:1-5:50
 enum DuplicateCheck {FOUND, NOTFOUND, ERROR} @6:1-6:46
 component Database @8:1-33:1
-  field 0 ItemsById uses @stdlib/common.sdl:HashIndex constructed @14:5-14:30
-  field 1 ItemList uses @stdlib/common.sdl:BTreeIndex constructed @15:5-15:30
+  field 0 ItemsById uses @stdlib/common.sdl:HashIndex constructed @14:5-14:32
+  field 1 ItemList uses @stdlib/common.sdl:BTreeIndex constructed @15:5-15:32
   method Create() bool @18:12-24:5
     block @18:26-24:5
       expr @21:9-21:26

@@ -7,7 +7,7 @@ component Service {
 }
 
 component Arch {
-    uses push Service(Latency = 20ms, ErrorRate = 0.02)
+    uses push = Service(Latency = 20ms, ErrorRate = 0.02)
 }
 
 system S(arch Arch) {

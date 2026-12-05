@@ -1,9 +1,9 @@
 module examples/netflix/netflix.sdl
   import @stdlib/common.sdl
 component CDN @7:1-38:1
-  field 0 pool uses @stdlib/common.sdl:ResourcePool constructed @8:5-8:38
-    override field 0 Size @8:28-8:38
-      const RV(int: 100) : int @8:35-8:38
+  field 0 pool uses @stdlib/common.sdl:ResourcePool constructed @8:5-8:40
+    override field 0 Size @8:30-8:40
+      const RV(int: 100) : int @8:37-8:40
   field 1 AvgHoldTime param float @9:5-9:29
     default
       const RV(float: 0.05) : float @9:25-9:29
@@ -62,9 +62,9 @@ component CDN @7:1-38:1
                   const RV(int: 5) : int @34:18-34:19
                   const RV(bool: false) : bool @34:23-34:28
 component VideoEncoder @41:1-57:1
-  field 0 pool uses @stdlib/common.sdl:ResourcePool constructed @42:5-42:37
-    override field 0 Size @42:28-42:37
-      const RV(int: 10) : int @42:35-42:37
+  field 0 pool uses @stdlib/common.sdl:ResourcePool constructed @42:5-42:39
+    override field 0 Size @42:30-42:39
+      const RV(int: 10) : int @42:37-42:39
   field 1 EncodingTime param float @43:5-43:33
     default
       const RV(float: 30) : float @43:26-43:33
@@ -96,9 +96,9 @@ component VideoEncoder @41:1-57:1
               const RV(int: 2) : int @54:14-54:15
               const RV(bool: false) : bool @54:19-54:24
 component VideoDatabase @60:1-76:1
-  field 0 pool uses @stdlib/common.sdl:ResourcePool constructed @61:5-61:37
-    override field 0 Size @61:28-61:37
-      const RV(int: 50) : int @61:35-61:37
+  field 0 pool uses @stdlib/common.sdl:ResourcePool constructed @61:5-61:39
+    override field 0 Size @61:30-61:39
+      const RV(int: 50) : int @61:37-61:39
   field 1 QueryTime param float @62:5-62:26
     default
       const RV(float: 0.005) : float @62:23-62:26
@@ -130,9 +130,9 @@ component VideoDatabase @60:1-76:1
               const RV(int: 1) : int @73:15-73:16
               const RV(bool: false) : bool @73:20-73:25
 component LoadBalancer @79:1-92:1
-  field 0 pool uses @stdlib/common.sdl:ResourcePool constructed @80:5-80:39
-    override field 0 Size @80:28-80:39
-      const RV(int: 1000) : int @80:35-80:39
+  field 0 pool uses @stdlib/common.sdl:ResourcePool constructed @80:5-80:41
+    override field 0 Size @80:30-80:41
+      const RV(int: 1000) : int @80:37-80:41
   field 1 RoutingTime param float @81:5-81:28
     default
       const RV(float: 0.001) : float @81:25-81:28
@@ -224,23 +224,23 @@ component VideoService @95:1-136:1
             field 3 encoder : ref VideoService.VideoEncoder @134:16-134:28
               self : VideoService @134:16-134:20
 component NetflixSystemArch @139:1-145:1
-  field 0 videoService uses VideoService constructed @140:5-140:114
-    override field 0 loadBalancer @140:36-140:63
-      field 1 loadBalancer : LoadBalancer @140:51-140:63
-        self (implicit) : NetflixSystemArch @140:51-140:63
-    override field 1 cdn @140:65-140:74
-      field 2 cdn : CDN @140:71-140:74
-        self (implicit) : NetflixSystemArch @140:71-140:74
-    override field 2 database @140:76-140:95
-      field 3 database : VideoDatabase @140:87-140:95
-        self (implicit) : NetflixSystemArch @140:87-140:95
-    override field 3 encoder @140:97-140:114
-      field 4 encoder : VideoEncoder @140:107-140:114
-        self (implicit) : NetflixSystemArch @140:107-140:114
-  field 1 loadBalancer uses LoadBalancer constructed @141:5-141:36
-  field 2 cdn uses CDN constructed @142:5-142:18
-  field 3 database uses VideoDatabase constructed @143:5-143:33
-  field 4 encoder uses VideoEncoder constructed @144:5-144:31
+  field 0 videoService uses VideoService constructed @140:5-140:116
+    override field 0 loadBalancer @140:38-140:65
+      field 1 loadBalancer : LoadBalancer @140:53-140:65
+        self (implicit) : NetflixSystemArch @140:53-140:65
+    override field 1 cdn @140:67-140:76
+      field 2 cdn : CDN @140:73-140:76
+        self (implicit) : NetflixSystemArch @140:73-140:76
+    override field 2 database @140:78-140:97
+      field 3 database : VideoDatabase @140:89-140:97
+        self (implicit) : NetflixSystemArch @140:89-140:97
+    override field 3 encoder @140:99-140:116
+      field 4 encoder : VideoEncoder @140:109-140:116
+        self (implicit) : NetflixSystemArch @140:109-140:116
+  field 1 loadBalancer uses LoadBalancer constructed @141:5-141:38
+  field 2 cdn uses CDN constructed @142:5-142:20
+  field 3 database uses VideoDatabase constructed @143:5-143:35
+  field 4 encoder uses VideoEncoder constructed @144:5-144:33
 system NetflixSystem @147:1-152:1
   param 0 arch NetflixSystemArch @147:22-147:44
   generator "streaming" param 0 arch / field 0 videoService / method VideoService.StreamVideo rate=100/1s duration=0s @148:5-148:67

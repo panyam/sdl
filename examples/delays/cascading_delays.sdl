@@ -66,10 +66,10 @@ import Cache from "@stdlib/common.sdl"
 
 // System wiring
 component CascadingDelayDemoArch {
-    uses cache Cache(HitRate = 0.8)  // 80% hit rate
-    uses db Database()
-    uses backend Backend(database = db, cache = cache)
-    uses api APIGateway(backend = backend)
+    uses cache = Cache(HitRate = 0.8)  // 80% hit rate
+    uses db = Database()
+    uses backend = Backend(database = db, cache = cache)
+    uses api = APIGateway(backend = backend)
 }
 
 system CascadingDelayDemo(arch CascadingDelayDemoArch) {

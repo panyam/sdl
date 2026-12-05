@@ -28,10 +28,10 @@ component CDN @22:1-40:1
   field 4 EgressRate param float @27:3-27:38
     default
       const RV(float: 1e+07) : float @27:28-27:38
-  field 5 edge uses @stdlib/common.sdl:Cache constructed @29:3-29:41
-    override field 0 HitRate @29:19-29:41
-      field 0 HitRate : ref CDN.float @29:29-29:41
-        self : CDN @29:29-29:33
+  field 5 edge uses @stdlib/common.sdl:Cache constructed @29:3-29:43
+    override field 0 HitRate @29:21-29:43
+      field 0 HitRate : ref CDN.float @29:31-29:43
+        self : CDN @29:31-29:35
   method Get() bool @31:10-39:3
     local 0 hit bool @33:9-33:12
     block @31:21-39:3
@@ -77,23 +77,23 @@ component ApiGateway @44:1-66:1
   field 4 Window param float @49:3-49:26
     default
       const RV(float: 1) : float @49:24-49:26
-  field 5 limiter uses RateLimiter constructed @51:3-51:86
-    override field 0 LimitPerWindow @51:28-51:64
-      field 3 LimitPerWindow : ref ApiGateway.int @51:45-51:64
-        self : ApiGateway @51:45-51:49
-    override field 1 Window @51:66-51:86
-      field 4 Window : ref ApiGateway.float @51:75-51:86
-        self : ApiGateway @51:75-51:79
-  field 6 servers uses @stdlib/common.sdl:ResourcePool constructed @52:3-52:102
-    override field 0 Size @52:29-52:69
-      binary * : int @52:36-52:69
-        field 0 Instances : ref ApiGateway.int @52:36-52:50
-          self : ApiGateway @52:36-52:40
-        field 1 Concurrency : ref ApiGateway.int @52:53-52:69
-          self : ApiGateway @52:53-52:57
-    override field 2 AvgHoldTime @52:71-52:102
-      field 2 AddedLatency : ref ApiGateway.float @52:85-52:102
-        self : ApiGateway @52:85-52:89
+  field 5 limiter uses RateLimiter constructed @51:3-51:88
+    override field 0 LimitPerWindow @51:30-51:66
+      field 3 LimitPerWindow : ref ApiGateway.int @51:47-51:66
+        self : ApiGateway @51:47-51:51
+    override field 1 Window @51:68-51:88
+      field 4 Window : ref ApiGateway.float @51:77-51:88
+        self : ApiGateway @51:77-51:81
+  field 6 servers uses @stdlib/common.sdl:ResourcePool constructed @52:3-52:104
+    override field 0 Size @52:31-52:71
+      binary * : int @52:38-52:71
+        field 0 Instances : ref ApiGateway.int @52:38-52:52
+          self : ApiGateway @52:38-52:42
+        field 1 Concurrency : ref ApiGateway.int @52:55-52:71
+          self : ApiGateway @52:55-52:59
+    override field 2 AvgHoldTime @52:73-52:104
+      field 2 AddedLatency : ref ApiGateway.float @52:87-52:104
+        self : ApiGateway @52:87-52:91
   method Handle() bool @54:10-65:3
     local 0 allowed bool @55:9-55:16
     local 1 ok bool @59:9-59:11
@@ -142,26 +142,26 @@ component ConnectionGateway @70:1-92:1
   field 4 PushLatency param float @75:3-75:32
     default
       const RV(float: 0.005) : float @75:29-75:32
-  field 5 connections uses @stdlib/common.sdl:ResourcePool constructed @77:3-77:115
-    override field 0 Size @77:33-77:80
-      binary * : int @77:40-77:80
-        field 0 Servers : ref ConnectionGateway.int @77:40-77:52
-          self : ConnectionGateway @77:40-77:44
-        field 1 ConnectionsPerServer : ref ConnectionGateway.int @77:55-77:80
-          self : ConnectionGateway @77:55-77:59
-    override field 2 AvgHoldTime @77:82-77:115
-      field 2 ConnectionTime : ref ConnectionGateway.float @77:96-77:115
-        self : ConnectionGateway @77:96-77:100
-  field 6 pushers uses @stdlib/common.sdl:ResourcePool constructed @78:3-78:104
-    override field 0 Size @78:29-78:72
-      binary * : int @78:36-78:72
-        field 0 Servers : ref ConnectionGateway.int @78:36-78:48
-          self : ConnectionGateway @78:36-78:40
-        field 3 PushersPerServer : ref ConnectionGateway.int @78:51-78:72
-          self : ConnectionGateway @78:51-78:55
-    override field 2 AvgHoldTime @78:74-78:104
-      field 4 PushLatency : ref ConnectionGateway.float @78:88-78:104
-        self : ConnectionGateway @78:88-78:92
+  field 5 connections uses @stdlib/common.sdl:ResourcePool constructed @77:3-77:117
+    override field 0 Size @77:35-77:82
+      binary * : int @77:42-77:82
+        field 0 Servers : ref ConnectionGateway.int @77:42-77:54
+          self : ConnectionGateway @77:42-77:46
+        field 1 ConnectionsPerServer : ref ConnectionGateway.int @77:57-77:82
+          self : ConnectionGateway @77:57-77:61
+    override field 2 AvgHoldTime @77:84-77:117
+      field 2 ConnectionTime : ref ConnectionGateway.float @77:98-77:117
+        self : ConnectionGateway @77:98-77:102
+  field 6 pushers uses @stdlib/common.sdl:ResourcePool constructed @78:3-78:106
+    override field 0 Size @78:31-78:74
+      binary * : int @78:38-78:74
+        field 0 Servers : ref ConnectionGateway.int @78:38-78:50
+          self : ConnectionGateway @78:38-78:42
+        field 3 PushersPerServer : ref ConnectionGateway.int @78:53-78:74
+          self : ConnectionGateway @78:53-78:57
+    override field 2 AvgHoldTime @78:76-78:106
+      field 4 PushLatency : ref ConnectionGateway.float @78:90-78:106
+        self : ConnectionGateway @78:90-78:94
   method Connect() bool @80:10-82:3
     block @80:25-82:3
       return @81:5-81:37
@@ -199,16 +199,16 @@ component RateLimiter @99:1-110:1
   field 2 CheckLatency param float @102:3-102:33
     default
       const RV(float: 0.001) : float @102:30-102:33
-  field 3 tokens uses @stdlib/common.sdl:ResourcePool constructed @104:3-104:117
-    override field 0 Size @104:28-104:54
-      field 0 LimitPerWindow : ref RateLimiter.int @104:35-104:54
-        self : RateLimiter @104:35-104:39
-    override field 2 AvgHoldTime @104:56-104:81
-      field 1 Window : ref RateLimiter.float @104:70-104:81
-        self : RateLimiter @104:70-104:74
-    override field 3 AcquireTimeout @104:83-104:117
-      field 2 CheckLatency : ref RateLimiter.float @104:100-104:117
-        self : RateLimiter @104:100-104:104
+  field 3 tokens uses @stdlib/common.sdl:ResourcePool constructed @104:3-104:119
+    override field 0 Size @104:30-104:56
+      field 0 LimitPerWindow : ref RateLimiter.int @104:37-104:56
+        self : RateLimiter @104:37-104:41
+    override field 2 AvgHoldTime @104:58-104:83
+      field 1 Window : ref RateLimiter.float @104:72-104:83
+        self : RateLimiter @104:72-104:76
+    override field 3 AcquireTimeout @104:85-104:119
+      field 2 CheckLatency : ref RateLimiter.float @104:102-104:119
+        self : RateLimiter @104:102-104:106
   method Allow() bool @106:10-109:3
     block @106:23-109:3
       expr @107:5-107:28
@@ -230,16 +230,16 @@ component DnsServer @114:1-129:1
   field 2 AnswerLatency param float @117:3-117:34
     default
       const RV(float: 0.001) : float @117:31-117:34
-  field 3 servers uses @stdlib/common.sdl:ResourcePool constructed @119:3-119:108
-    override field 0 Size @119:29-119:74
-      binary * : int @119:36-119:74
-        field 0 ServersPerSite : ref DnsServer.int @119:36-119:55
-          self : DnsServer @119:36-119:40
-        field 1 Concurrency : ref DnsServer.int @119:58-119:74
-          self : DnsServer @119:58-119:62
-    override field 2 AvgHoldTime @119:76-119:108
-      field 2 AnswerLatency : ref DnsServer.float @119:90-119:108
-        self : DnsServer @119:90-119:94
+  field 3 servers uses @stdlib/common.sdl:ResourcePool constructed @119:3-119:110
+    override field 0 Size @119:31-119:76
+      binary * : int @119:38-119:76
+        field 0 ServersPerSite : ref DnsServer.int @119:38-119:57
+          self : DnsServer @119:38-119:42
+        field 1 Concurrency : ref DnsServer.int @119:60-119:76
+          self : DnsServer @119:60-119:64
+    override field 2 AvgHoldTime @119:78-119:110
+      field 2 AnswerLatency : ref DnsServer.float @119:92-119:110
+        self : DnsServer @119:92-119:96
   method Resolve() bool @121:10-128:3
     local 0 ok bool @122:9-122:11
     block @121:25-128:3
@@ -270,16 +270,16 @@ component MediaForwarder @133:1-148:1
   field 2 ForwardingDelay param float @136:3-136:36
     default
       const RV(float: 0.002) : float @136:33-136:36
-  field 3 forwarders uses @stdlib/common.sdl:ResourcePool constructed @138:3-138:114
-    override field 0 Size @138:32-138:78
-      binary * : int @138:39-138:78
-        field 0 Servers : ref MediaForwarder.int @138:39-138:51
-          self : MediaForwarder @138:39-138:43
-        field 1 ForwardersPerServer : ref MediaForwarder.int @138:54-138:78
-          self : MediaForwarder @138:54-138:58
-    override field 2 AvgHoldTime @138:80-138:114
-      field 2 ForwardingDelay : ref MediaForwarder.float @138:94-138:114
-        self : MediaForwarder @138:94-138:98
+  field 3 forwarders uses @stdlib/common.sdl:ResourcePool constructed @138:3-138:116
+    override field 0 Size @138:34-138:80
+      binary * : int @138:41-138:80
+        field 0 Servers : ref MediaForwarder.int @138:41-138:53
+          self : MediaForwarder @138:41-138:45
+        field 1 ForwardersPerServer : ref MediaForwarder.int @138:56-138:80
+          self : MediaForwarder @138:56-138:60
+    override field 2 AvgHoldTime @138:82-138:116
+      field 2 ForwardingDelay : ref MediaForwarder.float @138:96-138:116
+        self : MediaForwarder @138:96-138:100
   method Forward() bool @140:10-147:3
     local 0 ok bool @141:9-141:11
     block @140:25-147:3
@@ -322,19 +322,19 @@ component ShardRouter @156:1-194:1
   field 6 ShardLatency param float @163:3-163:33
     default
       const RV(float: 0.005) : float @163:30-163:33
-  field 7 copies uses @stdlib/common.sdl:ResourcePool constructed @165:3-165:122
-    override field 0 Size @165:28-165:89
-      binary * : int @165:35-165:89
-        binary * : int @165:35-165:62
-          field 0 Shards : ref ShardRouter.int @165:35-165:46
-            self : ShardRouter @165:35-165:39
-          field 1 Replicas : ref ShardRouter.int @165:49-165:62
-            self : ShardRouter @165:49-165:53
-        field 4 ConcurrencyPerShard : ref ShardRouter.int @165:65-165:89
-          self : ShardRouter @165:65-165:69
-    override field 2 AvgHoldTime @165:91-165:122
-      field 6 ShardLatency : ref ShardRouter.float @165:105-165:122
-        self : ShardRouter @165:105-165:109
+  field 7 copies uses @stdlib/common.sdl:ResourcePool constructed @165:3-165:124
+    override field 0 Size @165:30-165:91
+      binary * : int @165:37-165:91
+        binary * : int @165:37-165:64
+          field 0 Shards : ref ShardRouter.int @165:37-165:48
+            self : ShardRouter @165:37-165:41
+          field 1 Replicas : ref ShardRouter.int @165:51-165:64
+            self : ShardRouter @165:51-165:55
+        field 4 ConcurrencyPerShard : ref ShardRouter.int @165:67-165:91
+          self : ShardRouter @165:67-165:71
+    override field 2 AvgHoldTime @165:93-165:124
+      field 6 ShardLatency : ref ShardRouter.float @165:107-165:124
+        self : ShardRouter @165:107-165:111
   method Route() bool @167:10-179:3
     local 0 ok bool @170:11-170:13
     local 1 replies Future[enum @stdlib/common.sdl:HttpStatusCode x int] @169:9-169:16

@@ -119,8 +119,8 @@ func TestWASMFileSystemScenario(t *testing.T) {
 	bundledFS.PreloadFiles(map[string][]byte{
 		"/examples/uber.sdl": []byte(`// Uber MVP example
 component UberMVPArch {
-    uses api APIGateway()
-    uses db Database()
+    uses api = APIGateway()
+    uses db = Database()
 }
 system UberMVP(arch UberMVPArch) {
 }`),

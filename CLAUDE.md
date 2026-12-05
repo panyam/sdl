@@ -41,8 +41,8 @@ Builds for frontend, wasm, backend are all running continuously and can be queri
 - Example:
 ```
 component TwitterArch {
-    uses app AppServer(db = database)
-    uses database Database()
+    uses app = AppServer(db = database)
+    uses database = Database()
 }
 
 system Twitter(arch TwitterArch) {
@@ -51,7 +51,7 @@ system Twitter(arch TwitterArch) {
 }
 ```
 - Here `TwitterArch` is a component that composes `AppServer` and `Database`. The system takes it as a parameter.
-- `uses x Foo()` (with empty parens) creates a default instance. `uses x Foo(dep = y)` wires dependencies.
+- `uses x = Foo()` (with empty parens) creates a default instance. `uses x = Foo(dep = y)` wires dependencies.
 - `uses x Foo` (no parens) means the dependency must be provided by a parent component.
 - System body only accepts function-call expressions: `generator(...)` and `metric(...)`.
 - `generator("name", target.Method, rate(count [, interval]) [, duration])` — declares traffic generators

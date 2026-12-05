@@ -200,12 +200,13 @@ func (i *Inference) EvalForComponent(compDecl *ComponentDecl, rootScope *TypeSco
 }
 
 // checkDependencyOverrides checks that an override wiring a dependency
-// (`Store(d = disk)`) passes a component the dependency accepts. It runs
-// after every component in the file, so a sibling `uses` declared below the
-// override has its type. A field typed by an interface or a native accepts
-// any component with its methods, and calls on it dispatch on the wired
-// instance (#188). Any other field takes only its declared component, since
-// calls on it run the declared type's methods (#130).
+// (`Store(d = disk)`) names a reference field, not one the child owns (#187),
+// and passes a component the dependency accepts. It runs after every
+// component in the file, so a sibling `uses` declared below the override has
+// its type. A field typed by an interface or a native accepts any component
+// with its methods, and calls on it dispatch on the wired instance (#188).
+// Any other field takes only its declared component, since calls on it run
+// the declared type's methods (#130).
 func (i *Inference) checkDependencyOverrides(compDecl *ComponentDecl, scope *TypeScope) bool {
 	usesDecls, _ := compDecl.Dependencies()
 	for _, usesDecl := range usesDecls {
@@ -217,6 +218,11 @@ func (i *Inference) checkDependencyOverrides(compDecl *ComponentDecl, scope *Typ
 			dep, _ := compDefinition.GetDependency(o.Var.Value)
 			if dep == nil {
 				continue
+			}
+			if dep.Overrides != nil {
+				i.Errorf(o.Pos(), "dependency '%s': '%s' is owned by %s, which constructs it, so a parent can't wire it. To share it, %s declares it as 'uses %s %s'",
+					usesDecl.Name.Value, o.Var.Value, compDefinition.Name.Value, compDefinition.Name.Value, dep.Name.Value, dep.ComponentName.Value)
+				return false
 			}
 			wantDecl := i.facts.Uses.Of(dep)
 			if wantDecl == nil {

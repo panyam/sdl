@@ -11,7 +11,7 @@ component Log {
   param AppendLatency Float = 5ms
   param ReadLatency Float = 2ms
 
-  uses partitions ResourcePool(Size = self.Partitions * self.ConcurrencyPerPartition, AvgHoldTime = self.AppendLatency)
+  uses partitions = ResourcePool(Size = self.Partitions * self.ConcurrencyPerPartition, AvgHoldTime = self.AppendLatency)
 
   method Append() Bool {
     let ok = self.partitions.Acquire()
@@ -50,7 +50,7 @@ component StreamProcessor {
   param ProcessTime Float = 2ms
   param OutputDelay Float = 1s
 
-  uses workers ResourcePool(Size = self.Workers, AvgHoldTime = self.ProcessTime)
+  uses workers = ResourcePool(Size = self.Workers, AvgHoldTime = self.ProcessTime)
 
   method Process() Bool {
     let ok = self.workers.Acquire()
@@ -70,7 +70,7 @@ component DelayQueue {
   param Precision Float = 100ms
   param ReleaseTime Float = 5ms
 
-  uses queue MMCKQueue(Servers = self.Workers, AvgServiceTime = self.ReleaseTime)
+  uses queue = MMCKQueue(Servers = self.Workers, AvgServiceTime = self.ReleaseTime)
 
   method Schedule() Bool {
     return self.queue.Enqueue()
@@ -95,8 +95,8 @@ component PubSub {
   param PublishLatency Float = 2ms
   param DeliveryLatency Float = 5ms
 
-  uses topics ResourcePool(Size = self.Topics * self.ConcurrencyPerTopic, AvgHoldTime = self.PublishLatency)
-  uses deliverers ResourcePool(Size = self.Deliverers, AvgHoldTime = self.DeliveryLatency)
+  uses topics = ResourcePool(Size = self.Topics * self.ConcurrencyPerTopic, AvgHoldTime = self.PublishLatency)
+  uses deliverers = ResourcePool(Size = self.Deliverers, AvgHoldTime = self.DeliveryLatency)
 
   method Publish() Bool {
     let stored = self.topics.Acquire()
@@ -131,7 +131,7 @@ component RelayTree {
   param ReceiversPerRegion Int = 1000
   param HopLatency Float = 20ms
 
-  uses sends ResourcePool(Size = self.Regions * self.Relays * self.Children, AvgHoldTime = self.HopLatency)
+  uses sends = ResourcePool(Size = self.Regions * self.Relays * self.Children, AvgHoldTime = self.HopLatency)
 
   method Broadcast() Bool {
     let copies = gobatch self.Regions * self.ReceiversPerRegion {

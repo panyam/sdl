@@ -72,7 +72,7 @@ component StorageService {
 **Example**:
 ```sdl
 component IndexedTable {
-    uses index SortedFile(
+    uses index = SortedFile(
         NumRecords = 1000000,    // 1M records
         RecordSize = 100,        // 100 bytes per record
         PageSize = 4096          // 4KB pages
@@ -136,7 +136,7 @@ component TimeSeriesDB {
 **Example**:
 ```sdl
 component CachedService {
-    uses cache Cache(HitRate = 0.85)  // 85% hit rate
+    uses cache = Cache(HitRate = 0.85)  // 85% hit rate
     uses db Database
     
     method GetData() Bool {
@@ -265,7 +265,7 @@ component AnalyticsEngine {
 **Example**:
 ```sdl
 component DatabaseService {
-    uses connPool ResourcePool(
+    uses connPool = ResourcePool(
         Size = 20,              // 20 connections
         ArrivalRate = 100.0,    // 100 requests/sec
         AvgHoldTime = 50ms      // 50ms per query
@@ -358,7 +358,7 @@ component LoadBalancer {
 **Example**:
 ```sdl
 component CrossRegionService {
-    uses wan Link(
+    uses wan = Link(
         BaseLatency = 50ms,      // Cross-region baseline
         MaxJitter = 10ms,        // ±10ms variation
         PacketLossProb = 0.001   // 0.1% packet loss
@@ -384,9 +384,9 @@ component CrossRegionService {
 
 ```sdl
 component UserService {
-    uses cache Cache(HitRate = 0.8)
+    uses cache = Cache(HitRate = 0.8)
     uses db Database
-    uses pool ResourcePool(Size = 10, AvgHoldTime = 20ms)
+    uses pool = ResourcePool(Size = 10, AvgHoldTime = 20ms)
     
     method GetUser() Bool {
         // Try cache first
@@ -416,9 +416,9 @@ component UserService {
 
 ```sdl
 component StorageHierarchy {
-    uses memCache Cache(HitRate = 0.7)
-    uses diskCache Cache(HitRate = 0.9)
-    uses disk NativeDisk()
+    uses memCache = Cache(HitRate = 0.7)
+    uses diskCache = Cache(HitRate = 0.9)
+    uses disk = NativeDisk()
     
     method Read() Bool {
         // L1: Memory cache
@@ -445,8 +445,8 @@ component StorageHierarchy {
 
 ```sdl
 component LoadBalancedAPI {
-    uses loadBalancer MMCKQueue(Servers = 5, Capacity = 100, AvgServiceTime = 0.01)
-    uses connPool ResourcePool(Size = 50, AvgHoldTime = 10ms)
+    uses loadBalancer = MMCKQueue(Servers = 5, Capacity = 100, AvgServiceTime = 0.01)
+    uses connPool = ResourcePool(Size = 50, AvgHoldTime = 10ms)
     
     method HandleRequest() Bool {
         // Load balancer queues request

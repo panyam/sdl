@@ -256,7 +256,7 @@ const SDLEofCode = 1
 const SDLErrCode = 2
 const SDLInitialStackSize = 16
 
-//line grammar.y:918
+//line grammar.y:925
 // --- Go Code Section ---
 
 // Interface for the lexer required by the parser.
@@ -335,104 +335,104 @@ var SDLExca = [...]int16{
 	1, -1,
 	-2, 0,
 	-1, 87,
-	41, 114,
-	-2, 155,
+	41, 116,
+	-2, 157,
 }
 
 const SDLPrivate = 57344
 
-const SDLLast = 475
+const SDLLast = 472
 
 var SDLAct = [...]int16{
-	208, 141, 247, 138, 207, 134, 188, 180, 186, 178,
-	63, 123, 124, 143, 183, 62, 60, 166, 135, 167,
-	46, 68, 115, 83, 83, 179, 224, 26, 64, 164,
-	163, 145, 61, 116, 27, 74, 73, 42, 21, 28,
-	82, 82, 25, 24, 23, 22, 29, 56, 40, 261,
-	106, 105, 258, 240, 230, 90, 136, 137, 202, 45,
-	69, 234, 196, 128, 87, 109, 89, 129, 88, 201,
-	200, 199, 198, 30, 81, 128, 155, 86, 107, 31,
-	75, 259, 117, 161, 220, 78, 114, 251, 69, 112,
-	100, 101, 102, 103, 104, 93, 215, 120, 113, 154,
-	155, 126, 108, 77, 72, 109, 131, 142, 144, 173,
-	80, 139, 140, 36, 109, 231, 148, 214, 174, 110,
-	79, 125, 152, 146, 35, 149, 159, 38, 162, 238,
-	216, 147, 121, 58, 153, 151, 32, 169, 170, 157,
-	51, 17, 52, 168, 20, 70, 260, 239, 175, 111,
-	18, 16, 87, 87, 89, 89, 88, 88, 171, 172,
-	193, 53, 13, 203, 76, 89, 86, 71, 197, 12,
-	50, 212, 65, 50, 213, 14, 41, 211, 17, 118,
-	237, 118, 165, 119, 39, 209, 210, 37, 34, 33,
-	204, 127, 218, 219, 221, 222, 122, 9, 13, 223,
-	256, 217, 228, 225, 15, 12, 244, 11, 133, 57,
-	49, 229, 254, 6, 106, 105, 255, 233, 3, 90,
-	87, 245, 89, 246, 88, 232, 235, 187, 236, 226,
-	227, 241, 195, 94, 205, 242, 206, 130, 248, 249,
-	158, 250, 107, 176, 177, 184, 48, 248, 47, 257,
-	59, 253, 132, 252, 100, 101, 102, 103, 104, 93,
-	87, 97, 89, 87, 88, 89, 262, 88, 91, 263,
-	106, 105, 99, 98, 92, 90, 136, 137, 106, 105,
-	96, 150, 95, 90, 136, 137, 185, 118, 182, 243,
-	19, 5, 10, 54, 55, 66, 67, 43, 107, 44,
-	8, 7, 106, 105, 4, 85, 107, 156, 106, 105,
-	100, 101, 102, 103, 104, 93, 2, 1, 100, 101,
-	102, 103, 104, 160, 0, 0, 0, 0, 106, 105,
-	107, 139, 140, 90, 136, 137, 107, 0, 0, 139,
-	140, 0, 100, 101, 102, 103, 104, 93, 100, 101,
-	102, 103, 104, 93, 0, 0, 107, 0, 0, 0,
-	0, 0, 0, 139, 140, 0, 0, 0, 100, 101,
-	102, 103, 104, 93, 190, 193, 0, 106, 105, 0,
-	192, 0, 90, 0, 0, 0, 194, 0, 191, 139,
-	140, 0, 0, 0, 118, 181, 190, 193, 0, 106,
-	105, 0, 192, 0, 90, 107, 0, 0, 194, 0,
-	191, 189, 0, 0, 0, 0, 118, 100, 101, 102,
-	103, 104, 93, 0, 0, 0, 0, 107, 0, 106,
-	105, 0, 0, 189, 90, 0, 0, 0, 0, 100,
-	101, 102, 103, 104, 93, 0, 0, 84, 0, 0,
-	0, 0, 0, 0, 0, 0, 0, 107, 0, 0,
-	0, 0, 0, 0, 0, 0, 0, 0, 0, 100,
-	101, 102, 103, 104, 93,
+	211, 142, 252, 139, 180, 135, 191, 183, 189, 210,
+	63, 178, 124, 125, 186, 144, 62, 106, 105, 136,
+	83, 60, 90, 137, 138, 168, 68, 169, 26, 46,
+	181, 115, 228, 83, 64, 166, 165, 82, 151, 146,
+	61, 27, 74, 73, 117, 107, 42, 29, 106, 105,
+	82, 224, 21, 90, 137, 138, 28, 100, 101, 102,
+	103, 104, 93, 116, 87, 119, 89, 25, 88, 69,
+	24, 23, 22, 40, 56, 81, 107, 86, 140, 141,
+	130, 75, 118, 266, 263, 245, 78, 114, 100, 101,
+	102, 103, 104, 93, 112, 234, 45, 69, 163, 113,
+	205, 127, 121, 14, 129, 129, 132, 143, 145, 140,
+	141, 239, 204, 203, 199, 109, 149, 202, 201, 108,
+	109, 156, 157, 154, 147, 9, 13, 161, 157, 164,
+	77, 109, 15, 12, 30, 11, 155, 153, 171, 172,
+	31, 72, 159, 264, 170, 256, 3, 218, 175, 177,
+	80, 238, 235, 217, 87, 87, 89, 89, 88, 88,
+	173, 174, 176, 110, 79, 206, 36, 89, 86, 182,
+	126, 200, 150, 215, 38, 58, 216, 35, 51, 214,
+	52, 243, 219, 148, 122, 32, 17, 70, 212, 213,
+	18, 16, 265, 20, 220, 222, 223, 225, 226, 53,
+	13, 244, 227, 196, 221, 111, 229, 12, 50, 76,
+	71, 242, 119, 167, 65, 50, 120, 39, 17, 233,
+	237, 37, 119, 236, 87, 41, 89, 34, 88, 33,
+	240, 207, 241, 128, 123, 246, 261, 232, 249, 57,
+	247, 134, 49, 253, 254, 6, 255, 259, 260, 250,
+	251, 190, 253, 230, 262, 231, 258, 94, 257, 208,
+	209, 131, 160, 179, 187, 87, 48, 89, 87, 88,
+	89, 267, 88, 47, 268, 106, 105, 59, 133, 97,
+	90, 137, 138, 106, 105, 91, 99, 98, 90, 137,
+	138, 92, 96, 152, 95, 188, 185, 248, 19, 5,
+	10, 54, 55, 107, 158, 66, 106, 105, 67, 43,
+	44, 107, 8, 7, 4, 100, 101, 102, 103, 104,
+	162, 85, 2, 100, 101, 102, 103, 104, 93, 1,
+	0, 0, 0, 0, 107, 0, 140, 141, 0, 0,
+	0, 0, 0, 0, 140, 141, 100, 101, 102, 103,
+	104, 93, 193, 196, 0, 106, 105, 0, 195, 0,
+	90, 0, 0, 0, 197, 0, 194, 140, 141, 0,
+	0, 0, 119, 184, 193, 196, 0, 106, 105, 0,
+	195, 0, 90, 107, 0, 0, 197, 0, 194, 192,
+	0, 0, 0, 0, 119, 100, 101, 102, 103, 104,
+	93, 0, 0, 0, 0, 107, 0, 106, 105, 0,
+	0, 192, 90, 0, 0, 106, 105, 100, 101, 102,
+	103, 104, 93, 0, 0, 198, 106, 105, 0, 0,
+	0, 90, 0, 0, 0, 107, 0, 0, 0, 0,
+	0, 0, 0, 107, 84, 0, 0, 100, 101, 102,
+	103, 104, 93, 0, 107, 100, 101, 102, 103, 104,
+	93, 0, 0, 0, 0, 0, 100, 101, 102, 103,
+	104, 93,
 }
 
 var SDLPact = [...]int16{
-	-32768, -32768, 171, -32768, -32768, -32768, -32768, -32768, -32768, 144,
-	-32768, -20, -13, -14, -15, -16, -24, -19, -24, 36,
-	-32768, 98, 159, 158, 83, 157, -32768, 86, 154, -32768,
-	-7, -20, -21, 135, 202, -26, -32768, -30, -26, 138,
-	-32768, -32768, -32768, 136, 135, -32768, -32768, -32768, -32768, -32768,
-	-22, -23, -24, 107, 133, 202, -32768, -24, 78, 67,
-	-32768, -18, 416, 71, -32768, 77, 118, 138, -32768, -32768,
-	-24, -32768, -32768, -17, -25, 151, -32768, -32768, -32768, 153,
-	-26, 93, 168, -18, -32768, -32768, -32768, -32768, -32768, 80,
-	-30, 163, -32768, 31, -32768, -32768, -32768, -32768, 23, -32768,
-	-32768, -32768, -32768, -32768, -32768, 315, 315, 315, -32768, -27,
-	-18, -32768, -32768, -32768, 92, 315, 84, -32768, -32768, -32768,
-	-32768, 315, -18, 57, -32768, 265, 62, 315, -28, -29,
-	152, -32768, -56, -32768, -32768, -32768, 257, 315, 80, 289,
-	289, -32768, -32768, 66, 76, -32768, -32768, 315, -32768, -33,
-	364, 201, -32768, 33, -32768, -18, -32768, 29, 27, -32768,
-	19, 295, 161, -32768, -32768, 315, 289, 289, -32768, -32768,
-	257, -32768, -32768, 315, -32768, -32768, 75, 53, -32768, 91,
-	-32768, -32768, -32768, -32768, -32768, -32768, -32768, -32768, -32768, -32768,
-	-30, 315, 37, 315, 315, -32768, -32768, -32768, 315, -32768,
-	-32, -32768, 315, -32768, -32768, 187, 315, -32768, 9, -32768,
-	-32768, -32768, -32768, 73, -32768, -33, 315, 22, 386, -32768,
-	-32768, 151, 150, -32768, 90, -32768, 116, -32768, 8, -32768,
-	315, -32768, -32768, -32768, 315, -32768, 194, 315, 315, -32768,
-	315, 44, -32768, -32768, 149, 185, 315, -32768, 7, -32768,
-	38, -32768, -32768, -32768, 115, -32768, 4, -32768, 386, -32768,
-	-32768, 386, -32768, -32768,
+	-32768, -32768, 99, -32768, -32768, -32768, -32768, -32768, -32768, 184,
+	-32768, -6, 14, 13, 12, 9, -17, -2, -17, 97,
+	-32768, 147, 199, 197, 136, 191, -32768, 133, 187, -32768,
+	18, -6, -12, 173, 232, -18, -32768, -24, -18, 180,
+	-32768, -32768, -32768, 179, 173, -32768, -32768, -32768, -32768, -32768,
+	-15, -16, -17, 152, 178, 232, -32768, -17, 122, 107,
+	-32768, -21, 413, 88, -32768, 121, 174, 180, -32768, -32768,
+	-17, -32768, -32768, -8, 5, 182, -32768, -32768, -32768, 186,
+	-18, 145, 206, -21, -32768, -32768, -32768, -32768, -32768, 129,
+	-24, 205, -32768, 60, -32768, -32768, -32768, -32768, 36, -32768,
+	-32768, -32768, -32768, -32768, -32768, 270, 270, 270, -32768, -19,
+	-21, -32768, -32768, -32768, 144, 270, 131, -20, -32768, -32768,
+	-32768, -32768, 270, -21, 79, -32768, 262, 77, 270, -22,
+	-23, 183, -32768, -48, -32768, -32768, -32768, 35, 270, 129,
+	293, 293, -32768, -32768, 105, 120, -32768, -32768, 270, -32768,
+	-28, 128, 342, 394, -32768, 85, -32768, -21, -32768, 75,
+	70, -32768, 61, 402, 202, -32768, -32768, 270, 293, 293,
+	-32768, -32768, 35, -32768, -32768, 270, -32768, -32768, 111, 104,
+	-32768, 143, -28, -32768, -32768, -32768, -32768, -32768, -32768, -32768,
+	-32768, -32768, -32768, -24, 270, 4, 270, 270, -32768, -32768,
+	-32768, 270, -32768, -26, -32768, 270, -32768, -32768, 222, 270,
+	-32768, 50, -32768, -32768, -32768, -32768, 110, -32768, -28, 270,
+	109, 72, 364, -32768, -32768, 182, 181, -32768, 142, -32768,
+	170, -32768, 40, -32768, 270, -32768, -32768, -32768, -32768, 270,
+	-32768, 226, 270, 270, -32768, 270, 102, -32768, -32768, 192,
+	221, 270, -32768, 39, -32768, 100, -32768, -32768, -32768, 161,
+	-32768, 38, -32768, 364, -32768, -32768, 364, -32768, -32768,
 }
 
 var SDLPgo = [...]int16{
-	0, 317, 316, 305, 304, 210, 301, 300, 59, 299,
-	297, 21, 296, 295, 47, 294, 293, 15, 292, 10,
-	144, 291, 290, 7, 289, 288, 14, 286, 282, 6,
-	281, 280, 0, 18, 3, 274, 1, 273, 272, 268,
-	261, 5, 252, 20, 16, 250, 133, 12, 11, 248,
-	246, 27, 245, 9, 244, 243, 8, 13, 240, 237,
-	4, 236, 234, 233, 230, 229, 227, 2, 223, 221,
-	216, 212, 208,
+	0, 329, 322, 321, 314, 242, 313, 312, 96, 310,
+	309, 26, 308, 305, 74, 302, 301, 16, 300, 10,
+	193, 299, 298, 7, 297, 296, 14, 295, 294, 6,
+	293, 292, 0, 19, 3, 291, 1, 287, 286, 285,
+	279, 5, 278, 29, 21, 277, 175, 13, 12, 273,
+	266, 28, 264, 4, 263, 11, 8, 15, 262, 261,
+	9, 260, 259, 257, 255, 253, 251, 2, 250, 249,
+	248, 247, 241,
 }
 
 var SDLR1 = [...]int8{
@@ -441,17 +441,17 @@ var SDLR1 = [...]int8{
 	20, 20, 51, 51, 13, 13, 12, 12, 11, 11,
 	16, 16, 15, 15, 14, 10, 10, 9, 9, 8,
 	8, 8, 8, 43, 43, 43, 47, 47, 47, 48,
-	48, 49, 49, 50, 46, 46, 45, 45, 44, 44,
-	6, 6, 7, 17, 17, 3, 55, 55, 54, 54,
-	53, 30, 30, 23, 23, 23, 23, 23, 23, 23,
-	23, 29, 52, 25, 27, 27, 41, 41, 58, 58,
-	57, 57, 56, 24, 24, 24, 28, 59, 59, 31,
-	72, 72, 72, 72, 32, 32, 32, 42, 42, 42,
-	33, 33, 33, 34, 34, 39, 39, 39, 39, 39,
-	39, 39, 39, 40, 35, 35, 35, 35, 35, 38,
-	37, 37, 36, 36, 36, 63, 62, 62, 61, 61,
-	60, 60, 65, 65, 64, 64, 66, 69, 69, 68,
-	68, 67, 71, 71, 70, 26, 26,
+	48, 49, 49, 49, 49, 50, 46, 46, 45, 45,
+	44, 44, 6, 6, 7, 17, 17, 3, 55, 55,
+	54, 54, 53, 30, 30, 23, 23, 23, 23, 23,
+	23, 23, 23, 29, 52, 25, 27, 27, 41, 41,
+	58, 58, 57, 57, 56, 24, 24, 24, 28, 59,
+	59, 31, 72, 72, 72, 72, 32, 32, 32, 42,
+	42, 42, 33, 33, 33, 34, 34, 39, 39, 39,
+	39, 39, 39, 39, 39, 40, 35, 35, 35, 35,
+	35, 38, 37, 37, 36, 36, 36, 63, 62, 62,
+	61, 61, 60, 60, 65, 65, 64, 64, 66, 69,
+	69, 68, 68, 67, 71, 71, 70, 26, 26,
 }
 
 var SDLR2 = [...]int8{
@@ -460,17 +460,17 @@ var SDLR2 = [...]int8{
 	1, 3, 4, 5, 0, 1, 1, 2, 1, 2,
 	0, 1, 1, 2, 2, 0, 1, 1, 2, 1,
 	1, 1, 1, 3, 4, 5, 1, 3, 4, 1,
-	3, 3, 6, 3, 0, 1, 1, 3, 2, 4,
-	8, 5, 3, 0, 2, 1, 0, 1, 1, 3,
-	3, 0, 2, 1, 1, 1, 1, 1, 1, 1,
-	1, 3, 3, 4, 2, 2, 2, 4, 3, 5,
-	1, 3, 4, 0, 2, 2, 2, 0, 1, 5,
-	2, 2, 3, 3, 1, 1, 1, 1, 3, 3,
-	1, 2, 2, 1, 1, 1, 1, 1, 1, 1,
-	1, 1, 1, 3, 1, 1, 1, 1, 1, 4,
-	3, 3, 3, 4, 4, 6, 0, 1, 1, 2,
-	3, 4, 0, 1, 3, 4, 6, 0, 1, 1,
-	2, 3, 0, 1, 3, 1, 1,
+	3, 3, 7, 6, 4, 3, 0, 1, 1, 3,
+	2, 4, 8, 5, 3, 0, 2, 1, 0, 1,
+	1, 3, 3, 0, 2, 1, 1, 1, 1, 1,
+	1, 1, 1, 3, 3, 4, 2, 2, 2, 4,
+	3, 5, 1, 3, 4, 0, 2, 2, 2, 0,
+	1, 5, 2, 2, 3, 3, 1, 1, 1, 1,
+	3, 3, 1, 2, 2, 1, 1, 1, 1, 1,
+	1, 1, 1, 1, 1, 3, 1, 1, 1, 1,
+	1, 4, 3, 3, 3, 4, 4, 6, 0, 1,
+	1, 2, 3, 4, 0, 1, 3, 4, 6, 0,
+	1, 1, 2, 3, 0, 1, 3, 1, 1,
 }
 
 var SDLChk = [...]int16{
@@ -485,52 +485,52 @@ var SDLChk = [...]int16{
 	43, -47, 58, 41, 31, -3, -26, -36, -41, -34,
 	18, -39, -35, 58, -63, -28, -31, -40, -37, -38,
 	53, 54, 55, 56, 57, 14, 13, 41, 31, 43,
-	42, 31, -11, -51, -47, 39, 58, -29, 30, 30,
-	-44, 39, 28, -48, -47, 41, -19, 28, 44, 44,
-	-59, -32, -42, -72, -41, -33, 19, 20, -34, 74,
-	75, -36, -32, -57, -32, 58, -47, 39, -32, 41,
-	-30, -17, -32, -48, 42, 43, 42, -57, -58, -32,
-	58, 21, -32, 58, 58, 30, 73, 75, -29, -32,
-	-32, -33, -33, 43, 42, -32, -55, -54, -53, 58,
-	-23, 31, -25, -26, -52, -27, -56, -66, -29, 47,
-	10, 24, 16, 11, 22, 31, 29, -47, 43, 42,
-	43, 42, 39, -36, 29, -62, -61, -60, -32, -33,
-	-33, -29, -32, -32, 42, 43, 39, -19, -32, -32,
-	47, -32, -32, -32, 58, -32, -65, -64, 15, -60,
-	45, 42, -53, -32, 39, -23, -29, 30, 39, 31,
-	45, -32, -32, -24, 12, -69, -68, -67, -32, -32,
-	-32, 43, -56, -29, -71, -70, 15, -67, 45, 43,
-	31, 45, -23, -23,
+	42, 31, -11, -51, -47, 39, 58, 39, -29, 30,
+	30, -44, 39, 28, -48, -47, 41, -19, 28, 44,
+	44, -59, -32, -42, -72, -41, -33, 19, 20, -34,
+	74, 75, -36, -32, -57, -32, 58, -47, 39, -32,
+	41, 58, -30, -17, -32, -48, 42, 43, 42, -57,
+	-58, -32, 58, 21, -32, 58, 58, 30, 73, 75,
+	-29, -32, -32, -33, -33, 43, 42, -32, -55, -54,
+	-53, 58, 41, -23, 31, -25, -26, -52, -27, -56,
+	-66, -29, 47, 10, 24, 16, 11, 22, 31, 29,
+	-47, 43, 42, 43, 42, 39, -36, 29, -62, -61,
+	-60, -32, -33, -33, -29, -32, -32, 42, 43, 39,
+	-55, -19, -32, -32, 47, -32, -32, -32, 58, -32,
+	-65, -64, 15, -60, 45, 42, -53, -32, 42, 39,
+	-23, -29, 30, 39, 31, 45, -32, -32, -24, 12,
+	-69, -68, -67, -32, -32, -32, 43, -56, -29, -71,
+	-70, 15, -67, 45, 43, 31, 45, -23, -23,
 }
 
 var SDLDef = [...]int16{
 	2, -2, 1, 3, 4, 5, 6, 7, 8, 0,
 	10, 0, 0, 0, 0, 0, 0, 0, 0, 0,
-	18, 20, 0, 0, 0, 0, 9, 0, 0, 62,
-	0, 0, 0, 35, 30, 54, 63, 0, 54, 24,
+	18, 20, 0, 0, 0, 0, 9, 0, 0, 64,
+	0, 0, 0, 35, 30, 56, 65, 0, 56, 24,
 	17, 19, 21, 0, 36, 37, 39, 40, 41, 42,
-	0, 0, 0, 0, 0, 31, 32, 0, 0, 55,
-	56, 0, 0, 0, 15, 0, 0, 25, 26, 28,
+	0, 0, 0, 0, 0, 31, 32, 0, 0, 57,
+	58, 0, 0, 0, 15, 0, 0, 25, 26, 28,
 	0, 12, 38, 0, 0, 0, 13, 33, 34, 0,
-	0, 58, 46, 0, 61, 64, 65, -2, 156, 0,
-	0, 113, 115, 116, 117, 118, 119, 120, 121, 122,
-	124, 125, 126, 127, 128, 97, 0, 0, 14, 0,
-	22, 11, 27, 29, 43, 0, 51, 53, 71, 63,
-	57, 0, 0, 0, 49, 0, 86, 0, 0, 0,
-	0, 98, 104, 105, 106, 107, 0, 0, 110, 0,
-	0, 114, 96, 0, 90, 16, 23, 0, 44, 66,
-	0, 0, 59, 0, 47, 0, 132, 0, 0, 90,
-	116, 0, 0, 130, 131, 136, 0, 0, 100, 101,
-	0, 111, 112, 0, 123, 45, 0, 67, 68, 0,
-	72, 81, 73, 74, 75, 76, 77, 78, 79, 80,
-	0, 0, 0, 0, 0, 60, 48, 50, 0, 133,
-	0, 134, 0, 87, 129, 142, 137, 138, 0, 108,
-	109, 102, 103, 91, 52, 0, 0, 0, 0, 84,
-	85, 0, 0, 91, 0, 88, 0, 143, 0, 139,
-	0, 99, 69, 70, 0, 82, 93, 147, 0, 135,
-	0, 140, 83, 92, 0, 152, 148, 149, 0, 89,
-	144, 141, 94, 95, 0, 153, 0, 150, 0, 145,
-	146, 0, 151, 154,
+	0, 60, 46, 0, 63, 66, 67, -2, 158, 0,
+	0, 115, 117, 118, 119, 120, 121, 122, 123, 124,
+	126, 127, 128, 129, 130, 99, 0, 0, 14, 0,
+	22, 11, 27, 29, 43, 0, 51, 0, 55, 73,
+	65, 59, 0, 0, 0, 49, 0, 88, 0, 0,
+	0, 0, 100, 106, 107, 108, 109, 0, 0, 112,
+	0, 0, 116, 98, 0, 92, 16, 23, 0, 44,
+	68, 54, 0, 0, 61, 0, 47, 0, 134, 0,
+	0, 92, 118, 0, 0, 132, 133, 138, 0, 0,
+	102, 103, 0, 113, 114, 0, 125, 45, 0, 69,
+	70, 0, 68, 74, 83, 75, 76, 77, 78, 79,
+	80, 81, 82, 0, 0, 0, 0, 0, 62, 48,
+	50, 0, 135, 0, 136, 0, 89, 131, 144, 139,
+	140, 0, 110, 111, 104, 105, 93, 53, 0, 0,
+	0, 0, 0, 86, 87, 0, 0, 93, 0, 90,
+	0, 145, 0, 141, 0, 101, 71, 72, 52, 0,
+	84, 95, 149, 0, 137, 0, 142, 85, 94, 0,
+	154, 150, 151, 0, 91, 146, 143, 96, 97, 0,
+	155, 0, 152, 0, 147, 148, 0, 153, 156,
 }
 
 var SDLTok1 = [...]int8{
@@ -1263,7 +1263,7 @@ SDLdefault:
 	case 51:
 		SDLDollar = SDLS[SDLpt-3 : SDLpt+1]
 //line grammar.y:413
-		{ // USES($1) ...
+		{
 			SDLVAL.usesDecl = &UsesDecl{
 				NodeInfo:      NewNodeInfo(SDLDollar[1].node.(Node).Pos(), SDLDollar[3].ident.End()),
 				Name:          SDLDollar[2].ident,
@@ -1271,51 +1271,65 @@ SDLdefault:
 			}
 		}
 	case 52:
-		SDLDollar = SDLS[SDLpt-6 : SDLpt+1]
-//line grammar.y:421
+		SDLDollar = SDLS[SDLpt-7 : SDLpt+1]
+//line grammar.y:420
 		{
 			SDLVAL.usesDecl = &UsesDecl{
-				NodeInfo:      NewNodeInfo(SDLDollar[1].node.(Node).Pos(), SDLDollar[6].node.End()),
+				NodeInfo:      NewNodeInfo(SDLDollar[1].node.(Node).Pos(), SDLDollar[7].node.End()),
 				Name:          SDLDollar[2].ident,
-				ComponentName: SDLDollar[3].ident,
-				Overrides:     SDLDollar[5].assignList,
+				ComponentName: SDLDollar[4].ident,
+				Overrides:     SDLDollar[6].assignList,
 			}
 		}
 	case 53:
-		SDLDollar = SDLS[SDLpt-3 : SDLpt+1]
+		SDLDollar = SDLS[SDLpt-6 : SDLpt+1]
+//line grammar.y:428
+		{
+			SDLlex.(*Lexer).ErrorAt(SDLDollar[1].node.(Node).Pos(), fmt.Sprintf("'uses %s %s(...)' is the old form of an owned field: write 'uses %s = %s(...)'", SDLDollar[2].ident.Value, SDLDollar[3].ident.Value, SDLDollar[2].ident.Value, SDLDollar[3].ident.Value))
+			return 1
+		}
+	case 54:
+		SDLDollar = SDLS[SDLpt-4 : SDLpt+1]
 //line grammar.y:432
+		{
+			SDLlex.(*Lexer).ErrorAt(SDLDollar[4].ident.Pos(), fmt.Sprintf("'uses %s = %s': only a constructor call constructs. Write 'uses %s = Type(...)' to own a new instance, or 'uses %s Type' to take a reference", SDLDollar[2].ident.Value, SDLDollar[4].ident.Value, SDLDollar[2].ident.Value, SDLDollar[2].ident.Value))
+			return 1
+		}
+	case 55:
+		SDLDollar = SDLS[SDLpt-3 : SDLpt+1]
+//line grammar.y:439
 		{ // METHOD($1) ... BlockStmt($6)
 			SDLDollar[2].methodDef.Body = SDLDollar[3].blockStmt
 			SDLDollar[2].methodDef.NodeInfo.StopPos = SDLDollar[3].blockStmt.End()
 			SDLVAL.methodDef = SDLDollar[2].methodDef
 		}
-	case 54:
+	case 56:
 		SDLDollar = SDLS[SDLpt-0 : SDLpt+1]
-//line grammar.y:440
+//line grammar.y:447
 		{
 			SDLVAL.paramList = []*ParamDecl{}
 		}
-	case 55:
+	case 57:
 		SDLDollar = SDLS[SDLpt-1 : SDLpt+1]
-//line grammar.y:441
+//line grammar.y:448
 		{
 			SDLVAL.paramList = SDLDollar[1].paramList
 		}
-	case 56:
+	case 58:
 		SDLDollar = SDLS[SDLpt-1 : SDLpt+1]
-//line grammar.y:445
+//line grammar.y:452
 		{
 			SDLVAL.paramList = []*ParamDecl{SDLDollar[1].paramDecl}
 		}
-	case 57:
+	case 59:
 		SDLDollar = SDLS[SDLpt-3 : SDLpt+1]
-//line grammar.y:446
+//line grammar.y:453
 		{
 			SDLVAL.paramList = append(SDLDollar[1].paramList, SDLDollar[3].paramDecl)
 		}
-	case 58:
+	case 60:
 		SDLDollar = SDLS[SDLpt-2 : SDLpt+1]
-//line grammar.y:450
+//line grammar.y:457
 		{ // PARAM($1) ...
 			SDLVAL.paramDecl = &ParamDecl{
 				NodeInfo: NewNodeInfo(SDLDollar[1].ident.Pos(), SDLDollar[2].typeDecl.End()),
@@ -1323,9 +1337,9 @@ SDLdefault:
 				TypeDecl: SDLDollar[2].typeDecl, // TypeDecl also needs to have NodeInfo
 			}
 		}
-	case 59:
+	case 61:
 		SDLDollar = SDLS[SDLpt-4 : SDLpt+1]
-//line grammar.y:457
+//line grammar.y:464
 		{ // PARAM($1) ...
 			SDLVAL.paramDecl = &ParamDecl{
 				NodeInfo:     NewNodeInfo(SDLDollar[1].ident.Pos(), SDLDollar[4].expr.End()),
@@ -1334,9 +1348,9 @@ SDLdefault:
 				DefaultValue: SDLDollar[4].expr,
 			}
 		}
-	case 60:
+	case 62:
 		SDLDollar = SDLS[SDLpt-8 : SDLpt+1]
-//line grammar.y:472
+//line grammar.y:479
 		{
 			SDLVAL.systemDecl = &SystemDecl{
 				NodeInfo:   NewNodeInfo(SDLDollar[1].node.(Node).Pos(), SDLDollar[8].node.(Node).End()),
@@ -1345,9 +1359,9 @@ SDLdefault:
 				Body:       SDLDollar[7].sysBodyItemList,
 			}
 		}
-	case 61:
+	case 63:
 		SDLDollar = SDLS[SDLpt-5 : SDLpt+1]
-//line grammar.y:480
+//line grammar.y:487
 		{
 			SDLVAL.systemDecl = &SystemDecl{
 				NodeInfo: NewNodeInfo(SDLDollar[1].node.(Node).Pos(), SDLDollar[5].node.(Node).End()),
@@ -1355,9 +1369,9 @@ SDLdefault:
 				Body:     SDLDollar[4].sysBodyItemList,
 			}
 		}
-	case 62:
+	case 64:
 		SDLDollar = SDLS[SDLpt-3 : SDLpt+1]
-//line grammar.y:490
+//line grammar.y:497
 		{ // SYSTEM($1) ... RBRACE($5)
 			SDLVAL.aggregatorDecl = &AggregatorDecl{
 				NodeInfo:   NewNodeInfo(SDLDollar[1].node.(Node).Pos(), SDLDollar[3].methodDef.End()),
@@ -1366,51 +1380,51 @@ SDLdefault:
 				ReturnType: SDLDollar[3].methodDef.ReturnType,
 			}
 		}
-	case 63:
+	case 65:
 		SDLDollar = SDLS[SDLpt-0 : SDLpt+1]
-//line grammar.y:501
+//line grammar.y:508
 		{
 			SDLVAL.sysBodyItemList = []SystemDeclBodyItem{}
 		}
-	case 64:
+	case 66:
 		SDLDollar = SDLS[SDLpt-2 : SDLpt+1]
-//line grammar.y:502
+//line grammar.y:509
 		{
 			SDLVAL.sysBodyItemList = append(SDLDollar[1].sysBodyItemList, SDLDollar[2].node.(SystemDeclBodyItem))
 		}
-	case 65:
+	case 67:
 		SDLDollar = SDLS[SDLpt-1 : SDLpt+1]
-//line grammar.y:509
+//line grammar.y:516
 		{
 			SDLVAL.node = SDLDollar[1].stmt
 		}
-	case 66:
+	case 68:
 		SDLDollar = SDLS[SDLpt-0 : SDLpt+1]
-//line grammar.y:513
+//line grammar.y:520
 		{
 			SDLVAL.assignList = []*AssignmentStmt{}
 		}
-	case 67:
+	case 69:
 		SDLDollar = SDLS[SDLpt-1 : SDLpt+1]
-//line grammar.y:514
+//line grammar.y:521
 		{
 			SDLVAL.assignList = SDLDollar[1].assignList
 		}
-	case 68:
+	case 70:
 		SDLDollar = SDLS[SDLpt-1 : SDLpt+1]
-//line grammar.y:518
+//line grammar.y:525
 		{
 			SDLVAL.assignList = []*AssignmentStmt{SDLDollar[1].assignStmt}
 		}
-	case 69:
+	case 71:
 		SDLDollar = SDLS[SDLpt-3 : SDLpt+1]
-//line grammar.y:519
+//line grammar.y:526
 		{
 			SDLVAL.assignList = append(SDLDollar[1].assignList, SDLDollar[3].assignStmt)
 		}
-	case 70:
+	case 72:
 		SDLDollar = SDLS[SDLpt-3 : SDLpt+1]
-//line grammar.y:523
+//line grammar.y:530
 		{ // IDENTIFIER($1) ...
 			SDLVAL.assignStmt = &AssignmentStmt{
 				NodeInfo: NewNodeInfo(SDLDollar[1].ident.Pos(), SDLDollar[3].expr.End()),
@@ -1418,84 +1432,84 @@ SDLdefault:
 				Value:    SDLDollar[3].expr,
 			}
 		}
-	case 71:
+	case 73:
 		SDLDollar = SDLS[SDLpt-0 : SDLpt+1]
-//line grammar.y:534
+//line grammar.y:541
 		{
 			SDLVAL.stmtList = []Stmt{}
 		}
-	case 72:
+	case 74:
 		SDLDollar = SDLS[SDLpt-2 : SDLpt+1]
-//line grammar.y:535
+//line grammar.y:542
 		{
 			SDLVAL.stmtList = SDLDollar[1].stmtList
 			if SDLDollar[2].stmt != nil {
 				SDLVAL.stmtList = append(SDLVAL.stmtList, SDLDollar[2].stmt)
 			}
 		}
-	case 73:
-		SDLDollar = SDLS[SDLpt-1 : SDLpt+1]
-//line grammar.y:543
-		{
-			SDLVAL.stmt = SDLDollar[1].stmt
-		}
-	case 74:
-		SDLDollar = SDLS[SDLpt-1 : SDLpt+1]
-//line grammar.y:544
-		{
-			SDLVAL.stmt = SDLDollar[1].stmt
-		}
 	case 75:
 		SDLDollar = SDLS[SDLpt-1 : SDLpt+1]
-//line grammar.y:545
+//line grammar.y:550
 		{
-			SDLVAL.stmt = SDLDollar[1].forStmt
+			SDLVAL.stmt = SDLDollar[1].stmt
 		}
 	case 76:
 		SDLDollar = SDLS[SDLpt-1 : SDLpt+1]
-//line grammar.y:546
+//line grammar.y:551
 		{
 			SDLVAL.stmt = SDLDollar[1].stmt
 		}
 	case 77:
 		SDLDollar = SDLS[SDLpt-1 : SDLpt+1]
-//line grammar.y:547
+//line grammar.y:552
 		{
-			SDLVAL.stmt = SDLDollar[1].ifStmt
+			SDLVAL.stmt = SDLDollar[1].forStmt
 		}
 	case 78:
 		SDLDollar = SDLS[SDLpt-1 : SDLpt+1]
-//line grammar.y:548
+//line grammar.y:553
 		{
-			SDLVAL.stmt = SDLDollar[1].switchStmt
+			SDLVAL.stmt = SDLDollar[1].stmt
 		}
 	case 79:
 		SDLDollar = SDLS[SDLpt-1 : SDLpt+1]
-//line grammar.y:549
+//line grammar.y:554
 		{
-			SDLVAL.stmt = SDLDollar[1].blockStmt
+			SDLVAL.stmt = SDLDollar[1].ifStmt
 		}
 	case 80:
 		SDLDollar = SDLS[SDLpt-1 : SDLpt+1]
-//line grammar.y:550
+//line grammar.y:555
+		{
+			SDLVAL.stmt = SDLDollar[1].switchStmt
+		}
+	case 81:
+		SDLDollar = SDLS[SDLpt-1 : SDLpt+1]
+//line grammar.y:556
+		{
+			SDLVAL.stmt = SDLDollar[1].blockStmt
+		}
+	case 82:
+		SDLDollar = SDLS[SDLpt-1 : SDLpt+1]
+//line grammar.y:557
 		{
 			SDLVAL.stmt = nil
 		}
-	case 81:
+	case 83:
 		SDLDollar = SDLS[SDLpt-3 : SDLpt+1]
-//line grammar.y:555
+//line grammar.y:562
 		{
 			SDLVAL.blockStmt = &BlockStmt{NodeInfo: NewNodeInfo(SDLDollar[1].node.(Node).Pos(), SDLDollar[3].node.(Node).End()), Statements: SDLDollar[2].stmtList}
 		}
-	case 82:
+	case 84:
 		SDLDollar = SDLS[SDLpt-3 : SDLpt+1]
-//line grammar.y:560
+//line grammar.y:567
 		{
 			SDLVAL.forStmt = &ForStmt{NodeInfo: NewNodeInfo(SDLDollar[1].node.(Node).Pos(), SDLDollar[3].stmt.End()), Condition: SDLDollar[2].expr, Body: SDLDollar[3].stmt}
 		}
-	case 83:
+	case 85:
 		SDLDollar = SDLS[SDLpt-4 : SDLpt+1]
-//line grammar.y:566
+//line grammar.y:573
 		{ // LET($1) ...
 			SDLVAL.stmt = &LetStmt{
 				NodeInfo:  NewNodeInfo(SDLDollar[1].node.(Node).Pos(), SDLDollar[4].expr.End()),
@@ -1503,30 +1517,30 @@ SDLdefault:
 				Value:     SDLDollar[4].expr,
 			}
 		}
-	case 84:
-		SDLDollar = SDLS[SDLpt-2 : SDLpt+1]
-//line grammar.y:591
-		{
-			SDLVAL.stmt = &ReturnStmt{NodeInfo: NewNodeInfo(SDLDollar[1].node.(Node).Pos(), SDLDollar[2].expr.(Node).End()), ReturnValue: SDLDollar[2].expr}
-		}
-	case 85:
-		SDLDollar = SDLS[SDLpt-2 : SDLpt+1]
-//line grammar.y:592
-		{
-			SDLVAL.stmt = &ReturnStmt{NodeInfo: NewNodeInfo(SDLDollar[1].node.(Node).Pos(), SDLDollar[2].node.(Node).End()), ReturnValue: nil}
-		}
 	case 86:
 		SDLDollar = SDLS[SDLpt-2 : SDLpt+1]
 //line grammar.y:598
+		{
+			SDLVAL.stmt = &ReturnStmt{NodeInfo: NewNodeInfo(SDLDollar[1].node.(Node).Pos(), SDLDollar[2].expr.(Node).End()), ReturnValue: SDLDollar[2].expr}
+		}
+	case 87:
+		SDLDollar = SDLS[SDLpt-2 : SDLpt+1]
+//line grammar.y:599
+		{
+			SDLVAL.stmt = &ReturnStmt{NodeInfo: NewNodeInfo(SDLDollar[1].node.(Node).Pos(), SDLDollar[2].node.(Node).End()), ReturnValue: nil}
+		}
+	case 88:
+		SDLDollar = SDLS[SDLpt-2 : SDLpt+1]
+//line grammar.y:605
 		{ // WAIT($1) IDENTIFIER($2) ...
 			idents := SDLDollar[2].identList
 			endNode := idents[len(idents)-1] // End at the last identifier in the list
 			SDLVAL.expr = &WaitExpr{FutureNames: idents}
 			SDLVAL.expr.(*WaitExpr).NodeInfo = NewNodeInfo(SDLDollar[1].node.Pos(), endNode.End())
 		}
-	case 87:
+	case 89:
 		SDLDollar = SDLS[SDLpt-4 : SDLpt+1]
-//line grammar.y:604
+//line grammar.y:611
 		{ // WAIT($1) IDENTIFIER($2) ...
 			idents := SDLDollar[2].identList
 			endNode := idents[len(idents)-1] // End at the last identifier in the list
@@ -1538,35 +1552,35 @@ SDLdefault:
 			}
 			SDLVAL.expr.(*WaitExpr).NodeInfo = NewNodeInfo(SDLDollar[1].node.Pos(), endNode.End())
 		}
-	case 88:
+	case 90:
 		SDLDollar = SDLS[SDLpt-3 : SDLpt+1]
-//line grammar.y:632
+//line grammar.y:639
 		{
 			SDLVAL.exprMap = map[string]Expr{SDLDollar[1].ident.Value: SDLDollar[3].expr}
 		}
-	case 89:
+	case 91:
 		SDLDollar = SDLS[SDLpt-5 : SDLpt+1]
-//line grammar.y:633
+//line grammar.y:640
 		{
 			name := SDLDollar[3].ident.Value
 			SDLDollar[1].exprMap[name] = SDLDollar[5].expr
 			SDLVAL.exprMap = SDLDollar[1].exprMap
 		}
-	case 90:
+	case 92:
 		SDLDollar = SDLS[SDLpt-1 : SDLpt+1]
-//line grammar.y:641
+//line grammar.y:648
 		{
 			SDLVAL.exprList = []Expr{SDLDollar[1].expr}
 		}
-	case 91:
+	case 93:
 		SDLDollar = SDLS[SDLpt-3 : SDLpt+1]
-//line grammar.y:642
+//line grammar.y:649
 		{
 			SDLVAL.exprList = append(SDLDollar[1].exprList, SDLDollar[3].expr)
 		}
-	case 92:
+	case 94:
 		SDLDollar = SDLS[SDLpt-4 : SDLpt+1]
-//line grammar.y:647
+//line grammar.y:654
 		{ // IF($1) ...
 			endNode := Stmt(SDLDollar[3].blockStmt)
 			if SDLDollar[4].stmt != nil {
@@ -1579,239 +1593,239 @@ SDLdefault:
 				Else:      SDLDollar[4].stmt,
 			}
 		}
-	case 93:
+	case 95:
 		SDLDollar = SDLS[SDLpt-0 : SDLpt+1]
-//line grammar.y:660
+//line grammar.y:667
 		{
 			SDLVAL.stmt = nil
 		}
-	case 94:
+	case 96:
 		SDLDollar = SDLS[SDLpt-2 : SDLpt+1]
-//line grammar.y:661
+//line grammar.y:668
 		{
 			SDLVAL.stmt = SDLDollar[2].ifStmt
 		}
-	case 95:
+	case 97:
 		SDLDollar = SDLS[SDLpt-2 : SDLpt+1]
-//line grammar.y:662
+//line grammar.y:669
 		{
 			SDLVAL.stmt = SDLDollar[2].blockStmt
 		}
-	case 96:
+	case 98:
 		SDLDollar = SDLS[SDLpt-2 : SDLpt+1]
-//line grammar.y:666
+//line grammar.y:673
 		{ // DISTRIBUTE($1) ... RBRACE($6)
 			SDLVAL.sampleExpr = &SampleExpr{FromExpr: SDLDollar[2].expr}
 			SDLVAL.sampleExpr.NodeInfo = NewNodeInfo(SDLDollar[1].node.(Node).Pos(), SDLDollar[2].expr.(Node).End())
 		}
-	case 97:
+	case 99:
 		SDLDollar = SDLS[SDLpt-0 : SDLpt+1]
-//line grammar.y:672
+//line grammar.y:679
 		{
 			SDLVAL.expr = nil
 		}
-	case 98:
+	case 100:
 		SDLDollar = SDLS[SDLpt-1 : SDLpt+1]
-//line grammar.y:672
+//line grammar.y:679
 		{
 			SDLVAL.expr = SDLDollar[1].expr
 		}
-	case 99:
+	case 101:
 		SDLDollar = SDLS[SDLpt-5 : SDLpt+1]
-//line grammar.y:674
+//line grammar.y:681
 		{
 			SDLVAL.tupleExpr = &TupleExpr{Children: append(SDLDollar[2].exprList, SDLDollar[4].expr)}
 			SDLVAL.tupleExpr.NodeInfo = NewNodeInfo(SDLDollar[1].node.(Node).Pos(), SDLDollar[5].node.(Node).End())
 		}
-	case 100:
+	case 102:
 		SDLDollar = SDLS[SDLpt-2 : SDLpt+1]
-//line grammar.y:680
+//line grammar.y:687
 		{ // GO($1) ... BlockStmt($4)
 			SDLVAL.expr = &GoExpr{Stmt: SDLDollar[2].blockStmt}
 			SDLVAL.expr.(*GoExpr).NodeInfo = NewNodeInfo(SDLDollar[1].node.(Node).Pos(), SDLDollar[2].blockStmt.End())
 		}
-	case 101:
+	case 103:
 		SDLDollar = SDLS[SDLpt-2 : SDLpt+1]
-//line grammar.y:684
+//line grammar.y:691
 		{
 			SDLVAL.expr = &GoExpr{Expr: SDLDollar[2].expr}
 			SDLVAL.expr.(*GoExpr).NodeInfo = NewNodeInfo(SDLDollar[1].node.(Node).Pos(), SDLDollar[2].expr.End())
 		}
-	case 102:
+	case 104:
 		SDLDollar = SDLS[SDLpt-3 : SDLpt+1]
-//line grammar.y:688
+//line grammar.y:695
 		{ // GO($1) ... BlockStmt($4)
 			SDLVAL.expr = &GoExpr{LoopExpr: SDLDollar[2].expr, Stmt: SDLDollar[3].blockStmt}
 			SDLVAL.expr.(*GoExpr).NodeInfo = NewNodeInfo(SDLDollar[1].node.(Node).Pos(), SDLDollar[3].blockStmt.End())
 		}
-	case 103:
+	case 105:
 		SDLDollar = SDLS[SDLpt-3 : SDLpt+1]
-//line grammar.y:692
+//line grammar.y:699
 		{
 			SDLVAL.expr = &GoExpr{LoopExpr: SDLDollar[2].expr, Expr: SDLDollar[3].expr}
 			SDLVAL.expr.(*GoExpr).NodeInfo = NewNodeInfo(SDLDollar[1].node.(Node).Pos(), SDLDollar[3].expr.End())
 		}
-	case 104:
+	case 106:
 		SDLDollar = SDLS[SDLpt-1 : SDLpt+1]
-//line grammar.y:701
+//line grammar.y:708
 		{
 			SDLDollar[1].chainedExpr.Unchain(nil)
 			SDLVAL.expr = SDLDollar[1].chainedExpr.UnchainedExpr
 		}
-	case 105:
-		SDLDollar = SDLS[SDLpt-1 : SDLpt+1]
-//line grammar.y:705
-		{
-			SDLVAL.expr = SDLDollar[1].expr
-		}
-	case 106:
-		SDLDollar = SDLS[SDLpt-1 : SDLpt+1]
-//line grammar.y:706
-		{
-			SDLVAL.expr = SDLDollar[1].expr
-		}
 	case 107:
 		SDLDollar = SDLS[SDLpt-1 : SDLpt+1]
-//line grammar.y:733
+//line grammar.y:712
+		{
+			SDLVAL.expr = SDLDollar[1].expr
+		}
+	case 108:
+		SDLDollar = SDLS[SDLpt-1 : SDLpt+1]
+//line grammar.y:713
+		{
+			SDLVAL.expr = SDLDollar[1].expr
+		}
+	case 109:
+		SDLDollar = SDLS[SDLpt-1 : SDLpt+1]
+//line grammar.y:740
 		{
 			SDLVAL.chainedExpr = &ChainedExpr{Children: []Expr{SDLDollar[1].expr}}
 		}
-	case 108:
-		SDLDollar = SDLS[SDLpt-3 : SDLpt+1]
-//line grammar.y:736
-		{
-			SDLDollar[1].chainedExpr.Children = append(SDLDollar[1].chainedExpr.Children, SDLDollar[3].expr)
-			SDLDollar[1].chainedExpr.Operators = append(SDLDollar[1].chainedExpr.Operators, SDLDollar[2].node.String())
-			SDLVAL.chainedExpr = SDLDollar[1].chainedExpr
-		}
-	case 109:
-		SDLDollar = SDLS[SDLpt-3 : SDLpt+1]
-//line grammar.y:741
-		{
-			SDLDollar[1].chainedExpr.Children = append(SDLDollar[1].chainedExpr.Children, SDLDollar[3].expr)
-			SDLDollar[1].chainedExpr.Operators = append(SDLDollar[1].chainedExpr.Operators, SDLDollar[2].node.String())
-			SDLVAL.chainedExpr = SDLDollar[1].chainedExpr
-		}
 	case 110:
-		SDLDollar = SDLS[SDLpt-1 : SDLpt+1]
-//line grammar.y:748
+		SDLDollar = SDLS[SDLpt-3 : SDLpt+1]
+//line grammar.y:743
 		{
-			SDLVAL.expr = SDLDollar[1].expr
+			SDLDollar[1].chainedExpr.Children = append(SDLDollar[1].chainedExpr.Children, SDLDollar[3].expr)
+			SDLDollar[1].chainedExpr.Operators = append(SDLDollar[1].chainedExpr.Operators, SDLDollar[2].node.String())
+			SDLVAL.chainedExpr = SDLDollar[1].chainedExpr
 		}
 	case 111:
-		SDLDollar = SDLS[SDLpt-2 : SDLpt+1]
-//line grammar.y:750
+		SDLDollar = SDLS[SDLpt-3 : SDLpt+1]
+//line grammar.y:748
 		{
-			SDLVAL.expr = &UnaryExpr{Operator: SDLDollar[1].node.String(), Right: SDLDollar[2].expr}
-			SDLVAL.expr.(*UnaryExpr).NodeInfo = NewNodeInfo(SDLDollar[1].node.(Node).Pos(), SDLDollar[2].expr.(Node).End())
+			SDLDollar[1].chainedExpr.Children = append(SDLDollar[1].chainedExpr.Children, SDLDollar[3].expr)
+			SDLDollar[1].chainedExpr.Operators = append(SDLDollar[1].chainedExpr.Operators, SDLDollar[2].node.String())
+			SDLVAL.chainedExpr = SDLDollar[1].chainedExpr
 		}
 	case 112:
-		SDLDollar = SDLS[SDLpt-2 : SDLpt+1]
+		SDLDollar = SDLS[SDLpt-1 : SDLpt+1]
 //line grammar.y:755
+		{
+			SDLVAL.expr = SDLDollar[1].expr
+		}
+	case 113:
+		SDLDollar = SDLS[SDLpt-2 : SDLpt+1]
+//line grammar.y:757
 		{
 			SDLVAL.expr = &UnaryExpr{Operator: SDLDollar[1].node.String(), Right: SDLDollar[2].expr}
 			SDLVAL.expr.(*UnaryExpr).NodeInfo = NewNodeInfo(SDLDollar[1].node.(Node).Pos(), SDLDollar[2].expr.(Node).End())
 		}
-	case 113:
-		SDLDollar = SDLS[SDLpt-1 : SDLpt+1]
-//line grammar.y:763
-		{
-			SDLVAL.expr = SDLDollar[1].expr
-		}
 	case 114:
-		SDLDollar = SDLS[SDLpt-1 : SDLpt+1]
-//line grammar.y:764
+		SDLDollar = SDLS[SDLpt-2 : SDLpt+1]
+//line grammar.y:762
 		{
-			SDLVAL.expr = SDLDollar[1].expr
+			SDLVAL.expr = &UnaryExpr{Operator: SDLDollar[1].node.String(), Right: SDLDollar[2].expr}
+			SDLVAL.expr.(*UnaryExpr).NodeInfo = NewNodeInfo(SDLDollar[1].node.(Node).Pos(), SDLDollar[2].expr.(Node).End())
 		}
 	case 115:
 		SDLDollar = SDLS[SDLpt-1 : SDLpt+1]
-//line grammar.y:768
+//line grammar.y:770
 		{
 			SDLVAL.expr = SDLDollar[1].expr
 		}
 	case 116:
 		SDLDollar = SDLS[SDLpt-1 : SDLpt+1]
-//line grammar.y:769
-		{
-			SDLVAL.expr = SDLDollar[1].ident
-		}
-	case 117:
-		SDLDollar = SDLS[SDLpt-1 : SDLpt+1]
-//line grammar.y:770
-		{
-			SDLVAL.expr = SDLDollar[1].distributeExpr
-		}
-	case 118:
-		SDLDollar = SDLS[SDLpt-1 : SDLpt+1]
 //line grammar.y:771
 		{
-			SDLVAL.expr = SDLDollar[1].sampleExpr
-		}
-	case 119:
-		SDLDollar = SDLS[SDLpt-1 : SDLpt+1]
-//line grammar.y:772
-		{
-			SDLVAL.expr = SDLDollar[1].tupleExpr
-		}
-	case 120:
-		SDLDollar = SDLS[SDLpt-1 : SDLpt+1]
-//line grammar.y:773
-		{
 			SDLVAL.expr = SDLDollar[1].expr
 		}
-	case 121:
-		SDLDollar = SDLS[SDLpt-1 : SDLpt+1]
-//line grammar.y:774
-		{
-			SDLVAL.expr = SDLDollar[1].expr
-		}
-	case 122:
+	case 117:
 		SDLDollar = SDLS[SDLpt-1 : SDLpt+1]
 //line grammar.y:775
 		{
 			SDLVAL.expr = SDLDollar[1].expr
 		}
-	case 123:
-		SDLDollar = SDLS[SDLpt-3 : SDLpt+1]
+	case 118:
+		SDLDollar = SDLS[SDLpt-1 : SDLpt+1]
+//line grammar.y:776
+		{
+			SDLVAL.expr = SDLDollar[1].ident
+		}
+	case 119:
+		SDLDollar = SDLS[SDLpt-1 : SDLpt+1]
+//line grammar.y:777
+		{
+			SDLVAL.expr = SDLDollar[1].distributeExpr
+		}
+	case 120:
+		SDLDollar = SDLS[SDLpt-1 : SDLpt+1]
 //line grammar.y:778
 		{
-			SDLVAL.expr = SDLDollar[2].expr
+			SDLVAL.expr = SDLDollar[1].sampleExpr
+		}
+	case 121:
+		SDLDollar = SDLS[SDLpt-1 : SDLpt+1]
+//line grammar.y:779
+		{
+			SDLVAL.expr = SDLDollar[1].tupleExpr
+		}
+	case 122:
+		SDLDollar = SDLS[SDLpt-1 : SDLpt+1]
+//line grammar.y:780
+		{
+			SDLVAL.expr = SDLDollar[1].expr
+		}
+	case 123:
+		SDLDollar = SDLS[SDLpt-1 : SDLpt+1]
+//line grammar.y:781
+		{
+			SDLVAL.expr = SDLDollar[1].expr
 		}
 	case 124:
 		SDLDollar = SDLS[SDLpt-1 : SDLpt+1]
-//line grammar.y:781
+//line grammar.y:782
+		{
+			SDLVAL.expr = SDLDollar[1].expr
+		}
+	case 125:
+		SDLDollar = SDLS[SDLpt-3 : SDLpt+1]
+//line grammar.y:785
+		{
+			SDLVAL.expr = SDLDollar[2].expr
+		}
+	case 126:
+		SDLDollar = SDLS[SDLpt-1 : SDLpt+1]
+//line grammar.y:788
 		{
 			// SDLlex.(*Lexer).lval)
 			SDLVAL.expr = SDLDollar[1].expr
 		}
-	case 125:
-		SDLDollar = SDLS[SDLpt-1 : SDLpt+1]
-//line grammar.y:785
-		{
-			SDLVAL.expr = SDLDollar[1].expr
-		}
-	case 126:
-		SDLDollar = SDLS[SDLpt-1 : SDLpt+1]
-//line grammar.y:786
-		{
-			SDLVAL.expr = SDLDollar[1].expr
-		}
 	case 127:
 		SDLDollar = SDLS[SDLpt-1 : SDLpt+1]
-//line grammar.y:787
+//line grammar.y:792
 		{
 			SDLVAL.expr = SDLDollar[1].expr
 		}
 	case 128:
 		SDLDollar = SDLS[SDLpt-1 : SDLpt+1]
-//line grammar.y:788
+//line grammar.y:793
 		{
 			SDLVAL.expr = SDLDollar[1].expr
 		}
 	case 129:
+		SDLDollar = SDLS[SDLpt-1 : SDLpt+1]
+//line grammar.y:794
+		{
+			SDLVAL.expr = SDLDollar[1].expr
+		}
+	case 130:
+		SDLDollar = SDLS[SDLpt-1 : SDLpt+1]
+//line grammar.y:795
+		{
+			SDLVAL.expr = SDLDollar[1].expr
+		}
+	case 131:
 		SDLDollar = SDLS[SDLpt-4 : SDLpt+1]
-//line grammar.y:792
+//line grammar.y:799
 		{ // Expression "[" Key "]"
 			SDLVAL.expr = &IndexExpr{
 				Receiver: SDLDollar[1].expr,
@@ -1819,9 +1833,9 @@ SDLdefault:
 			}
 			SDLVAL.expr.(*IndexExpr).NodeInfo = NewNodeInfo(SDLDollar[1].expr.Pos(), SDLDollar[4].node.End())
 		}
-	case 130:
+	case 132:
 		SDLDollar = SDLS[SDLpt-3 : SDLpt+1]
-//line grammar.y:802
+//line grammar.y:809
 		{ // PrimaryExpr($1) DOT($2) IDENTIFIER($3)
 			SDLVAL.expr = &MemberAccessExpr{
 				Receiver: SDLDollar[1].ident,
@@ -1829,9 +1843,9 @@ SDLdefault:
 			}
 			SDLVAL.expr.(*MemberAccessExpr).NodeInfo = NewNodeInfo(SDLDollar[1].ident.Pos(), SDLDollar[3].ident.End())
 		}
-	case 131:
+	case 133:
 		SDLDollar = SDLS[SDLpt-3 : SDLpt+1]
-//line grammar.y:809
+//line grammar.y:816
 		{ // PrimaryExpr($1) DOT($2) IDENTIFIER($3)
 			SDLVAL.expr = &MemberAccessExpr{
 				Receiver: SDLDollar[1].expr,
@@ -1839,16 +1853,16 @@ SDLdefault:
 			}
 			SDLVAL.expr.(*MemberAccessExpr).NodeInfo = NewNodeInfo(SDLDollar[1].expr.Pos(), SDLDollar[3].ident.End())
 		}
-	case 132:
+	case 134:
 		SDLDollar = SDLS[SDLpt-3 : SDLpt+1]
-//line grammar.y:819
+//line grammar.y:826
 		{ // PrimaryExpr($1) LPAREN($2) ArgList($3) RPAREN($4)
 			SDLVAL.expr = &CallExpr{Function: SDLDollar[1].expr}
 			SDLVAL.expr.(*CallExpr).NodeInfo = NewNodeInfo(SDLDollar[1].expr.Pos(), SDLDollar[3].node.End())
 		}
-	case 133:
+	case 135:
 		SDLDollar = SDLS[SDLpt-4 : SDLpt+1]
-//line grammar.y:823
+//line grammar.y:830
 		{ // PrimaryExpr($1) LPAREN($2) ArgList($3) RPAREN($4)
 			endNode := SDLDollar[4].node.(Node) // End at RPAREN
 			if len(SDLDollar[3].exprList) > 0 {
@@ -1861,9 +1875,9 @@ SDLdefault:
 			}
 			SDLVAL.expr.(*CallExpr).NodeInfo = NewNodeInfo(SDLDollar[1].expr.Pos(), endNode.End())
 		}
-	case 134:
+	case 136:
 		SDLDollar = SDLS[SDLpt-4 : SDLpt+1]
-//line grammar.y:835
+//line grammar.y:842
 		{ // PrimaryExpr($1) LPAREN($2) ArgList($3) RPAREN($4)
 			endNode := SDLDollar[4].node.(Node) // End at RPAREN
 			SDLVAL.expr = &CallExpr{
@@ -1873,138 +1887,138 @@ SDLdefault:
 			}
 			SDLVAL.expr.(*CallExpr).NodeInfo = NewNodeInfo(SDLDollar[1].expr.Pos(), endNode.End())
 		}
-	case 135:
+	case 137:
 		SDLDollar = SDLS[SDLpt-6 : SDLpt+1]
-//line grammar.y:847
+//line grammar.y:854
 		{
 			SDLVAL.distributeExpr = &DistributeExpr{TotalProb: SDLDollar[2].expr, Cases: SDLDollar[4].caseExprList, Default: SDLDollar[5].expr}
 			SDLVAL.distributeExpr.NodeInfo = NewNodeInfo(SDLDollar[1].node.(Node).Pos(), SDLDollar[6].node.(Node).End())
 		}
-	case 136:
+	case 138:
 		SDLDollar = SDLS[SDLpt-0 : SDLpt+1]
-//line grammar.y:854
+//line grammar.y:861
 		{
 			SDLVAL.caseExprList = []*CaseExpr{}
 		}
-	case 137:
+	case 139:
 		SDLDollar = SDLS[SDLpt-1 : SDLpt+1]
-//line grammar.y:855
+//line grammar.y:862
 		{
 			SDLVAL.caseExprList = SDLDollar[1].caseExprList
 		}
-	case 138:
+	case 140:
 		SDLDollar = SDLS[SDLpt-1 : SDLpt+1]
-//line grammar.y:859
+//line grammar.y:866
 		{
 			SDLVAL.caseExprList = []*CaseExpr{SDLDollar[1].caseExpr}
 		}
-	case 139:
+	case 141:
 		SDLDollar = SDLS[SDLpt-2 : SDLpt+1]
-//line grammar.y:860
+//line grammar.y:867
 		{
 			SDLVAL.caseExprList = append(SDLDollar[1].caseExprList, SDLDollar[2].caseExpr)
 		}
-	case 140:
+	case 142:
 		SDLDollar = SDLS[SDLpt-3 : SDLpt+1]
-//line grammar.y:864
+//line grammar.y:871
 		{
 			SDLVAL.caseExpr = &CaseExpr{Condition: SDLDollar[1].expr, Body: SDLDollar[3].expr}
 			SDLVAL.caseExpr.NodeInfo = NewNodeInfo(SDLDollar[1].expr.(Node).Pos(), SDLDollar[3].expr.(Node).End())
 		}
-	case 141:
+	case 143:
 		SDLDollar = SDLS[SDLpt-4 : SDLpt+1]
-//line grammar.y:868
+//line grammar.y:875
 		{ // allow optional comma
 			SDLVAL.caseExpr = &CaseExpr{Condition: SDLDollar[1].expr, Body: SDLDollar[3].expr}
 			SDLVAL.caseExpr.NodeInfo = NewNodeInfo(SDLDollar[1].expr.(Node).Pos(), SDLDollar[3].expr.(Node).End())
 		}
-	case 142:
+	case 144:
 		SDLDollar = SDLS[SDLpt-0 : SDLpt+1]
-//line grammar.y:875
+//line grammar.y:882
 		{
 			SDLVAL.expr = nil
 		}
-	case 143:
+	case 145:
 		SDLDollar = SDLS[SDLpt-1 : SDLpt+1]
-//line grammar.y:876
+//line grammar.y:883
 		{
 			SDLVAL.expr = SDLDollar[1].expr
 		}
-	case 144:
-		SDLDollar = SDLS[SDLpt-3 : SDLpt+1]
-//line grammar.y:880
-		{
-			SDLVAL.expr = SDLDollar[3].expr
-		}
-	case 145:
-		SDLDollar = SDLS[SDLpt-4 : SDLpt+1]
-//line grammar.y:881
-		{
-			SDLVAL.expr = SDLDollar[3].expr
-		}
 	case 146:
+		SDLDollar = SDLS[SDLpt-3 : SDLpt+1]
+//line grammar.y:887
+		{
+			SDLVAL.expr = SDLDollar[3].expr
+		}
+	case 147:
+		SDLDollar = SDLS[SDLpt-4 : SDLpt+1]
+//line grammar.y:888
+		{
+			SDLVAL.expr = SDLDollar[3].expr
+		}
+	case 148:
 		SDLDollar = SDLS[SDLpt-6 : SDLpt+1]
-//line grammar.y:885
+//line grammar.y:892
 		{
 			SDLVAL.switchStmt = &SwitchStmt{Expr: SDLDollar[2].expr, Cases: SDLDollar[4].caseStmtList, Default: SDLDollar[5].stmt} /* TODO: Pos */
 		}
-	case 147:
+	case 149:
 		SDLDollar = SDLS[SDLpt-0 : SDLpt+1]
-//line grammar.y:891
+//line grammar.y:898
 		{
 			SDLVAL.caseStmtList = []*CaseStmt{}
 		}
-	case 148:
+	case 150:
 		SDLDollar = SDLS[SDLpt-1 : SDLpt+1]
-//line grammar.y:892
+//line grammar.y:899
 		{
 			SDLVAL.caseStmtList = SDLDollar[1].caseStmtList
 		}
-	case 149:
+	case 151:
 		SDLDollar = SDLS[SDLpt-1 : SDLpt+1]
-//line grammar.y:896
+//line grammar.y:903
 		{
 			SDLVAL.caseStmtList = []*CaseStmt{SDLDollar[1].caseStmt}
 		}
-	case 150:
+	case 152:
 		SDLDollar = SDLS[SDLpt-2 : SDLpt+1]
-//line grammar.y:897
+//line grammar.y:904
 		{
 			SDLVAL.caseStmtList = append(SDLDollar[1].caseStmtList, SDLDollar[2].caseStmt)
 		}
-	case 151:
+	case 153:
 		SDLDollar = SDLS[SDLpt-3 : SDLpt+1]
-//line grammar.y:901
+//line grammar.y:908
 		{
 			SDLVAL.caseStmt = &CaseStmt{NodeInfo: NewNodeInfo(SDLDollar[1].expr.(Node).Pos(), SDLDollar[3].stmt.End()), Condition: SDLDollar[1].expr, Body: SDLDollar[3].stmt}
 		}
-	case 152:
+	case 154:
 		SDLDollar = SDLS[SDLpt-0 : SDLpt+1]
-//line grammar.y:905
+//line grammar.y:912
 		{
 			SDLVAL.stmt = nil
 		}
-	case 153:
+	case 155:
 		SDLDollar = SDLS[SDLpt-1 : SDLpt+1]
-//line grammar.y:906
+//line grammar.y:913
 		{
 			SDLVAL.stmt = SDLDollar[1].stmt
 		}
-	case 154:
+	case 156:
 		SDLDollar = SDLS[SDLpt-3 : SDLpt+1]
-//line grammar.y:910
+//line grammar.y:917
 		{
 			SDLVAL.stmt = SDLDollar[3].stmt
 		}
-	case 155:
+	case 157:
 		SDLDollar = SDLS[SDLpt-1 : SDLpt+1]
-//line grammar.y:914
+//line grammar.y:921
 		{
 			SDLVAL.stmt = &ExprStmt{NodeInfo: NewNodeInfo(SDLDollar[1].expr.(Node).Pos(), SDLDollar[1].expr.(Node).End()), Expression: SDLDollar[1].expr}
 		}
-	case 156:
+	case 158:
 		SDLDollar = SDLS[SDLpt-1 : SDLpt+1]
-//line grammar.y:915
+//line grammar.y:922
 		{
 			SDLVAL.stmt = &ExprStmt{NodeInfo: NewNodeInfo(SDLDollar[1].expr.(Node).Pos(), SDLDollar[1].expr.(Node).End()), Expression: SDLDollar[1].expr}
 		}

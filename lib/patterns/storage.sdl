@@ -19,8 +19,8 @@ component KVStore {
   param ReadQuorum Int = 1
   param WriteQuorum Int = 1
 
-  uses shards ResourcePool(Size = self.Shards * self.ConcurrencyPerShard * self.Replicas, AvgHoldTime = self.ReadLatency)
-  uses hot ResourcePool(Size = self.ConcurrencyPerShard * self.Replicas, AvgHoldTime = self.ReadLatency)
+  uses shards = ResourcePool(Size = self.Shards * self.ConcurrencyPerShard * self.Replicas, AvgHoldTime = self.ReadLatency)
+  uses hot = ResourcePool(Size = self.ConcurrencyPerShard * self.Replicas, AvgHoldTime = self.ReadLatency)
 
   method Get() Bool {
     let isHot = sample dist {
@@ -79,7 +79,7 @@ component RelationalDB {
   param ReadLatency Float = 5ms
   param TransactionLatency Float = 20ms
 
-  uses connections ResourcePool(Size = self.Shards * self.ConnectionsPerShard, AvgHoldTime = self.ReadLatency)
+  uses connections = ResourcePool(Size = self.Shards * self.ConnectionsPerShard, AvgHoldTime = self.ReadLatency)
 
   method Query() Bool {
     let ok = self.connections.Acquire()
@@ -108,7 +108,7 @@ component ObjectStore {
   param Throughput Float = 100000000.0
   param MaxConcurrent Int = 1000
 
-  uses requests ResourcePool(Size = self.MaxConcurrent, AvgHoldTime = self.FirstByteLatency + self.ObjectSize / self.Throughput)
+  uses requests = ResourcePool(Size = self.MaxConcurrent, AvgHoldTime = self.FirstByteLatency + self.ObjectSize / self.Throughput)
 
   method Get() Bool {
     let ok = self.requests.Acquire()
@@ -142,7 +142,7 @@ component StorageNode {
   param ReadQuorum Int = 1
   param WriteQuorum Int = 1
 
-  uses nodes ResourcePool(Size = self.Nodes * self.ConcurrencyPerNode, AvgHoldTime = self.WriteLatency)
+  uses nodes = ResourcePool(Size = self.Nodes * self.ConcurrencyPerNode, AvgHoldTime = self.WriteLatency)
 
   method Read() Bool {
     let replies = gobatch self.ReadQuorum {
@@ -180,7 +180,7 @@ component SearchIndex {
   param QueryLatency Float = 20ms
   param IndexingDelay Float = 1s
 
-  uses shards ResourcePool(Size = self.Shards * self.ConcurrencyPerShard, AvgHoldTime = self.QueryLatency * self.Shards)
+  uses shards = ResourcePool(Size = self.Shards * self.ConcurrencyPerShard, AvgHoldTime = self.QueryLatency * self.Shards)
 
   method Query() Bool {
     let ok = self.shards.Acquire()
@@ -204,7 +204,7 @@ component GeoIndex {
   param QueryLatency Float = 10ms
   param UpdateLatency Float = 2ms
 
-  uses nodes ResourcePool(Size = self.Nodes * self.ConcurrencyPerNode, AvgHoldTime = self.QueryLatency)
+  uses nodes = ResourcePool(Size = self.Nodes * self.ConcurrencyPerNode, AvgHoldTime = self.QueryLatency)
 
   method Query() Bool {
     let ok = self.nodes.Acquire()
@@ -233,7 +233,7 @@ component VectorIndex {
   param QueryLatency Float = 15ms
   param Recall Float = 0.95
 
-  uses nodes ResourcePool(Size = self.Nodes * self.ConcurrencyPerNode, AvgHoldTime = self.QueryLatency)
+  uses nodes = ResourcePool(Size = self.Nodes * self.ConcurrencyPerNode, AvgHoldTime = self.QueryLatency)
 
   method Query() Bool {
     let ok = self.nodes.Acquire()
@@ -255,7 +255,7 @@ component TimeSeriesStore {
   param WriteLatency Float = 1ms
   param QueryLatency Float = 50ms
 
-  uses nodes ResourcePool(Size = self.Nodes * self.ConcurrencyPerNode, AvgHoldTime = self.WriteLatency)
+  uses nodes = ResourcePool(Size = self.Nodes * self.ConcurrencyPerNode, AvgHoldTime = self.WriteLatency)
 
   method Write() Bool {
     let ok = self.nodes.Acquire()
@@ -283,7 +283,7 @@ component OlapStore {
   param IngestLatency Float = 5ms
   param QueryLatency Float = 500ms
 
-  uses nodes ResourcePool(Size = self.Nodes * self.ConcurrencyPerNode, AvgHoldTime = self.QueryLatency)
+  uses nodes = ResourcePool(Size = self.Nodes * self.ConcurrencyPerNode, AvgHoldTime = self.QueryLatency)
 
   method Ingest() Bool {
     delay(self.IngestLatency)
@@ -306,7 +306,7 @@ component SortedSet {
   param ConcurrencyPerNode Int = 64
   param Latency Float = 1ms
 
-  uses nodes ResourcePool(Size = self.Nodes * self.ConcurrencyPerNode, AvgHoldTime = self.Latency)
+  uses nodes = ResourcePool(Size = self.Nodes * self.ConcurrencyPerNode, AvgHoldTime = self.Latency)
 
   method Update() Bool {
     let ok = self.nodes.Acquire()
@@ -344,7 +344,7 @@ component GraphIndex {
   param QueryLatency Float = 20ms
   param UpdateLatency Float = 2ms
 
-  uses nodes ResourcePool(Size = self.Nodes * self.ConcurrencyPerNode, AvgHoldTime = self.QueryLatency)
+  uses nodes = ResourcePool(Size = self.Nodes * self.ConcurrencyPerNode, AvgHoldTime = self.QueryLatency)
 
   method Query() Bool {
     let ok = self.nodes.Acquire()

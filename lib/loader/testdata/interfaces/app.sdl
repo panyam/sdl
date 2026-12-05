@@ -6,8 +6,8 @@ component Store {
 }
 
 component Arch {
-  uses disk MyDisk()
-  uses store Store(d = disk)
+  uses disk = MyDisk()
+  uses store = Store(d = disk)
 }
 
 system S(arch Arch) {

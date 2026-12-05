@@ -7,7 +7,7 @@ component SimpleDB {
 }
 
 component SimpleServer {
-    uses db SimpleDB()
+    uses db = SimpleDB()
 
     method HandleRequest() Bool {
         return self.db.Query()
@@ -19,7 +19,7 @@ component SimpleServer {
 }
 
 component SimpleApp {
-    uses server SimpleServer()
+    uses server = SimpleServer()
 }
 
 system SimpleAppTest(app SimpleApp) {

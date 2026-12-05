@@ -20,7 +20,7 @@ component SlowProcessor {
 
 // System that sends traffic to the slow processor
 component QueueBuildupDemoArch {
-    uses processor SlowProcessor()
+    uses processor = SlowProcessor()
 }
 
 system QueueBuildupDemo(arch QueueBuildupDemoArch) {

@@ -259,7 +259,7 @@ func processItems(items []Item) {
 ### SDL: Simple Concurrency Modeling
 ```sdl
 component ItemProcessor {
-    uses pool ResourcePool(Size = 10)  // Models concurrency limit
+    uses pool = ResourcePool(Size = 10)  // Models concurrency limit
     
     method ProcessItems() Bool {
         // SDL handles the complexity

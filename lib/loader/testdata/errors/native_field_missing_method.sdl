@@ -13,8 +13,8 @@ component Gate {
 }
 
 component Arch {
-    uses gate Gate(p = fake)
-    uses fake FakePool()
+    uses gate = Gate(p = fake)
+    uses fake = FakePool()
 }
 
 system S(arch Arch) {

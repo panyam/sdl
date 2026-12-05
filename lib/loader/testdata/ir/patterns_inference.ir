@@ -3,28 +3,28 @@ module examples/patterns/inference.sdl
   import @patterns/compute.sdl
   import @patterns/messaging.sdl
 component InferenceService @9:1-27:1
-  field 0 lb uses @patterns/edge.sdl:LoadBalancer constructed @10:3-10:42
-    override field 0 AddedLatency @10:24-10:42
-      const RV(float: 0.001) : float @10:39-10:42
-  field 1 api uses @patterns/compute.sdl:AppServer constructed @11:3-11:72
-    override field 0 Instances @11:22-11:35
-      const RV(int: 4) : int @11:34-11:35
-    override field 1 Concurrency @11:37-11:53
-      const RV(int: 32) : int @11:51-11:53
-    override field 2 ServiceTime @11:55-11:72
-      const RV(float: 0.005) : float @11:69-11:72
-  field 2 model uses @patterns/compute.sdl:ModelServer constructed @12:3-12:87
-    override field 0 Devices @12:26-12:37
-      const RV(int: 8) : int @12:36-12:37
-    override field 1 ConcurrencyPerDevice @12:39-12:63
-      const RV(int: 4) : int @12:62-12:63
-    override field 2 RequestLatency @12:65-12:87
-      const RV(float: 0.4) : float @12:82-12:87
-  field 3 requests uses @patterns/messaging.sdl:Log constructed @13:3-13:56
-    override field 0 Partitions @13:21-13:35
-      const RV(int: 6) : int @13:34-13:35
-    override field 2 AppendLatency @13:37-13:56
-      const RV(float: 0.003) : float @13:53-13:56
+  field 0 lb uses @patterns/edge.sdl:LoadBalancer constructed @10:3-10:44
+    override field 0 AddedLatency @10:26-10:44
+      const RV(float: 0.001) : float @10:41-10:44
+  field 1 api uses @patterns/compute.sdl:AppServer constructed @11:3-11:74
+    override field 0 Instances @11:24-11:37
+      const RV(int: 4) : int @11:36-11:37
+    override field 1 Concurrency @11:39-11:55
+      const RV(int: 32) : int @11:53-11:55
+    override field 2 ServiceTime @11:57-11:74
+      const RV(float: 0.005) : float @11:71-11:74
+  field 2 model uses @patterns/compute.sdl:ModelServer constructed @12:3-12:89
+    override field 0 Devices @12:28-12:39
+      const RV(int: 8) : int @12:38-12:39
+    override field 1 ConcurrencyPerDevice @12:41-12:65
+      const RV(int: 4) : int @12:64-12:65
+    override field 2 RequestLatency @12:67-12:89
+      const RV(float: 0.4) : float @12:84-12:89
+  field 3 requests uses @patterns/messaging.sdl:Log constructed @13:3-13:58
+    override field 0 Partitions @13:23-13:37
+      const RV(int: 6) : int @13:36-13:37
+    override field 2 AppendLatency @13:39-13:58
+      const RV(float: 0.003) : float @13:55-13:58
   method Complete() bool @15:10-26:3
     local 0 accepted bool @17:9-17:17
     local 1 answered bool @21:9-21:17

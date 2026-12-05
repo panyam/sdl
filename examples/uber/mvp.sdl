@@ -7,7 +7,7 @@ import SortedFile, NativeDisk as Disk from "@stdlib/common.sdl"
 
 // External Maps API Service (simulated)
 component MapsAPI {
-    uses pool ResourcePool(Size = 10, AvgHoldTime = 100ms)  // API rate limit simulation
+    uses pool = ResourcePool(Size = 10, AvgHoldTime = 100ms)  // API rate limit simulation
     
     method CalculateRoute() Bool {
         let acquired = self.pool.Acquire()
@@ -25,8 +25,8 @@ component MapsAPI {
 
 // Single PostgreSQL Database - stores everything
 component PostgresDatabase {
-    uses pool ResourcePool(Size = 3, AvgHoldTime = 50ms, AcquireTimeout = 1s)  // Very limited connections (MVP budget!)
-    uses driverTable SortedFile(
+    uses pool = ResourcePool(Size = 3, AvgHoldTime = 50ms, AcquireTimeout = 1s)  // Very limited connections (MVP budget!)
+    uses driverTable = SortedFile(
         NumRecords = 10000,     // 10k drivers in the city
         RecordSize = 500,       // Driver record with location, status, etc
         PageSize = 8192         // 8KB pages (standard PostgreSQL page size)
@@ -120,9 +120,9 @@ component UberWebServer {
 
 // MVP Architecture - wires everything together
 component UberMVPArch {
-    uses webserver UberWebServer(db = database, maps = mapsService)
-    uses database PostgresDatabase()
-    uses mapsService MapsAPI()
+    uses webserver = UberWebServer(db = database, maps = mapsService)
+    uses database = PostgresDatabase()
+    uses mapsService = MapsAPI()
 }
 
 // MVP System - Everything in one place

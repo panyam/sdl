@@ -1,0 +1,7 @@
+component Disk {
+    method Read() Bool { return true }
+}
+
+component Cache {
+    uses disk Disk(Profile = "SSD")
+}

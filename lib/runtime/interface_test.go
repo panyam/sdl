@@ -26,14 +26,14 @@ component PoolUser {
   method Enter() Bool { return self.p.Acquire() }
 }
 component Arch {
-  uses mine MyDisk()
-  uses other OtherDisk()
-  uses fake FakePool()
-  uses real ResourcePool(Size = 4)
-  uses store Store(d = mine)
-  uses otherStore Store(d = other)
-  uses gate Gate(p = real)
-  uses user PoolUser(p = fake)
+  uses mine = MyDisk()
+  uses other = OtherDisk()
+  uses fake = FakePool()
+  uses real = ResourcePool(Size = 4)
+  uses store = Store(d = mine)
+  uses otherStore = Store(d = other)
+  uses gate = Gate(p = real)
+  uses user = PoolUser(p = fake)
 }
 system S(arch Arch) {
   generator("load", arch.store.Get, rate(10))

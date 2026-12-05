@@ -10,16 +10,16 @@ component AppServer @9:1-24:1
   field 2 ServiceTime param float @12:3-12:33
     default
       const RV(float: 0.02) : float @12:29-12:33
-  field 3 pool uses @stdlib/common.sdl:ResourcePool constructed @14:3-14:98
-    override field 0 Size @14:26-14:66
-      binary * : int @14:33-14:66
-        field 0 Instances : ref AppServer.int @14:33-14:47
-          self : AppServer @14:33-14:37
-        field 1 Concurrency : ref AppServer.int @14:50-14:66
-          self : AppServer @14:50-14:54
-    override field 2 AvgHoldTime @14:68-14:98
-      field 2 ServiceTime : ref AppServer.float @14:82-14:98
-        self : AppServer @14:82-14:86
+  field 3 pool uses @stdlib/common.sdl:ResourcePool constructed @14:3-14:100
+    override field 0 Size @14:28-14:68
+      binary * : int @14:35-14:68
+        field 0 Instances : ref AppServer.int @14:35-14:49
+          self : AppServer @14:35-14:39
+        field 1 Concurrency : ref AppServer.int @14:52-14:68
+          self : AppServer @14:52-14:56
+    override field 2 AvgHoldTime @14:70-14:100
+      field 2 ServiceTime : ref AppServer.float @14:84-14:100
+        self : AppServer @14:84-14:88
   method Handle() bool @16:10-23:3
     local 0 ok bool @17:9-17:11
     block @16:24-23:3
@@ -53,16 +53,16 @@ component WorkerPool @29:1-49:1
   field 3 FailureRate param float @33:3-33:32
     default
       const RV(float: 0) : float @33:29-33:32
-  field 4 queue uses @stdlib/common.sdl:MMCKQueue constructed @35:3-35:112
-    override field 2 Servers @35:24-35:46
-      field 0 Workers : ref WorkerPool.int @35:34-35:46
-        self : WorkerPool @35:34-35:38
-    override field 1 AvgServiceTime @35:48-35:81
-      field 1 ServiceTime : ref WorkerPool.float @35:65-35:81
-        self : WorkerPool @35:65-35:69
-    override field 3 Capacity @35:83-35:112
-      field 2 QueueCapacity : ref WorkerPool.int @35:94-35:112
-        self : WorkerPool @35:94-35:98
+  field 4 queue uses @stdlib/common.sdl:MMCKQueue constructed @35:3-35:114
+    override field 2 Servers @35:26-35:48
+      field 0 Workers : ref WorkerPool.int @35:36-35:48
+        self : WorkerPool @35:36-35:40
+    override field 1 AvgServiceTime @35:50-35:83
+      field 1 ServiceTime : ref WorkerPool.float @35:67-35:83
+        self : WorkerPool @35:67-35:71
+    override field 3 Capacity @35:85-35:114
+      field 2 QueueCapacity : ref WorkerPool.int @35:96-35:114
+        self : WorkerPool @35:96-35:100
   method Submit() bool @37:10-48:3
     local 0 queued bool @38:9-38:15
     block @37:24-48:3
@@ -109,13 +109,13 @@ component ExternalService @53:1-71:1
   field 2 MaxConcurrent param int @56:3-56:32
     default
       const RV(int: 100) : int @56:29-56:32
-  field 3 limit uses @stdlib/common.sdl:ResourcePool constructed @58:3-58:80
-    override field 0 Size @58:27-58:52
-      field 2 MaxConcurrent : ref ExternalService.int @58:34-58:52
-        self : ExternalService @58:34-58:38
-    override field 2 AvgHoldTime @58:54-58:80
-      field 0 Latency : ref ExternalService.float @58:68-58:80
-        self : ExternalService @58:68-58:72
+  field 3 limit uses @stdlib/common.sdl:ResourcePool constructed @58:3-58:82
+    override field 0 Size @58:29-58:54
+      field 2 MaxConcurrent : ref ExternalService.int @58:36-58:54
+        self : ExternalService @58:36-58:40
+    override field 2 AvgHoldTime @58:56-58:82
+      field 0 Latency : ref ExternalService.float @58:70-58:82
+        self : ExternalService @58:70-58:74
   method Call() bool @60:10-70:3
     local 0 ok bool @61:9-61:11
     block @60:22-70:3
@@ -160,23 +160,23 @@ component StatefulShard @75:1-103:1
   field 3 HotKeyShare param float @79:3-79:33
     default
       const RV(float: 0.01) : float @79:29-79:33
-  field 4 shards uses @stdlib/common.sdl:ResourcePool constructed @81:3-81:103
-    override field 0 Size @81:28-81:73
-      binary * : int @81:35-81:73
-        field 0 Shards : ref StatefulShard.int @81:35-81:46
-          self : StatefulShard @81:35-81:39
-        field 1 ConcurrencyPerShard : ref StatefulShard.int @81:49-81:73
-          self : StatefulShard @81:49-81:53
-    override field 2 AvgHoldTime @81:75-81:103
-      field 2 OpLatency : ref StatefulShard.float @81:89-81:103
-        self : StatefulShard @81:89-81:93
-  field 5 hot uses @stdlib/common.sdl:ResourcePool constructed @82:3-82:86
-    override field 0 Size @82:25-82:56
-      field 1 ConcurrencyPerShard : ref StatefulShard.int @82:32-82:56
-        self : StatefulShard @82:32-82:36
-    override field 2 AvgHoldTime @82:58-82:86
-      field 2 OpLatency : ref StatefulShard.float @82:72-82:86
-        self : StatefulShard @82:72-82:76
+  field 4 shards uses @stdlib/common.sdl:ResourcePool constructed @81:3-81:105
+    override field 0 Size @81:30-81:75
+      binary * : int @81:37-81:75
+        field 0 Shards : ref StatefulShard.int @81:37-81:48
+          self : StatefulShard @81:37-81:41
+        field 1 ConcurrencyPerShard : ref StatefulShard.int @81:51-81:75
+          self : StatefulShard @81:51-81:55
+    override field 2 AvgHoldTime @81:77-81:105
+      field 2 OpLatency : ref StatefulShard.float @81:91-81:105
+        self : StatefulShard @81:91-81:95
+  field 5 hot uses @stdlib/common.sdl:ResourcePool constructed @82:3-82:88
+    override field 0 Size @82:27-82:58
+      field 1 ConcurrencyPerShard : ref StatefulShard.int @82:34-82:58
+        self : StatefulShard @82:34-82:38
+    override field 2 AvgHoldTime @82:60-82:88
+      field 2 OpLatency : ref StatefulShard.float @82:74-82:88
+        self : StatefulShard @82:74-82:78
   method Op() bool @84:10-102:3
     local 0 isHot bool @85:9-85:14
     local 1 ok bool @90:11-90:13
@@ -235,13 +235,13 @@ component Placer @107:1-121:1
   field 1 PlacementTime param float @109:3-109:35
     default
       const RV(float: 0.01) : float @109:31-109:35
-  field 2 slots uses @stdlib/common.sdl:ResourcePool constructed @111:3-111:78
-    override field 0 Size @111:27-111:44
-      field 0 Slots : ref Placer.int @111:34-111:44
-        self : Placer @111:34-111:38
-    override field 2 AvgHoldTime @111:46-111:78
-      field 1 PlacementTime : ref Placer.float @111:60-111:78
-        self : Placer @111:60-111:64
+  field 2 slots uses @stdlib/common.sdl:ResourcePool constructed @111:3-111:80
+    override field 0 Size @111:29-111:46
+      field 0 Slots : ref Placer.int @111:36-111:46
+        self : Placer @111:36-111:40
+    override field 2 AvgHoldTime @111:48-111:80
+      field 1 PlacementTime : ref Placer.float @111:62-111:80
+        self : Placer @111:62-111:66
   method Place() bool @113:10-120:3
     local 0 ok bool @114:9-114:11
     block @113:23-120:3
@@ -272,16 +272,16 @@ component Hsm @125:1-140:1
   field 2 OpLatency param float @128:3-128:30
     default
       const RV(float: 0.005) : float @128:27-128:30
-  field 3 devices uses @stdlib/common.sdl:ResourcePool constructed @130:3-130:106
-    override field 0 Size @130:29-130:76
-      binary * : int @130:36-130:76
-        field 0 Devices : ref Hsm.int @130:36-130:48
-          self : Hsm @130:36-130:40
-        field 1 ConcurrencyPerDevice : ref Hsm.int @130:51-130:76
-          self : Hsm @130:51-130:55
-    override field 2 AvgHoldTime @130:78-130:106
-      field 2 OpLatency : ref Hsm.float @130:92-130:106
-        self : Hsm @130:92-130:96
+  field 3 devices uses @stdlib/common.sdl:ResourcePool constructed @130:3-130:108
+    override field 0 Size @130:31-130:78
+      binary * : int @130:38-130:78
+        field 0 Devices : ref Hsm.int @130:38-130:50
+          self : Hsm @130:38-130:42
+        field 1 ConcurrencyPerDevice : ref Hsm.int @130:53-130:78
+          self : Hsm @130:53-130:57
+    override field 2 AvgHoldTime @130:80-130:108
+      field 2 OpLatency : ref Hsm.float @130:94-130:108
+        self : Hsm @130:94-130:98
   method Op() bool @132:10-139:3
     local 0 ok bool @133:9-133:11
     block @132:20-139:3
@@ -318,13 +318,13 @@ component Sandbox @145:1-171:1
   field 4 RunTime param float @150:3-150:30
     default
       const RV(float: 0.2) : float @150:25-150:30
-  field 5 pool uses @stdlib/common.sdl:ResourcePool constructed @152:3-152:75
-    override field 0 Size @152:26-152:47
-      field 0 Sandboxes : ref Sandbox.int @152:33-152:47
-        self : Sandbox @152:33-152:37
-    override field 2 AvgHoldTime @152:49-152:75
-      field 4 RunTime : ref Sandbox.float @152:63-152:75
-        self : Sandbox @152:63-152:67
+  field 5 pool uses @stdlib/common.sdl:ResourcePool constructed @152:3-152:77
+    override field 0 Size @152:28-152:49
+      field 0 Sandboxes : ref Sandbox.int @152:35-152:49
+        self : Sandbox @152:35-152:39
+    override field 2 AvgHoldTime @152:51-152:77
+      field 4 RunTime : ref Sandbox.float @152:65-152:77
+        self : Sandbox @152:65-152:69
   method Run() bool @154:10-170:3
     local 0 ok bool @155:9-155:11
     local 1 warm bool @159:9-159:13
@@ -382,16 +382,16 @@ component ModelServer @176:1-191:1
   field 2 RequestLatency param float @179:3-179:37
     default
       const RV(float: 0.3) : float @179:32-179:37
-  field 3 devices uses @stdlib/common.sdl:ResourcePool constructed @181:3-181:111
-    override field 0 Size @181:29-181:76
-      binary * : int @181:36-181:76
-        field 0 Devices : ref ModelServer.int @181:36-181:48
-          self : ModelServer @181:36-181:40
-        field 1 ConcurrencyPerDevice : ref ModelServer.int @181:51-181:76
-          self : ModelServer @181:51-181:55
-    override field 2 AvgHoldTime @181:78-181:111
-      field 2 RequestLatency : ref ModelServer.float @181:92-181:111
-        self : ModelServer @181:92-181:96
+  field 3 devices uses @stdlib/common.sdl:ResourcePool constructed @181:3-181:113
+    override field 0 Size @181:31-181:78
+      binary * : int @181:38-181:78
+        field 0 Devices : ref ModelServer.int @181:38-181:50
+          self : ModelServer @181:38-181:42
+        field 1 ConcurrencyPerDevice : ref ModelServer.int @181:53-181:78
+          self : ModelServer @181:53-181:57
+    override field 2 AvgHoldTime @181:80-181:113
+      field 2 RequestLatency : ref ModelServer.float @181:94-181:113
+        self : ModelServer @181:94-181:98
   method Infer() bool @183:10-190:3
     local 0 ok bool @184:9-184:11
     block @183:23-190:3
@@ -431,13 +431,13 @@ component Fanout @197:1-221:1
   field 2 WriteLatency param float @204:3-204:33
     default
       const RV(float: 0.005) : float @204:30-204:33
-  field 3 writers uses @stdlib/common.sdl:ResourcePool constructed @206:3-206:81
-    override field 0 Size @206:29-206:48
-      field 1 Writers : ref Fanout.int @206:36-206:48
-        self : Fanout @206:36-206:40
-    override field 2 AvgHoldTime @206:50-206:81
-      field 2 WriteLatency : ref Fanout.float @206:64-206:81
-        self : Fanout @206:64-206:68
+  field 3 writers uses @stdlib/common.sdl:ResourcePool constructed @206:3-206:83
+    override field 0 Size @206:31-206:50
+      field 1 Writers : ref Fanout.int @206:38-206:50
+        self : Fanout @206:38-206:42
+    override field 2 AvgHoldTime @206:52-206:83
+      field 2 WriteLatency : ref Fanout.float @206:66-206:83
+        self : Fanout @206:66-206:70
   method Send() bool @208:10-220:3
     local 0 n int @209:9-209:10
     local 1 ok bool @211:11-211:13

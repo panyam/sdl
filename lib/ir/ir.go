@@ -261,7 +261,7 @@ func (k FieldKind) String() string {
 // A param's Default is evaluated in the component's own scope when an
 // instance is created, in field order.
 //
-// A uses field with Construct set (`uses db Database()` or with overrides)
+// A uses field with Construct set (`uses db = Database()` or with overrides)
 // gets a new instance of Component when its owner is created, and then each
 // Override sets a field on that new instance. Override values are evaluated
 // in the owner's scope. A uses field without Construct (`uses db Database`)

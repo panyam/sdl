@@ -85,7 +85,7 @@ component Cache {
 }
 
 component Database {
-    uses pool ResourcePool(Size = 10)
+    uses pool = ResourcePool(Size = 10)
 }
 
 component Service {
@@ -138,13 +138,13 @@ Systems compose components into architectures:
 ```sdl
 component EcommerceSystemArch {
     // Instantiate components with specific configurations
-    uses web WebServer(MaxConnections = 5000)
-    uses api APIServer(
+    uses web = WebServer(MaxConnections = 5000)
+    uses api = APIServer(
         db = postgres,
         cache = redis
     )
-    uses postgres Database(ConnectionPoolSize = 100)
-    uses redis Cache(HitRate = 0.9)
+    uses postgres = Database(ConnectionPoolSize = 100)
+    uses redis = Cache(HitRate = 0.9)
 }
 
 system EcommerceSystem(arch EcommerceSystemArch) {
@@ -247,10 +247,10 @@ Define your system structure:
 
 ```sdl
 component UserServiceArch {
-    uses api APIGateway()
-    uses auth AuthService()
-    uses users UserDatabase()
-    uses cache UserCache()
+    uses api = APIGateway()
+    uses auth = AuthService()
+    uses users = UserDatabase()
+    uses cache = UserCache()
 }
 
 system UserService(arch UserServiceArch) {
@@ -335,7 +335,7 @@ Built-in components use proper queueing models:
 
 ```sdl
 component DatabasePool {
-    uses pool ResourcePool(
+    uses pool = ResourcePool(
         Size = 20,              // Number of connections
         ArrivalRate = 100.0,    // Requests per second
         AvgHoldTime = 50ms      // Average query time
@@ -359,7 +359,7 @@ SDL automatically calculates flow rates:
 // - Notification service sees 100 RPS
 
 component Service {
-    uses cache Cache(HitRate = 0.8)
+    uses cache = Cache(HitRate = 0.8)
     uses db Database
     uses notifier NotificationService
     
@@ -407,7 +407,7 @@ Find system limits:
 ```sdl
 // ResourcePool automatically models capacity
 component ConnectionLimitedService {
-    uses pool ResourcePool(Size = 100)
+    uses pool = ResourcePool(Size = 100)
     
     method Handle() Bool {
         let conn = self.pool.Acquire()
@@ -592,7 +592,7 @@ component SimpleCache {
 // Version 2: Add capacity constraints
 component BetterCache {
     param HitRate = 0.8
-    uses pool ResourcePool(Size = 1000)  // Connection limit
+    uses pool = ResourcePool(Size = 1000)  // Connection limit
     
     method Get() Bool {
         if !self.pool.Acquire() {

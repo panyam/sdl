@@ -57,6 +57,12 @@ func (l *Lexer) Error(s string) {
 	// fmt.Println(s) // For immediate feedback during development
 }
 
+// ErrorAt records an error at pos, for a grammar action that rejects a
+// construct after the parser has read past its start.
+func (l *Lexer) ErrorAt(pos Location, s string) {
+	l.lastError = fmt.Errorf("Line: %d, Col: %d - %s", pos.Line, pos.Col, s)
+}
+
 // Pos returns the start byte offset of the most recently lexed token.
 func (l *Lexer) Pos() Location {
 	return l.tokenStart

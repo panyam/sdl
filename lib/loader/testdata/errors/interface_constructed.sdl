@@ -3,7 +3,7 @@ interface Disk {
 }
 
 component Store {
-    uses d Disk()
+    uses d = Disk()
 
     method Get() Int {
         return self.d.Read()

@@ -5,7 +5,7 @@ import ResourcePool, HashIndex, Cache, delay from "@stdlib/common.sdl"
 
 // Database component with connection pooling (no cache simulation)
 component ContactDatabase {
-    uses pool ResourcePool(Size = 5)          // 5 concurrent connections
+    uses pool = ResourcePool(Size = 5)          // 5 concurrent connections
     uses index HashIndex                      // Phone number → Contact lookup
     
     method Insert() Bool {
@@ -35,7 +35,7 @@ component ContactDatabase {
 component ContactAppServer {
     uses db ContactDatabase
     uses cache Cache                          // Explicit cache component
-    uses pool ResourcePool(Size = 10)        // 10 concurrent request handlers
+    uses pool = ResourcePool(Size = 10)        // 10 concurrent request handlers
     
     method Insert() Bool {
       return db.Insert()
@@ -72,10 +72,10 @@ component ContactAppServer {
 
 // Complete contacts lookup system with explicit cache
 component ContactsSystemArch {
-    uses server ContactAppServer(db = database, cache = contactCache)
-    uses database ContactDatabase(index = idx)
-    uses idx HashIndex()
-    uses contactCache Cache()
+    uses server = ContactAppServer(db = database, cache = contactCache)
+    uses database = ContactDatabase(index = idx)
+    uses idx = HashIndex()
+    uses contactCache = Cache()
 }
 
 system ContactsSystem(arch ContactsSystemArch) {

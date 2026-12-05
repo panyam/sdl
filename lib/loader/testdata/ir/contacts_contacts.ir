@@ -1,9 +1,9 @@
 module examples/contacts/contacts.sdl
   import @stdlib/common.sdl
 component ContactDatabase @7:1-32:1
-  field 0 pool uses @stdlib/common.sdl:ResourcePool constructed @8:5-8:36
-    override field 0 Size @8:28-8:36
-      const RV(int: 5) : int @8:35-8:36
+  field 0 pool uses @stdlib/common.sdl:ResourcePool constructed @8:5-8:38
+    override field 0 Size @8:30-8:38
+      const RV(int: 5) : int @8:37-8:38
   field 1 index uses @stdlib/common.sdl:HashIndex wired by parent @9:5-9:25
   method Insert() bool @11:12-19:5
     local 0 acquired bool @12:13-12:21
@@ -52,9 +52,9 @@ component ContactDatabase @7:1-32:1
 component ContactAppServer @35:1-71:1
   field 0 db uses ContactDatabase wired by parent @36:5-36:28
   field 1 cache uses @stdlib/common.sdl:Cache wired by parent @37:5-37:21
-  field 2 pool uses @stdlib/common.sdl:ResourcePool constructed @38:5-38:37
-    override field 0 Size @38:28-38:37
-      const RV(int: 10) : int @38:35-38:37
+  field 2 pool uses @stdlib/common.sdl:ResourcePool constructed @38:5-38:39
+    override field 0 Size @38:30-38:39
+      const RV(int: 10) : int @38:37-38:39
   method Insert() bool @40:12-42:5
     block @40:26-42:5
       return @41:7-41:24
@@ -109,19 +109,19 @@ component ContactAppServer @35:1-71:1
           return @68:13-68:26
             local 2 result : bool @68:20-68:26
 component ContactsSystemArch @74:1-79:1
-  field 0 server uses ContactAppServer constructed @75:5-75:69
-    override field 0 db @75:34-75:47
-      field 1 database : ContactDatabase @75:39-75:47
-        self (implicit) : ContactsSystemArch @75:39-75:47
-    override field 1 cache @75:49-75:69
-      field 3 contactCache : @stdlib/common.sdl:Cache @75:57-75:69
-        self (implicit) : ContactsSystemArch @75:57-75:69
-  field 1 database uses ContactDatabase constructed @76:5-76:46
-    override field 1 index @76:35-76:46
-      field 2 idx : @stdlib/common.sdl:HashIndex @76:43-76:46
-        self (implicit) : ContactsSystemArch @76:43-76:46
-  field 2 idx uses @stdlib/common.sdl:HashIndex constructed @77:5-77:24
-  field 3 contactCache uses @stdlib/common.sdl:Cache constructed @78:5-78:29
+  field 0 server uses ContactAppServer constructed @75:5-75:71
+    override field 0 db @75:36-75:49
+      field 1 database : ContactDatabase @75:41-75:49
+        self (implicit) : ContactsSystemArch @75:41-75:49
+    override field 1 cache @75:51-75:71
+      field 3 contactCache : @stdlib/common.sdl:Cache @75:59-75:71
+        self (implicit) : ContactsSystemArch @75:59-75:71
+  field 1 database uses ContactDatabase constructed @76:5-76:48
+    override field 1 index @76:37-76:48
+      field 2 idx : @stdlib/common.sdl:HashIndex @76:45-76:48
+        self (implicit) : ContactsSystemArch @76:45-76:48
+  field 2 idx uses @stdlib/common.sdl:HashIndex constructed @77:5-77:26
+  field 3 contactCache uses @stdlib/common.sdl:Cache constructed @78:5-78:31
 system ContactsSystem @81:1-85:1
   param 0 arch ContactsSystemArch @81:23-81:46
   generator "lookups" param 0 arch / field 0 server / method ContactAppServer.Lookup rate=10/1s duration=0s @82:5-82:53

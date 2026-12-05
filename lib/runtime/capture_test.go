@@ -20,7 +20,7 @@ component Echo {
 }
 
 component App {
-  uses q Echo()
+  uses q = Echo()
 
   method Rebind() HttpStatusCode {
     let x = 1

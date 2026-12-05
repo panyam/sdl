@@ -7,10 +7,10 @@ import AppServer, ModelServer from "@patterns/compute.sdl"
 import Log from "@patterns/messaging.sdl"
 
 component InferenceService {
-  uses lb LoadBalancer(AddedLatency = 1ms)
-  uses api AppServer(Instances = 4, Concurrency = 32, ServiceTime = 5ms)
-  uses model ModelServer(Devices = 8, ConcurrencyPerDevice = 4, RequestLatency = 400ms)
-  uses requests Log(Partitions = 6, AppendLatency = 3ms)
+  uses lb = LoadBalancer(AddedLatency = 1ms)
+  uses api = AppServer(Instances = 4, Concurrency = 32, ServiceTime = 5ms)
+  uses model = ModelServer(Devices = 8, ConcurrencyPerDevice = 4, RequestLatency = 400ms)
+  uses requests = Log(Partitions = 6, AppendLatency = 3ms)
 
   method Complete() Bool {
     self.lb.Route()

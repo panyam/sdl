@@ -9,7 +9,7 @@ component SlowProcessor @8:1-19:1
       return @17:9-17:20
         const RV(bool: true) : bool @17:16-17:20
 component QueueBuildupDemoArch @22:1-24:1
-  field 0 processor uses SlowProcessor constructed @23:5-23:34
+  field 0 processor uses SlowProcessor constructed @23:5-23:36
 system QueueBuildupDemo @26:1-29:1
   param 0 arch QueueBuildupDemoArch @26:25-26:50
   generator "traffic" param 0 arch / field 0 processor / method SlowProcessor.Process rate=50/1s duration=0s @27:5-27:57
