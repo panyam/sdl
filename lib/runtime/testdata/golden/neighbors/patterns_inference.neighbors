@@ -12,6 +12,7 @@ svc.api AppServer.Handle
 svc.lb LoadBalancer.Route
 
 svc.model ModelServer.Infer
+  svc.model.batcher Batcher.Wait
   svc.model.devices ResourcePool.Acquire
 
 svc.requests Log.Append

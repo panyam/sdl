@@ -1,425 +1,443 @@
 module @patterns/edge.sdl
   import @stdlib/common.sdl
-component LoadBalancer @10:1-17:1
-  field 0 AddedLatency param float @11:3-11:33
+component LoadBalancer @9:1-16:1
+  field 0 AddedLatency param float @10:3-10:33
     default
-      const RV(float: 0.001) : float @11:30-11:33
-  method Route() bool @13:10-16:3
-    block @13:23-16:3
-      expr @14:5-14:28
-        call @stdlib/common.sdl:delay : nil @14:5-14:28
-          field 0 AddedLatency : ref LoadBalancer.float @14:11-14:28
-            self : LoadBalancer @14:11-14:15
-      return @15:5-15:16
-        const RV(bool: true) : bool @15:12-15:16
-component CDN @22:1-40:1
-  field 0 HitRate param float @23:3-23:28
+      const RV(float: 0.001) : float @10:30-10:33
+  method Route() bool @12:10-15:3
+    block @12:23-15:3
+      expr @13:5-13:28
+        call @stdlib/common.sdl:delay : nil @13:5-13:28
+          field 0 AddedLatency : ref LoadBalancer.float @13:11-13:28
+            self : LoadBalancer @13:11-13:15
+      return @14:5-14:16
+        const RV(bool: true) : bool @14:12-14:16
+component CDN @21:1-39:1
+  field 0 HitRate param float @22:3-22:28
     default
-      const RV(float: 0.9) : float @23:25-23:28
-  field 1 EdgeLatency param float @24:3-24:32
+      const RV(float: 0.9) : float @22:25-22:28
+  field 1 EdgeLatency param float @23:3-23:32
     default
-      const RV(float: 0.005) : float @24:29-24:32
-  field 2 OriginLatency param float @25:3-25:35
+      const RV(float: 0.005) : float @23:29-23:32
+  field 2 OriginLatency param float @24:3-24:35
     default
-      const RV(float: 0.08) : float @25:31-25:35
-  field 3 ObjectSize param float @26:3-26:36
+      const RV(float: 0.08) : float @24:31-24:35
+  field 3 ObjectSize param float @25:3-25:36
     default
-      const RV(float: 100000) : float @26:28-26:36
-  field 4 EgressRate param float @27:3-27:38
+      const RV(float: 100000) : float @25:28-25:36
+  field 4 EgressRate param float @26:3-26:38
     default
-      const RV(float: 1e+07) : float @27:28-27:38
-  field 5 edge uses @stdlib/common.sdl:Cache constructed @29:3-29:43
-    override field 0 HitRate @29:21-29:43
-      field 0 HitRate : ref CDN.float @29:31-29:43
-        self : CDN @29:31-29:35
-  method Get() bool @31:10-39:3
-    local 0 hit bool @33:9-33:12
-    block @31:21-39:3
-      expr @32:5-32:27
-        call @stdlib/common.sdl:delay : nil @32:5-32:27
-          field 1 EdgeLatency : ref CDN.float @32:11-32:27
-            self : CDN @32:11-32:15
-      let 0 hit @33:5-33:30
-        dispatch @stdlib/common.sdl:Cache.Read : bool @33:15-33:30
+      const RV(float: 1e+07) : float @26:28-26:38
+  field 5 edge uses @stdlib/common.sdl:Cache constructed @28:3-28:43
+    override field 0 HitRate @28:21-28:43
+      field 0 HitRate : ref CDN.float @28:31-28:43
+        self : CDN @28:31-28:35
+  method Get() bool @30:10-38:3
+    local 0 hit bool @32:9-32:12
+    block @30:21-38:3
+      expr @31:5-31:27
+        call @stdlib/common.sdl:delay : nil @31:5-31:27
+          field 1 EdgeLatency : ref CDN.float @31:11-31:27
+            self : CDN @31:11-31:15
+      let 0 hit @32:5-32:30
+        dispatch @stdlib/common.sdl:Cache.Read : bool @32:15-32:30
           on
-            field 5 edge : ref CDN.@stdlib/common.sdl:Cache @33:15-33:24
-              self : CDN @33:15-33:19
-      if @34:5-36:5
-        unary not : bool @34:8-34:15
-          local 0 hit : bool @34:12-34:15
-        block @34:16-36:5
-          expr @35:7-35:31
-            call @stdlib/common.sdl:delay : nil @35:7-35:31
-              field 2 OriginLatency : ref CDN.float @35:13-35:31
-                self : CDN @35:13-35:17
-      expr @37:5-37:44
-        call @stdlib/common.sdl:delay : nil @37:5-37:44
-          binary / : float @37:11-37:44
-            field 3 ObjectSize : ref CDN.float @37:11-37:26
-              self : CDN @37:11-37:15
-            field 4 EgressRate : ref CDN.float @37:29-37:44
-              self : CDN @37:29-37:33
-      return @38:5-38:16
-        const RV(bool: true) : bool @38:12-38:16
-component ApiGateway @44:1-66:1
-  field 0 Instances param int @45:3-45:26
+            field 5 edge : ref CDN.@stdlib/common.sdl:Cache @32:15-32:24
+              self : CDN @32:15-32:19
+      if @33:5-35:5
+        unary not : bool @33:8-33:15
+          local 0 hit : bool @33:12-33:15
+        block @33:16-35:5
+          expr @34:7-34:31
+            call @stdlib/common.sdl:delay : nil @34:7-34:31
+              field 2 OriginLatency : ref CDN.float @34:13-34:31
+                self : CDN @34:13-34:17
+      expr @36:5-36:44
+        call @stdlib/common.sdl:delay : nil @36:5-36:44
+          binary / : float @36:11-36:44
+            field 3 ObjectSize : ref CDN.float @36:11-36:26
+              self : CDN @36:11-36:15
+            field 4 EgressRate : ref CDN.float @36:29-36:44
+              self : CDN @36:29-36:33
+      return @37:5-37:16
+        const RV(bool: true) : bool @37:12-37:16
+component ApiGateway @43:1-65:1
+  field 0 Instances param int @44:3-44:26
     default
-      const RV(int: 2) : int @45:25-45:26
-  field 1 Concurrency param int @46:3-46:29
+      const RV(int: 2) : int @44:25-44:26
+  field 1 Concurrency param int @45:3-45:29
     default
-      const RV(int: 64) : int @46:27-46:29
-  field 2 AddedLatency param float @47:3-47:33
+      const RV(int: 64) : int @45:27-45:29
+  field 2 AddedLatency param float @46:3-46:33
     default
-      const RV(float: 0.002) : float @47:30-47:33
-  field 3 LimitPerWindow param int @48:3-48:35
+      const RV(float: 0.002) : float @46:30-46:33
+  field 3 LimitPerWindow param int @47:3-47:35
     default
-      const RV(int: 10000) : int @48:30-48:35
-  field 4 Window param float @49:3-49:26
+      const RV(int: 10000) : int @47:30-47:35
+  field 4 Window param float @48:3-48:26
     default
-      const RV(float: 1) : float @49:24-49:26
-  field 5 limiter uses RateLimiter constructed @51:3-51:88
-    override field 0 LimitPerWindow @51:30-51:66
-      field 3 LimitPerWindow : ref ApiGateway.int @51:47-51:66
-        self : ApiGateway @51:47-51:51
-    override field 1 Window @51:68-51:88
-      field 4 Window : ref ApiGateway.float @51:77-51:88
-        self : ApiGateway @51:77-51:81
-  field 6 servers uses @stdlib/common.sdl:ResourcePool constructed @52:3-52:104
-    override field 0 Size @52:31-52:71
-      binary * : int @52:38-52:71
-        field 0 Instances : ref ApiGateway.int @52:38-52:52
-          self : ApiGateway @52:38-52:42
-        field 1 Concurrency : ref ApiGateway.int @52:55-52:71
-          self : ApiGateway @52:55-52:59
-    override field 2 AvgHoldTime @52:73-52:104
-      field 2 AddedLatency : ref ApiGateway.float @52:87-52:104
-        self : ApiGateway @52:87-52:91
-  method Handle() bool @54:10-65:3
-    local 0 allowed bool @55:9-55:16
-    local 1 ok bool @59:9-59:11
-    block @54:24-65:3
-      let 0 allowed @55:5-55:38
-        call RateLimiter.Allow : bool @55:19-55:38
+      const RV(float: 1) : float @48:24-48:26
+  field 5 limiter uses RateLimiter constructed @50:3-50:88
+    override field 0 LimitPerWindow @50:30-50:66
+      field 3 LimitPerWindow : ref ApiGateway.int @50:47-50:66
+        self : ApiGateway @50:47-50:51
+    override field 1 Window @50:68-50:88
+      field 4 Window : ref ApiGateway.float @50:77-50:88
+        self : ApiGateway @50:77-50:81
+  field 6 servers uses @stdlib/common.sdl:ResourcePool constructed @51:3-51:104
+    override field 0 Size @51:31-51:71
+      binary * : int @51:38-51:71
+        field 0 Instances : ref ApiGateway.int @51:38-51:52
+          self : ApiGateway @51:38-51:42
+        field 1 Concurrency : ref ApiGateway.int @51:55-51:71
+          self : ApiGateway @51:55-51:59
+    override field 2 AvgHoldTime @51:73-51:104
+      field 2 AddedLatency : ref ApiGateway.float @51:87-51:104
+        self : ApiGateway @51:87-51:91
+  method Handle() bool @53:10-64:3
+    local 0 allowed bool @54:9-54:16
+    local 1 ok bool @58:9-58:11
+    block @53:24-64:3
+      let 0 allowed @54:5-54:38
+        call RateLimiter.Allow : bool @54:19-54:38
           on
-            field 5 limiter : ref ApiGateway.RateLimiter @55:19-55:31
-              self : ApiGateway @55:19-55:23
-      if @56:5-58:5
-        unary not : bool @56:8-56:19
-          local 0 allowed : bool @56:12-56:19
-        block @56:20-58:5
-          return @57:7-57:19
-            const RV(bool: false) : bool @57:14-57:19
-      let 1 ok @59:5-59:35
-        dispatch @stdlib/common.sdl:ResourcePool.Acquire : bool @59:14-59:35
+            field 5 limiter : ref ApiGateway.RateLimiter @54:19-54:31
+              self : ApiGateway @54:19-54:23
+      if @55:5-57:5
+        unary not : bool @55:8-55:19
+          local 0 allowed : bool @55:12-55:19
+        block @55:20-57:5
+          return @56:7-56:19
+            const RV(bool: false) : bool @56:14-56:19
+      let 1 ok @58:5-58:35
+        dispatch @stdlib/common.sdl:ResourcePool.Acquire : bool @58:14-58:35
           on
-            field 6 servers : ref ApiGateway.@stdlib/common.sdl:ResourcePool @59:14-59:26
-              self : ApiGateway @59:14-59:18
-      if @60:5-62:5
-        unary not : bool @60:8-60:14
-          local 1 ok : bool @60:12-60:14
-        block @60:15-62:5
-          return @61:7-61:19
-            const RV(bool: false) : bool @61:14-61:19
-      expr @63:5-63:28
-        call @stdlib/common.sdl:delay : nil @63:5-63:28
-          field 2 AddedLatency : ref ApiGateway.float @63:11-63:28
-            self : ApiGateway @63:11-63:15
-      return @64:5-64:16
-        const RV(bool: true) : bool @64:12-64:16
-component ConnectionGateway @70:1-92:1
-  field 0 Servers param int @71:3-71:24
+            field 6 servers : ref ApiGateway.@stdlib/common.sdl:ResourcePool @58:14-58:26
+              self : ApiGateway @58:14-58:18
+      if @59:5-61:5
+        unary not : bool @59:8-59:14
+          local 1 ok : bool @59:12-59:14
+        block @59:15-61:5
+          return @60:7-60:19
+            const RV(bool: false) : bool @60:14-60:19
+      expr @62:5-62:28
+        call @stdlib/common.sdl:delay : nil @62:5-62:28
+          field 2 AddedLatency : ref ApiGateway.float @62:11-62:28
+            self : ApiGateway @62:11-62:15
+      return @63:5-63:16
+        const RV(bool: true) : bool @63:12-63:16
+component ConnectionGateway @69:1-91:1
+  field 0 Servers param int @70:3-70:24
     default
-      const RV(int: 4) : int @71:23-71:24
-  field 1 ConnectionsPerServer param int @72:3-72:41
+      const RV(int: 4) : int @70:23-70:24
+  field 1 ConnectionsPerServer param int @71:3-71:41
     default
-      const RV(int: 10000) : int @72:36-72:41
-  field 2 ConnectionTime param float @73:3-73:36
+      const RV(int: 10000) : int @71:36-71:41
+  field 2 ConnectionTime param float @72:3-72:36
     default
-      const RV(float: 600) : float @73:32-73:36
-  field 3 PushersPerServer param int @74:3-74:34
+      const RV(float: 600) : float @72:32-72:36
+  field 3 PushersPerServer param int @73:3-73:34
     default
-      const RV(int: 64) : int @74:32-74:34
-  field 4 PushLatency param float @75:3-75:32
+      const RV(int: 64) : int @73:32-73:34
+  field 4 PushLatency param float @74:3-74:32
     default
-      const RV(float: 0.005) : float @75:29-75:32
-  field 5 connections uses @stdlib/common.sdl:ResourcePool constructed @77:3-77:117
-    override field 0 Size @77:35-77:82
-      binary * : int @77:42-77:82
-        field 0 Servers : ref ConnectionGateway.int @77:42-77:54
-          self : ConnectionGateway @77:42-77:46
-        field 1 ConnectionsPerServer : ref ConnectionGateway.int @77:57-77:82
-          self : ConnectionGateway @77:57-77:61
-    override field 2 AvgHoldTime @77:84-77:117
-      field 2 ConnectionTime : ref ConnectionGateway.float @77:98-77:117
-        self : ConnectionGateway @77:98-77:102
-  field 6 pushers uses @stdlib/common.sdl:ResourcePool constructed @78:3-78:106
-    override field 0 Size @78:31-78:74
-      binary * : int @78:38-78:74
-        field 0 Servers : ref ConnectionGateway.int @78:38-78:50
-          self : ConnectionGateway @78:38-78:42
-        field 3 PushersPerServer : ref ConnectionGateway.int @78:53-78:74
-          self : ConnectionGateway @78:53-78:57
-    override field 2 AvgHoldTime @78:76-78:106
-      field 4 PushLatency : ref ConnectionGateway.float @78:90-78:106
-        self : ConnectionGateway @78:90-78:94
-  method Connect() bool @80:10-82:3
-    block @80:25-82:3
-      return @81:5-81:37
-        dispatch @stdlib/common.sdl:ResourcePool.Acquire : bool @81:12-81:37
+      const RV(float: 0.005) : float @74:29-74:32
+  field 5 connections uses @stdlib/common.sdl:ResourcePool constructed @76:3-76:117
+    override field 0 Size @76:35-76:82
+      binary * : int @76:42-76:82
+        field 0 Servers : ref ConnectionGateway.int @76:42-76:54
+          self : ConnectionGateway @76:42-76:46
+        field 1 ConnectionsPerServer : ref ConnectionGateway.int @76:57-76:82
+          self : ConnectionGateway @76:57-76:61
+    override field 2 AvgHoldTime @76:84-76:117
+      field 2 ConnectionTime : ref ConnectionGateway.float @76:98-76:117
+        self : ConnectionGateway @76:98-76:102
+  field 6 pushers uses @stdlib/common.sdl:ResourcePool constructed @77:3-77:106
+    override field 0 Size @77:31-77:74
+      binary * : int @77:38-77:74
+        field 0 Servers : ref ConnectionGateway.int @77:38-77:50
+          self : ConnectionGateway @77:38-77:42
+        field 3 PushersPerServer : ref ConnectionGateway.int @77:53-77:74
+          self : ConnectionGateway @77:53-77:57
+    override field 2 AvgHoldTime @77:76-77:106
+      field 4 PushLatency : ref ConnectionGateway.float @77:90-77:106
+        self : ConnectionGateway @77:90-77:94
+  method Connect() bool @79:10-81:3
+    block @79:25-81:3
+      return @80:5-80:37
+        dispatch @stdlib/common.sdl:ResourcePool.Acquire : bool @80:12-80:37
           on
-            field 5 connections : ref ConnectionGateway.@stdlib/common.sdl:ResourcePool @81:12-81:28
-              self : ConnectionGateway @81:12-81:16
-  method Push() bool @84:10-91:3
-    local 0 ok bool @85:9-85:11
-    block @84:22-91:3
-      let 0 ok @85:5-85:35
-        dispatch @stdlib/common.sdl:ResourcePool.Acquire : bool @85:14-85:35
+            field 5 connections : ref ConnectionGateway.@stdlib/common.sdl:ResourcePool @80:12-80:28
+              self : ConnectionGateway @80:12-80:16
+  method Push() bool @83:10-90:3
+    local 0 ok bool @84:9-84:11
+    block @83:22-90:3
+      let 0 ok @84:5-84:35
+        dispatch @stdlib/common.sdl:ResourcePool.Acquire : bool @84:14-84:35
           on
-            field 6 pushers : ref ConnectionGateway.@stdlib/common.sdl:ResourcePool @85:14-85:26
-              self : ConnectionGateway @85:14-85:18
-      if @86:5-88:5
-        unary not : bool @86:8-86:14
-          local 0 ok : bool @86:12-86:14
-        block @86:15-88:5
-          return @87:7-87:19
-            const RV(bool: false) : bool @87:14-87:19
-      expr @89:5-89:27
-        call @stdlib/common.sdl:delay : nil @89:5-89:27
-          field 4 PushLatency : ref ConnectionGateway.float @89:11-89:27
-            self : ConnectionGateway @89:11-89:15
-      return @90:5-90:16
-        const RV(bool: true) : bool @90:12-90:16
-component RateLimiter @99:1-110:1
-  field 0 LimitPerWindow param int @100:3-100:33
+            field 6 pushers : ref ConnectionGateway.@stdlib/common.sdl:ResourcePool @84:14-84:26
+              self : ConnectionGateway @84:14-84:18
+      if @85:5-87:5
+        unary not : bool @85:8-85:14
+          local 0 ok : bool @85:12-85:14
+        block @85:15-87:5
+          return @86:7-86:19
+            const RV(bool: false) : bool @86:14-86:19
+      expr @88:5-88:27
+        call @stdlib/common.sdl:delay : nil @88:5-88:27
+          field 4 PushLatency : ref ConnectionGateway.float @88:11-88:27
+            self : ConnectionGateway @88:11-88:15
+      return @89:5-89:16
+        const RV(bool: true) : bool @89:12-89:16
+component RateLimiter @98:1-109:1
+  field 0 LimitPerWindow param int @99:3-99:33
     default
-      const RV(int: 100) : int @100:30-100:33
-  field 1 Window param float @101:3-101:26
+      const RV(int: 100) : int @99:30-99:33
+  field 1 Window param float @100:3-100:26
     default
-      const RV(float: 1) : float @101:24-101:26
-  field 2 CheckLatency param float @102:3-102:33
+      const RV(float: 1) : float @100:24-100:26
+  field 2 CheckLatency param float @101:3-101:33
     default
-      const RV(float: 0.001) : float @102:30-102:33
-  field 3 tokens uses @stdlib/common.sdl:ResourcePool constructed @104:3-104:119
-    override field 0 Size @104:30-104:56
-      field 0 LimitPerWindow : ref RateLimiter.int @104:37-104:56
-        self : RateLimiter @104:37-104:41
-    override field 2 AvgHoldTime @104:58-104:83
-      field 1 Window : ref RateLimiter.float @104:72-104:83
-        self : RateLimiter @104:72-104:76
-    override field 3 AcquireTimeout @104:85-104:119
-      field 2 CheckLatency : ref RateLimiter.float @104:102-104:119
-        self : RateLimiter @104:102-104:106
-  method Allow() bool @106:10-109:3
-    block @106:23-109:3
-      expr @107:5-107:28
-        call @stdlib/common.sdl:delay : nil @107:5-107:28
-          field 2 CheckLatency : ref RateLimiter.float @107:11-107:28
-            self : RateLimiter @107:11-107:15
-      return @108:5-108:32
-        dispatch @stdlib/common.sdl:ResourcePool.Acquire : bool @108:12-108:32
+      const RV(float: 0.001) : float @101:30-101:33
+  field 3 tokens uses @stdlib/common.sdl:ResourcePool constructed @103:3-103:119
+    override field 0 Size @103:30-103:56
+      field 0 LimitPerWindow : ref RateLimiter.int @103:37-103:56
+        self : RateLimiter @103:37-103:41
+    override field 2 AvgHoldTime @103:58-103:83
+      field 1 Window : ref RateLimiter.float @103:72-103:83
+        self : RateLimiter @103:72-103:76
+    override field 3 AcquireTimeout @103:85-103:119
+      field 2 CheckLatency : ref RateLimiter.float @103:102-103:119
+        self : RateLimiter @103:102-103:106
+  method Allow() bool @105:10-108:3
+    block @105:23-108:3
+      expr @106:5-106:28
+        call @stdlib/common.sdl:delay : nil @106:5-106:28
+          field 2 CheckLatency : ref RateLimiter.float @106:11-106:28
+            self : RateLimiter @106:11-106:15
+      return @107:5-107:32
+        dispatch @stdlib/common.sdl:ResourcePool.Acquire : bool @107:12-107:32
           on
-            field 3 tokens : ref RateLimiter.@stdlib/common.sdl:ResourcePool @108:12-108:23
-              self : RateLimiter @108:12-108:16
-component DnsServer @114:1-129:1
-  field 0 ServersPerSite param int @115:3-115:31
+            field 3 tokens : ref RateLimiter.@stdlib/common.sdl:ResourcePool @107:12-107:23
+              self : RateLimiter @107:12-107:16
+component DnsServer @113:1-128:1
+  field 0 ServersPerSite param int @114:3-114:31
     default
-      const RV(int: 4) : int @115:30-115:31
-  field 1 Concurrency param int @116:3-116:31
+      const RV(int: 4) : int @114:30-114:31
+  field 1 Concurrency param int @115:3-115:31
     default
-      const RV(int: 1000) : int @116:27-116:31
-  field 2 AnswerLatency param float @117:3-117:34
+      const RV(int: 1000) : int @115:27-115:31
+  field 2 AnswerLatency param float @116:3-116:34
     default
-      const RV(float: 0.001) : float @117:31-117:34
-  field 3 servers uses @stdlib/common.sdl:ResourcePool constructed @119:3-119:110
-    override field 0 Size @119:31-119:76
-      binary * : int @119:38-119:76
-        field 0 ServersPerSite : ref DnsServer.int @119:38-119:57
-          self : DnsServer @119:38-119:42
-        field 1 Concurrency : ref DnsServer.int @119:60-119:76
-          self : DnsServer @119:60-119:64
-    override field 2 AvgHoldTime @119:78-119:110
-      field 2 AnswerLatency : ref DnsServer.float @119:92-119:110
-        self : DnsServer @119:92-119:96
-  method Resolve() bool @121:10-128:3
-    local 0 ok bool @122:9-122:11
-    block @121:25-128:3
-      let 0 ok @122:5-122:35
-        dispatch @stdlib/common.sdl:ResourcePool.Acquire : bool @122:14-122:35
+      const RV(float: 0.001) : float @116:31-116:34
+  field 3 servers uses @stdlib/common.sdl:ResourcePool constructed @118:3-118:110
+    override field 0 Size @118:31-118:76
+      binary * : int @118:38-118:76
+        field 0 ServersPerSite : ref DnsServer.int @118:38-118:57
+          self : DnsServer @118:38-118:42
+        field 1 Concurrency : ref DnsServer.int @118:60-118:76
+          self : DnsServer @118:60-118:64
+    override field 2 AvgHoldTime @118:78-118:110
+      field 2 AnswerLatency : ref DnsServer.float @118:92-118:110
+        self : DnsServer @118:92-118:96
+  method Resolve() bool @120:10-127:3
+    local 0 ok bool @121:9-121:11
+    block @120:25-127:3
+      let 0 ok @121:5-121:35
+        dispatch @stdlib/common.sdl:ResourcePool.Acquire : bool @121:14-121:35
           on
-            field 3 servers : ref DnsServer.@stdlib/common.sdl:ResourcePool @122:14-122:26
-              self : DnsServer @122:14-122:18
-      if @123:5-125:5
-        unary not : bool @123:8-123:14
-          local 0 ok : bool @123:12-123:14
-        block @123:15-125:5
-          return @124:7-124:19
-            const RV(bool: false) : bool @124:14-124:19
-      expr @126:5-126:29
-        call @stdlib/common.sdl:delay : nil @126:5-126:29
-          field 2 AnswerLatency : ref DnsServer.float @126:11-126:29
-            self : DnsServer @126:11-126:15
-      return @127:5-127:16
-        const RV(bool: true) : bool @127:12-127:16
-component MediaForwarder @133:1-148:1
-  field 0 Servers param int @134:3-134:24
+            field 3 servers : ref DnsServer.@stdlib/common.sdl:ResourcePool @121:14-121:26
+              self : DnsServer @121:14-121:18
+      if @122:5-124:5
+        unary not : bool @122:8-122:14
+          local 0 ok : bool @122:12-122:14
+        block @122:15-124:5
+          return @123:7-123:19
+            const RV(bool: false) : bool @123:14-123:19
+      expr @125:5-125:29
+        call @stdlib/common.sdl:delay : nil @125:5-125:29
+          field 2 AnswerLatency : ref DnsServer.float @125:11-125:29
+            self : DnsServer @125:11-125:15
+      return @126:5-126:16
+        const RV(bool: true) : bool @126:12-126:16
+component MediaForwarder @132:1-147:1
+  field 0 Servers param int @133:3-133:24
     default
-      const RV(int: 4) : int @134:23-134:24
-  field 1 ForwardersPerServer param int @135:3-135:38
+      const RV(int: 4) : int @133:23-133:24
+  field 1 ForwardersPerServer param int @134:3-134:38
     default
-      const RV(int: 256) : int @135:35-135:38
-  field 2 ForwardingDelay param float @136:3-136:36
+      const RV(int: 256) : int @134:35-134:38
+  field 2 ForwardingDelay param float @135:3-135:36
     default
-      const RV(float: 0.002) : float @136:33-136:36
-  field 3 forwarders uses @stdlib/common.sdl:ResourcePool constructed @138:3-138:116
-    override field 0 Size @138:34-138:80
-      binary * : int @138:41-138:80
-        field 0 Servers : ref MediaForwarder.int @138:41-138:53
-          self : MediaForwarder @138:41-138:45
-        field 1 ForwardersPerServer : ref MediaForwarder.int @138:56-138:80
-          self : MediaForwarder @138:56-138:60
-    override field 2 AvgHoldTime @138:82-138:116
-      field 2 ForwardingDelay : ref MediaForwarder.float @138:96-138:116
-        self : MediaForwarder @138:96-138:100
-  method Forward() bool @140:10-147:3
-    local 0 ok bool @141:9-141:11
-    block @140:25-147:3
-      let 0 ok @141:5-141:38
-        dispatch @stdlib/common.sdl:ResourcePool.Acquire : bool @141:14-141:38
+      const RV(float: 0.002) : float @135:33-135:36
+  field 3 forwarders uses @stdlib/common.sdl:ResourcePool constructed @137:3-137:116
+    override field 0 Size @137:34-137:80
+      binary * : int @137:41-137:80
+        field 0 Servers : ref MediaForwarder.int @137:41-137:53
+          self : MediaForwarder @137:41-137:45
+        field 1 ForwardersPerServer : ref MediaForwarder.int @137:56-137:80
+          self : MediaForwarder @137:56-137:60
+    override field 2 AvgHoldTime @137:82-137:116
+      field 2 ForwardingDelay : ref MediaForwarder.float @137:96-137:116
+        self : MediaForwarder @137:96-137:100
+  method Forward() bool @139:10-146:3
+    local 0 ok bool @140:9-140:11
+    block @139:25-146:3
+      let 0 ok @140:5-140:38
+        dispatch @stdlib/common.sdl:ResourcePool.Acquire : bool @140:14-140:38
           on
-            field 3 forwarders : ref MediaForwarder.@stdlib/common.sdl:ResourcePool @141:14-141:29
-              self : MediaForwarder @141:14-141:18
-      if @142:5-144:5
-        unary not : bool @142:8-142:14
-          local 0 ok : bool @142:12-142:14
-        block @142:15-144:5
-          return @143:7-143:19
-            const RV(bool: false) : bool @143:14-143:19
-      expr @145:5-145:31
-        call @stdlib/common.sdl:delay : nil @145:5-145:31
-          field 2 ForwardingDelay : ref MediaForwarder.float @145:11-145:31
-            self : MediaForwarder @145:11-145:15
-      return @146:5-146:16
-        const RV(bool: true) : bool @146:12-146:16
-component ShardRouter @156:1-194:1
-  field 0 Shards param int @157:3-157:24
+            field 3 forwarders : ref MediaForwarder.@stdlib/common.sdl:ResourcePool @140:14-140:29
+              self : MediaForwarder @140:14-140:18
+      if @141:5-143:5
+        unary not : bool @141:8-141:14
+          local 0 ok : bool @141:12-141:14
+        block @141:15-143:5
+          return @142:7-142:19
+            const RV(bool: false) : bool @142:14-142:19
+      expr @144:5-144:31
+        call @stdlib/common.sdl:delay : nil @144:5-144:31
+          field 2 ForwardingDelay : ref MediaForwarder.float @144:11-144:31
+            self : MediaForwarder @144:11-144:15
+      return @145:5-145:16
+        const RV(bool: true) : bool @145:12-145:16
+component ShardRouter @157:1-199:1
+  field 0 Shards param int @158:3-158:24
     default
-      const RV(int: 16) : int @157:22-157:24
-  field 1 Replicas param int @158:3-158:25
+      const RV(int: 16) : int @158:22-158:24
+  field 1 Replicas param int @159:3-159:25
     default
-      const RV(int: 3) : int @158:24-158:25
-  field 2 Quorum param int @159:3-159:23
+      const RV(int: 3) : int @159:24-159:25
+  field 2 Quorum param int @160:3-160:23
     default
-      const RV(int: 2) : int @159:22-159:23
-  field 3 ShardsPerQuery param int @160:3-160:32
+      const RV(int: 2) : int @160:22-160:23
+  field 3 ShardsPerQuery param int @161:3-161:32
     default
-      const RV(int: 16) : int @160:30-160:32
-  field 4 ConcurrencyPerShard param int @161:3-161:37
+      const RV(int: 16) : int @161:30-161:32
+  field 4 ConcurrencyPerShard param int @162:3-162:37
     default
-      const RV(int: 32) : int @161:35-161:37
-  field 5 AddedLatency param float @162:3-162:33
+      const RV(int: 32) : int @162:35-162:37
+  field 5 AddedLatency param float @163:3-163:33
     default
-      const RV(float: 0.001) : float @162:30-162:33
-  field 6 ShardLatency param float @163:3-163:33
+      const RV(float: 0.001) : float @163:30-163:33
+  field 6 ShardLatency param float @164:3-164:33
     default
-      const RV(float: 0.005) : float @163:30-163:33
-  field 7 copies uses @stdlib/common.sdl:ResourcePool constructed @165:3-165:124
-    override field 0 Size @165:30-165:91
-      binary * : int @165:37-165:91
-        binary * : int @165:37-165:64
-          field 0 Shards : ref ShardRouter.int @165:37-165:48
-            self : ShardRouter @165:37-165:41
-          field 1 Replicas : ref ShardRouter.int @165:51-165:64
-            self : ShardRouter @165:51-165:55
-        field 4 ConcurrencyPerShard : ref ShardRouter.int @165:67-165:91
-          self : ShardRouter @165:67-165:71
-    override field 2 AvgHoldTime @165:93-165:124
-      field 6 ShardLatency : ref ShardRouter.float @165:107-165:124
-        self : ShardRouter @165:107-165:111
-  method Route() bool @167:10-179:3
-    local 0 ok bool @170:11-170:13
-    local 1 replies Future[enum @stdlib/common.sdl:HttpStatusCode x int] @169:9-169:16
-    local 2 done enum @stdlib/common.sdl:HttpStatusCode @177:9-177:13
-    block @167:23-179:3
-      expr @168:5-168:28
-        call @stdlib/common.sdl:delay : nil @168:5-168:28
-          field 5 AddedLatency : ref ShardRouter.float @168:11-168:28
-            self : ShardRouter @168:11-168:15
-      let 1 replies @169:5-176:5
-        go : Future[enum @stdlib/common.sdl:HttpStatusCode x int] @169:19-176:5
+      const RV(float: 0.005) : float @164:30-164:33
+  field 7 MaxBatch param int @165:3-165:25
+    default
+      const RV(int: 1) : int @165:24-165:25
+  field 8 BatchTimeout param float @166:3-166:33
+    default
+      const RV(float: 0.002) : float @166:30-166:33
+  field 9 batcher uses @stdlib/common.sdl:Batcher constructed @168:3-168:80
+    override field 0 BatchSize @168:26-168:51
+      field 7 MaxBatch : ref ShardRouter.int @168:38-168:51
+        self : ShardRouter @168:38-168:42
+    override field 1 Timeout @168:53-168:80
+      field 8 BatchTimeout : ref ShardRouter.float @168:63-168:80
+        self : ShardRouter @168:63-168:67
+  field 10 copies uses @stdlib/common.sdl:ResourcePool constructed @169:3-169:124
+    override field 0 Size @169:30-169:91
+      binary * : int @169:37-169:91
+        binary * : int @169:37-169:64
+          field 0 Shards : ref ShardRouter.int @169:37-169:48
+            self : ShardRouter @169:37-169:41
+          field 1 Replicas : ref ShardRouter.int @169:51-169:64
+            self : ShardRouter @169:51-169:55
+        field 4 ConcurrencyPerShard : ref ShardRouter.int @169:67-169:91
+          self : ShardRouter @169:67-169:71
+    override field 2 AvgHoldTime @169:93-169:124
+      field 6 ShardLatency : ref ShardRouter.float @169:107-169:124
+        self : ShardRouter @169:107-169:111
+  method Route() bool @171:10-184:3
+    local 0 ok bool @175:11-175:13
+    local 1 replies Future[enum @stdlib/common.sdl:HttpStatusCode x int] @174:9-174:16
+    local 2 done enum @stdlib/common.sdl:HttpStatusCode @182:9-182:13
+    block @171:23-184:3
+      expr @172:5-172:28
+        call @stdlib/common.sdl:delay : nil @172:5-172:28
+          field 5 AddedLatency : ref ShardRouter.float @172:11-172:28
+            self : ShardRouter @172:11-172:15
+      expr @173:5-173:23
+        dispatch @stdlib/common.sdl:Batcher.Wait : bool @173:5-173:23
+          on
+            field 9 batcher : ref ShardRouter.@stdlib/common.sdl:Batcher @173:5-173:17
+              self : ShardRouter @173:5-173:9
+      let 1 replies @174:5-181:5
+        go : Future[enum @stdlib/common.sdl:HttpStatusCode x int] @174:19-181:5
           loop
-            field 1 Replicas : ref ShardRouter.int @169:27-169:40
-              self : ShardRouter @169:27-169:31
-          block @169:41-176:5
-            let 0 ok @170:7-170:36
-              dispatch @stdlib/common.sdl:ResourcePool.Acquire : bool @170:16-170:36
+            field 1 Replicas : ref ShardRouter.int @174:27-174:40
+              self : ShardRouter @174:27-174:31
+          block @174:41-181:5
+            let 0 ok @175:7-175:36
+              dispatch @stdlib/common.sdl:ResourcePool.Acquire : bool @175:16-175:36
                 on
-                  field 7 copies : ref ShardRouter.@stdlib/common.sdl:ResourcePool @170:16-170:27
-                    self : ShardRouter @170:16-170:20
-            if @171:7-173:7
-              unary not : bool @171:10-171:16
-                local 0 ok : bool @171:14-171:16
-              block @171:17-173:7
-                return @172:9-172:49
-                  enum @stdlib/common.sdl:HttpStatusCode.ServiceUnavailable (8) : enum @stdlib/common.sdl:HttpStatusCode @172:16-172:49
-            expr @174:7-174:30
-              call @stdlib/common.sdl:delay : nil @174:7-174:30
-                field 6 ShardLatency : ref ShardRouter.float @174:13-174:30
-                  self : ShardRouter @174:13-174:17
-            return @175:7-175:31
-              enum @stdlib/common.sdl:HttpStatusCode.Ok (0) : enum @stdlib/common.sdl:HttpStatusCode @175:14-175:31
-      let 2 done @177:5-177:28
-        wait using @stdlib/common.sdl:WaitQuorum : enum @stdlib/common.sdl:HttpStatusCode @177:16-177:28
-          local 1 replies : Future[enum @stdlib/common.sdl:HttpStatusCode x int] @177:21-177:28
+                  field 10 copies : ref ShardRouter.@stdlib/common.sdl:ResourcePool @175:16-175:27
+                    self : ShardRouter @175:16-175:20
+            if @176:7-178:7
+              unary not : bool @176:10-176:16
+                local 0 ok : bool @176:14-176:16
+              block @176:17-178:7
+                return @177:9-177:49
+                  enum @stdlib/common.sdl:HttpStatusCode.ServiceUnavailable (8) : enum @stdlib/common.sdl:HttpStatusCode @177:16-177:49
+            expr @179:7-179:30
+              call @stdlib/common.sdl:delay : nil @179:7-179:30
+                field 6 ShardLatency : ref ShardRouter.float @179:13-179:30
+                  self : ShardRouter @179:13-179:17
+            return @180:7-180:31
+              enum @stdlib/common.sdl:HttpStatusCode.Ok (0) : enum @stdlib/common.sdl:HttpStatusCode @180:14-180:31
+      let 2 done @182:5-182:28
+        wait using @stdlib/common.sdl:WaitQuorum : enum @stdlib/common.sdl:HttpStatusCode @182:16-182:28
+          local 1 replies : Future[enum @stdlib/common.sdl:HttpStatusCode x int] @182:21-182:28
           arg 
-            field 2 Quorum : ref ShardRouter.int @177:46-177:57
-              self : ShardRouter @177:46-177:50
+            field 2 Quorum : ref ShardRouter.int @182:46-182:57
+              self : ShardRouter @182:46-182:50
           arg 
-            enum @stdlib/common.sdl:HttpStatusCode.Ok (0) : enum @stdlib/common.sdl:HttpStatusCode @177:59-177:76
-      return @178:5-178:37
-        binary == : bool @178:12-178:37
-          local 2 done : enum @stdlib/common.sdl:HttpStatusCode @178:12-178:16
-          enum @stdlib/common.sdl:HttpStatusCode.Ok (0) : enum @stdlib/common.sdl:HttpStatusCode @178:20-178:37
-  method Scatter() bool @181:10-193:3
-    local 0 ok bool @184:11-184:13
-    local 1 replies Future[enum @stdlib/common.sdl:HttpStatusCode x int] @183:9-183:16
-    local 2 done enum @stdlib/common.sdl:HttpStatusCode @191:9-191:13
-    block @181:25-193:3
-      expr @182:5-182:28
-        call @stdlib/common.sdl:delay : nil @182:5-182:28
-          field 5 AddedLatency : ref ShardRouter.float @182:11-182:28
-            self : ShardRouter @182:11-182:15
-      let 1 replies @183:5-190:5
-        go : Future[enum @stdlib/common.sdl:HttpStatusCode x int] @183:19-190:5
+            enum @stdlib/common.sdl:HttpStatusCode.Ok (0) : enum @stdlib/common.sdl:HttpStatusCode @182:59-182:76
+      return @183:5-183:37
+        binary == : bool @183:12-183:37
+          local 2 done : enum @stdlib/common.sdl:HttpStatusCode @183:12-183:16
+          enum @stdlib/common.sdl:HttpStatusCode.Ok (0) : enum @stdlib/common.sdl:HttpStatusCode @183:20-183:37
+  method Scatter() bool @186:10-198:3
+    local 0 ok bool @189:11-189:13
+    local 1 replies Future[enum @stdlib/common.sdl:HttpStatusCode x int] @188:9-188:16
+    local 2 done enum @stdlib/common.sdl:HttpStatusCode @196:9-196:13
+    block @186:25-198:3
+      expr @187:5-187:28
+        call @stdlib/common.sdl:delay : nil @187:5-187:28
+          field 5 AddedLatency : ref ShardRouter.float @187:11-187:28
+            self : ShardRouter @187:11-187:15
+      let 1 replies @188:5-195:5
+        go : Future[enum @stdlib/common.sdl:HttpStatusCode x int] @188:19-195:5
           loop
-            field 3 ShardsPerQuery : ref ShardRouter.int @183:27-183:46
-              self : ShardRouter @183:27-183:31
-          block @183:47-190:5
-            let 0 ok @184:7-184:36
-              dispatch @stdlib/common.sdl:ResourcePool.Acquire : bool @184:16-184:36
+            field 3 ShardsPerQuery : ref ShardRouter.int @188:27-188:46
+              self : ShardRouter @188:27-188:31
+          block @188:47-195:5
+            let 0 ok @189:7-189:36
+              dispatch @stdlib/common.sdl:ResourcePool.Acquire : bool @189:16-189:36
                 on
-                  field 7 copies : ref ShardRouter.@stdlib/common.sdl:ResourcePool @184:16-184:27
-                    self : ShardRouter @184:16-184:20
-            if @185:7-187:7
-              unary not : bool @185:10-185:16
-                local 0 ok : bool @185:14-185:16
-              block @185:17-187:7
-                return @186:9-186:49
-                  enum @stdlib/common.sdl:HttpStatusCode.ServiceUnavailable (8) : enum @stdlib/common.sdl:HttpStatusCode @186:16-186:49
-            expr @188:7-188:30
-              call @stdlib/common.sdl:delay : nil @188:7-188:30
-                field 6 ShardLatency : ref ShardRouter.float @188:13-188:30
-                  self : ShardRouter @188:13-188:17
-            return @189:7-189:31
-              enum @stdlib/common.sdl:HttpStatusCode.Ok (0) : enum @stdlib/common.sdl:HttpStatusCode @189:14-189:31
-      let 2 done @191:5-191:28
-        wait using @stdlib/common.sdl:WaitQuorum : enum @stdlib/common.sdl:HttpStatusCode @191:16-191:28
-          local 1 replies : Future[enum @stdlib/common.sdl:HttpStatusCode x int] @191:21-191:28
+                  field 10 copies : ref ShardRouter.@stdlib/common.sdl:ResourcePool @189:16-189:27
+                    self : ShardRouter @189:16-189:20
+            if @190:7-192:7
+              unary not : bool @190:10-190:16
+                local 0 ok : bool @190:14-190:16
+              block @190:17-192:7
+                return @191:9-191:49
+                  enum @stdlib/common.sdl:HttpStatusCode.ServiceUnavailable (8) : enum @stdlib/common.sdl:HttpStatusCode @191:16-191:49
+            expr @193:7-193:30
+              call @stdlib/common.sdl:delay : nil @193:7-193:30
+                field 6 ShardLatency : ref ShardRouter.float @193:13-193:30
+                  self : ShardRouter @193:13-193:17
+            return @194:7-194:31
+              enum @stdlib/common.sdl:HttpStatusCode.Ok (0) : enum @stdlib/common.sdl:HttpStatusCode @194:14-194:31
+      let 2 done @196:5-196:28
+        wait using @stdlib/common.sdl:WaitQuorum : enum @stdlib/common.sdl:HttpStatusCode @196:16-196:28
+          local 1 replies : Future[enum @stdlib/common.sdl:HttpStatusCode x int] @196:21-196:28
           arg 
-            field 3 ShardsPerQuery : ref ShardRouter.int @191:46-191:65
-              self : ShardRouter @191:46-191:50
+            field 3 ShardsPerQuery : ref ShardRouter.int @196:46-196:65
+              self : ShardRouter @196:46-196:50
           arg 
-            enum @stdlib/common.sdl:HttpStatusCode.Ok (0) : enum @stdlib/common.sdl:HttpStatusCode @191:67-191:84
-      return @192:5-192:37
-        binary == : bool @192:12-192:37
-          local 2 done : enum @stdlib/common.sdl:HttpStatusCode @192:12-192:16
-          enum @stdlib/common.sdl:HttpStatusCode.Ok (0) : enum @stdlib/common.sdl:HttpStatusCode @192:20-192:37
+            enum @stdlib/common.sdl:HttpStatusCode.Ok (0) : enum @stdlib/common.sdl:HttpStatusCode @196:67-196:84
+      return @197:5-197:37
+        binary == : bool @197:12-197:37
+          local 2 done : enum @stdlib/common.sdl:HttpStatusCode @197:12-197:16
+          enum @stdlib/common.sdl:HttpStatusCode.Ok (0) : enum @stdlib/common.sdl:HttpStatusCode @197:20-197:37
