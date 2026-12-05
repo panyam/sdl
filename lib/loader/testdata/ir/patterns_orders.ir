@@ -1,0 +1,129 @@
+module examples/patterns/orders.sdl
+  import @patterns/edge.sdl
+  import @patterns/compute.sdl
+  import @patterns/storage.sdl
+  import @patterns/messaging.sdl
+component OrderService @11:1-50:1
+  field 0 gateway uses @patterns/edge.sdl:ApiGateway constructed @12:3-12:82
+    override field 0 Instances @12:29-12:42
+      const RV(int: 2) : int @12:41-12:42
+    override field 1 Concurrency @12:44-12:60
+      const RV(int: 64) : int @12:58-12:60
+    override field 3 LimitPerWindow @12:62-12:82
+      const RV(int: 500) : int @12:79-12:82
+  field 1 api uses @patterns/compute.sdl:AppServer constructed @13:3-13:74
+    override field 0 Instances @13:24-13:37
+      const RV(int: 4) : int @13:36-13:37
+    override field 1 Concurrency @13:39-13:55
+      const RV(int: 16) : int @13:53-13:55
+    override field 2 ServiceTime @13:57-13:74
+      const RV(float: 0.005) : float @13:71-13:74
+  field 2 db uses @patterns/storage.sdl:RelationalDB constructed @14:3-14:89
+    override field 0 Shards @14:26-14:36
+      const RV(int: 2) : int @14:35-14:36
+    override field 1 ConnectionsPerShard @14:38-14:62
+      const RV(int: 50) : int @14:60-14:62
+    override field 3 TransactionLatency @14:64-14:89
+      const RV(float: 0.015) : float @14:85-14:89
+  field 3 emails uses @patterns/compute.sdl:WorkerPool constructed @15:3-15:80
+    override field 0 Workers @15:28-15:39
+      const RV(int: 8) : int @15:38-15:39
+    override field 1 ServiceTime @15:41-15:60
+      const RV(float: 0.2) : float @15:55-15:60
+    override field 3 FailureRate @15:62-15:80
+      const RV(float: 0.01) : float @15:76-15:80
+  field 4 report uses @patterns/messaging.sdl:BatchJob constructed @16:3-16:40
+    override field 0 RunTime @16:26-16:40
+      const RV(float: 120) : float @16:36-16:40
+  method PlaceOrder() bool @18:10-33:3
+    local 0 allowed bool @19:9-19:16
+    local 1 accepted bool @23:9-23:17
+    local 2 committed bool @27:9-27:18
+    local 3 email Future[bool] @31:9-31:14
+    block @18:28-33:3
+      let 0 allowed @19:5-19:39
+        call @patterns/edge.sdl:ApiGateway.Handle : bool @19:19-19:39
+          on
+            field 0 gateway : ref OrderService.@patterns/edge.sdl:ApiGateway @19:19-19:31
+              self : OrderService @19:19-19:23
+      if @20:5-22:5
+        unary not : bool @20:8-20:19
+          local 0 allowed : bool @20:12-20:19
+        block @20:20-22:5
+          return @21:7-21:19
+            const RV(bool: false) : bool @21:14-21:19
+      let 1 accepted @23:5-23:36
+        call @patterns/compute.sdl:AppServer.Handle : bool @23:20-23:36
+          on
+            field 1 api : ref OrderService.@patterns/compute.sdl:AppServer @23:20-23:28
+              self : OrderService @23:20-23:24
+      if @24:5-26:5
+        unary not : bool @24:8-24:20
+          local 1 accepted : bool @24:12-24:20
+        block @24:21-26:5
+          return @25:7-25:19
+            const RV(bool: false) : bool @25:14-25:19
+      let 2 committed @27:5-27:38
+        call @patterns/storage.sdl:RelationalDB.Transact : bool @27:21-27:38
+          on
+            field 2 db : ref OrderService.@patterns/storage.sdl:RelationalDB @27:21-27:28
+              self : OrderService @27:21-27:25
+      if @28:5-30:5
+        unary not : bool @28:8-28:21
+          local 2 committed : bool @28:12-28:21
+        block @28:22-30:5
+          return @29:7-29:19
+            const RV(bool: false) : bool @29:14-29:19
+      let 3 email @31:5-31:39
+        go : Future[bool] @31:17-31:39
+          call @patterns/compute.sdl:WorkerPool.Submit : bool @31:20-31:39
+            on
+              field 3 emails : ref OrderService.@patterns/compute.sdl:WorkerPool @31:20-31:31
+                self : OrderService @31:20-31:24
+      return @32:5-32:16
+        const RV(bool: true) : bool @32:12-32:16
+  method GetOrder() bool @35:10-45:3
+    local 0 allowed bool @36:9-36:16
+    local 1 accepted bool @40:9-40:17
+    block @35:26-45:3
+      let 0 allowed @36:5-36:39
+        call @patterns/edge.sdl:ApiGateway.Handle : bool @36:19-36:39
+          on
+            field 0 gateway : ref OrderService.@patterns/edge.sdl:ApiGateway @36:19-36:31
+              self : OrderService @36:19-36:23
+      if @37:5-39:5
+        unary not : bool @37:8-37:19
+          local 0 allowed : bool @37:12-37:19
+        block @37:20-39:5
+          return @38:7-38:19
+            const RV(bool: false) : bool @38:14-38:19
+      let 1 accepted @40:5-40:36
+        call @patterns/compute.sdl:AppServer.Handle : bool @40:20-40:36
+          on
+            field 1 api : ref OrderService.@patterns/compute.sdl:AppServer @40:20-40:28
+              self : OrderService @40:20-40:24
+      if @41:5-43:5
+        unary not : bool @41:8-41:20
+          local 1 accepted : bool @41:12-41:20
+        block @41:21-43:5
+          return @42:7-42:19
+            const RV(bool: false) : bool @42:14-42:19
+      return @44:5-44:26
+        call @patterns/storage.sdl:RelationalDB.Query : bool @44:12-44:26
+          on
+            field 2 db : ref OrderService.@patterns/storage.sdl:RelationalDB @44:12-44:19
+              self : OrderService @44:12-44:16
+  method BuildReport() bool @47:10-49:3
+    block @47:29-49:3
+      return @48:5-48:28
+        call @patterns/messaging.sdl:BatchJob.Run : bool @48:12-48:28
+          on
+            field 4 report : ref OrderService.@patterns/messaging.sdl:BatchJob @48:12-48:23
+              self : OrderService @48:12-48:16
+system Orders @52:1-58:1
+  param 0 svc OrderService @52:15-52:31
+  generator "orders" param 0 svc / method OrderService.PlaceOrder rate=30/1s duration=0s @53:3-53:46
+  generator "lookups" param 0 svc / method OrderService.GetOrder rate=100/1s duration=0s @54:3-54:46
+  generator "report" param 0 svc / method OrderService.BuildReport rate=1/3600s duration=0s @55:3-55:53
+  metric "order_latency" param 0 svc / method OrderService.PlaceOrder latency p95 window=5s @56:3-56:63
+  metric "lookup_latency" param 0 svc / method OrderService.GetOrder latency p95 window=5s @57:3-57:62
