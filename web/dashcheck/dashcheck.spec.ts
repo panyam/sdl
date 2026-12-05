@@ -281,10 +281,10 @@ test('editor tab title follows the open design', async ({ page }) => {
 test('editor marks SDL errors as you type', async ({ page }) => {
   const errors = collectErrors(page);
   await useTheme(page, 'light');
-  await page.goto('/workspaces/uber/view');
+  await page.goto('/workspaces/uber/edit');
   await waitForWorkspace(page);
   await page.locator('#workspace-toolbar select').selectOption('UberMVP');
-  const editor = page.locator('.monaco-editor').first();
+  const editor = page.locator('.monaco-editor').filter({ visible: true }).first();
   const squiggles = editor.locator('.squiggly-error');
   await expect(squiggles).toHaveCount(0);
 
