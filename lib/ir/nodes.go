@@ -111,11 +111,15 @@ type Unary struct {
 }
 
 // Range builds a range value from `Low .. High`, or `Low .. Mode .. High`
-// when Mode is set. Int is set when every bound is an Int (#201).
+// when Mode is set. Int is set when every bound is an Int (#201). Family names
+// an entry of core.Families and Args are its arguments, for `Low .. High using
+// Family(Args...)` (#202).
 type Range struct {
 	ExprBase
 	Low, Mode, High Expr
 	Int             bool
+	Family          string
+	Args            []Expr
 }
 
 // Sample draws one value from the outcomes or range From evaluates to. A

@@ -724,6 +724,19 @@ Expression: ChainedExpr {
         $$ = &RangeExpr{Low: $1.UnchainedExpr, Mode: $3.UnchainedExpr, High: $5.UnchainedExpr}
         $$.(*RangeExpr).NodeInfo = NewNodeInfo($1.UnchainedExpr.Pos(), $5.UnchainedExpr.End())
     }
+    | ChainedExpr DOTDOT ChainedExpr USING CallExpr {
+        $1.Unchain(nil)
+        $3.Unchain(nil)
+        $$ = &RangeExpr{Low: $1.UnchainedExpr, High: $3.UnchainedExpr, Family: $5.(*CallExpr)}
+        $$.(*RangeExpr).NodeInfo = NewNodeInfo($1.UnchainedExpr.Pos(), $5.End())
+    }
+    | ChainedExpr DOTDOT ChainedExpr DOTDOT ChainedExpr USING CallExpr {
+        $1.Unchain(nil)
+        $3.Unchain(nil)
+        $5.Unchain(nil)
+        $$ = &RangeExpr{Low: $1.UnchainedExpr, Mode: $3.UnchainedExpr, High: $5.UnchainedExpr, Family: $7.(*CallExpr)}
+        $$.(*RangeExpr).NodeInfo = NewNodeInfo($1.UnchainedExpr.Pos(), $7.End())
+    }
     | GoExpr          { $$ = $1 }
     | WaitExpr          { $$ = $1 }
     ;

@@ -674,6 +674,9 @@ func TestParseRanges(t *testing.T) {
 		{"self.Base * 0.8 .. self.Base * 1.2", "(self.Base * 0.8) .. (self.Base * 1.2)"},
 		{"sample 8ms .. 12ms", "sample 8ms .. 12ms;"},
 		{"a.b() .. c.d()", "a.b() .. c.d()"},
+		{"5ms .. 500ms using lognormal(20ms, 120ms)", "5ms .. 500ms using lognormal(20ms, 120ms)"},
+		{"self.Lo .. self.Hi * 2 using lognormal(self.M, self.P)", "self.Lo .. (self.Hi * 2) using lognormal(self.M, self.P)"},
+		{"1 .. 2 .. 3 using lognormal(2, 3)", "1 .. 2 .. 3 using lognormal(2, 3)"},
 	} {
 		ast := parseString(t, `component A { method M() Float { let x = `+c.expr+"\n return x } }")
 		m, _ := firstDecl(t, ast).(*ComponentDecl).GetMethod("M")
@@ -689,4 +692,11 @@ func TestParseRanges(t *testing.T) {
 
 	_, err := parseStringWithError(t, `component A { method M() Float { return 1 .. 2 .. 3 .. 4 } }`)
 	assert.Error(t, err)
+
+	ast = parseString(t, `component A { method M() Float { return sample 5ms .. 500ms using lognormal(20ms, 120ms) } }`)
+	m, _ = firstDecl(t, ast).(*ComponentDecl).GetMethod("M")
+	rng = m.Body.Statements[0].(*ReturnStmt).ReturnValue.(*SampleExpr).FromExpr.(*RangeExpr)
+	assert.Equal(t, "lognormal", rng.Family.Function.(*IdentifierExpr).Value)
+	assert.Len(t, rng.Family.ArgList, 2)
+	assertPosition(t, rng, 47, 87)
 }
