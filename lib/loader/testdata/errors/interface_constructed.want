@@ -1,1 +1,1 @@
-interface_constructed.sdl: panic: Line 6, Col 14: dependency 'd': 'Disk' is an interface, so it can't be constructed; declare a reference (uses d Disk) for a parent to wire
+interface_constructed.sdl:6:14: dependency 'd': 'Disk' is an interface, so it can't be constructed; declare a reference (uses d Disk) for a parent to wire

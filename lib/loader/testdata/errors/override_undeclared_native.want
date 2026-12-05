@@ -1,1 +1,1 @@
-override_undeclared_native.sdl: panic: Line 4, Col 30: dependency 'pool': component 'ResourcePool' has no param or dependency 'Sise' to override
+override_undeclared_native.sdl:4:30: dependency 'pool': component 'ResourcePool' has no param or dependency 'Sise' to override

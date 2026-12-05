@@ -1,1 +1,1 @@
-uses_old_owned_form.sdl: in 'uses_old_owned_form.sdl': Line: 6, Col: 5 - 'uses disk Disk(...)' is the old form of an owned field: write 'uses disk = Disk(...)'
+uses_old_owned_form.sdl:6:5: 'uses disk Disk(...)' is the old form of an owned field: write 'uses disk = Disk(...)'

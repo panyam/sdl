@@ -92,6 +92,14 @@ echo "\$ (cd $WORKDIR && sdl validate $PWD/$SDL_FILE)"
 (cd "$WORKDIR" && "$SDL" validate "$OLDPWD/$SDL_FILE") >"$WORKDIR/validate.log" 2>&1 \
   || { cat "$WORKDIR/validate.log"; fail "sdl validate $SDL_FILE"; }
 echo "validated"
+BAD="lib/loader/testdata/errors/return_type_mismatch.sdl"
+echo "\$ sdl validate $BAD   # must exit 1 with file:line:col and no panic (#194)"
+"$SDL" validate "$BAD" >"$WORKDIR/bad.log" 2>&1
+BAD_EXIT=$?
+cat "$WORKDIR/bad.log"
+[ "$BAD_EXIT" = 1 ] || fail "sdl validate $BAD exited $BAD_EXIT, want 1"
+grep -q "^$BAD:3:9: " "$WORKDIR/bad.log" || fail "sdl validate $BAD didn't print $BAD:3:9"
+grep -q -e "^panic:" -e "^goroutine " "$WORKDIR/bad.log" && fail "sdl validate $BAD panicked"
 "$SDL" serve >"$SERVER_LOG" 2>&1 &
 SERVER_PID=$!
 for _ in $(seq 1 30); do

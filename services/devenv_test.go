@@ -303,7 +303,7 @@ func TestDevEnvReloadResetsSystems(t *testing.T) {
 func TestDevEnvLoadFileReportsAnUnwiredDependency(t *testing.T) {
 	dev := newTestDevEnv()
 	err := dev.LoadFile(testFixturePath("unwired_dependency.sdl"))
-	require.ErrorContains(t, err, "Line 8, Col 5: dependency 'store' of component 'Unwired' is never wired")
+	require.ErrorContains(t, err, "../test/fixtures/unwired_dependency.sdl:8:5: dependency 'store' of component 'Unwired' is never wired")
 	require.NoError(t, dev.LoadFile(testFixturePath("runtime_errors.sdl")))
 	require.NoError(t, dev.Use("DivideByZero"))
 }
