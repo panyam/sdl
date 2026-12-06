@@ -25,29 +25,29 @@ component KVStore @12:1-72:1
   field 7 WriteQuorum param int @20:3-20:28
     default
       const RV(int: 1) : int @20:27-20:28
-  field 8 shards uses @stdlib/common.sdl:ResourcePool constructed @22:3-22:123
-    override field 0 Size @22:30-22:91
-      binary * : int @22:37-22:91
-        binary * : int @22:37-22:75
-          field 0 Shards : ref KVStore.int @22:37-22:48
-            self : KVStore @22:37-22:41
-          field 1 ConcurrencyPerShard : ref KVStore.int @22:51-22:75
-            self : KVStore @22:51-22:55
-        field 5 Replicas : ref KVStore.int @22:78-22:91
-          self : KVStore @22:78-22:82
-    override field 2 AvgHoldTime @22:93-22:123
-      field 2 ReadLatency : ref KVStore.float @22:107-22:123
-        self : KVStore @22:107-22:111
-  field 9 hot uses @stdlib/common.sdl:ResourcePool constructed @23:3-23:106
-    override field 0 Size @23:27-23:74
-      binary * : int @23:34-23:74
-        field 1 ConcurrencyPerShard : ref KVStore.int @23:34-23:58
-          self : KVStore @23:34-23:38
-        field 5 Replicas : ref KVStore.int @23:61-23:74
-          self : KVStore @23:61-23:65
-    override field 2 AvgHoldTime @23:76-23:106
-      field 2 ReadLatency : ref KVStore.float @23:90-23:106
-        self : KVStore @23:90-23:94
+  field 8 shards uses @stdlib/common.sdl:ResourcePool constructed @22:3-22:134
+    override field 0 Size @22:30-22:61
+      field 1 ConcurrencyPerShard : ref KVStore.int @22:37-22:61
+        self : KVStore @22:37-22:41
+    override field 4 Instances @22:63-22:102
+      binary * : int @22:75-22:102
+        field 0 Shards : ref KVStore.int @22:75-22:86
+          self : KVStore @22:75-22:79
+        field 5 Replicas : ref KVStore.int @22:89-22:102
+          self : KVStore @22:89-22:93
+    override field 2 AvgHoldTime @22:104-22:134
+      field 2 ReadLatency : ref KVStore.float @22:118-22:134
+        self : KVStore @22:118-22:122
+  field 9 hot uses @stdlib/common.sdl:ResourcePool constructed @23:3-23:117
+    override field 0 Size @23:27-23:58
+      field 1 ConcurrencyPerShard : ref KVStore.int @23:34-23:58
+        self : KVStore @23:34-23:38
+    override field 4 Instances @23:60-23:85
+      field 5 Replicas : ref KVStore.int @23:72-23:85
+        self : KVStore @23:72-23:76
+    override field 2 AvgHoldTime @23:87-23:117
+      field 2 ReadLatency : ref KVStore.float @23:101-23:117
+        self : KVStore @23:101-23:105
   method Get() bool @25:10-47:3
     local 0 isHot bool @26:9-26:14
     local 1 ok bool @32:13-32:15
@@ -203,16 +203,16 @@ component RelationalDB @76:1-101:1
   field 3 TransactionLatency param float @80:3-80:40
     default
       const RV(float: 0.02) : float @80:36-80:40
-  field 4 connections uses @stdlib/common.sdl:ResourcePool constructed @82:3-82:112
-    override field 0 Size @82:35-82:80
-      binary * : int @82:42-82:80
-        field 0 Shards : ref RelationalDB.int @82:42-82:53
-          self : RelationalDB @82:42-82:46
-        field 1 ConnectionsPerShard : ref RelationalDB.int @82:56-82:80
-          self : RelationalDB @82:56-82:60
-    override field 2 AvgHoldTime @82:82-82:112
-      field 2 ReadLatency : ref RelationalDB.float @82:96-82:112
-        self : RelationalDB @82:96-82:100
+  field 4 connections uses @stdlib/common.sdl:ResourcePool constructed @82:3-82:123
+    override field 0 Size @82:35-82:66
+      field 1 ConnectionsPerShard : ref RelationalDB.int @82:42-82:66
+        self : RelationalDB @82:42-82:46
+    override field 4 Instances @82:68-82:91
+      field 0 Shards : ref RelationalDB.int @82:80-82:91
+        self : RelationalDB @82:80-82:84
+    override field 2 AvgHoldTime @82:93-82:123
+      field 2 ReadLatency : ref RelationalDB.float @82:107-82:123
+        self : RelationalDB @82:107-82:111
   method Query() bool @84:10-91:3
     local 0 ok bool @85:9-85:11
     block @84:23-91:3
@@ -353,16 +353,16 @@ component StorageNode @136:1-172:1
   field 6 WriteQuorum param int @143:3-143:28
     default
       const RV(int: 1) : int @143:27-143:28
-  field 7 nodes uses @stdlib/common.sdl:ResourcePool constructed @145:3-145:105
-    override field 0 Size @145:29-145:72
-      binary * : int @145:36-145:72
-        field 0 Nodes : ref StorageNode.int @145:36-145:46
-          self : StorageNode @145:36-145:40
-        field 1 ConcurrencyPerNode : ref StorageNode.int @145:49-145:72
-          self : StorageNode @145:49-145:53
-    override field 2 AvgHoldTime @145:74-145:105
-      field 3 WriteLatency : ref StorageNode.float @145:88-145:105
-        self : StorageNode @145:88-145:92
+  field 7 nodes uses @stdlib/common.sdl:ResourcePool constructed @145:3-145:116
+    override field 0 Size @145:29-145:59
+      field 1 ConcurrencyPerNode : ref StorageNode.int @145:36-145:59
+        self : StorageNode @145:36-145:40
+    override field 4 Instances @145:61-145:83
+      field 0 Nodes : ref StorageNode.int @145:73-145:83
+        self : StorageNode @145:73-145:77
+    override field 2 AvgHoldTime @145:85-145:116
+      field 3 WriteLatency : ref StorageNode.float @145:99-145:116
+        self : StorageNode @145:99-145:103
   method Read() bool @147:10-158:3
     local 0 ok bool @149:11-149:13
     local 1 replies Future[enum @stdlib/common.sdl:HttpStatusCode x int] @148:9-148:16
@@ -510,16 +510,16 @@ component GeoIndex @201:1-226:1
   field 3 UpdateLatency param float @205:3-205:34
     default
       const RV(float: 0.002) : float @205:31-205:34
-  field 4 nodes uses @stdlib/common.sdl:ResourcePool constructed @207:3-207:105
-    override field 0 Size @207:29-207:72
-      binary * : int @207:36-207:72
-        field 0 Nodes : ref GeoIndex.int @207:36-207:46
-          self : GeoIndex @207:36-207:40
-        field 1 ConcurrencyPerNode : ref GeoIndex.int @207:49-207:72
-          self : GeoIndex @207:49-207:53
-    override field 2 AvgHoldTime @207:74-207:105
-      field 2 QueryLatency : ref GeoIndex.float @207:88-207:105
-        self : GeoIndex @207:88-207:92
+  field 4 nodes uses @stdlib/common.sdl:ResourcePool constructed @207:3-207:116
+    override field 0 Size @207:29-207:59
+      field 1 ConcurrencyPerNode : ref GeoIndex.int @207:36-207:59
+        self : GeoIndex @207:36-207:40
+    override field 4 Instances @207:61-207:83
+      field 0 Nodes : ref GeoIndex.int @207:73-207:83
+        self : GeoIndex @207:73-207:77
+    override field 2 AvgHoldTime @207:85-207:116
+      field 2 QueryLatency : ref GeoIndex.float @207:99-207:116
+        self : GeoIndex @207:99-207:103
   method Query() bool @209:10-216:3
     local 0 ok bool @210:9-210:11
     block @209:23-216:3
@@ -573,16 +573,16 @@ component VectorIndex @230:1-249:1
   field 3 Recall param float @234:3-234:28
     default
       const RV(float: 0.95) : float @234:24-234:28
-  field 4 nodes uses @stdlib/common.sdl:ResourcePool constructed @236:3-236:105
-    override field 0 Size @236:29-236:72
-      binary * : int @236:36-236:72
-        field 0 Nodes : ref VectorIndex.int @236:36-236:46
-          self : VectorIndex @236:36-236:40
-        field 1 ConcurrencyPerNode : ref VectorIndex.int @236:49-236:72
-          self : VectorIndex @236:49-236:53
-    override field 2 AvgHoldTime @236:74-236:105
-      field 2 QueryLatency : ref VectorIndex.float @236:88-236:105
-        self : VectorIndex @236:88-236:92
+  field 4 nodes uses @stdlib/common.sdl:ResourcePool constructed @236:3-236:116
+    override field 0 Size @236:29-236:59
+      field 1 ConcurrencyPerNode : ref VectorIndex.int @236:36-236:59
+        self : VectorIndex @236:36-236:40
+    override field 4 Instances @236:61-236:83
+      field 0 Nodes : ref VectorIndex.int @236:73-236:83
+        self : VectorIndex @236:73-236:77
+    override field 2 AvgHoldTime @236:85-236:116
+      field 2 QueryLatency : ref VectorIndex.float @236:99-236:116
+        self : VectorIndex @236:99-236:103
   method Query() bool @238:10-248:3
     local 0 ok bool @239:9-239:11
     block @238:23-248:3
@@ -627,16 +627,16 @@ component TimeSeriesStore @252:1-277:1
   field 3 QueryLatency param float @256:3-256:34
     default
       const RV(float: 0.05) : float @256:30-256:34
-  field 4 nodes uses @stdlib/common.sdl:ResourcePool constructed @258:3-258:105
-    override field 0 Size @258:29-258:72
-      binary * : int @258:36-258:72
-        field 0 Nodes : ref TimeSeriesStore.int @258:36-258:46
-          self : TimeSeriesStore @258:36-258:40
-        field 1 ConcurrencyPerNode : ref TimeSeriesStore.int @258:49-258:72
-          self : TimeSeriesStore @258:49-258:53
-    override field 2 AvgHoldTime @258:74-258:105
-      field 2 WriteLatency : ref TimeSeriesStore.float @258:88-258:105
-        self : TimeSeriesStore @258:88-258:92
+  field 4 nodes uses @stdlib/common.sdl:ResourcePool constructed @258:3-258:116
+    override field 0 Size @258:29-258:59
+      field 1 ConcurrencyPerNode : ref TimeSeriesStore.int @258:36-258:59
+        self : TimeSeriesStore @258:36-258:40
+    override field 4 Instances @258:61-258:83
+      field 0 Nodes : ref TimeSeriesStore.int @258:73-258:83
+        self : TimeSeriesStore @258:73-258:77
+    override field 2 AvgHoldTime @258:85-258:116
+      field 2 WriteLatency : ref TimeSeriesStore.float @258:99-258:116
+        self : TimeSeriesStore @258:99-258:103
   method Write() bool @260:10-267:3
     local 0 ok bool @261:9-261:11
     block @260:23-267:3
@@ -690,16 +690,16 @@ component OlapStore @280:1-301:1
   field 3 QueryLatency param float @284:3-284:35
     default
       const RV(float: 0.5) : float @284:30-284:35
-  field 4 nodes uses @stdlib/common.sdl:ResourcePool constructed @286:3-286:105
-    override field 0 Size @286:29-286:72
-      binary * : int @286:36-286:72
-        field 0 Nodes : ref OlapStore.int @286:36-286:46
-          self : OlapStore @286:36-286:40
-        field 1 ConcurrencyPerNode : ref OlapStore.int @286:49-286:72
-          self : OlapStore @286:49-286:53
-    override field 2 AvgHoldTime @286:74-286:105
-      field 3 QueryLatency : ref OlapStore.float @286:88-286:105
-        self : OlapStore @286:88-286:92
+  field 4 nodes uses @stdlib/common.sdl:ResourcePool constructed @286:3-286:116
+    override field 0 Size @286:29-286:59
+      field 1 ConcurrencyPerNode : ref OlapStore.int @286:36-286:59
+        self : OlapStore @286:36-286:40
+    override field 4 Instances @286:61-286:83
+      field 0 Nodes : ref OlapStore.int @286:73-286:83
+        self : OlapStore @286:73-286:77
+    override field 2 AvgHoldTime @286:85-286:116
+      field 3 QueryLatency : ref OlapStore.float @286:99-286:116
+        self : OlapStore @286:99-286:103
   method Ingest() bool @288:10-291:3
     block @288:24-291:3
       expr @289:5-289:29
@@ -738,16 +738,16 @@ component SortedSet @304:1-328:1
   field 2 Latency param float @307:3-307:28
     default
       const RV(float: 0.001) : float @307:25-307:28
-  field 3 nodes uses @stdlib/common.sdl:ResourcePool constructed @309:3-309:100
-    override field 0 Size @309:29-309:72
-      binary * : int @309:36-309:72
-        field 0 Nodes : ref SortedSet.int @309:36-309:46
-          self : SortedSet @309:36-309:40
-        field 1 ConcurrencyPerNode : ref SortedSet.int @309:49-309:72
-          self : SortedSet @309:49-309:53
-    override field 2 AvgHoldTime @309:74-309:100
-      field 2 Latency : ref SortedSet.float @309:88-309:100
-        self : SortedSet @309:88-309:92
+  field 3 nodes uses @stdlib/common.sdl:ResourcePool constructed @309:3-309:111
+    override field 0 Size @309:29-309:59
+      field 1 ConcurrencyPerNode : ref SortedSet.int @309:36-309:59
+        self : SortedSet @309:36-309:40
+    override field 4 Instances @309:61-309:83
+      field 0 Nodes : ref SortedSet.int @309:73-309:83
+        self : SortedSet @309:73-309:77
+    override field 2 AvgHoldTime @309:85-309:111
+      field 2 Latency : ref SortedSet.float @309:99-309:111
+        self : SortedSet @309:99-309:103
   method Update() bool @311:10-318:3
     local 0 ok bool @312:9-312:11
     block @311:24-318:3
@@ -813,16 +813,16 @@ component GraphIndex @341:1-366:1
   field 3 UpdateLatency param float @345:3-345:34
     default
       const RV(float: 0.002) : float @345:31-345:34
-  field 4 nodes uses @stdlib/common.sdl:ResourcePool constructed @347:3-347:105
-    override field 0 Size @347:29-347:72
-      binary * : int @347:36-347:72
-        field 0 Nodes : ref GraphIndex.int @347:36-347:46
-          self : GraphIndex @347:36-347:40
-        field 1 ConcurrencyPerNode : ref GraphIndex.int @347:49-347:72
-          self : GraphIndex @347:49-347:53
-    override field 2 AvgHoldTime @347:74-347:105
-      field 2 QueryLatency : ref GraphIndex.float @347:88-347:105
-        self : GraphIndex @347:88-347:92
+  field 4 nodes uses @stdlib/common.sdl:ResourcePool constructed @347:3-347:116
+    override field 0 Size @347:29-347:59
+      field 1 ConcurrencyPerNode : ref GraphIndex.int @347:36-347:59
+        self : GraphIndex @347:36-347:40
+    override field 4 Instances @347:61-347:83
+      field 0 Nodes : ref GraphIndex.int @347:73-347:83
+        self : GraphIndex @347:73-347:77
+    override field 2 AvgHoldTime @347:85-347:116
+      field 2 QueryLatency : ref GraphIndex.float @347:99-347:116
+        self : GraphIndex @347:99-347:103
   method Query() bool @349:10-356:3
     local 0 ok bool @350:9-350:11
     block @349:23-356:3

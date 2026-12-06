@@ -13,16 +13,16 @@ component Log @8:1-33:1
   field 3 ReadLatency param float @12:3-12:32
     default
       const RV(float: 0.002) : float @12:29-12:32
-  field 4 partitions uses @stdlib/common.sdl:ResourcePool constructed @14:3-14:121
-    override field 0 Size @14:34-14:87
-      binary * : int @14:41-14:87
-        field 0 Partitions : ref Log.int @14:41-14:56
-          self : Log @14:41-14:45
-        field 1 ConcurrencyPerPartition : ref Log.int @14:59-14:87
-          self : Log @14:59-14:63
-    override field 2 AvgHoldTime @14:89-14:121
-      field 2 AppendLatency : ref Log.float @14:103-14:121
-        self : Log @14:103-14:107
+  field 4 partitions uses @stdlib/common.sdl:ResourcePool constructed @14:3-14:132
+    override field 0 Size @14:34-14:69
+      field 1 ConcurrencyPerPartition : ref Log.int @14:41-14:69
+        self : Log @14:41-14:45
+    override field 4 Instances @14:71-14:98
+      field 0 Partitions : ref Log.int @14:83-14:98
+        self : Log @14:83-14:87
+    override field 2 AvgHoldTime @14:100-14:132
+      field 2 AppendLatency : ref Log.float @14:114-14:132
+        self : Log @14:114-14:118
   method Append() bool @16:10-23:3
     local 0 ok bool @17:9-17:11
     block @16:24-23:3
@@ -176,16 +176,16 @@ component PubSub @90:1-118:1
   field 5 DeliveryLatency param float @96:3-96:36
     default
       const RV(float: 0.005) : float @96:33-96:36
-  field 6 topics uses @stdlib/common.sdl:ResourcePool constructed @98:3-98:110
-    override field 0 Size @98:30-98:75
-      binary * : int @98:37-98:75
-        field 0 Topics : ref PubSub.int @98:37-98:48
-          self : PubSub @98:37-98:41
-        field 1 ConcurrencyPerTopic : ref PubSub.int @98:51-98:75
-          self : PubSub @98:51-98:55
-    override field 2 AvgHoldTime @98:77-98:110
-      field 4 PublishLatency : ref PubSub.float @98:91-98:110
-        self : PubSub @98:91-98:95
+  field 6 topics uses @stdlib/common.sdl:ResourcePool constructed @98:3-98:121
+    override field 0 Size @98:30-98:61
+      field 1 ConcurrencyPerTopic : ref PubSub.int @98:37-98:61
+        self : PubSub @98:37-98:41
+    override field 4 Instances @98:63-98:86
+      field 0 Topics : ref PubSub.int @98:75-98:86
+        self : PubSub @98:75-98:79
+    override field 2 AvgHoldTime @98:88-98:121
+      field 4 PublishLatency : ref PubSub.float @98:102-98:121
+        self : PubSub @98:102-98:106
   field 7 deliverers uses @stdlib/common.sdl:ResourcePool constructed @99:3-99:92
     override field 0 Size @99:34-99:56
       field 3 Deliverers : ref PubSub.int @99:41-99:56
@@ -265,19 +265,19 @@ component RelayTree @126:1-150:1
   field 5 HopLatency param float @132:3-132:32
     default
       const RV(float: 0.02) : float @132:28-132:32
-  field 6 sends uses @stdlib/common.sdl:ResourcePool constructed @134:3-134:109
-    override field 0 Size @134:29-134:78
-      binary * : int @134:36-134:78
-        binary * : int @134:36-134:62
-          field 0 Regions : ref RelayTree.int @134:36-134:48
-            self : RelayTree @134:36-134:40
-          field 1 Relays : ref RelayTree.int @134:51-134:62
-            self : RelayTree @134:51-134:55
-        field 2 Children : ref RelayTree.int @134:65-134:78
-          self : RelayTree @134:65-134:69
-    override field 2 AvgHoldTime @134:80-134:109
-      field 5 HopLatency : ref RelayTree.float @134:94-134:109
-        self : RelayTree @134:94-134:98
+  field 6 sends uses @stdlib/common.sdl:ResourcePool constructed @134:3-134:120
+    override field 0 Size @134:29-134:49
+      field 2 Children : ref RelayTree.int @134:36-134:49
+        self : RelayTree @134:36-134:40
+    override field 4 Instances @134:51-134:89
+      binary * : int @134:63-134:89
+        field 0 Regions : ref RelayTree.int @134:63-134:75
+          self : RelayTree @134:63-134:67
+        field 1 Relays : ref RelayTree.int @134:78-134:89
+          self : RelayTree @134:78-134:82
+    override field 2 AvgHoldTime @134:91-134:120
+      field 5 HopLatency : ref RelayTree.float @134:105-134:120
+        self : RelayTree @134:105-134:109
   method Broadcast() bool @136:10-149:3
     local 0 ok bool @138:11-138:13
     local 1 copies Future[enum @stdlib/common.sdl:HttpStatusCode x int] @137:9-137:15
