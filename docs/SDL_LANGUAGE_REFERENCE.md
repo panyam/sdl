@@ -155,7 +155,7 @@ component Cache {
 }
 ```
 
-A default can use the params declared above it, as in `param Shards Int = self.Capacity / 100`. A parent's arguments apply before any default runs, so `Cache(Capacity = 5000)` gives `Shards` 50. A default that refers to its own param, or to one declared below it, is a compile error (#149).
+A default can use the params declared above it, as in `param Shards Int = self.Capacity / 100`. A parent's arguments apply before any default runs, so `Cache(Capacity = 5000)` gives `Shards` 50. A default that refers to its own param, or to one declared below it, is a compile error (#149). A default or a child's argument that reads a param follows it at runtime too: after `sdl set arch.cache.Capacity 8000`, `Shards` becomes 80, and `uses pool = ResourcePool(Size = self.Shards)` resizes. A value set by hand on `Shards` is replaced the next time `Capacity` changes (#224).
 
 ### Component Dependencies
 

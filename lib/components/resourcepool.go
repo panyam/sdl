@@ -40,7 +40,14 @@ func factorial(n uint) float64 {
 //     semantics are purely statistical based on configured rates.
 type ResourcePool struct {
 	Name string
-	Size uint // Maximum number of concurrent users/holders (c)
+	Size uint // Maximum number of concurrent users/holders (c) on each instance
+
+	// Instances is how many identical servers the pool's slots sit on, each
+	// with its own queue of Size slots. A load balancer sends each server
+	// 1/Instances of the arrival rate, so a request waits only behind its own
+	// server's requests. That queues more than one queue of Size*Instances
+	// slots would, and the gap grows near saturation (#224). Zero means 1.
+	Instances uint
 
 	// --- Configuration for Queuing Model ---
 	ArrivalRate float64 // λ: Average rate requests for this pool arrive (items/sec)
@@ -60,6 +67,9 @@ func (rp *ResourcePool) Init() {
 	// Step 2: Set defaults only for uninitialized fields (zero values)
 	if rp.Size == 0 {
 		rp.Size = 1
+	}
+	if rp.Instances == 0 {
+		rp.Instances = 1
 	}
 	if rp.ArrivalRate == 0 {
 		rp.ArrivalRate = 1e-9
@@ -81,12 +91,19 @@ func NewResourcePool(name string) *ResourcePool {
 	return rp
 }
 
-// calculateMMCMetrics performs the M/M/c calculation and returns (isStable, avgWaitTimeQ).
+// instances is the number of servers, at least 1.
+func (rp *ResourcePool) instances() float64 {
+	return math.Max(1, float64(rp.Instances))
+}
+
+// calculateMMCMetrics performs the M/M/c calculation for one instance, which
+// gets 1/Instances of the arrival rate, and returns (isStable, avgWaitTimeQ).
 // This is extracted from the Acquire method for testing purposes.
 func (rp *ResourcePool) calculateMMCMetrics() (bool, float64) {
 	holdTime := math.Max(rp.AvgHoldTime, 1e-12) // Avoid division by zero
 	serviceRate := 1.0 / holdTime
-	offeredLoad := rp.ArrivalRate / serviceRate
+	arrivalRate := rp.ArrivalRate / rp.instances()
+	offeredLoad := arrivalRate / serviceRate
 	utilization := offeredLoad / float64(rp.Size)
 	isStable := utilization < 1.0
 
@@ -108,8 +125,8 @@ func (rp *ResourcePool) calculateMMCMetrics() (bool, float64) {
 			lq_denominator := math.Pow(1.0-utilization, 2)
 			if lq_denominator > 1e-12 {
 				lq := lq_numerator / lq_denominator
-				if rp.ArrivalRate > 1e-9 {
-					avgWaitTimeQ = lq / rp.ArrivalRate
+				if arrivalRate > 1e-9 {
+					avgWaitTimeQ = lq / arrivalRate
 				}
 			}
 		}
@@ -215,7 +232,7 @@ func (rp *ResourcePool) GetUtilization() float64 {
 	}
 	serviceRate := 1.0 / rp.AvgHoldTime
 	offeredLoad := rp.ArrivalRate / serviceRate
-	return offeredLoad / float64(rp.Size)
+	return offeredLoad / (float64(rp.Size) * rp.instances())
 }
 
 // GetUtilizationInfo implements UtilizationProvider interface
@@ -226,7 +243,7 @@ func (rp *ResourcePool) GetUtilizationInfo() []UtilizationInfo {
 			ResourceName:      "pool",
 			ComponentPath:     rp.Name,
 			Utilization:       utilization,
-			Capacity:          float64(rp.Size),
+			Capacity:          float64(rp.Size) * rp.instances(),
 			CurrentLoad:       rp.ArrivalRate,
 			IsBottleneck:      true, // Single resource, always the bottleneck
 			WarningThreshold:  0.8,
@@ -247,7 +264,7 @@ func (rp *ResourcePool) GetFlowPattern(methodName string, inputRate float64) Flo
 
 		// Calculate utilization and stability
 		serviceRate := 1.0 / rp.AvgHoldTime
-		utilization := currentArrivalRate / (serviceRate * float64(rp.Size))
+		utilization := currentArrivalRate / (serviceRate * float64(rp.Size) * rp.instances())
 
 		// Determine success rate based on utilization
 		successRate := 1.0
