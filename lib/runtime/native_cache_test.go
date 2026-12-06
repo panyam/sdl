@@ -113,3 +113,17 @@ func BenchmarkNativeFanOut(b *testing.B) {
 		meanLatency(b, sys, eval, "FanOut", 1)
 	}
 }
+
+func TestParamChangeInOneRuntimeKeepsAnothersOutcomes(t *testing.T) {
+	a := parseAndLoad(t, nativeCacheSDL)
+	b := parseAndLoad(t, nativeCacheSDL)
+	evalA := NewSimpleEvalWithSeed(a.File, nil, 1)
+	meanLatency(t, a, evalA, "Scan", 1)
+	index := a.FindComponent("app.index")
+	require.NotNil(t, index)
+	built := index.outcomesGen
+
+	require.NoError(t, b.FindComponent("app.index").Set("NumRecords", IntValue(10)))
+	meanLatency(t, a, evalA, "Scan", 1)
+	assert.Equal(t, built, index.outcomesGen)
+}

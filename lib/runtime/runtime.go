@@ -6,6 +6,7 @@ import (
 	"maps"
 	"slices"
 	"strings"
+	"sync/atomic"
 
 	cd "github.com/panyam/sdl/lib/components/decl"
 	"github.com/panyam/sdl/lib/core"
@@ -28,6 +29,12 @@ type Runtime struct {
 	nativeAggrs    map[string]Aggregator
 	nativeComps    map[string]any
 	nativeCompCons map[string]func(name string) any
+
+	// nativeGeneration counts the param and arrival-rate changes made to
+	// this runtime's native instances. A native's outcomes can depend on its
+	// params and its arrival rates, so a change to any native here rebuilds
+	// the outcomes of every native here (ComponentInstance.invokeNative).
+	nativeGeneration atomic.Uint64
 }
 
 // NewRuntime returns a runtime that reads SDL files from files.
