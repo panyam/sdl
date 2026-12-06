@@ -191,9 +191,11 @@ func TestRateLimiterRejectsPastItsLimit(t *testing.T) {
 // set the pool, so load past Instances × Concurrency / ServiceTime fails.
 func TestAppServerSizesItsPoolFromItsParams(t *testing.T) {
 	sys := loadAll(t)
-	size, _ := sys.FindComponent("p.app.pool").Get("Size")
-	if size.String() != "RV(int: 80)" {
-		t.Fatalf("p.app.pool Size = %s, want RV(int: 80) (10 instances × 8)", size.String())
+	pool := sys.FindComponent("p.app.pool")
+	size, _ := pool.Get("Size")
+	instances, _ := pool.Get("Instances")
+	if size.String() != "RV(int: 8)" || instances.String() != "RV(int: 10)" {
+		t.Fatalf("p.app.pool Size = %s, Instances = %s, want 8 slots on each of 10 instances", size.String(), instances.String())
 	}
 	// Capacity is 80 / 20ms = 4000 requests per second.
 	for _, tc := range []struct {
@@ -249,8 +251,10 @@ func TestModelServerAcquiresOncePerBatch(t *testing.T) {
 	if got := arrivalRate(sys, "p.model.devices"); math.Abs(got-62.5) > 1 {
 		t.Errorf("devices get %v/s, want 62.5", got)
 	}
-	if got := meanLatency(t, sys, "p.model", "Infer", 200); got < 0.304 || got > 0.315 {
-		t.Errorf("Infer takes %.6fs on average, want 0.300s plus about 7.5ms of batching", got)
+	// Each of the 4 devices gets 62.5/4 batches a second on 8 slots: an
+	// M/M/8 queue at 59% that waits 11.4ms on average (#224).
+	if got := meanLatency(t, sys, "p.model", "Infer", 200); got < 0.313 || got > 0.324 {
+		t.Errorf("Infer takes %.6fs on average, want 0.300s plus about 7.5ms of batching and 11.4ms of queueing", got)
 	}
 }
 

@@ -11,7 +11,7 @@ component AppServer {
   param Concurrency Int = 8
   param ServiceTime Float = 20ms
 
-  uses pool = ResourcePool(Size = self.Instances * self.Concurrency, AvgHoldTime = self.ServiceTime)
+  uses pool = ResourcePool(Size = self.Concurrency, Instances = self.Instances, AvgHoldTime = self.ServiceTime)
 
   method Handle() Bool {
     let ok = self.pool.Acquire()
@@ -78,7 +78,7 @@ component StatefulShard {
   param OpLatency Float = 2ms
   param HotKeyShare Float = 0.01
 
-  uses shards = ResourcePool(Size = self.Shards * self.ConcurrencyPerShard, AvgHoldTime = self.OpLatency)
+  uses shards = ResourcePool(Size = self.ConcurrencyPerShard, Instances = self.Shards, AvgHoldTime = self.OpLatency)
   uses hot = ResourcePool(Size = self.ConcurrencyPerShard, AvgHoldTime = self.OpLatency)
 
   method Op() Bool {
@@ -127,7 +127,7 @@ component Hsm {
   param ConcurrencyPerDevice Int = 4
   param OpLatency Float = 5ms
 
-  uses devices = ResourcePool(Size = self.Devices * self.ConcurrencyPerDevice, AvgHoldTime = self.OpLatency)
+  uses devices = ResourcePool(Size = self.ConcurrencyPerDevice, Instances = self.Devices, AvgHoldTime = self.OpLatency)
 
   method Op() Bool {
     let ok = self.devices.Acquire()
@@ -183,7 +183,7 @@ component ModelServer {
   param BatchTimeout Float = 5ms
 
   uses batcher = Batcher(BatchSize = self.MaxBatch, Timeout = self.BatchTimeout)
-  uses devices = ResourcePool(Size = self.Devices * self.ConcurrencyPerDevice, AvgHoldTime = self.RequestLatency)
+  uses devices = ResourcePool(Size = self.ConcurrencyPerDevice, Instances = self.Devices, AvgHoldTime = self.RequestLatency)
 
   method Infer() Bool {
     self.batcher.Wait()
