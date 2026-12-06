@@ -51,6 +51,15 @@ import (
 // If this works well we can port the rest too
 
 func InvokeMethod(nativeValue any, methodName string, args []Value, currTime *core.Duration, rnd *rand.Rand, shouldSample bool) (val Value, err error) {
+	if val, err = callNative(nativeValue, methodName, args); err != nil || !shouldSample {
+		return
+	}
+	return sampleNative(nativeValue, methodName, val, currTime, rnd)
+}
+
+// callNative calls the method named methodName on nativeValue and returns
+// what it returned, unsampled.
+func callNative(nativeValue any, methodName string, args []Value) (val Value, err error) {
 	// 1. Find the method on the GoInstance using reflection.
 	instanceVal := reflect.ValueOf(nativeValue)
 	methodVal := instanceVal.MethodByName(methodName)
@@ -122,18 +131,19 @@ func InvokeMethod(nativeValue any, methodName string, args []Value, currTime *co
 		return
 	}
 
-	val = returnVal.(Value)
-	if val.Type.Tag == value.TypeTagOutcomes && shouldSample {
-		// Sample for simulation-based evaluation (SimpleEval)
-		var ok bool
-		val, ok = val.OutcomesVal().Sample(rnd)
+	return returnVal.(Value), nil
+}
+
+// sampleNative draws one value from a native method's result when it is a
+// distribution, and moves currTime on by the value's time.
+func sampleNative(nativeValue any, methodName string, val Value, currTime *core.Duration, rnd *rand.Rand) (Value, error) {
+	if val.Type.Tag == value.TypeTagOutcomes {
+		out, ok := val.OutcomesVal().Sample(rnd)
 		if !ok {
-			err = fmt.Errorf("failed to sample outcomes from native method '%s' (type %T)", methodName, returnVal)
-			return
+			return out, fmt.Errorf("failed to sample outcomes from native method '%s' (type %T)", methodName, nativeValue)
 		}
+		val = out
 	}
-	if shouldSample {
-		*currTime += val.Time // Only accumulate time for simulation-based evaluation
-	}
-	return
+	*currTime += val.Time
+	return val, nil
 }
