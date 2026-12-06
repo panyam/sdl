@@ -242,6 +242,42 @@ test('heavy traffic leaves the main thread idle', async ({ page }) => {
   expect(unexpected(errors)).toEqual([]);
 });
 
+// UberModern asks for 100 and 1000 req/s. Before #214's outcome cache, the worker spent its
+// time in GC. getMetricPoints took 1 to 10s to answer every few calls (#216).
+test('uber modern traffic keeps the worker answering', async ({ page }) => {
+  const errors = collectErrors(page);
+  await useTheme(page, 'light');
+  await page.goto('/workspaces/uber/view');
+  await waitForWorkspace(page);
+
+  await page.locator('#workspace-toolbar select').selectOption('UberModern');
+  await expect(page.locator('[data-metric="location_lookup"]')).toBeVisible({ timeout: 15_000 });
+  await page.locator('.dv-default-tab-content', { hasText: /^Generators$/ }).click();
+  await page.locator('[data-action="start-all"]').click();
+
+  const replyTimes: number[] = [];
+  for (let i = 0; i < 20; i++) {
+    replyTimes.push(await page.evaluate(`(async () => {
+      const t = performance.now();
+      await Promise.race([
+        window.workspaceViewerPage.simulation.client.getMetricPoints({
+          workspaceId: 'uber', metricName: 'request_latency', after: 0, limit: 0,
+        }),
+        new Promise((resolve) => setTimeout(resolve, 5000)),
+      ]);
+      return Math.round(performance.now() - t);
+    })()`));
+    await page.waitForTimeout(1000);
+  }
+  expect(Math.max(...replyTimes), `reply times in ms: ${replyTimes}`).toBeLessThan(1000);
+  for (const metric of ['request_latency', 'location_lookup']) {
+    await expect(page.locator(`[data-metric="${metric}"] [data-latest]`)).toHaveText(/\d+(\.\d+)? ms/);
+  }
+
+  await page.locator('[data-action="stop-all"]').click();
+  expect(unexpected(errors)).toEqual([]);
+});
+
 // The dock saves its layout: a panel closed before a reload stays closed (#85).
 test('dock layout survives a reload', async ({ page }) => {
   const errors = collectErrors(page);
