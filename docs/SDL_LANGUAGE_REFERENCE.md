@@ -589,7 +589,7 @@ let acks = gobatch 3 {
 let committed = wait acks using WaitQuorum(2, HttpStatusCode.Ok)
 ```
 
-`WaitAll` takes as long as the slowest future. `WaitQuorum(k, codes)` takes as long as the k-th fastest success, counting a `gobatch` future once per iteration, and returns `InternalError` at the reply that rules k successes out. `WaitAny` is `WaitQuorum` with k = 1 (#152). A `return` inside a `go` block gives the future its value, so it can have a different type than the method's.
+`WaitAll` takes as long as the slowest future, runs a `gobatch` future once per iteration, and fails if any iteration fails (#203). `WaitQuorum(k, codes)` takes as long as the k-th fastest success, counting a `gobatch` future once per iteration, and returns `InternalError` at the reply that rules k successes out. `WaitAny` is `WaitQuorum` with k = 1 (#152). A trace shows the calls of a `gobatch` future's first iteration only. A `return` inside a `go` block gives the future its value, so it can have a different type than the method's.
 
 ## Probabilistic Modeling
 
