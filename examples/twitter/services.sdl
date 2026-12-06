@@ -1,6 +1,6 @@
 
 
-import WaitAll, WaitAny, HttpStatusCode, delay, log from "@stdlib/common.sdl"
+import WaitQuorum, HttpStatusCode, delay, log from "@stdlib/common.sdl"
 import Database from "./dbs.sdl"
 
 component TwitterArch {
@@ -89,7 +89,6 @@ component FollowsService {
       900 => 1000,      // 90% of users have < 1k followers
       40  => 10000,     // 4% of users have < 10k followers
       10  => 1000000,   // 1% users have upto 1M followers
-      1   => 100000000, // .1% users have upto 100M followers
     })
   }
 }
@@ -120,8 +119,9 @@ component TimelineService {
       return TweetsSvc.ListTweets()
     }
 
-    // Wait for entire batch to complete
-    let result = wait future using WaitAll(HttpStatusCode.Ok)
+    // A timeline can show without a few followees' tweets, so 95% of the
+    // batch is enough
+    let result = wait future using WaitQuorum(followerCount * 95 / 100, HttpStatusCode.Ok)
 
     return result
   }
