@@ -17,6 +17,7 @@ Welcome to the SDL (System Design Language) documentation. This guide will help 
 
 ### Using SDL Tools
 8. **[Web Dashboard Guide](WEB_DASHBOARD_GUIDE.md)** - Using the interactive dashboard
+9. **[Embedding](EMBED.md)** - Live simulations inside a static page, with the `<sdl>` element
 
 ## 🎯 Learning Path
 
