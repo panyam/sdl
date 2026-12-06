@@ -30,11 +30,12 @@ type Runtime struct {
 	nativeComps    map[string]any
 	nativeCompCons map[string]func(name string) any
 
-	// nativeGeneration counts the param and arrival-rate changes made to
-	// this runtime's native instances. A native's outcomes can depend on its
-	// params and its arrival rates, so a change to any native here rebuilds
-	// the outcomes of every native here (ComponentInstance.invokeNative).
-	nativeGeneration atomic.Uint64
+	// generation counts the param and arrival-rate changes made to this
+	// runtime's instances. A native's outcomes depend on its params and
+	// arrival rates, and a gobatch summary depends on those and on SDL params,
+	// so any change here rebuilds both on their next use
+	// (ComponentInstance.invokeNative, batchSummaryFor).
+	generation atomic.Uint64
 }
 
 // NewRuntime returns a runtime that reads SDL files from files.

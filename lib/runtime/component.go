@@ -31,10 +31,16 @@ type ComponentInstance struct {
 	self Value
 
 	// outcomes holds what a native instance's methods without arguments
-	// returned, built at generation outcomesGen of Runtime.nativeGeneration.
+	// returned, built at generation outcomesGen of Runtime.generation.
 	outcomesMu  sync.Mutex
 	outcomes    map[string]Value
 	outcomesGen uint64
+
+	// summaries holds the batch summaries of the gobatch bodies that run on
+	// this instance, built at generation summariesGen (summary.go).
+	summariesMu  sync.Mutex
+	summaries    map[ir.Node]*batchSite
+	summariesGen uint64
 
 	// Arrival rates for SDL components (native components handle their own)
 	arrivalRates map[string]float64
@@ -122,8 +128,8 @@ func (ci *ComponentInstance) initialize(s *SimpleEval, set map[string]bool, curr
 // Set sets the field named name. A native instance sets its Go field; an SDL
 // instance sets the field's slot, and a name it doesn't declare is an error.
 func (ci *ComponentInstance) Set(name string, v Value) error {
+	ci.File.Runtime.generation.Add(1)
 	if ci.IsNative {
-		ci.File.Runtime.nativeGeneration.Add(1)
 		return ci.NativeInstance.Set(name, v)
 	}
 	f := ci.Component.Field(name)
@@ -185,7 +191,7 @@ func (ci *ComponentInstance) Fields() map[string]Value {
 
 // invokeNative calls the native method name and samples its result. A method
 // without arguments returns the same outcomes until a param or an arrival
-// rate changes, so the instance builds them once per Runtime.nativeGeneration.
+// rate changes, so the instance builds them once per Runtime.generation.
 func (ci *ComponentInstance) invokeNative(name string, args []Value, currTime *core.Duration, rnd *rand.Rand) (Value, error) {
 	if len(args) > 0 {
 		return InvokeMethod(ci.NativeInstance, name, args, currTime, rnd, true)
@@ -198,7 +204,7 @@ func (ci *ComponentInstance) invokeNative(name string, args []Value, currTime *c
 }
 
 func (ci *ComponentInstance) nativeOutcomes(name string) (Value, error) {
-	gen := ci.File.Runtime.nativeGeneration.Load()
+	gen := ci.File.Runtime.generation.Load()
 	ci.outcomesMu.Lock()
 	defer ci.outcomesMu.Unlock()
 	if ci.outcomes == nil || ci.outcomesGen != gen {
@@ -221,7 +227,7 @@ func (ci *ComponentInstance) nativeOutcomes(name string) (Value, error) {
 // Returns nil on success (even if component doesn't support arrival rates).
 func (ci *ComponentInstance) SetArrivalRate(methodName string, rate float64) error {
 	if ci.IsNative {
-		ci.File.Runtime.nativeGeneration.Add(1)
+		ci.File.Runtime.generation.Add(1)
 		// For native components, check if they implement arrival rate setting
 		if setter, ok := ci.NativeInstance.(interface{ SetArrivalRate(string, float64) error }); ok {
 			return setter.SetArrivalRate(methodName, rate)

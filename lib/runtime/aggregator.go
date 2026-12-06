@@ -41,17 +41,21 @@ func (t *WaitAll) Eval(eval *SimpleEval, currTime *core.Duration, futures []Valu
 		var futureLatency core.Duration
 		var res Value
 		succeeded := true
-		for i := range loopCount(fval) {
-			var latency core.Duration
-			r, ret := runIteration(eval, fval.Body, &latency, i > 0)
-			if !ret || !t.isSuccess(r) {
-				succeeded = false
-			}
-			if i == 0 || latency > futureLatency {
-				futureLatency = latency
-			}
-			if i == 0 {
-				res = r
+		if cdf := batchCDFFor(eval, fval, t.SuccessResultCodes); cdf != nil {
+			futureLatency, succeeded = cdf.sampleAll(loopCount(fval), eval.Rand)
+		} else {
+			for i := range loopCount(fval) {
+				var latency core.Duration
+				r, ret := runIteration(eval, fval.Body, &latency, i > 0)
+				if !ret || !t.isSuccess(r) {
+					succeeded = false
+				}
+				if i == 0 || latency > futureLatency {
+					futureLatency = latency
+				}
+				if i == 0 {
+					res = r
+				}
 			}
 		}
 
@@ -153,6 +157,20 @@ type WaitQuorum struct {
 }
 
 func (t *WaitQuorum) Eval(eval *SimpleEval, currTime *core.Duration, futures []Value) (result Value, returned bool) {
+	if len(futures) == 1 && t.Quorum >= 1 && futures[0].Type.Tag == TypeTagFuture {
+		fval := futures[0].Value.(*FutureValue)
+		if cdf := batchCDFFor(eval, fval, t.SuccessResultCodes); cdf != nil {
+			latency, ok := cdf.sampleQuorum(loopCount(fval), int64(t.Quorum), eval.Rand)
+			if ok {
+				result = t.successResult()
+			} else {
+				result = failureResult(t.SuccessResultCodes)
+			}
+			result.Time = latency
+			*currTime += latency
+			return
+		}
+	}
 	var successes, failures []float64
 	for _, futureVal := range futures {
 		if futureVal.Type.Tag != TypeTagFuture {
@@ -187,11 +205,7 @@ func (t *WaitQuorum) Eval(eval *SimpleEval, currTime *core.Duration, futures []V
 	var latency core.Duration
 	if t.Quorum <= len(successes) {
 		latency = successes[t.Quorum-1]
-		if len(t.SuccessResultCodes) > 0 {
-			result = t.SuccessResultCodes[0]
-		} else {
-			result = BoolValue(true)
-		}
+		result = t.successResult()
 	} else {
 		// The quorum fails at the (n-k+1)-th failure, or when the last
 		// reply arrives if there were too few futures to reach it.
@@ -206,6 +220,32 @@ func (t *WaitQuorum) Eval(eval *SimpleEval, currTime *core.Duration, futures []V
 	result.Time = latency
 	*currTime += latency
 	return
+}
+
+func (t *WaitQuorum) successResult() Value {
+	if len(t.SuccessResultCodes) > 0 {
+		return t.SuccessResultCodes[0]
+	}
+	return BoolValue(true)
+}
+
+// batchCDFFor returns the CDF to sample a gobatch future from in one draw,
+// or nil when the batch must run every iteration: a tracer is attached, the
+// evaluator walks batches, the future isn't a batch, or its body can't be
+// summarized (#221).
+func batchCDFFor(eval *SimpleEval, fval *FutureValue, codes []Value) *batchCDF {
+	if eval.Tracer != nil || eval.WalkBatches || fval.LoopValue.IsNil() || loopCount(fval) < 1 {
+		return nil
+	}
+	code, ok := fval.Body.Stmt.(irCode)
+	if !ok || code.frame.self.Type == nil {
+		return nil
+	}
+	sum := componentOf(code.frame.self).batchSummaryFor(eval, code)
+	if sum == nil {
+		return nil
+	}
+	return sum.cdf(codes)
 }
 
 func (t *WaitQuorum) isSuccess(res Value) bool {

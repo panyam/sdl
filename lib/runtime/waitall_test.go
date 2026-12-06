@@ -41,16 +41,25 @@ component Fan {
 system S(fan Fan) {}
 `
 
-// waitCalls calls fan.<method> n times on one evaluator seeded with 1, and
-// returns each call's result name and latency.
+// waitCalls calls fan.<method> n times on one evaluator seeded with 1 that
+// runs every gobatch iteration, and returns each call's result name and
+// latency.
 func waitCalls(t *testing.T, sys *SystemInstance, tracer Tracer, method string, n int) ([]string, []float64) {
 	t.Helper()
 	eval := NewSimpleEvalWithSeed(sys.File, tracer, 1)
+	eval.WalkBatches = true
+	return evalCalls(t, eval, sys, "fan", method, n)
+}
+
+// evalCalls calls <path>.<method> n times on eval, and returns each call's
+// result name and latency.
+func evalCalls(t *testing.T, eval *SimpleEval, sys *SystemInstance, path, method string, n int) ([]string, []float64) {
+	t.Helper()
 	var results []string
 	var latencies []float64
 	for range n {
 		var now core.Duration
-		res, err := eval.Call(sys.Env.Push(), "fan", method, &now)
+		res, err := eval.Call(sys.Env.Push(), path, method, &now)
 		require.NoError(t, err)
 		results = append(results, res.Type.Info.(*ir.EnumTypeInfo).Variants[res.Value.(int)])
 		latencies = append(latencies, float64(now))
