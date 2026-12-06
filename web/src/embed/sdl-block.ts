@@ -5,6 +5,7 @@ import { SystemDiagramView } from '../components/system-diagram';
 import { GeneratorsPanel } from '../components/generators-panel';
 import { MetricsPanel } from '../components/metrics-panel';
 import { createChartJsMetricChart } from '../components/metric-chart';
+import { StallBanner } from '../components/stall-banner';
 import type { BlockConfig } from './config';
 
 const DESIGNS_MOUNT = 'designs';
@@ -21,6 +22,8 @@ export class SdlBlock {
     readonly root: HTMLElement;
     private status: HTMLElement;
     private placeholder: HTMLElement;
+    private stallBanner: StallBanner;
+    private source = '';
     private body: HTMLElement;
     private diagram: SystemDiagramView | null = null;
     private generatorsPanel: GeneratorsPanel | null = null;
@@ -29,6 +32,8 @@ export class SdlBlock {
     private metrics = new Map<string, Metric>();
     private simulation: SimulationWorker | null = null;
     private started = false;
+    // Bumped by each start and restart, so a run that a restart replaced drops its errors.
+    private run = 0;
     private visible = false;
 
     constructor(
@@ -42,7 +47,8 @@ export class SdlBlock {
         this.body.hidden = true;
         this.status = div('sdl-block-status px-3 py-1 text-xs text-gray-500');
         this.buildPanels();
-        this.root.append(this.placeholder, this.body, this.status);
+        this.stallBanner = new StallBanner(() => this.restart());
+        this.root.append(this.stallBanner.el, this.placeholder, this.body, this.status);
         if (config.caption) {
             this.root.append(div('sdl-block-caption px-3 py-2 border-t border-gray-200 dark:border-gray-700 text-gray-600 dark:text-gray-300', config.caption));
         }
@@ -64,26 +70,65 @@ export class SdlBlock {
     private async start(): Promise<void> {
         this.started = true;
         this.setState('loading', 'Loading simulation…');
+        const run = ++this.run;
         try {
-            const source = this.config.src ? await fetchText(this.config.src) : this.config.inline;
-            if (this.config.show.has('source')) this.showSource(source);
+            this.source = this.config.src ? await fetchText(this.config.src) : this.config.inline;
+            if (this.config.show.has('source')) this.showSource(this.source);
 
-            this.simulation = new SimulationWorker(this.assets(), 'embed', (e) => this.apply(e), (err) => this.fail(err));
+            this.simulation = new SimulationWorker(this.assets(), 'embed', (e) => this.apply(e), (err) => this.fail(err),
+                (stalled) => this.showStall(stalled));
             await this.simulation.start();
-            const c = this.simulation.client;
-            await c.initialize({ workspaceId: 'embed' });
-
-            const file = designFileName(this.config.src);
-            await this.simulation.addFiles(DESIGNS_MOUNT, { [file]: new TextEncoder().encode(source) });
-            await c.fileSelected({ workspaceId: 'embed', filePath: `/${DESIGNS_MOUNT}/${file}` });
-            if (this.config.system) await c.useSystem({ workspaceId: 'embed', systemName: this.config.system });
-            if (this.config.autostart) await c.startAllGenerators({ workspaceId: 'embed' });
+            await this.load(this.config.autostart);
 
             this.metricsPanel?.setActive(this.visible);
             this.setState('running', '');
         } catch (err) {
-            this.fail(err);
+            if (run === this.run) this.fail(err);
         }
+    }
+
+    /** Loads the design and its system into the current worker. */
+    private async load(startGenerators: boolean): Promise<void> {
+        const sim = this.simulation!;
+        const c = sim.client;
+        await c.initialize({ workspaceId: 'embed' });
+        const file = designFileName(this.config.src);
+        await sim.addFiles(DESIGNS_MOUNT, { [file]: new TextEncoder().encode(this.source) });
+        await c.fileSelected({ workspaceId: 'embed', filePath: `/${DESIGNS_MOUNT}/${file}` });
+        if (this.config.system) await c.useSystem({ workspaceId: 'embed', systemName: this.config.system });
+        if (startGenerators) {
+            sim.watchForStalls(true);
+            await c.startAllGenerators({ workspaceId: 'embed' });
+        }
+    }
+
+    /**
+     * Replaces a worker that stopped answering and loads the design again with
+     * every generator stopped, keeping the rates the reader set (#226).
+     */
+    private async restart(): Promise<void> {
+        const sim = this.simulation;
+        if (!sim) return;
+        const rates = [...this.generators.values()];
+        const run = ++this.run;
+        this.setState('loading', 'Restarting simulation…');
+        try {
+            await sim.restart();
+            await this.load(false);
+            for (const g of rates) {
+                await sim.client.updateGenerator({ workspaceId: 'embed', generator: { ...g, enabled: false }, applyFlows: false });
+            }
+            this.metricsPanel?.setActive(this.visible);
+            this.setState('running', '');
+        } catch (err) {
+            if (run === this.run) this.fail(err);
+        }
+    }
+
+    private showStall(stalled: boolean): void {
+        this.stallBanner.show(stalled);
+        if (stalled) this.el.dataset.state = 'stalled';
+        else if (this.el.dataset.state === 'stalled') this.el.dataset.state = 'running';
     }
 
     private apply(event: WorkspaceEvent): void {
@@ -152,9 +197,9 @@ export class SdlBlock {
         if (show.has('controls')) {
             const host = div('sdl-block-controls border-t border-gray-200 dark:border-gray-700');
             this.generatorsPanel = new GeneratorsPanel(host, {
-                startAll: () => this.call(c => c.startAllGenerators({ workspaceId: 'embed' })),
+                startAll: () => this.startTraffic(c => c.startAllGenerators({ workspaceId: 'embed' })),
                 stopAll: () => this.call(c => c.stopAllGenerators({ workspaceId: 'embed' })),
-                start: (name) => this.call(c => c.startGenerator({ workspaceId: 'embed', generatorName: name })),
+                start: (name) => this.startTraffic(c => c.startGenerator({ workspaceId: 'embed', generatorName: name })),
                 stop: (name) => this.call(c => c.stopGenerator({ workspaceId: 'embed', generatorName: name })),
                 setRate: (name, rate) => {
                     const g = this.generators.get(name);
@@ -176,7 +221,14 @@ export class SdlBlock {
     }
 
     private renderGenerators(): void {
-        this.generatorsPanel?.render([...this.generators.values()]);
+        const generators = [...this.generators.values()];
+        this.generatorsPanel?.render(generators);
+        this.simulation?.watchForStalls(generators.some(g => g.enabled));
+    }
+
+    private startTraffic(fn: (c: PresenterClient) => Promise<unknown>): Promise<void> {
+        this.simulation?.watchForStalls(true);
+        return this.call(fn);
     }
 
     private reveal(): void {

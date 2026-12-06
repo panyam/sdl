@@ -42,7 +42,7 @@ A block loads 11 MB of wasm before it can draw anything. Until then it shows the
 - Each block runs its own simulation worker, since a worker runs one system at a time. The page fetches and compiles the wasm once, and every block's worker reuses that compile.
 - A block starts when it first scrolls into view. Its charts poll for new points only while it shows.
 - A block of Uber MVP uses about 13 MB of wasm memory after 30 seconds of traffic.
-- A design with high generator rates can overload the worker, and its charts then stay empty. #216 tracks this. UberModern, at 100 and 1000 rps, hits it.
+- A worker runs Go on one thread. A load too heavy for it, such as Uber MVP at a million calls a second, stops it from answering anything, Stop included. While generators run, the block pings its worker once a second. A ping with no reply after 3 seconds sets `data-state="stalled"` and shows a banner. The banner's button ends the worker, starts a new one, and loads the design again with every generator stopped and the reader's rates kept (#226).
 
 ## Hosting the files
 

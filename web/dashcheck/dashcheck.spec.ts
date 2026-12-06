@@ -242,6 +242,49 @@ test('heavy traffic leaves the main thread idle', async ({ page }) => {
   expect(unexpected(errors)).toEqual([]);
 });
 
+// A million calls a second keeps the worker's one thread busy, so no request gets an answer,
+// Stop all included. The page notices and offers a restart with generators stopped (#226).
+test('a stalled worker offers a restart', async ({ page }) => {
+  const errors = collectErrors(page);
+  await useTheme(page, 'light');
+  await startUberMVP(page, '1000000');
+  const banner = page.locator('.stall-banner');
+  await expect(banner).toBeVisible({ timeout: 10_000 });
+  await shot(page, 'stall-banner');
+
+  await banner.locator('[data-action="restart-stalled"]').click();
+  await expect(banner).toBeHidden({ timeout: 15_000 });
+  await expect(page.locator('button[data-name="baseline"]')).toHaveAttribute('data-enabled', 'false');
+  await expect(page.locator('input[data-name="baseline"]')).toHaveValue('1000000');
+  const ms = await page.evaluate(`(async () => {
+    const t = performance.now();
+    await window.workspaceViewerPage.simulation.stats();
+    return performance.now() - t;
+  })()`);
+  expect(ms).toBeLessThan(1000);
+  expect(unexpected(errors)).toEqual([]);
+});
+
+test('a stalled embedded block offers a restart', async ({ page }) => {
+  const errors = collectErrors(page);
+  await page.goto('/embed/demo.html');
+  const block = page.locator('sdl').first();
+  await expect(block).toHaveAttribute('data-state', 'running', { timeout: 30_000 });
+  const input = block.locator('input[data-name="baseline"]');
+  await input.fill('1000000');
+  await input.dispatchEvent('change');
+  await expect(block).toHaveAttribute('data-state', 'stalled', { timeout: 10_000 });
+  const banner = block.locator('.stall-banner');
+  await expect(banner).toBeVisible();
+
+  await banner.locator('[data-action="restart-stalled"]').click();
+  await expect(block).toHaveAttribute('data-state', 'running', { timeout: 15_000 });
+  await expect(banner).toBeHidden();
+  await expect(block.locator('button[data-name="baseline"]')).toHaveAttribute('data-enabled', 'false');
+  await expect(input).toHaveValue('1000000');
+  expect(unexpected(errors)).toEqual([]);
+});
+
 // UberModern asks for 100 and 1000 req/s. Before #214's outcome cache, the worker spent its
 // time in GC. getMetricPoints took 1 to 10s to answer every few calls (#216).
 test('uber modern traffic keeps the worker answering', async ({ page }) => {

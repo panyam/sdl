@@ -123,6 +123,11 @@ export abstract class WorkspaceViewerPageBase extends BasePage implements LCMCom
      */
     protected abstract clearConsolePanel(): void;
 
+    /**
+     * Show or hide the notice that the simulation's worker isn't answering (#226)
+     */
+    protected abstract showStall(stalled: boolean): void;
+
     // =========================================================================
     // LCMComponent Interface Implementation
     // =========================================================================
@@ -184,6 +189,7 @@ export abstract class WorkspaceViewerPageBase extends BasePage implements LCMCom
                 console.error('[WorkspaceViewerPage] Workspace updates stopped:', err);
                 this.logToConsole('error', `Workspace updates stopped: ${err}`);
             },
+            (stalled) => this.showStall(stalled),
         );
         this.workspacePresenterClient = this.simulation.client;
         await this.simulation.start();
