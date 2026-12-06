@@ -5,8 +5,8 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "build": "tsc && vite build",
-    "build:only": "vite build",
+    "build": "tsc && vite build && vite build --config vite.embed.config.ts",
+    "build:only": "vite build && vite build --config vite.embed.config.ts",
     "watch": "tsc && vite build --watch",
     "preview": "vite preview",
     "test": "vitest",
