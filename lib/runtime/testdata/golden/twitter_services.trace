@@ -486,9 +486,13 @@ call 19 ret=RV(enum HttpStatusCode { Ok, Conflict, NotFound, Unauthorized, BadRe
 
 flows
 status=converged iterations=10
-rate arch.fs.GetFollowerCount 50
+rate arch.fs.GetFollowerCount 49.9989
+rate arch.tdb.Create 9.99977
+rate arch.tdb.ListItems 49.9844
 rate arch.tls.GetTimeline 50
 rate arch.ts.CreateTweet 10
-rate arch.ts.ListTweets 50
+rate arch.ts.ListTweets 49.9989
 edge arch.tls.GetTimeline -> arch.fs.GetFollowerCount 50
 edge arch.tls.GetTimeline -> arch.ts.ListTweets 50
+edge arch.ts.CreateTweet -> arch.tdb.Create 10
+edge arch.ts.ListTweets -> arch.tdb.ListItems 49.9984

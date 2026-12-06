@@ -10,6 +10,7 @@ component Leaf {
   method E() Bool { return true }
   method F() Bool { return true }
   method Find() Bool { return self.idx.Find() }
+  method Pass(x Bool) Bool { return x }
 }
 
 component Mid {
@@ -35,6 +36,13 @@ component Mid {
     }
     return leaf.Find()
   }
+  method Nested() Bool {
+    if not self.leaf.A() {
+      return false
+    }
+    let both = self.leaf.B() && self.leaf.C()
+    return self.leaf.Pass(self.leaf.D())
+  }
 }
 
 component Top {
@@ -44,4 +52,5 @@ component Top {
 
 system Shapes(top Top) {
   generator("g", top.mid.Run, rate(10))
+  generator("n", top.mid.Nested, rate(10))
 }

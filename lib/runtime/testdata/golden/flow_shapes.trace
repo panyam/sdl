@@ -1,21 +1,29 @@
 
 flows
 status=converged iterations=10
-rate top.leaf.A 15
-rate top.leaf.B 40
-rate top.leaf.C 10
-rate top.leaf.E 5
+rate top.leaf.A 20
+rate top.leaf.B 50
+rate top.leaf.C 20
+rate top.leaf.D 20
+rate top.leaf.E 10
 rate top.leaf.F 9.99934
 rate top.leaf.Find 10
+rate top.leaf.Pass 10
 rate top.mid.Helper 10
+rate top.mid.Nested 10
 rate top.mid.Run 10
 edge top.mid.Helper -> top.leaf.F 9.99934
+edge top.mid.Nested -> top.leaf.A 10
+edge top.mid.Nested -> top.leaf.B 10
+edge top.mid.Nested -> top.leaf.C 10
+edge top.mid.Nested -> top.leaf.D 10
+edge top.mid.Nested -> top.leaf.Pass 10
 edge top.mid.Run -> top.leaf.A 10
-edge top.mid.Run -> top.leaf.A 5
 edge top.mid.Run -> top.leaf.B 10
 edge top.mid.Run -> top.leaf.B 30
 edge top.mid.Run -> top.leaf.C 10
-edge top.mid.Run -> top.leaf.E 5
+edge top.mid.Run -> top.leaf.D 10
+edge top.mid.Run -> top.leaf.E 10
 edge top.mid.Run -> top.leaf.Find 10
 edge top.mid.Run -> top.mid.Helper 10
 
@@ -48,3 +56,16 @@ paths top.mid.Run
       Leaf.Find
         edge edge_11 calls
           HashIndex.Find
+
+paths top.mid.Nested
+  Mid.Nested
+    edge edge_1 calls
+      Leaf.A
+    edge edge_2 calls
+      Leaf.B
+    edge edge_3 calls
+      Leaf.C
+    edge edge_4 calls
+      Leaf.D
+    edge edge_5 calls
+      Leaf.Pass
