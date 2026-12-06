@@ -28,4 +28,4 @@ method 14 examples/twitter/services.sdl:FollowsService.FollowUser
 method 15 examples/twitter/services.sdl:FollowsService.GetFollowers
 method 16 examples/twitter/services.sdl:FollowsService.GetFollowerCount
 method 17 examples/twitter/services.sdl:TimelineService.GetTimeline
-aggregator 0 @stdlib/common.sdl:WaitAll
+aggregator 0 @stdlib/common.sdl:WaitQuorum
