@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>SDL embed demo</title>
+  <script>
+    // The blocks' dark: styles follow a .dark class on an ancestor.
+    if (matchMedia('(prefers-color-scheme: dark)').matches) document.documentElement.classList.add('dark');
+  </script>
+  <link rel="stylesheet" href="sdl-embed.css">
+  <script type="module" src="sdl-embed.js"></script>
+  <style>
+    body { max-width: 56rem; margin: 2rem auto; padding: 0 1rem; font-family: system-ui, sans-serif; line-height: 1.5; }
+    .dark body { background: #111827; color: #e5e7eb; }
+    sdl { margin: 1.5rem 0; }
+  </style>
+</head>
+<body>
+  <h1>Uber, two stages</h1>
+  <p>Each block below runs its own simulation in the browser.</p>
+
+  <h2>Stage 1: the MVP</h2>
+  <sdl src="/examples/uber/mvp.sdl" system="UberMVP"
+       caption="One web server in front of a single database."></sdl>
+
+  <h2>Stage 2: services behind a gateway</h2>
+  <sdl src="/examples/uber/intermediate.sdl" system="UberIntermediate" show="diagram,metrics"
+       caption="A gateway in front of driver, matching and notification services."></sdl>
+</body>
+</html>

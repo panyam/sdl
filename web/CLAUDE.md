@@ -61,3 +61,10 @@ Pages that include BasePage.html must define: `BodySection`, `PostBodySection`, 
 - `SimulationWorker` owns the worker. Start all after an earlier run replaces it, so the browser gets that run's memory back, and the page pushes its designs and generator rates into the new one (#89). Its Connect client stays the same object across restarts.
 - The build serves three files: `dist/wasm/sdl.wasm`, `dist/wasm_exec.js` (from `make wasmbin`) and `dist/wasmhost/worker.js` (copied from tsappkit by `vite.config.ts`). The worker script must come from the same tsappkit version as the page.
 - The server embeds designs in hidden `<textarea class="sdl-design-source">` elements (textareas, since Go templates escape script tag content). The page pushes each into the worker's `designs` mount with `addFiles` before it calls `fileSelected("/designs/X.sdl")`. A worker has no DOM, and `fs.FS` reads can't wait on the page.
+
+## Embed (#133)
+
+- `src/embed/` builds `dist/embed/sdl-embed.{js,css}` through `vite.embed.config.ts`, a second vite build that `pnpm build` runs. Usage is in `docs/EMBED.md`.
+- An `SdlBlock` stands alone: it shares `SimulationWorker`, the panels and `SystemDiagramView` with the workspace, and nothing from the workspace page.
+- The embed CSS skips Tailwind's preflight so host pages keep their styles. `embed.css` restores the parts the panels need, scoped to `.sdl-block`.
+- `make dashcheck` loads `/embed/demo.html` (copied from `web/embed/demo.html`).

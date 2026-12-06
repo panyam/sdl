@@ -89,6 +89,27 @@ for (const theme of ['light', 'dark'] as Theme[]) {
       await shot(page, `workspace-${theme}`);
       expect(unexpected(errors)).toEqual([]);
     });
+
+    // A static page with two <sdl> blocks, each running its own worker (#133).
+    test('embedded sdl blocks', async ({ page }) => {
+      const errors = collectErrors(page);
+      await page.goto('/embed/demo.html');
+      const html = expect(page.locator('html'));
+      await (theme === 'dark' ? html.toHaveClass(/dark/) : html.not.toHaveClass(/dark/));
+      const blocks = page.locator('sdl');
+      await expect(blocks).toHaveCount(2);
+      for (const block of await blocks.all()) {
+        // A block starts when it scrolls into view, and polls metrics only while it shows.
+        await block.scrollIntoViewIfNeeded();
+        await expect(block).toHaveAttribute('data-state', 'running', { timeout: 30_000 });
+        await expect(block.locator('svg g.node').first()).toBeVisible();
+        await expect(block.locator('.sdl-block-placeholder')).toBeHidden();
+        await expect(block.locator('[data-latest]').first()).not.toHaveText('–', { timeout: 15_000 });
+      }
+      await page.evaluate(() => window.scrollTo(0, 0));
+      await page.screenshot({ path: `${SHOTS}/embed-${theme}.png`, fullPage: true });
+      expect(unexpected(errors)).toEqual([]);
+    });
   });
 }
 
