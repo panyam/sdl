@@ -10,8 +10,11 @@ import type { WorkspaceEvent } from '../../../gen/sdl/v1/models/presenter_pb';
 /** The presenter's Connect client, answered by the simulation's Web Worker (#53). */
 export type PresenterClient = Client<typeof WorkspacePresenter>;
 
-/** The worker's files, with the wasm as a URL so the page can compile it once. */
-export type WorkerAssets = Omit<StartWorkerOptions, 'wasm'> & { wasm: string };
+/**
+ * The worker's files. The wasm is a URL, or a compiled module that several
+ * workers share, as the embedded blocks on one page do (#133).
+ */
+export type WorkerAssets = Omit<StartWorkerOptions, 'wasm'> & { wasm: string | Promise<WebAssembly.Module> };
 
 /**
  * The simulation's Web Worker, which the page can replace (#89).
@@ -36,7 +39,7 @@ export class SimulationWorker {
         private readonly onStreamError: (err: unknown) => void,
     ) {
         // One compile for every worker this page starts, so a restart only instantiates.
-        this.opts = { ...assets, wasm: compileWasm(assets.wasm) };
+        this.opts = { ...assets, wasm: typeof assets.wasm === 'string' ? compileWasm(assets.wasm) : assets.wasm };
         this.client = createClient(WorkspacePresenter, createConnectTransport({
             baseUrl: location.origin,
             fetch: (input, init) => {
