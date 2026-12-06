@@ -20,6 +20,7 @@ class RecordingPage extends WorkspaceViewerPageBase {
   protected clearDiagramHighlights(): void {}
   protected logToConsole(_level: string, _message: string): void {}
   protected clearConsolePanel(): void {}
+  protected showStall(_stalled: boolean): void {}
   apply(event: WorkspaceEvent['event']): void { this.applyEvent(create(WorkspaceEventSchema, { event })); }
 }
 

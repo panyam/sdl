@@ -6,6 +6,7 @@ import {
 } from '@panyam/tsappkit/wasmhost';
 import { WorkspacePresenter } from '../../../gen/sdl/v1/services/presenter_pb';
 import type { WorkspaceEvent } from '../../../gen/sdl/v1/models/presenter_pb';
+import { Watchdog } from './watchdog';
 
 /** The presenter's Connect client, answered by the simulation's Web Worker (#53). */
 export type PresenterClient = Client<typeof WorkspacePresenter>;
@@ -24,6 +25,9 @@ export type WorkerAssets = Omit<StartWorkerOptions, 'wasm'> & { wasm: string | P
  * stays the same object across restarts, and each call goes to the current
  * worker. The worker's state goes with it, so after a restart the page pushes
  * its designs in again and reloads them.
+ *
+ * While watched, a Watchdog pings the worker and reports when it stops
+ * answering, as a load too heavy for its one thread makes it do (#226).
  */
 export class SimulationWorker {
     readonly client: PresenterClient;
@@ -31,13 +35,16 @@ export class SimulationWorker {
     // Aborted when the worker ends, which rejects every request still waiting on it.
     private run: AbortController | null = null;
     private readonly opts: StartWorkerOptions;
+    private readonly watchdog: Watchdog;
 
     constructor(
         assets: WorkerAssets,
         private readonly workspaceId: string,
         private readonly onEvent: (event: WorkspaceEvent) => void,
         private readonly onStreamError: (err: unknown) => void,
+        onStallChange: (stalled: boolean) => void = () => {},
     ) {
+        this.watchdog = new Watchdog(async () => workerStats(this.current()), onStallChange);
         // One compile for every worker this page starts, so a restart only instantiates.
         this.opts = { ...assets, wasm: typeof assets.wasm === 'string' ? compileWasm(assets.wasm) : assets.wasm };
         this.client = createClient(WorkspacePresenter, createConnectTransport({
@@ -64,8 +71,18 @@ export class SimulationWorker {
         await this.start();
     }
 
-    /** Ends the worker, rejecting the requests and the stream still open on it. */
+    /**
+     * Starts or stops watching the worker for stalls. Pages watch only while
+     * traffic runs, since loading a large design can also keep it busy.
+     */
+    watchForStalls(on: boolean): void {
+        if (on) this.watchdog.start();
+        else this.watchdog.stop();
+    }
+
+    /** Ends the worker, rejecting the requests and the stream still open on it. Stops watching too. */
     stop(): void {
+        this.watchdog.stop();
         this.run?.abort();
         this.run = null;
         this.worker?.terminate();

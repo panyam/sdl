@@ -9,6 +9,7 @@ import { GeneratorsPanel } from '../../components/generators-panel';
 import { MetricsPanel } from '../../components/metrics-panel';
 import { createChartJsMetricChart } from '../../components/metric-chart';
 import { SystemDiagramView } from '../../components/system-diagram';
+import { StallBanner } from '../../components/stall-banner';
 
 // The workspace's panels, in Panels-menu order (#85).
 const PANELS: PanelDef[] = [
@@ -52,6 +53,7 @@ export class WorkspaceViewerPageDockView extends WorkspaceViewerPageBase {
     private designSelector: DesignSelector | null = null;
     private generatorsPanel: GeneratorsPanel | null = null;
     private metricsPanel: MetricsPanel | null = null;
+    private stallBanner: StallBanner | null = null;
     private currentDesign: string | null = null;
     /** Whether the current worker has run traffic, so the next run needs a fresh one (#89). */
     private hasRun = false;
@@ -82,6 +84,9 @@ export class WorkspaceViewerPageDockView extends WorkspaceViewerPageBase {
         });
 
         appElement.appendChild(toolbar);
+
+        this.stallBanner = new StallBanner(() => this.restartStalled());
+        appElement.appendChild(this.stallBanner.el);
 
         // The dock fills the rest of #app below the toolbar.
         const dockviewContainer = document.createElement('div');
@@ -145,6 +150,11 @@ export class WorkspaceViewerPageDockView extends WorkspaceViewerPageBase {
 
     protected renderGenerators(generators: Generator[]): void {
         this.generatorsPanel?.render(generators);
+        this.simulation?.watchForStalls(generators.some(g => g.enabled));
+    }
+
+    protected showStall(stalled: boolean): void {
+        this.stallBanner?.show(stalled);
     }
 
     protected renderMetrics(metrics: Metric[]): void {
@@ -259,7 +269,17 @@ export class WorkspaceViewerPageDockView extends WorkspaceViewerPageBase {
             }
         }
         this.hasRun = true;
+        this.simulation.watchForStalls(true);
         await this.callPresenter('start all generators', c => c.startAllGenerators({ workspaceId: this.workspaceId() }));
+    }
+
+    /** Replaces a worker that stopped answering, with every generator stopped (#226). */
+    private async restartStalled(): Promise<void> {
+        try {
+            await this.restartSimulation();
+        } catch (err) {
+            this.logToConsole('error', `Failed to restart the simulation: ${err}`);
+        }
     }
 
     /**
@@ -369,6 +389,7 @@ export class WorkspaceViewerPageDockView extends WorkspaceViewerPageBase {
             stopAll: () => this.callPresenter('stop all generators', c => c.stopAllGenerators({ workspaceId: this.workspaceId() })),
             start: (name) => {
                 this.hasRun = true;
+                this.simulation.watchForStalls(true);
                 return this.callPresenter(`start ${name}`, c => c.startGenerator({ workspaceId: this.workspaceId(), generatorName: name }));
             },
             stop: (name) => this.callPresenter(`stop ${name}`, c => c.stopGenerator({ workspaceId: this.workspaceId(), generatorName: name })),
