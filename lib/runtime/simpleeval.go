@@ -41,6 +41,10 @@ type SimpleEval struct {
 	Rand     *rand.Rand
 	Tracer   Tracer
 	Errors   []error
+
+	// WalkBatches makes a wait run every iteration of a gobatch, as a traced
+	// call does, instead of sampling the batch from its summary (#221).
+	WalkBatches bool
 }
 
 // NewSimpleEval creates an evaluator with its own seed. Evaluators made in
@@ -402,50 +406,56 @@ func (s *SimpleEval) evalBinary(b *ir.Binary, fr *frame, currTime *core.Duration
 		return BoolValue(r.IsTrue())
 	}
 	r := s.sampled(b, s.execValue(b.Right, fr, currTime), currTime)
+	out, msg := binaryOp(b.Op, l, r)
+	if msg != "" {
+		s.binaryError(b, msg)
+	}
+	return out
+}
 
+// binaryOp applies op to l and r once both are drawn, and returns a message
+// instead when op doesn't apply to them.
+func binaryOp(op string, l, r Value) (Value, string) {
 	lInt, rInt := l.Type.Equals(IntType), r.Type.Equals(IntType)
 	numeric := (lInt || l.Type.Equals(FloatType)) && (rInt || r.Type.Equals(FloatType))
-	switch b.Op {
+	switch op {
 	case "+", "-", "*", "/", "%":
-		if (b.Op == "/" || b.Op == "%") && numeric && numberOf(r) == 0 {
-			s.binaryError(b, "division by zero")
+		if (op == "/" || op == "%") && numeric && numberOf(r) == 0 {
+			return Value{}, "division by zero"
 		}
 		switch {
 		case lInt && rInt:
-			return IntValue(intOp(b.Op, l.IntVal(), r.IntVal()))
-		case numeric && b.Op != "%":
-			return FloatValue(floatOp(b.Op, numberOf(l), numberOf(r)))
-		case b.Op == "+" && l.Type.Equals(StrType) && r.Type.Equals(StrType):
-			return StringValue(l.StringVal() + r.StringVal())
+			return IntValue(intOp(op, l.IntVal(), r.IntVal())), ""
+		case numeric && op != "%":
+			return FloatValue(floatOp(op, numberOf(l), numberOf(r))), ""
+		case op == "+" && l.Type.Equals(StrType) && r.Type.Equals(StrType):
+			return StringValue(l.StringVal() + r.StringVal()), ""
 		}
 	case "<", "<=", ">", ">=":
 		if numeric {
 			x, y := numberOf(l), numberOf(r)
-			switch b.Op {
+			switch op {
 			case "<":
-				return BoolValue(x < y)
+				return BoolValue(x < y), ""
 			case "<=":
-				return BoolValue(x <= y)
+				return BoolValue(x <= y), ""
 			case ">":
-				return BoolValue(x > y)
+				return BoolValue(x > y), ""
 			default:
-				return BoolValue(x >= y)
+				return BoolValue(x >= y), ""
 			}
 		}
 	case "==", "!=":
-		var eq bool
 		switch {
 		case numeric:
-			eq = numberOf(l) == numberOf(r)
+			return BoolValue((numberOf(l) == numberOf(r)) == (op == "==")), ""
 		case l.Type.Equals(r.Type) && comparable(l):
-			eq = l.Value == r.Value
+			return BoolValue((l.Value == r.Value) == (op == "==")), ""
 		default:
-			s.binaryError(b, fmt.Sprintf("cannot compare %s and %s", l.Type, r.Type))
+			return BoolValue(op == "!="), fmt.Sprintf("cannot compare %s and %s", l.Type, r.Type)
 		}
-		return BoolValue(eq == (b.Op == "=="))
 	}
-	s.binaryError(b, fmt.Sprintf("operator '%s' does not apply to %s and %s", b.Op, l.Type, r.Type))
-	return Value{}
+	return Value{}, fmt.Sprintf("operator '%s' does not apply to %s and %s", op, l.Type, r.Type)
 }
 
 func (s *SimpleEval) execValue(e ir.Expr, fr *frame, currTime *core.Duration) Value {
@@ -659,7 +669,17 @@ func (s *SimpleEval) evalCall(c *ir.Call, fr *frame, currTime *core.Duration) (r
 		recv, _ := s.Exec(c.Recv, fr, currTime)
 		compInst = componentOf(recv)
 	}
-	var m *ir.Method
+	m := s.method(c, compInst)
+	args := make([]Value, len(c.Args))
+	for i, a := range c.Args {
+		args[i], _ = s.Exec(a, fr, currTime)
+	}
+	return s.invoke(compInst, m, args, currTime)
+}
+
+// method returns the method c runs on compInst: the instance's own method
+// of that name when c dispatches, else the one c names.
+func (s *SimpleEval) method(c *ir.Call, compInst *ComponentInstance) (m *ir.Method) {
 	if c.Dispatch && compInst != nil {
 		name := c.Method.Name[strings.LastIndex(c.Method.Name, ".")+1:]
 		if m = compInst.Component.Method(name); m == nil {
@@ -668,11 +688,7 @@ func (s *SimpleEval) evalCall(c *ir.Call, fr *frame, currTime *core.Duration) (r
 	} else if m, _ = s.RootFile.Program.Method(c.Method); m == nil {
 		panic(fmt.Sprintf("method %s is not in the program", c.Method))
 	}
-	args := make([]Value, len(c.Args))
-	for i, a := range c.Args {
-		args[i], _ = s.Exec(a, fr, currTime)
-	}
-	return s.invoke(compInst, m, args, currTime)
+	return m
 }
 
 // invoke runs m on compInst, or as a file-level function when compInst is
