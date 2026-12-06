@@ -42,6 +42,12 @@ type ComponentInstance struct {
 	summaries    map[ir.Node]*batchSite
 	summariesGen uint64
 
+	// defaulted lists the params that took their declared default, and
+	// constructed the uses fields this instance built. Set re-evaluates the
+	// ones that read the field it changed (#224).
+	defaulted   []*ir.Field
+	constructed []*ir.Field
+
 	// Arrival rates for SDL components (native components handle their own)
 	arrivalRates map[string]float64
 
@@ -102,6 +108,7 @@ func (ci *ComponentInstance) initialize(s *SimpleEval, set map[string]bool, curr
 		if f.Kind == ir.FieldParam && f.Default != nil && !set[f.Name] {
 			v, _ := s.Exec(f.Default, scope, currTime)
 			ci.fields[f.Slot] = fitField(f, v)
+			ci.defaulted = append(ci.defaulted, f)
 		}
 	}
 	var constructed []*ir.Field
@@ -111,6 +118,7 @@ func (ci *ComponentInstance) initialize(s *SimpleEval, set map[string]bool, curr
 			ci.fields[f.Slot] = s.allocInstance(f.Component)
 		}
 	}
+	ci.constructed = constructed
 	for _, f := range constructed {
 		child := componentOf(ci.fields[f.Slot])
 		childSet := map[string]bool{}
@@ -127,7 +135,11 @@ func (ci *ComponentInstance) initialize(s *SimpleEval, set map[string]bool, curr
 
 // Set sets the field named name. A native instance sets its Go field; an SDL
 // instance sets the field's slot, and a name it doesn't declare is an error.
-func (ci *ComponentInstance) Set(name string, v Value) error {
+// On an SDL instance, every default and child override that reads the field
+// is evaluated again, so `Size = self.Instances * self.Concurrency` follows a
+// change to Instances. A value set by hand on what they cover is replaced
+// (#224).
+func (ci *ComponentInstance) Set(name string, v Value) (err error) {
 	ci.File.Runtime.generation.Add(1)
 	if ci.IsNative {
 		return ci.NativeInstance.Set(name, v)
@@ -137,7 +149,85 @@ func (ci *ComponentInstance) Set(name string, v Value) error {
 		return fmt.Errorf("component %s has no field %s", ci.Component.Name, name)
 	}
 	ci.fields[f.Slot] = fitField(f, v)
+	defer func() {
+		if r := recover(); r != nil {
+			err = fmt.Errorf("setting %s.%s: %w", ci.Component.Name, name, panicError(r))
+		}
+	}()
+	ci.refreshDerived(name, 0)
 	return nil
+}
+
+// refreshDerived evaluates again the defaults and child overrides that read
+// self.<name>, after Set changed it. A default it changes refreshes what reads
+// that default in turn, and a child's Set refreshes the child's own.
+func (ci *ComponentInstance) refreshDerived(name string, depth int) {
+	if depth > 32 {
+		panic(fmt.Errorf("defaults that read %s depend on each other in a cycle", name))
+	}
+	var eval *SimpleEval
+	exec := func(e ir.Expr) Value {
+		if eval == nil {
+			eval = NewSimpleEvalWithSeed(ci.File, nil, 0)
+		}
+		var now core.Duration
+		v, _ := eval.Exec(e, &frame{self: ci.self}, &now)
+		return v
+	}
+	for _, f := range ci.defaulted {
+		if readsSelfField(f.Default, name) {
+			ci.fields[f.Slot] = fitField(f, exec(f.Default))
+			ci.refreshDerived(f.Name, depth+1)
+		}
+	}
+	for _, f := range ci.constructed {
+		child := componentOf(ci.fields[f.Slot])
+		for _, o := range f.Overrides {
+			if readsSelfField(o.Value, name) {
+				ensureNoErr(child.Set(o.Name, exec(o.Value)))
+			}
+		}
+	}
+}
+
+// readsSelfField reports whether e reads self.<name>.
+func readsSelfField(e ir.Expr, name string) bool {
+	switch e := e.(type) {
+	case *ir.FieldRef:
+		if _, ok := e.Recv.(*ir.SelfRef); ok && e.Name == name {
+			return true
+		}
+		return readsSelfField(e.Recv, name)
+	case *ir.Binary:
+		return readsSelfField(e.Left, name) || readsSelfField(e.Right, name)
+	case *ir.Unary:
+		return readsSelfField(e.X, name)
+	case *ir.Sample:
+		return readsSelfField(e.From, name)
+	case *ir.Index:
+		return readsSelfField(e.Recv, name) || readsSelfField(e.Key, name)
+	case *ir.Call:
+		if e.Recv != nil && readsSelfField(e.Recv, name) {
+			return true
+		}
+		return slices.ContainsFunc(e.Args, func(a ir.Expr) bool { return readsSelfField(a, name) })
+	case *ir.Range:
+		for _, x := range append([]ir.Expr{e.Low, e.Mode, e.High}, e.Args...) {
+			if x != nil && readsSelfField(x, name) {
+				return true
+			}
+		}
+	case *ir.Dist:
+		if (e.Total != nil && readsSelfField(e.Total, name)) || (e.Default != nil && readsSelfField(e.Default, name)) {
+			return true
+		}
+		return slices.ContainsFunc(e.Cases, func(c *ir.DistCase) bool {
+			return readsSelfField(c.Weight, name) || readsSelfField(c.Body, name)
+		})
+	case *ir.Tuple:
+		return slices.ContainsFunc(e.Elems, func(x ir.Expr) bool { return readsSelfField(x, name) })
+	}
+	return false
 }
 
 // fitField gives the value a field stores for v. On a Range param, a plain

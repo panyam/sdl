@@ -137,6 +137,7 @@ native component ResourcePool {
   param ArrivalRate Float
   param AvgHoldTime Float
   param AcquireTimeout Float
+  param Instances Int
 
   method Acquire() Bool
 }
