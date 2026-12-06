@@ -17,7 +17,8 @@ type expectation struct {
 }
 
 // expect works out e's expectation in scope's method, or reports false. A
-// local has the expectation its let recorded. A sampled dist has its
+// local has the expectation its let recorded, and a call that returns a Bool
+// has its method's success rate (#231). A sampled dist has its
 // weighted mean (#150). An expression with no locals or calls, such as a
 // param or a literal, is evaluated on the current instance.
 func expect(e ir.Expr, scope *FlowScope) (expectation, bool) {
@@ -49,7 +50,9 @@ func expect(e ir.Expr, scope *FlowScope) (expectation, bool) {
 			}
 			return expectation{Mean: l.Mean + r.Mean - l.Mean*r.Mean, Bool: true}, true
 		}
-	case *ir.Call, *ir.Go, *ir.Wait:
+	case *ir.Call:
+		return expectCall(x, scope)
+	case *ir.Go, *ir.Wait:
 		return expectation{}, false
 	}
 	v, ok := staticValue(e, scope)
@@ -57,6 +60,19 @@ func expect(e ir.Expr, scope *FlowScope) (expectation, bool) {
 		return expectation{}, false
 	}
 	return meanOf(v)
+}
+
+// expectCall gives a call that returns a Bool the method's success rate as
+// its chance of being true, as trackLocal does for a let of the call (#231).
+func expectCall(call *ir.Call, scope *FlowScope) (expectation, bool) {
+	if t := call.Type(); t == nil || !t.Equals(BoolType) {
+		return expectation{}, false
+	}
+	comp, method := extractCallTargetRuntime(call, scope)
+	if comp == nil || method == "" {
+		return expectation{}, false
+	}
+	return expectation{Mean: getMethodSuccessRateRuntime(comp, method, scope), Bool: true}, true
 }
 
 // expectDist gives each case its share of the total weight. A default case

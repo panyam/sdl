@@ -152,13 +152,49 @@ func analyzeStatementRuntime(stmt ir.Stmt, inputRate float64, scope *FlowScope, 
 	return 0
 }
 
-// analyzeValueRuntime counts a call, or the calls in a go body. A go body
-// runs its count's expected number of times, and a return inside it ends
-// only the go.
+// analyzeValueRuntime counts the calls in an expression, wherever they sit in
+// it: a call's receiver and arguments run before the call. The right side of
+// && runs only when the left is true, and of || only when it is false, so it
+// gets the rate times that chance, or half the rate when the chance is
+// unknown. A go body runs its count's expected number of times, and a return
+// inside it ends only the go (#231).
 func analyzeValueRuntime(e ir.Expr, inputRate float64, scope *FlowScope, outflows RateMap) {
 	switch x := e.(type) {
 	case *ir.Call:
+		analyzeValueRuntime(x.Recv, inputRate, scope, outflows)
+		for _, arg := range x.Args {
+			analyzeValueRuntime(arg, inputRate, scope, outflows)
+		}
 		analyzeCallExprRuntime(x, inputRate, scope, outflows)
+	case *ir.Binary:
+		analyzeValueRuntime(x.Left, inputRate, scope, outflows)
+		right := inputRate
+		if x.Op == "&&" || x.Op == "||" {
+			p, _ := conditionProbability(x.Left, scope)
+			if x.Op == "||" {
+				p = 1 - p
+			}
+			right *= p
+		}
+		analyzeValueRuntime(x.Right, right, scope, outflows)
+	case *ir.Unary:
+		analyzeValueRuntime(x.X, inputRate, scope, outflows)
+	case *ir.Sample:
+		analyzeValueRuntime(x.From, inputRate, scope, outflows)
+	case *ir.Tuple:
+		for _, el := range x.Elems {
+			analyzeValueRuntime(el, inputRate, scope, outflows)
+		}
+	case *ir.Index:
+		analyzeValueRuntime(x.Recv, inputRate, scope, outflows)
+		analyzeValueRuntime(x.Key, inputRate, scope, outflows)
+	case *ir.Wait:
+		for _, f := range x.Futures {
+			analyzeValueRuntime(f, inputRate, scope, outflows)
+		}
+		for _, a := range x.Args {
+			analyzeValueRuntime(a.Value, inputRate, scope, outflows)
+		}
 	case *ir.Go:
 		count := 1.0
 		if x.Loop != nil {
@@ -344,12 +380,14 @@ func resolveComponentPath(path []string, scope *FlowScope) *ComponentInstance {
 	return compInst
 }
 
-// analyzeIfStatementRuntime splits the rate between the branches by the
-// condition's chance of being true, and returns the chance a branch returns.
+// analyzeIfStatementRuntime counts the calls in the condition at the full
+// rate, splits the rate between the branches by the condition's chance of
+// being true, and returns the chance a branch returns.
 // A condition with no known chance, such as a comparison of a call's
 // result, splits 50/50 and counts as never returning, so a guard such as
 // `if status == Error { return }` doesn't halve the rate after it.
 func analyzeIfStatementRuntime(stmt *ir.If, inputRate float64, scope *FlowScope, outflows RateMap) float64 {
+	analyzeValueRuntime(stmt.Cond, inputRate, scope, outflows)
 	conditionProb, known := conditionProbability(stmt.Cond, scope)
 	returned := 0.0
 	if stmt.Then != nil {
@@ -367,8 +405,9 @@ func analyzeIfStatementRuntime(stmt *ir.If, inputRate float64, scope *FlowScope,
 }
 
 // conditionProbability gives a condition its chance of being true from its
-// expectation: a local's tracked outcome, a sampled dist's weights, or a
-// param's value. Any other condition gets 0.5 and reports false.
+// expectation: a local's tracked outcome, a Bool call's success rate, a
+// sampled dist's weights, or a param's value. Any other condition gets 0.5
+// and reports false.
 func conditionProbability(condition ir.Expr, scope *FlowScope) (float64, bool) {
 	if e, ok := expect(condition, scope); ok && e.Bool {
 		return e.Mean, true
