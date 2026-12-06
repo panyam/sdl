@@ -692,7 +692,7 @@ func (s *SimpleEval) invoke(compInst *ComponentInstance, m *ir.Method, args []Va
 
 	if m.Native {
 		if compInst != nil {
-			result, err := InvokeMethod(compInst.NativeInstance, m.Name, args, currTime, s.Rand, true)
+			result, err := compInst.invokeNative(m.Name, args, currTime, s.Rand)
 			ensureNoErr(err, "Error calling method: ", err)
 			return result, false
 		}

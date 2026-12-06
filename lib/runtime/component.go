@@ -4,8 +4,11 @@ import (
 	"fmt"
 	"log"
 	"maps"
+	"math/rand"
 	"slices"
 	"strings"
+	"sync"
+	"sync/atomic"
 
 	"github.com/panyam/sdl/lib/components"
 	"github.com/panyam/sdl/lib/core"
@@ -27,6 +30,12 @@ type ComponentInstance struct {
 
 	// self is the component value that holds this instance.
 	self Value
+
+	// outcomes holds what a native instance's methods without arguments
+	// returned, built at generation outcomesGen of nativeGeneration.
+	outcomesMu  sync.Mutex
+	outcomes    map[string]Value
+	outcomesGen uint64
 
 	// Arrival rates for SDL components (native components handle their own)
 	arrivalRates map[string]float64
@@ -115,6 +124,7 @@ func (ci *ComponentInstance) initialize(s *SimpleEval, set map[string]bool, curr
 // instance sets the field's slot, and a name it doesn't declare is an error.
 func (ci *ComponentInstance) Set(name string, v Value) error {
 	if ci.IsNative {
+		nativeGeneration.Add(1)
 		return ci.NativeInstance.Set(name, v)
 	}
 	f := ci.Component.Field(name)
@@ -174,12 +184,50 @@ func (ci *ComponentInstance) Fields() map[string]Value {
 	return out
 }
 
+// nativeGeneration counts the param and arrival-rate changes made to any
+// native instance. A native's outcomes can depend on its params and its
+// arrival rates, so a change anywhere rebuilds every native's outcomes.
+var nativeGeneration atomic.Uint64
+
+// invokeNative calls the native method name and samples its result. A method
+// without arguments returns the same outcomes until a param or an arrival
+// rate changes, so the instance builds them once per nativeGeneration.
+func (ci *ComponentInstance) invokeNative(name string, args []Value, currTime *core.Duration, rnd *rand.Rand) (Value, error) {
+	if len(args) > 0 {
+		return InvokeMethod(ci.NativeInstance, name, args, currTime, rnd, true)
+	}
+	val, err := ci.nativeOutcomes(name)
+	if err != nil {
+		return val, err
+	}
+	return sampleNative(ci.NativeInstance, name, val, currTime, rnd)
+}
+
+func (ci *ComponentInstance) nativeOutcomes(name string) (Value, error) {
+	gen := nativeGeneration.Load()
+	ci.outcomesMu.Lock()
+	defer ci.outcomesMu.Unlock()
+	if ci.outcomes == nil || ci.outcomesGen != gen {
+		ci.outcomes = map[string]Value{}
+		ci.outcomesGen = gen
+	}
+	if val, ok := ci.outcomes[name]; ok {
+		return val, nil
+	}
+	val, err := callNative(ci.NativeInstance, name, nil)
+	if err == nil {
+		ci.outcomes[name] = val
+	}
+	return val, err
+}
+
 // SetArrivalRate sets the arrival rate for a specific method on this component.
 // For native components, this delegates to the native implementation if supported.
 // For SDL components, stores the rate internally.
 // Returns nil on success (even if component doesn't support arrival rates).
 func (ci *ComponentInstance) SetArrivalRate(methodName string, rate float64) error {
 	if ci.IsNative {
+		nativeGeneration.Add(1)
 		// For native components, check if they implement arrival rate setting
 		if setter, ok := ci.NativeInstance.(interface{ SetArrivalRate(string, float64) error }); ok {
 			return setter.SetArrivalRate(methodName, rate)
