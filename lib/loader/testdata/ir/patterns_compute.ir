@@ -10,16 +10,16 @@ component AppServer @9:1-24:1
   field 2 ServiceTime param float @12:3-12:33
     default
       const RV(float: 0.02) : float @12:29-12:33
-  field 3 pool uses @stdlib/common.sdl:ResourcePool constructed @14:3-14:100
-    override field 0 Size @14:28-14:68
-      binary * : int @14:35-14:68
-        field 0 Instances : ref AppServer.int @14:35-14:49
-          self : AppServer @14:35-14:39
-        field 1 Concurrency : ref AppServer.int @14:52-14:68
-          self : AppServer @14:52-14:56
-    override field 2 AvgHoldTime @14:70-14:100
-      field 2 ServiceTime : ref AppServer.float @14:84-14:100
-        self : AppServer @14:84-14:88
+  field 3 pool uses @stdlib/common.sdl:ResourcePool constructed @14:3-14:111
+    override field 0 Size @14:28-14:51
+      field 1 Concurrency : ref AppServer.int @14:35-14:51
+        self : AppServer @14:35-14:39
+    override field 4 Instances @14:53-14:79
+      field 0 Instances : ref AppServer.int @14:65-14:79
+        self : AppServer @14:65-14:69
+    override field 2 AvgHoldTime @14:81-14:111
+      field 2 ServiceTime : ref AppServer.float @14:95-14:111
+        self : AppServer @14:95-14:99
   method Handle() bool @16:10-23:3
     local 0 ok bool @17:9-17:11
     block @16:24-23:3
@@ -160,16 +160,16 @@ component StatefulShard @75:1-103:1
   field 3 HotKeyShare param float @79:3-79:33
     default
       const RV(float: 0.01) : float @79:29-79:33
-  field 4 shards uses @stdlib/common.sdl:ResourcePool constructed @81:3-81:105
-    override field 0 Size @81:30-81:75
-      binary * : int @81:37-81:75
-        field 0 Shards : ref StatefulShard.int @81:37-81:48
-          self : StatefulShard @81:37-81:41
-        field 1 ConcurrencyPerShard : ref StatefulShard.int @81:51-81:75
-          self : StatefulShard @81:51-81:55
-    override field 2 AvgHoldTime @81:77-81:105
-      field 2 OpLatency : ref StatefulShard.float @81:91-81:105
-        self : StatefulShard @81:91-81:95
+  field 4 shards uses @stdlib/common.sdl:ResourcePool constructed @81:3-81:116
+    override field 0 Size @81:30-81:61
+      field 1 ConcurrencyPerShard : ref StatefulShard.int @81:37-81:61
+        self : StatefulShard @81:37-81:41
+    override field 4 Instances @81:63-81:86
+      field 0 Shards : ref StatefulShard.int @81:75-81:86
+        self : StatefulShard @81:75-81:79
+    override field 2 AvgHoldTime @81:88-81:116
+      field 2 OpLatency : ref StatefulShard.float @81:102-81:116
+        self : StatefulShard @81:102-81:106
   field 5 hot uses @stdlib/common.sdl:ResourcePool constructed @82:3-82:88
     override field 0 Size @82:27-82:58
       field 1 ConcurrencyPerShard : ref StatefulShard.int @82:34-82:58
@@ -272,16 +272,16 @@ component Hsm @125:1-140:1
   field 2 OpLatency param float @128:3-128:30
     default
       const RV(float: 0.005) : float @128:27-128:30
-  field 3 devices uses @stdlib/common.sdl:ResourcePool constructed @130:3-130:108
-    override field 0 Size @130:31-130:78
-      binary * : int @130:38-130:78
-        field 0 Devices : ref Hsm.int @130:38-130:50
-          self : Hsm @130:38-130:42
-        field 1 ConcurrencyPerDevice : ref Hsm.int @130:53-130:78
-          self : Hsm @130:53-130:57
-    override field 2 AvgHoldTime @130:80-130:108
-      field 2 OpLatency : ref Hsm.float @130:94-130:108
-        self : Hsm @130:94-130:98
+  field 3 devices uses @stdlib/common.sdl:ResourcePool constructed @130:3-130:119
+    override field 0 Size @130:31-130:63
+      field 1 ConcurrencyPerDevice : ref Hsm.int @130:38-130:63
+        self : Hsm @130:38-130:42
+    override field 4 Instances @130:65-130:89
+      field 0 Devices : ref Hsm.int @130:77-130:89
+        self : Hsm @130:77-130:81
+    override field 2 AvgHoldTime @130:91-130:119
+      field 2 OpLatency : ref Hsm.float @130:105-130:119
+        self : Hsm @130:105-130:109
   method Op() bool @132:10-139:3
     local 0 ok bool @133:9-133:11
     block @132:20-139:3
@@ -395,16 +395,16 @@ component ModelServer @178:1-197:1
     override field 1 Timeout @185:53-185:80
       field 4 BatchTimeout : ref ModelServer.float @185:63-185:80
         self : ModelServer @185:63-185:67
-  field 6 devices uses @stdlib/common.sdl:ResourcePool constructed @186:3-186:113
-    override field 0 Size @186:31-186:78
-      binary * : int @186:38-186:78
-        field 0 Devices : ref ModelServer.int @186:38-186:50
-          self : ModelServer @186:38-186:42
-        field 1 ConcurrencyPerDevice : ref ModelServer.int @186:53-186:78
-          self : ModelServer @186:53-186:57
-    override field 2 AvgHoldTime @186:80-186:113
-      field 2 RequestLatency : ref ModelServer.float @186:94-186:113
-        self : ModelServer @186:94-186:98
+  field 6 devices uses @stdlib/common.sdl:ResourcePool constructed @186:3-186:124
+    override field 0 Size @186:31-186:63
+      field 1 ConcurrencyPerDevice : ref ModelServer.int @186:38-186:63
+        self : ModelServer @186:38-186:42
+    override field 4 Instances @186:65-186:89
+      field 0 Devices : ref ModelServer.int @186:77-186:89
+        self : ModelServer @186:77-186:81
+    override field 2 AvgHoldTime @186:91-186:124
+      field 2 RequestLatency : ref ModelServer.float @186:105-186:124
+        self : ModelServer @186:105-186:109
   method Infer() bool @188:10-196:3
     local 0 ok bool @190:9-190:11
     block @188:23-196:3
