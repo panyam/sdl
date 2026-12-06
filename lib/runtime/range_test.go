@@ -1,12 +1,14 @@
 package runtime
 
 import (
+	"sort"
 	"strconv"
 	"strings"
 	"sync"
 	"testing"
 
 	"github.com/panyam/sdl/lib/core"
+	"github.com/panyam/sdl/lib/ir"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 )
@@ -199,4 +201,73 @@ func TestUnseededEvaluatorsDrawDifferentSequences(t *testing.T) {
 		distinct[d] = true
 	}
 	assert.Len(t, distinct, n)
+}
+
+const familySDL = `
+import delay from "@stdlib/common.sdl"
+
+component Tail {
+  param Median Float = 20ms
+  method Get() Bool {
+    delay(sample 5ms .. 500ms using lognormal(20ms, 120ms))
+    return true
+  }
+  method Computed() Bool {
+    delay(sample 5ms .. 500ms using lognormal(self.Median, 120ms))
+    return true
+  }
+}
+
+component App {
+  uses tail = Tail()
+  method ViaTail() Bool { return self.tail.Get() }
+  method ViaComputed() Bool { return self.tail.Computed() }
+}
+
+system S(app App) {}
+`
+
+// #202's "Done when": a seeded run of `5ms .. 500ms using lognormal(20ms,
+// 120ms)` has its median near 20ms and its p99 near 120ms, and stays in bounds.
+func TestLogNormalRangeDelays(t *testing.T) {
+	defer QuietTest(t)()
+	sys := parseAndLoad(t, familySDL)
+	got := delayArgs(t, sys, "ViaTail", 4000)
+	require.Len(t, got, 4000)
+	for _, d := range got {
+		require.True(t, d >= 0.005 && d <= 0.5, "delay %v outside 5ms .. 500ms", d)
+	}
+	sort.Float64s(got)
+	p50, p99 := got[len(got)/2], got[len(got)*99/100]
+	assert.InDelta(t, 0.0207, p50, 0.0015, "p50")
+	assert.InDelta(t, 0.121, p99, 0.015, "p99")
+}
+
+func TestComputedFamilyArgsOutOfOrderAreAnError(t *testing.T) {
+	defer QuietTest(t)()
+	sys := parseAndLoad(t, familySDL)
+	tail := sys.FindComponent("app.tail")
+	require.NotNil(t, tail)
+	require.NoError(t, tail.Set("Median", FloatValue(0.2)))
+	var now core.Duration
+	_, err := NewSimpleEvalWithSeed(sys.File, nil, 1).Call(sys.Env.Push(), "app", "ViaComputed", &now)
+	require.ErrorContains(t, err, "lognormal needs low <= median < p99 <= high")
+}
+
+// No flow result reads a Float mean yet (a loop count must be an Int), so this
+// checks the expectation a `let` records for a family range.
+func TestFlowExpectsAFamilyRangesMean(t *testing.T) {
+	defer QuietTest(t)()
+	scope := &FlowScope{CurrentComponent: parseAndLoad(t, familySDL).FindComponent("app.tail")}
+	num := func(f float64) ir.Expr { return &ir.Const{Value: FloatValue(f)} }
+	n := &ir.Range{Low: num(1), High: num(40), Family: "lognormal", Args: []ir.Expr{num(4), num(20)}}
+	got, ok := expect(&ir.Sample{From: n}, scope)
+	require.True(t, ok)
+	want := core.Range{Low: 1, High: 40, Family: core.LogNormal, Args: []float64{4, 20}}.Mean()
+	assert.InDelta(t, want, got.Mean, 1e-12)
+	assert.InDelta(t, 5.161, got.Mean, 0.001)
+
+	n.Args[0] = num(30)
+	_, ok = expect(n, scope)
+	assert.False(t, ok, "args out of order give no mean")
 }

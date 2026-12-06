@@ -1,0 +1,2 @@
+range_family_triangle.sdl:3:16: could not determine type for 'from' expression of sample expr
+range_family_triangle.sdl:3:49: a triangle range takes no 'using'; drop the mode or the family

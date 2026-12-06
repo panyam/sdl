@@ -1,0 +1,2 @@
+range_family_int.sdl:3:16: could not determine type for 'from' expression of sample expr
+range_family_int.sdl:3:23: range 1 .. 5 using lognormal(2, 4) has Int bounds, and 'using' takes a Float range; write the bounds as floats or durations

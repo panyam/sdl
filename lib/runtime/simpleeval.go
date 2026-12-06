@@ -490,10 +490,22 @@ func (s *SimpleEval) evalRange(n *ir.Range, fr *frame, currTime *core.Duration) 
 		r.Mode, r.Triangular = probability(s.execValue(n.Mode, fr, currTime)), true
 	}
 	r.High = probability(s.execValue(n.High, fr, currTime))
+	var args []float64
+	for _, a := range n.Args {
+		args = append(args, probability(s.execValue(a, fr, currTime)))
+	}
+	start := n.Pos().Start
 	if r.Low > r.High || (r.Triangular && (r.Mode < r.Low || r.Mode > r.High)) {
-		start := n.Pos().Start
 		s.AddErrors(fmt.Errorf("Line %d, Col %d: range %s has a bound out of order", start.Line, start.Col, r))
 		r = &core.Range{Low: r.Low, Mode: r.Low, High: r.Low, Integer: n.Int}
+	} else if n.Family != "" {
+		family := core.Families[n.Family]
+		if err := family.Check(r.Low, r.High, args); err != nil {
+			s.AddErrors(fmt.Errorf("Line %d, Col %d: range %s: %v", start.Line, start.Col, r, err))
+			r = &core.Range{Low: r.Low, Mode: r.Low, High: r.Low}
+		} else {
+			r.Family, r.Args = family, args
+		}
 	}
 	elem := FloatType
 	if n.Int {

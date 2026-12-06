@@ -1,0 +1,2 @@
+range_family_arg_not_number.sdl:3:16: could not determine type for 'from' expression of sample expr
+range_family_arg_not_number.sdl:3:58: lognormal's p99 must be an Int or a Float, got string

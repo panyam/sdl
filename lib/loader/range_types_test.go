@@ -58,3 +58,30 @@ func TestSampleGivesTheRangesElementType(t *testing.T) {
 	require.NoError(t, err)
 	assert.True(t, l.Validate(fs), "%v", fs.Errors)
 }
+
+// `using` gives a Range[float], and a family name means nothing outside
+// `using`, so it stays usable as a local (#202).
+func TestRangeFamilies(t *testing.T) {
+	src := `component Hop {
+    param Tail = 5ms .. 500ms using lognormal(20ms, 120ms)
+    param Median Float = 0.02
+    param Mixed = dist { 95 => 8ms .. 12ms, 5 => 50ms .. 2s using lognormal(200ms, 1s) }
+    method Computed() Float {
+        let lognormal = 3
+        return sample 0.005 .. 0.5 using lognormal(self.Median, 0.12)
+    }
+}
+`
+	path := writeSDL(t, t.TempDir(), "families.sdl", src)
+	l := NewLoader(nil, nil, 10)
+	fs, err := l.LoadFile(path, "", 0)
+	require.NoError(t, err)
+	require.True(t, l.Validate(fs), "%v", fs.Errors)
+	hop := fs.FileDecl.Declarations[0].(*decl.ComponentDecl)
+	p, err := hop.GetParam("Tail")
+	require.NoError(t, err)
+	assert.Equal(t, "Range[float]", fs.Facts.Types.Of(p.Name).String())
+	p, err = hop.GetParam("Mixed")
+	require.NoError(t, err)
+	assert.Equal(t, "Outcomes[Range[float]]", fs.Facts.Types.Of(p.Name).String())
+}

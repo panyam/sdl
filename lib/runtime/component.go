@@ -384,6 +384,9 @@ func (ci *ComponentInstance) NeighborsFromMethod(methodName string) []*NeighborM
 				appendNode(n.Mode)
 			}
 			appendNode(n.High)
+			for _, a := range n.Args {
+				appendNode(a)
+			}
 		case *ir.Sample:
 			appendNode(n.From)
 		case *ir.Dist:

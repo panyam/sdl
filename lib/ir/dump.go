@@ -397,12 +397,19 @@ func (d *dumper) expr(indent int, e Expr) {
 		d.line(indent, "unary %s %s", n.Op, tail)
 		d.expr(indent+1, n.X)
 	case *Range:
-		d.line(indent, "range int=%t %s", n.Int, tail)
+		if n.Family != "" {
+			d.line(indent, "range int=%t using %s %s", n.Int, n.Family, tail)
+		} else {
+			d.line(indent, "range int=%t %s", n.Int, tail)
+		}
 		d.expr(indent+1, n.Low)
 		if n.Mode != nil {
 			d.expr(indent+1, n.Mode)
 		}
 		d.expr(indent+1, n.High)
+		for _, a := range n.Args {
+			d.expr(indent+1, a)
+		}
 	case *Sample:
 		d.line(indent, "sample %s", tail)
 		d.expr(indent+1, n.From)

@@ -95,7 +95,8 @@ func expectDist(d *ir.Dist, scope *FlowScope) (expectation, bool) {
 	return expectation{Mean: sum / total, Bool: isBool}, true
 }
 
-// expectRange gives a range's mean from its bounds' expectations (#201).
+// expectRange gives a range's mean from its bounds' and family arguments'
+// expectations (#201, #202).
 func expectRange(n *ir.Range, scope *FlowScope) (expectation, bool) {
 	low, lok := expect(n.Low, scope)
 	high, hok := expect(n.High, scope)
@@ -109,6 +110,19 @@ func expectRange(n *ir.Range, scope *FlowScope) (expectation, bool) {
 			return expectation{}, false
 		}
 		r.Mode, r.Triangular = mode.Mean, true
+	}
+	if n.Family != "" {
+		for _, a := range n.Args {
+			arg, ok := expect(a, scope)
+			if !ok {
+				return expectation{}, false
+			}
+			r.Args = append(r.Args, arg.Mean)
+		}
+		r.Family = core.Families[n.Family]
+		if r.Family.Check(r.Low, r.High, r.Args) != nil {
+			return expectation{}, false
+		}
 	}
 	return expectation{Mean: r.Mean()}, true
 }

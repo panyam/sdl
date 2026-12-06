@@ -804,6 +804,12 @@ func (lw *lowerer) expr(e decl.Expr) ir.Expr {
 		if n.Mode != nil {
 			out.Mode = lw.expr(n.Mode)
 		}
+		if n.Family != nil {
+			out.Family = n.Family.Function.(*decl.IdentifierExpr).Value
+			for _, a := range n.Family.ArgList {
+				out.Args = append(out.Args, lw.expr(a))
+			}
+		}
 		if t := lw.facts.Types.Of(n); t != nil && t.Tag == value.TypeTagRange {
 			out.Int = t.Info.(*value.Type).Equals(value.IntType)
 		}

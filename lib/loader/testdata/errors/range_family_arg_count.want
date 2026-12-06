@@ -1,0 +1,2 @@
+range_family_arg_count.sdl:3:16: could not determine type for 'from' expression of sample expr
+range_family_arg_count.sdl:3:42: lognormal takes 2 arguments (median, p99), got 1
