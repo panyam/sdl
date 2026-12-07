@@ -1017,8 +1017,11 @@ func (i *Inference) checkRangeFamily(expr *RangeExpr, elem *Type, bounds []float
 	if expr.Mode != nil {
 		return i.Errorf(call.Pos(), "a triangle range takes no 'using'; drop the mode or the family")
 	}
-	name, ok := call.Function.(*IdentifierExpr)
-	if !ok || call.IsNamed {
+	name, err := usingName(call.Function)
+	if err != nil {
+		return i.Errorf(call.Function.Pos(), "%v", err)
+	}
+	if call.IsNamed {
 		return i.Errorf(call.Pos(), "'using' on a range takes a family and its arguments, such as lognormal(20ms, 120ms)")
 	}
 	family := core.Families[name.Value]
@@ -1135,6 +1138,9 @@ func (i *Inference) EvalForWaitExpr(expr *WaitExpr, scope *TypeScope) (returnedT
 		}
 	}
 
+	if _, err := usingName(expr.AggregatorName); err != nil {
+		return nil, i.Errorf(expr.AggregatorName.Pos(), "%v", err)
+	}
 	aggType, ok2 := i.EvalForExprType(expr.AggregatorName, scope)
 	ok = ok && ok2
 	for _, arg := range expr.AggregatorArgs {
@@ -1821,4 +1827,17 @@ func (i *Inference) checkUsesShape(u *UsesDecl) bool {
 		return i.Errorf(u.Count.Pos(), "dependency '%s': %s(...) takes named overrides, not a count; a count goes with List[%s](n)", u.Name.Value, t.Source(), t.Source())
 	}
 	return true
+}
+
+// usingName returns the name after `using`. The grammar allows a qualified
+// name such as stats.lognormal, but SDL has no namespaces yet, so only a
+// plain name resolves.
+func usingName(e Expr) (*IdentifierExpr, error) {
+	if id, ok := e.(*IdentifierExpr); ok {
+		return id, nil
+	}
+	if m, ok := e.(*MemberAccessExpr); ok {
+		return nil, fmt.Errorf("'using %s': qualified names aren't supported yet; import %s and write %s", m.String(), m.Member.Value, m.Member.Value)
+	}
+	return nil, fmt.Errorf("'using' takes a name, such as WaitAll or lognormal, got %s", e.String())
 }

@@ -143,7 +143,7 @@ func yyerrok(lexer SDLLexer) {
 %type <blockStmt>    BlockStmt
 %type <stmtList>     StmtList 
 %type <tupleExpr>         TupleExpr
-%type <expr>         Expression UnaryExpr PrimaryExpr LiteralExpr CallExpr MemberAccessExpr IndexExpr LeafExpr ParenExpr  WaitExpr
+%type <expr>         UsingName UsingCall Expression UnaryExpr PrimaryExpr LiteralExpr CallExpr MemberAccessExpr IndexExpr LeafExpr ParenExpr  WaitExpr
 %type <chainedExpr>         ChainedExpr
 %type <paramDecl>    ParamDecl MethodParamDecl
 %type <paramList>    MethodParamList MethodParamListOpt
@@ -610,12 +610,12 @@ WaitExpr:
          $$ = &WaitExpr{  FutureNames: idents }
          $$.(*WaitExpr).NodeInfo = NewNodeInfo($1.Pos(), endNode.End())
     }
-    | WAIT CommaIdentifierList USING CallExpr { // WAIT($1) IDENTIFIER($2) ... 
+    | WAIT CommaIdentifierList USING UsingCall { // WAIT($1) IDENTIFIER($2) ... 
         idents := $2
         endNode := idents[len(idents)-1] // End at the last identifier in the list
         $$ = &WaitExpr{ 
           FutureNames: idents,
-          AggregatorName: $4.(*CallExpr).Function.(*IdentifierExpr),
+          AggregatorName: $4.(*CallExpr).Function,
           AggregatorArgs: $4.(*CallExpr).ArgList,
           AggregatorParams: $4.(*CallExpr).ArgMap,
         }
@@ -728,13 +728,13 @@ Expression: ChainedExpr {
         $$ = &RangeExpr{Low: $1.UnchainedExpr, Mode: $3.UnchainedExpr, High: $5.UnchainedExpr}
         $$.(*RangeExpr).NodeInfo = NewNodeInfo($1.UnchainedExpr.Pos(), $5.UnchainedExpr.End())
     }
-    | ChainedExpr DOTDOT ChainedExpr USING CallExpr {
+    | ChainedExpr DOTDOT ChainedExpr USING UsingCall {
         $1.Unchain(nil)
         $3.Unchain(nil)
         $$ = &RangeExpr{Low: $1.UnchainedExpr, High: $3.UnchainedExpr, Family: $5.(*CallExpr)}
         $$.(*RangeExpr).NodeInfo = NewNodeInfo($1.UnchainedExpr.Pos(), $5.End())
     }
-    | ChainedExpr DOTDOT ChainedExpr DOTDOT ChainedExpr USING CallExpr {
+    | ChainedExpr DOTDOT ChainedExpr DOTDOT ChainedExpr USING UsingCall {
         $1.Unchain(nil)
         $3.Unchain(nil)
         $5.Unchain(nil)
@@ -851,6 +851,30 @@ MemberAccessExpr:
             Member: $3,
         }
         $$.(*MemberAccessExpr).NodeInfo = NewNodeInfo($1.Pos(), $3.End())
+    }
+    ;
+
+// UsingCall is the call after `using`: an aggregator or range family by
+// name, possibly qualified, with its arguments. Unlike CallExpr, the callee
+// is a name and nothing chains after the call, so `using f(x)(y)` and
+// `using self.pool.Agg()` don't parse as calls on values.
+UsingName:
+    IDENTIFIER { $$ = $1 }
+    | MemberAccessExpr { $$ = $1 }
+    ;
+
+UsingCall:
+    UsingName LPAREN RPAREN {
+        $$ = &CallExpr{ Function: $1 }
+        $$.(*CallExpr).NodeInfo = NewNodeInfo($1.Pos(), $3.End())
+    }
+    | UsingName LPAREN CommaSepExprList RPAREN {
+        $$ = &CallExpr{ Function: $1, ArgList: $3 }
+        $$.(*CallExpr).NodeInfo = NewNodeInfo($1.Pos(), $4.End())
+    }
+    | UsingName LPAREN KWArgList RPAREN {
+        $$ = &CallExpr{ Function: $1, IsNamed: true, ArgMap: $3 }
+        $$.(*CallExpr).NodeInfo = NewNodeInfo($1.Pos(), $4.End())
     }
     ;
 

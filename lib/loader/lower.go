@@ -973,9 +973,10 @@ func (lw *lowerer) wait(n *decl.WaitExpr) ir.Expr {
 		out.Futures = append(out.Futures, lw.ident(f))
 	}
 	if n.AggregatorName != nil {
-		g, ok := lw.resolve(n.AggregatorName.Value, n.AggregatorName).(global)
+		name := n.AggregatorName.(*decl.IdentifierExpr)
+		g, ok := lw.resolve(name.Value, name).(global)
 		if !ok || g.kind != kindAggregator {
-			lw.fail(n.AggregatorName, "%s is not an aggregator", n.AggregatorName.Value)
+			lw.fail(name, "%s is not an aggregator", name.Value)
 		}
 		out.Aggregator = &g.ref
 	}

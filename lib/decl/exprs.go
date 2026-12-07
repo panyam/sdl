@@ -300,8 +300,11 @@ func (e *GoExpr) PrettyPrint(cp CodePrinter) {
 // WaitExpr represents `delay durationExpr;`
 type WaitExpr struct {
 	ExprBase
-	FutureNames      []*IdentifierExpr // Must evaluate to Duration outcome
-	AggregatorName   *IdentifierExpr
+	FutureNames []*IdentifierExpr // Must evaluate to Duration outcome
+	// AggregatorName names the aggregator after `using`: an identifier, or
+	// a qualified name (a MemberAccessExpr) that inference rejects until
+	// SDL has namespaces.
+	AggregatorName   Expr
 	AggregatorArgs   []Expr          // positional, as in `using WaitAll(HttpStatusCode.Ok)`
 	AggregatorParams map[string]Expr // named
 }

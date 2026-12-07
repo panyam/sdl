@@ -1,0 +1,5 @@
+component A {
+    method M() Float {
+        return sample 5ms .. 500ms using stats.lognormal(20ms, 120ms)
+    }
+}
