@@ -744,3 +744,33 @@ func TestParseComponentLists(t *testing.T) {
 	assert.Equal(t, "Map[Region, List[Disk]]", xs.Type.Source())
 	assert.False(t, xs.List)
 }
+
+func TestParseUsingNames(t *testing.T) {
+	ast := parseString(t, `component A {
+  method M() Bool {
+    let a = wait f using WaitAll(true)
+    let b = wait f using pkg.Quorum(required = 2)
+    let c = wait f using Any()
+    let d = sample 5ms .. 500ms using stats.lognormal(20ms, 120ms)
+    return true
+  }
+}`)
+	m, _ := firstDecl(t, ast).(*ComponentDecl).GetMethod("M")
+	let := func(i int) Expr { return m.Body.Statements[i].(*LetStmt).Value }
+
+	a := let(0).(*WaitExpr)
+	assert.Equal(t, "WaitAll", a.AggregatorName.(*IdentifierExpr).Value)
+	assert.Len(t, a.AggregatorArgs, 1)
+
+	b := let(1).(*WaitExpr)
+	assert.Equal(t, "pkg.Quorum", b.AggregatorName.(*MemberAccessExpr).String())
+	assert.Contains(t, b.AggregatorParams, "required")
+
+	c := let(2).(*WaitExpr)
+	assert.Equal(t, "Any", c.AggregatorName.(*IdentifierExpr).Value)
+	assert.Empty(t, c.AggregatorArgs)
+
+	rng := let(3).(*SampleExpr).FromExpr.(*RangeExpr)
+	assert.Equal(t, "stats.lognormal", rng.Family.Function.(*MemberAccessExpr).String())
+	assert.Len(t, rng.Family.ArgList, 2)
+}

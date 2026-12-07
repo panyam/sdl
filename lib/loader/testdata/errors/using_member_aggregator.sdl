@@ -1,0 +1,8 @@
+import WaitAll, delay from "@stdlib/common.sdl"
+component A {
+    method Get() Bool { delay(1ms) return true }
+    method M() Bool {
+        let f = go self.Get()
+        return wait f using self.WaitAll(true)
+    }
+}
