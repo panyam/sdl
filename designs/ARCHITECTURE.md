@@ -38,7 +38,7 @@ SDL is designed as a system modeling and simulation platform with:
 ### 6. Batched High-Throughput Execution
 - **Decision**: Use different strategies for low vs high rate generators
 - **Rationale**: Optimize for both accuracy (low rate) and throughput (high rate)
-- **Implementation**: Simple ticker for <100 RPS, batched execution for higher rates
+- **Implementation**: One ticker per call up to 100 RPS, a 10ms ticker with batches above it; each tick makes the calls due by elapsed time, so late ticks lose none (#234)
 
 ### 7. Virtual Time Management
 - **Decision**: Each generator maintains its own virtual clock
