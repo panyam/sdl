@@ -104,7 +104,8 @@ func (t *WaitAll) Eval(eval *SimpleEval, currTime *core.Duration, futures []Valu
 }
 
 // runIteration runs one iteration of a future's body. With untraced set, the
-// body's calls stay out of the trace.
+// body's calls stay out of the trace, unless the tracer is a Watcher, which
+// sees every call.
 func runIteration(eval *SimpleEval, body ThunkValue, latency *core.Duration, untraced bool) (Value, bool) {
 	if _, watcher := eval.Tracer.(Watcher); untraced && eval.Tracer != nil && !watcher {
 		tracer := eval.Tracer
