@@ -334,7 +334,7 @@ func (s *SimpleEval) execFor(f *ir.For, fr *frame, currTime *core.Duration) (res
 		}
 		ensureNoErr(err)
 		if isCondInt {
-			if condIntVal > 0 && counter >= condIntVal {
+			if counter >= condIntVal {
 				return
 			}
 		} else if !condBoolVal {

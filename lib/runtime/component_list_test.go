@@ -2,6 +2,7 @@ package runtime
 
 import (
 	"testing"
+	"time"
 
 	"github.com/panyam/sdl/lib/core"
 	"github.com/stretchr/testify/assert"
@@ -222,4 +223,32 @@ func TestAGeneratorOnAListSpreadsOverItsItems(t *testing.T) {
 	sys := parseAndLoad(t, listSDL)
 	runFlows(t, sys, GeneratorConfigAPI{ID: "b", Component: "arch.farm.boxes", Method: "Handle", Rate: 240})
 	assert.InDelta(t, 0.80, utilizationOf(t, sys, "arch.farm.boxes.cpu"), 0.01)
+}
+
+func TestAForOverZeroRunsNoPasses(t *testing.T) {
+	sys := parseAndLoad(t, `
+component Loop {
+  param N Int = 0
+  method Count() Int {
+    for self.N { return 1 }
+    return 0
+  }
+}
+system S(l Loop) {}
+`)
+	eval := NewSimpleEvalWithSeed(sys.File, nil, 1)
+	var now core.Duration
+	done := make(chan Value, 1)
+	go func() {
+		v, _ := eval.Call(sys.Env.Push(), "l", "Count", &now)
+		done <- v
+	}()
+	select {
+	case v := <-done:
+		n, err := v.GetInt()
+		require.NoError(t, err)
+		assert.Equal(t, int64(0), n)
+	case <-time.After(2 * time.Second):
+		t.Fatal("for over 0 never stopped")
+	}
 }
