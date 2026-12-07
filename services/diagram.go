@@ -66,7 +66,7 @@ func BuildSystemDiagram(
 		node := &DiagramNode{
 			ID:   nodeId,
 			Name: nodeId,
-			Type: inst.Component.Name,
+			Type: inst.TypeLabel(),
 			Methods: []MethodInfo{{
 				Name:    methodName,
 				Traffic: rate,
@@ -217,7 +217,7 @@ func BuildSystemDiagram(
 				node := &DiagramNode{
 					ID:       primaryPath,
 					Name:     primaryPath,
-					Type:     inst.Component.Name,
+					Type:     inst.TypeLabel(),
 					Methods:  []MethodInfo{},
 					Traffic:  "-",
 					FullPath: primaryPath,
@@ -356,7 +356,7 @@ func buildInstancePaths(system *runtime.SystemInstance, instancePaths map[*runti
 		if varName == "self" {
 			continue
 		}
-		if compInst, ok := value.Value.(*runtime.ComponentInstance); ok {
+		if compInst, ok := runtime.ComponentIn(value); ok {
 			queue = append(queue, queueItem{instance: compInst, path: varName})
 			instancePaths[compInst] = append(instancePaths[compInst], varName)
 			pathToInstance[varName] = compInst
@@ -369,7 +369,7 @@ func buildInstancePaths(system *runtime.SystemInstance, instancePaths map[*runti
 		queue = queue[1:]
 
 		for varName, value := range item.instance.Fields() {
-			if subInst, ok := value.Value.(*runtime.ComponentInstance); ok {
+			if subInst, ok := runtime.ComponentIn(value); ok {
 				subPath := fmt.Sprintf("%s.%s", item.path, varName)
 				queue = append(queue, queueItem{instance: subInst, path: subPath})
 				instancePaths[subInst] = append(instancePaths[subInst], subPath)

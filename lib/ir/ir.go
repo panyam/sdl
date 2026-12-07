@@ -276,6 +276,11 @@ type Field struct {
 	Construct bool
 	Overrides []*Override
 	Span      Span
+
+	// List makes a uses field a List of Component. A constructed list has
+	// Count items, each built with Overrides (#224).
+	List  bool
+	Count Expr
 }
 
 // Override sets a field of the dependency's component to Value. Name is the

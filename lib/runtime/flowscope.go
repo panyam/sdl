@@ -21,6 +21,10 @@ type FlowScope struct {
 	// VariableOutcomes holds each local's expectation: a Bool's chance of
 	// being true, or a number's mean. Conditions and loop counts read it.
 	VariableOutcomes map[string]expectation
+
+	// Items holds the locals bound to the stored item of a List of
+	// components (#224).
+	Items map[string]*ComponentInstance
 }
 
 // NewFlowScope creates a new root flow scope
@@ -37,6 +41,7 @@ func NewFlowScope(sysEnv *Env[Value]) *FlowScope {
 		CallStack:        make([]*ComponentInstance, 0),
 		FlowEdges:        NewFlowEdgeMap(),
 		VariableOutcomes: make(map[string]expectation),
+		Items:            make(map[string]*ComponentInstance),
 	}
 }
 
@@ -52,6 +57,7 @@ func (fs *FlowScope) Push(component *ComponentInstance, method *ir.Method) *Flow
 		FlowEdges:        fs.FlowEdges, // Share flow edges with parent
 		CallStack:        append(fs.CallStack, component),
 		VariableOutcomes: make(map[string]expectation), // Fresh variable tracking per method
+		Items:            make(map[string]*ComponentInstance),
 	}
 }
 
@@ -91,7 +97,7 @@ func (fs *FlowScope) ResolveTarget(target string) (*ComponentInstance, string) {
 	// Try to find the component in the environment
 	if value, exists := fs.SysEnv.Get(componentPath); exists {
 		if value.Value != nil {
-			if comp, ok := value.Value.(*ComponentInstance); ok {
+			if comp, ok := instanceOK(value); ok {
 				return comp, method
 			}
 		}
@@ -101,7 +107,7 @@ func (fs *FlowScope) ResolveTarget(target string) (*ComponentInstance, string) {
 	if len(parts) > 2 {
 		if value, exists := fs.SysEnv.Get(parts[0]); exists {
 			if value.Value != nil {
-				if comp, ok := value.Value.(*ComponentInstance); ok {
+				if comp, ok := instanceOK(value); ok {
 					// For now, return the component with the full remaining path as method
 					// This is a simplification - in a real system we'd traverse nested components
 					return comp, strings.Join(parts[1:], ".")

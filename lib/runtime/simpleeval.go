@@ -205,10 +205,13 @@ func (s *SimpleEval) dependency(compInst *ComponentInstance, name string) *Compo
 
 // componentOf returns the instance a component value holds.
 func componentOf(v Value) *ComponentInstance {
+	if l := componentListOf(v); l != nil {
+		return l.Item
+	}
 	if v.Type == nil || v.Type.Tag != value.TypeTagComponent {
 		panic(fmt.Sprintf("Expected mae to be a component, found: %s -> %s", v.String(), v.Type))
 	}
-	compInst, _ := v.Value.(*ComponentInstance)
+	compInst, _ := instanceOK(v)
 	if compInst == nil {
 		panic(fmt.Sprintf("Expected mae to be a component, found: %s -> %s", v.String(), v.Type))
 	}
@@ -225,7 +228,12 @@ func (s *SimpleEval) Exec(node ir.Node, fr *frame, currTime *core.Duration) (res
 	case *ir.Let:
 		return s.execLet(n, fr, currTime)
 	case *ir.For:
+		if n.Var != nil {
+			return s.execForIn(n, fr, currTime)
+		}
 		return s.execFor(n, fr, currTime)
+	case *ir.Len:
+		return s.evalLen(n, fr, currTime), false
 	case *ir.Return:
 		if n.Value != nil {
 			result, _ = s.Exec(n.Value, fr, currTime)
@@ -338,6 +346,34 @@ func (s *SimpleEval) execFor(f *ir.For, fr *frame, currTime *core.Duration) (res
 		}
 		counter += 1
 	}
+}
+
+// execForIn runs `for Var in xs` once for each item of xs, with Var bound to
+// the item. A List of components keeps one item, so every pass binds it.
+func (s *SimpleEval) execForIn(f *ir.For, fr *frame, currTime *core.Duration) (result Value, returned bool) {
+	xs, _ := s.Exec(f.Cond.(*ir.Len).X, fr, currTime)
+	l := componentListOf(xs)
+	if l == nil {
+		panic(fmt.Errorf("for %s in: expected a List of components, got %s", f.Var.Name, xs.Type))
+	}
+	for range l.Count {
+		fr.locals[f.Var.Slot] = l.Item.self
+		if res, ret := s.Exec(f.Body, fr, currTime); ret {
+			return res, true
+		}
+	}
+	return
+}
+
+// evalLen is the number of items in a List.
+func (s *SimpleEval) evalLen(n *ir.Len, fr *frame, currTime *core.Duration) Value {
+	xs, _ := s.Exec(n.X, fr, currTime)
+	if l := componentListOf(xs); l != nil {
+		return IntValue(l.Count)
+	}
+	items, err := xs.GetList()
+	ensureNoErr(err)
+	return IntValue(int64(len(items)))
 }
 
 // evalField reads a field of the instance Recv evaluates to, by its slot.
@@ -469,6 +505,10 @@ func (s *SimpleEval) execValue(e ir.Expr, fr *frame, currTime *core.Duration) Va
 func (s *SimpleEval) draw(v Value) (Value, bool) {
 	if v.Type == nil {
 		return v, false
+	}
+	if l := componentListOf(v); l != nil {
+		// Every item is the stored one, so picking any takes no draw.
+		return l.Item.self, true
 	}
 	switch v.Type.Tag {
 	case value.TypeTagOutcomes:
@@ -745,11 +785,16 @@ func (s *SimpleEval) evalGo(g *ir.Go, fr *frame, currTime *core.Duration) Value 
 		}
 		traceID = s.Tracer.Enter(*currTime, EventGo, nil, nil, loopCount)
 	}
+	bodyFrame := fr.copy()
+	if g.Var != nil {
+		xs, _ := s.Exec(g.Loop.(*ir.Len).X, fr, currTime)
+		bodyFrame.locals[g.Var.Slot] = componentOf(xs).self
+	}
 	result, err := NewValue(g.Type(), &FutureValue{
 		LoopValue: loopValue,
 		StartedAt: *currTime,
 		Body: ThunkValue{
-			Stmt: irCode{node: g.Body, frame: fr.copy()},
+			Stmt: irCode{node: g.Body, frame: bodyFrame},
 		},
 		TraceID: traceID,
 	})

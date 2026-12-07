@@ -239,6 +239,38 @@ component Arch {
 - A reference field's type can be an interface (see [Interfaces](#interfaces), #188).
 - Overrides name the component's own params and references only. `Cache(disk.Profile = "HDD")` stays a syntax error. A component exposes a knob as its own param instead.
 
+### Lists of components
+
+A List field holds several identical instances of one component, such as the servers behind a load balancer or the disks in an array (#224).
+
+```sdl
+component Farm {
+    param N Int = 4
+    uses boxes = List[Box](self.N, HoldTime = 10ms)  // owned: N boxes, each built with HoldTime
+    uses shared List[Disk]                            // reference: a parent wires a List[Disk]
+    uses log = ResourcePool(Size = 4, AvgHoldTime = 1ms)
+
+    method Handle() Bool {
+        let box = sample self.boxes   // any one box
+        return box.Handle()
+    }
+
+    method WriteAll() Bool {
+        for b in self.boxes {         // every box
+            b.Write()
+            self.log.Acquire()
+        }
+        return true
+    }
+}
+```
+
+- `List[T](count, overrides...)` constructs `count` items. Each one gets the overrides. The count is an Int and can read params, so `sdl set farm.N 8` changes it while the system runs.
+- `sample xs` picks one item uniformly. `for x in xs` runs its body once for each item. `gobatch x in xs { ... }` makes one call for each item and gives a batch future to `wait`, as `gobatch n` does. `len(xs)` is the count.
+- An index such as `xs[0]` into a List of components is a compile error for now. Items differ only when an index or a skew singles one out, and that arrives with #224's later steps.
+- The items are identical, so the simulator keeps one and evaluates it at one item's rate. Everything an item owns, such as its pools and caches, sees that rate too. Flow analysis scales each call by the copies on each side: a `sample` sends one item 1/count of the calls, `for x in xs` sends every item all of them, and a shared reference that every item calls gets all of their calls.
+- A path through a List reaches the item: a metric or generator on `arch.farm.boxes.cpu` reads one item's pool. A generator on `arch.farm.boxes` spreads its rate over the items. The diagram labels the item `Box ×4`, and its rates are one item's.
+
 ## Systems
 
 A system names an architecture and the traffic and metrics to run against it. Components do all the wiring with `uses`. The system takes the top-level component as a typed parameter, and its body holds only `generator(...)` and `metric(...)` calls.
@@ -368,6 +400,8 @@ for sample dist { 0.1 => true  0.9 => false } {
 }
 ```
 
+`for x in xs` runs once for each item of a List of components, with `x` bound to the item (see [Lists of components](#lists-of-components)).
+
 Flow analysis multiplies the calls in a loop by its expected number of passes. A count gives its mean, and a `return` inside the loop ends it early with the chance its branch is taken. A Bool loop that is true with chance q runs q / (1 - q) times. A `go` or `gobatch` body counts the same way (#150).
 
 ### Switch Statement
@@ -480,6 +514,9 @@ let outcome = sample dist {
 
 // Sample from a range
 delay(sample 8ms .. 12ms)
+
+// Pick one item of a List of components
+let box = sample self.boxes
 ```
 
 `sample` takes the whole expression to its right, so `sample d < 3` means `sample (d < 3)`. Write `(sample d) < 3` to compare the draw.
@@ -528,25 +565,15 @@ component BatchProcessor {
 ```sdl
 component ParallelService {
     uses services List[Service]
-    
+
     method FanOut() Bool {
-        // Launch all requests in parallel
-        let futures = []
-        for i < len(self.services) {
-            let f = go self.services[i].Process()
-            futures = append(futures, f)
+        // One call to each service, all at once
+        let calls = gobatch s in self.services {
+            return s.Process()
         }
-        
-        // Wait for all to complete
-        let results = wait futures using WaitAll()
-        
-        // Check if all succeeded
-        for result in results {
-            if !result {
-                return false
-            }
-        }
-        return true
+        // Wait for every call to finish
+        let done = wait calls using WaitAll(HttpStatusCode.Ok)
+        return done == HttpStatusCode.Ok
     }
     
     method FirstToRespond() Bool {

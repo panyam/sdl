@@ -197,6 +197,9 @@ func analyzeValueRuntime(e ir.Expr, inputRate float64, scope *FlowScope, outflow
 		}
 	case *ir.Go:
 		count := 1.0
+		if x.Var != nil {
+			bindItem(x.Var, x.Loop.(*ir.Len).X, scope)
+		}
 		if x.Loop != nil {
 			n, ok := expect(x.Loop, scope)
 			if !ok {
@@ -229,6 +232,9 @@ func analyzeForStatementRuntime(stmt *ir.For, inputRate float64, scope *FlowScop
 		Debug("analyzeForStatementRuntime: loop condition %T has no expected value, counting 1", stmt.Cond)
 		cond = expectation{Mean: 1}
 	}
+	if stmt.Var != nil {
+		bindItem(stmt.Var, stmt.Cond.(*ir.Len).X, scope)
+	}
 	// One pass at rate 1 measures p without counting any calls.
 	p := analyzeStatementRuntime(stmt.Body, 0, scope, NewRateMap())
 
@@ -257,6 +263,7 @@ func analyzeCallExprRuntime(call *ir.Call, inputRate float64, scope *FlowScope, 
 	}
 	// Extract the target component and method from the call
 	targetComp, targetMethod := extractCallTargetRuntime(call, scope)
+	inputRate *= callScale(scope.CurrentComponent, targetComp)
 
 	// Handle native method calls
 	if targetComp == nil && targetMethod != "" {
@@ -309,6 +316,9 @@ func extractCallTargetRuntime(call *ir.Call, scope *FlowScope) (*ComponentInstan
 		return scope.CurrentComponent, methodName
 	}
 
+	if inst := itemReceiver(call.Recv, scope); inst != nil {
+		return inst, methodName
+	}
 	componentPath := receiverPath(call.Recv)
 	if len(componentPath) == 0 {
 		return nil, ""
@@ -341,7 +351,7 @@ func resolveComponentPath(path []string, scope *FlowScope) *ComponentInstance {
 		depValue, exists := scope.CurrentComponent.Get(depName)
 		if exists && !depValue.IsNil() {
 			if depValue.Value != nil {
-				compInst, ok := depValue.Value.(*ComponentInstance)
+				compInst, ok := instanceOK(depValue)
 				if ok {
 					// Debug("resolveComponentPath: Found dependency '%s' in component instance", depName)
 					// TODO: Handle nested paths (e.g., cache.inner) if needed
@@ -366,7 +376,7 @@ func resolveComponentPath(path []string, scope *FlowScope) *ComponentInstance {
 		return nil
 	}
 
-	compInst, ok := depValue.Value.(*ComponentInstance)
+	compInst, ok := instanceOK(depValue)
 	if !ok {
 		slog.Warn("resolveComponentPath: Value for '%s' is not a ComponentInstance", "dep", depName)
 		return nil
@@ -427,6 +437,13 @@ func analyzeLetStatementRuntime(stmt *ir.Let, inputRate float64, scope *FlowScop
 // trackLocal records what a local holds: a call's success rate, or the
 // expectation of any other value, such as a sampled dist.
 func trackLocal(local *ir.Local, value ir.Expr, scope *FlowScope) {
+	delete(scope.Items, local.Name)
+	if sample, ok := value.(*ir.Sample); ok {
+		if l := flowList(sample.From, scope); l != nil {
+			scope.Items[local.Name] = l.Item
+			return
+		}
+	}
 	if call, ok := value.(*ir.Call); ok {
 		targetComp, targetMethod := extractCallTargetRuntime(call, scope)
 		if targetComp != nil && targetMethod != "" {
@@ -473,7 +490,7 @@ func SolveSystemFlowsRuntime(generators []GeneratorEntryPointRuntime, scope *Flo
 	// Initialize arrival rates with entry points
 	for _, gen := range generators {
 		if gen.Component != nil && gen.Method != "" {
-			scope.ArrivalRates.SetRate(gen.Component, gen.Method, gen.Rate)
+			scope.ArrivalRates.SetRate(gen.Component, gen.Method, gen.Rate*callScale(nil, gen.Component))
 		}
 	}
 
@@ -495,7 +512,7 @@ func SolveSystemFlowsRuntime(generators []GeneratorEntryPointRuntime, scope *Flo
 		// Start with entry points
 		for _, gen := range generators {
 			if gen.Component != nil && gen.Method != "" {
-				newRates.SetRate(gen.Component, gen.Method, gen.Rate)
+				newRates.SetRate(gen.Component, gen.Method, gen.Rate*callScale(nil, gen.Component))
 			}
 		}
 
@@ -678,4 +695,50 @@ func max(a, b float64) float64 {
 		return a
 	}
 	return b
+}
+
+// flowList returns the List of components e reads, such as self.disks, or
+// nil when e reads something else.
+func flowList(e ir.Expr, scope *FlowScope) *ComponentList {
+	if _, isLocal := e.(*ir.LocalRef); isLocal || scope.CurrentComponent == nil {
+		return nil
+	}
+	path := receiverPath(e)
+	cur := scope.CurrentComponent
+	for i, name := range path {
+		v, ok := cur.Get(name)
+		if !ok {
+			return nil
+		}
+		if i == len(path)-1 {
+			return componentListOf(v)
+		}
+		if cur = instanceIn(v); cur == nil {
+			return nil
+		}
+	}
+	return nil
+}
+
+// bindItem binds local v to the stored item of the list xs, as `for v in xs`
+// and `gobatch v in xs` do.
+func bindItem(v *ir.Local, xs ir.Expr, scope *FlowScope) {
+	if l := flowList(xs, scope); l != nil {
+		scope.Items[v.Name] = l.Item
+	}
+}
+
+// itemReceiver returns the list item a call's receiver stands for: a local
+// bound to one, or `sample xs` itself. callScale then gives the call its
+// share.
+func itemReceiver(recv ir.Expr, scope *FlowScope) *ComponentInstance {
+	switch r := recv.(type) {
+	case *ir.LocalRef:
+		return scope.Items[r.Local.Name]
+	case *ir.Sample:
+		if l := flowList(r.From, scope); l != nil {
+			return l.Item
+		}
+	}
+	return nil
 }

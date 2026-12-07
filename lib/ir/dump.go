@@ -261,7 +261,15 @@ func (d *dumper) field(indent int, f *Field) {
 	if f.Construct {
 		how = "constructed"
 	}
-	d.line(indent, "field %d %s uses %s %s %s", f.Slot, f.Name, d.ref(f.Component), how, spanString(f.Span))
+	if f.List {
+		d.line(indent, "field %d %s uses list of %s %s %s", f.Slot, f.Name, d.ref(f.Component), how, spanString(f.Span))
+	} else {
+		d.line(indent, "field %d %s uses %s %s %s", f.Slot, f.Name, d.ref(f.Component), how, spanString(f.Span))
+	}
+	if f.Count != nil {
+		d.line(indent+1, "count")
+		d.expr(indent+2, f.Count)
+	}
 	for _, o := range f.Overrides {
 		d.line(indent+1, "override field %d %s %s", o.Slot, o.Name, spanString(o.Span))
 		d.expr(indent+2, o.Value)
@@ -330,7 +338,11 @@ func (d *dumper) stmt(indent int, s Stmt) {
 			d.stmt(indent+1, n.Else)
 		}
 	case *For:
-		d.line(indent, "for %s", sp)
+		if n.Var != nil {
+			d.line(indent, "for local %d %s in %s", n.Var.Slot, n.Var.Name, sp)
+		} else {
+			d.line(indent, "for %s", sp)
+		}
 		d.expr(indent+1, n.Cond)
 		d.stmt(indent+1, n.Body)
 	case *Delay:
@@ -437,8 +449,15 @@ func (d *dumper) expr(indent int, e Expr) {
 		d.line(indent, "index %s", tail)
 		d.expr(indent+1, n.Recv)
 		d.expr(indent+1, n.Key)
+	case *Len:
+		d.line(indent, "len %s", tail)
+		d.expr(indent+1, n.X)
 	case *Go:
-		d.line(indent, "go %s", tail)
+		if n.Var != nil {
+			d.line(indent, "go local %d %s in %s", n.Var.Slot, n.Var.Name, tail)
+		} else {
+			d.line(indent, "go %s", tail)
+		}
 		if n.Loop != nil {
 			d.line(indent+1, "loop")
 			d.expr(indent+2, n.Loop)

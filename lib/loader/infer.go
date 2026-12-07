@@ -139,13 +139,23 @@ func (i *Inference) EvalForComponent(compDecl *ComponentDecl, rootScope *TypeSco
 			return false
 		}
 		if compDefinition.IsInterface && usesDecl.Overrides != nil {
+			typeName := compDefinition.Name.Value
+			if usesDecl.List {
+				typeName = "List[" + typeName + "]"
+			}
 			i.Errorf(usesDecl.ComponentName.Pos(), "dependency '%s': '%s' is an interface, so it can't be constructed; declare a reference (uses %s %s) for a parent to wire",
-				usesDecl.Name.Value, compDefinition.Name.Value, usesDecl.Name.Value, compDefinition.Name.Value)
+				usesDecl.Name.Value, compDefinition.Name.Value, usesDecl.Name.Value, typeName)
 			return false
 		}
-		instanceType := ComponentType(compDefinition)
-		rootScope.env.Set(usesDecl.Name.Value, compDefinition)
+		instanceType := usesFieldType(usesDecl, compDefinition)
 		i.facts.Types.Set(usesDecl.Name, instanceType)
+		if usesDecl.List {
+			// The scope types the bare name by its declaration, so a list
+			// field's name carries its List type rather than the item's.
+			rootScope.env.Set(usesDecl.Name.Value, usesDecl.Name)
+		} else {
+			rootScope.env.Set(usesDecl.Name.Value, compDefinition)
+		}
 		i.facts.Uses.Set(usesDecl, compDefinition)
 
 		// An override sets a field the component declares, param or uses,
@@ -195,6 +205,13 @@ func (i *Inference) checkDependencyOverrides(compDecl *ComponentDecl, scope *Typ
 		if compDefinition == nil {
 			continue
 		}
+		if usesDecl.Count != nil {
+			got, ok := i.EvalForExprType(usesDecl.Count, scope)
+			if got = derefType(got); ok && got != nil && !got.Equals(IntType) {
+				i.Errorf(usesDecl.Count.Pos(), "dependency '%s': a List's count must be an Int, got %s", usesDecl.Name.Value, got.String())
+				return false
+			}
+		}
 		for _, o := range usesDecl.Overrides {
 			if param, _ := compDefinition.GetParam(o.Var.Value); param != nil {
 				want := i.facts.Types.Of(param.Name)
@@ -220,11 +237,16 @@ func (i *Inference) checkDependencyOverrides(compDecl *ComponentDecl, scope *Typ
 			if wantDecl == nil {
 				continue
 			}
-			want := ComponentType(wantDecl)
+			want := usesFieldType(dep, wantDecl)
 			got, ok := i.EvalForExprType(o.Value, scope)
 			got = derefType(got)
 			if !ok || got == nil || got.Equals(want) {
 				continue
+			}
+			if dep.List || got.Tag == value.TypeTagList {
+				i.Errorf(o.Value.Pos(), "dependency '%s': '%s' is %s, but the override gives %s",
+					usesDecl.Name.Value, o.Var.Value, want.String(), got.String())
+				return false
 			}
 			if gotInfo, isComp := got.Info.(*ComponentTypeInfo); isComp && got.Tag == value.TypeTagComponent && (wantDecl.IsInterface || wantDecl.IsNative) {
 				if reason := i.unsatisfiedMethod(wantDecl, gotInfo.Decl); reason != "" {
@@ -598,7 +620,7 @@ func (i *Inference) EvalForMemberAccessExpr(expr *MemberAccessExpr, scope *TypeS
 
 		if depCompDecl, ok := depCompDeclNode.(*ComponentDecl); ok {
 			i.facts.Uses.Set(usesDecl, depCompDecl)
-			return RefType(decl, ComponentType(depCompDecl)), true
+			return RefType(decl, usesFieldType(usesDecl, depCompDecl)), true
 		}
 		return nil, i.Errorf(usesDecl.Pos(), "'uses' dependency '%s' in component '%s' resolved to a non-component type %T for '%s'", memberName, decl.Name.Value, depCompDeclNode, depCompName)
 	}
@@ -694,6 +716,9 @@ func (i *Inference) EvalForUnaryExpr(expr *UnaryExpr, scope *TypeScope) (*Type, 
 }
 
 func (i *Inference) EvalForCallExpr(expr *CallExpr, scope *TypeScope) (*Type, bool) {
+	if isLenCall(expr, scope) {
+		return i.evalForLen(expr, scope)
+	}
 	funcType, ok := i.EvalForExprType(expr.Function, scope)
 	if !ok || funcType == nil {
 		return nil, i.Errorf(expr.Function.Pos(), "could not determine type of function/method being called ('%s')", expr.Function.String())
@@ -892,7 +917,10 @@ func (i *Inference) EvalForSampleExpr(expr *SampleExpr, scope *TypeScope) (*Type
 	if drawn := sampledType(fromType); drawn != nil {
 		return drawn, true
 	}
-	return nil, i.Errorf(expr.Pos(), "type mismatch for sample expression: 'from' expression must be Outcomes[T] or Range[T], got %s", fromType.String())
+	if elem := componentListElem(fromType); elem != nil {
+		return elem, true
+	}
+	return nil, i.Errorf(expr.Pos(), "type mismatch for sample expression: 'from' expression must be Outcomes[T], Range[T] or a List of components, got %s", fromType.String())
 }
 
 // sampledType is the type `sample` gives for a value of type t, or nil when
@@ -1052,11 +1080,24 @@ func (i *Inference) EvalForGoExpr(expr *GoExpr, scope *TypeScope) (returnType *T
 		loopType, ok = i.EvalForExprType(expr.LoopExpr, scope)
 		loopType = derefType(loopType)
 	}
+	bodyScope := scope.PushGo()
+	if expr.Var != nil {
+		elem := componentListElem(loopType)
+		if loopType != nil && elem == nil {
+			return nil, i.Errorf(expr.LoopExpr.Pos(), "'gobatch %s in' takes a List of components, got %s", expr.Var.Value, loopType.String())
+		}
+		if elem != nil {
+			if err := bodyScope.Set(expr.Var.Value, expr.Var, elem); err != nil {
+				ok = i.Errorf(expr.Var.Pos(), "%v", err)
+			}
+		}
+		loopType = IntType
+	}
 
 	var bodyType *Type
 	var ok2 bool
 	if expr.Stmt != nil {
-		bodyType, ok2 = i.EvalForStmt(expr.Stmt, scope.PushGo())
+		bodyType, ok2 = i.EvalForStmt(expr.Stmt, bodyScope)
 	} else {
 		bodyType, ok2 = i.EvalForExprType(expr.Expr, scope)
 	}
@@ -1126,6 +1167,10 @@ func (i *Inference) EvalForIndexExpr(expr *IndexExpr, scope *TypeScope) (*Type, 
 		return nil, i.Errorf(expr.Key.Pos(), "could not determine type of key for index expression")
 	}
 
+	receiverType = derefType(receiverType)
+	if componentListElem(receiverType) != nil {
+		return nil, i.Errorf(expr.Pos(), "an index into a List of components isn't supported yet; pick an item with 'sample %s' (#224)", expr.Receiver.String())
+	}
 	switch receiverType.Tag {
 	case value.TypeTagList:
 		if !keyType.Equals(IntType) {
@@ -1266,12 +1311,20 @@ func (i *Inference) EvalForForStmt(f *ForStmt, scope *TypeScope) (returnType *Ty
 		return nil, false
 	}
 	condType = derefType(condType)
-	if !condType.Equals(BoolType) && !condType.Equals(IntType) {
+	bodyScope := scope.Push()
+	if f.Var != nil {
+		elem := componentListElem(condType)
+		if elem == nil {
+			return nil, i.Errorf(f.Condition.Pos(), "'for %s in' takes a List of components, got %s", f.Var.Value, condType.String())
+		}
+		if err := bodyScope.Set(f.Var.Value, f.Var, elem); err != nil {
+			ok = i.Errorf(f.Var.Pos(), "%v", err)
+		}
+	} else if !condType.Equals(BoolType) && !condType.Equals(IntType) {
 		ok = i.Errorf(f.Pos(), "For loop condition can be bool or int, found: %s", condType.String())
 	}
 
 	// Evaluate block
-	bodyScope := scope.Push()
 	bodyType, ok2 := i.EvalForStmt(f.Body, bodyScope)
 	ok = ok && ok2
 	returnType = ListType(bodyType)
@@ -1687,4 +1740,52 @@ func alwaysReturns(stmt Stmt) bool {
 		return s.Else != nil && alwaysReturns(s.Then) && alwaysReturns(s.Else)
 	}
 	return false
+}
+
+// usesFieldType is the type of the field a uses declaration makes: the
+// component, or a List of it (#224).
+func usesFieldType(u *UsesDecl, d *ComponentDecl) *Type {
+	if u.List {
+		return ListType(ComponentType(d))
+	}
+	return ComponentType(d)
+}
+
+// componentListElem is the item type of a List of components, or nil when t
+// is something else.
+func componentListElem(t *Type) *Type {
+	if t == nil || t.Tag != value.TypeTagList {
+		return nil
+	}
+	elem, _ := t.Info.(*Type)
+	if elem == nil || elem.Tag != value.TypeTagComponent {
+		return nil
+	}
+	return elem
+}
+
+// isLenCall reports whether expr calls the builtin len, which a name in
+// scope can shadow.
+func isLenCall(expr *CallExpr, scope *TypeScope) bool {
+	id, ok := expr.Function.(*IdentifierExpr)
+	if !ok || id.Value != "len" {
+		return false
+	}
+	_, shadowed := scope.Get("len")
+	return !shadowed
+}
+
+// evalForLen types len(xs): one argument, a List, giving an Int.
+func (i *Inference) evalForLen(expr *CallExpr, scope *TypeScope) (*Type, bool) {
+	if len(expr.ArgList) != 1 {
+		return nil, i.Errorf(expr.Pos(), "len takes one List, got %d arguments", len(expr.ArgList))
+	}
+	t, ok := i.EvalForExprType(expr.ArgList[0], scope)
+	if t = derefType(t); !ok || t == nil {
+		return nil, false
+	}
+	if t.Tag != value.TypeTagList {
+		return nil, i.Errorf(expr.ArgList[0].Pos(), "len takes a List, got %s", t.String())
+	}
+	return IntType, true
 }

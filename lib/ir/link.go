@@ -296,6 +296,7 @@ func (lk *linker) walkComponent(m *Module, ref Ref, c *Component) {
 	for _, f := range c.Fields {
 		lk.typ(f.Type, f.Span)
 		if f.Kind == FieldUses {
+			lk.expr(f.Count)
 			dep := lk.component(f.Component, f.Span)
 			for _, o := range f.Overrides {
 				if dep != nil {
@@ -436,6 +437,8 @@ func (lk *linker) expr(e Expr) {
 	case *Index:
 		lk.expr(n.Recv)
 		lk.expr(n.Key)
+	case *Len:
+		lk.expr(n.X)
 	case *Go:
 		lk.expr(n.Loop)
 		switch b := n.Body.(type) {

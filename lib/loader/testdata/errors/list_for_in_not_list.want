@@ -1,0 +1,1 @@
+list_for_in_not_list.sdl:4:18: 'for d in' takes a List of components, got int

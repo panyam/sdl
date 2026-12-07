@@ -1,0 +1,4 @@
+list_index.sdl:5:17: an index into a List of components isn't supported yet; pick an item with 'sample self.disks' (#224)
+list_index.sdl:5:9: cannot infer types for (d) in Let stmt
+list_index.sdl:6:16: could not determine type of function/method being called ('d.Read')
+list_index.sdl:6:16: identifier 'd' not found
