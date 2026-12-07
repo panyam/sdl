@@ -1,0 +1,1 @@
+list_count_on_component.sdl:6:19: dependency 'x': Disk(...) takes named overrides, not a count; a count goes with List[Disk](n)

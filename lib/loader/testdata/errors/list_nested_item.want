@@ -1,0 +1,1 @@
+list_nested_item.sdl:6:18: dependency 'xs': a List's item must be a component, got List[Disk]

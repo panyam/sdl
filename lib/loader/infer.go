@@ -126,6 +126,9 @@ func (i *Inference) EvalForComponent(compDecl *ComponentDecl, rootScope *TypeSco
 	// Now look at "uses"
 	usesDecls, _ := compDecl.Dependencies()
 	for _, usesDecl := range usesDecls { // Assuming direct field access or appropriate getter
+		if !i.checkUsesShape(usesDecl) {
+			return false
+		}
 		compTypeNode, foundCompType := rootScope.env.Get(usesDecl.ComponentName.Value)
 		if !foundCompType {
 			i.Errorf(usesDecl.ComponentName.Pos(),
@@ -1788,4 +1791,34 @@ func (i *Inference) evalForLen(expr *CallExpr, scope *TypeScope) (*Type, bool) {
 		return nil, i.Errorf(expr.ArgList[0].Pos(), "len takes a List, got %s", t.String())
 	}
 	return IntType, true
+}
+
+// checkUsesShape checks the type a uses declaration writes: a component, or
+// a List of one, and a count exactly when it constructs a List (#224).
+func (i *Inference) checkUsesShape(u *UsesDecl) bool {
+	t := u.Type
+	if t == nil {
+		return true
+	}
+	if len(t.Args) > 0 {
+		if !u.List {
+			return i.Errorf(t.Pos(), "dependency '%s': %s isn't a type a dependency can have; write a component, or List[Component]", u.Name.Value, t.Source())
+		}
+		if len(t.Args) != 1 {
+			return i.Errorf(t.Pos(), "dependency '%s': List takes one item type, got %s", u.Name.Value, t.Source())
+		}
+		if item := t.Args[0]; len(item.Args) > 0 {
+			return i.Errorf(item.Pos(), "dependency '%s': a List's item must be a component, got %s", u.Name.Value, item.Source())
+		}
+	}
+	if u.Overrides == nil {
+		return true
+	}
+	if u.List && u.Count == nil {
+		return i.Errorf(t.Pos(), "dependency '%s': %s(...) needs a count first, as in %s(3)", u.Name.Value, t.Source(), t.Source())
+	}
+	if !u.List && u.Count != nil {
+		return i.Errorf(u.Count.Pos(), "dependency '%s': %s(...) takes named overrides, not a count; a count goes with List[%s](n)", u.Name.Value, t.Source(), t.Source())
+	}
+	return true
 }

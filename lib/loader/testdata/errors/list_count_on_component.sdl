@@ -1,0 +1,8 @@
+component Disk {
+    param Profile String = "HDD"
+    method Read() Bool { return true }
+}
+component Farm {
+    uses x = Disk(3)
+    method Read() Bool { return true }
+}
