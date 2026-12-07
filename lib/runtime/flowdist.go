@@ -26,13 +26,33 @@ type sampled []choice
 // trackSampled records the distribution a local sampled from, or forgets
 // the local when its value isn't something flow analysis can follow.
 func trackSampled(local *ir.Local, value ir.Expr, scope *FlowScope) {
-	if s, ok := value.(*ir.Sample); ok {
+	if s, ok := value.(*ir.Sample); ok && tracksSampled(s.Type()) {
 		if d := sampledFrom(s.From, scope); d != nil {
 			scope.setSampled(local.Name, d)
 			return
 		}
 	}
 	delete(scope.Sampled, local.Name)
+}
+
+// tracksSampled reports whether a sampled value of type t is worth a
+// distribution: an Int or enum a test can compare, or a component or List a
+// call can go to. A Bool's chance and a Float's mean already come from
+// expect, so tracking them would only cost allocations.
+func tracksSampled(t *value.Type) bool {
+	if t != nil && t.Tag == value.TypeTagRef {
+		if r, ok := t.Info.(*ir.RefTypeInfo); ok {
+			t = r.ParamType
+		}
+	}
+	if t == nil {
+		return false
+	}
+	switch t.Tag {
+	case value.TypeTagEnum, value.TypeTagComponent, value.TypeTagList:
+		return true
+	}
+	return t.Equals(IntType)
 }
 
 // sampledFrom is the distribution `sample from` draws from:
