@@ -17,7 +17,8 @@ type expectation struct {
 }
 
 // expect works out e's expectation in scope's method, or reports false. A
-// local has the expectation its let recorded. A sampled dist has its
+// local has the expectation its let recorded, and a call that returns a Bool
+// has its method's success rate (#231). A sampled dist has its
 // weighted mean (#150). An expression with no locals or calls, such as a
 // param or a literal, is evaluated on the current instance.
 func expect(e ir.Expr, scope *FlowScope) (expectation, bool) {
@@ -49,7 +50,9 @@ func expect(e ir.Expr, scope *FlowScope) (expectation, bool) {
 			}
 			return expectation{Mean: l.Mean + r.Mean - l.Mean*r.Mean, Bool: true}, true
 		}
-	case *ir.Call, *ir.Go, *ir.Wait:
+	case *ir.Call:
+		return expectCall(x, scope)
+	case *ir.Go, *ir.Wait:
 		return expectation{}, false
 	}
 	v, ok := staticValue(e, scope)
@@ -57,6 +60,19 @@ func expect(e ir.Expr, scope *FlowScope) (expectation, bool) {
 		return expectation{}, false
 	}
 	return meanOf(v)
+}
+
+// expectCall gives a call that returns a Bool the method's success rate as
+// its chance of being true, as trackLocal does for a let of the call (#231).
+func expectCall(call *ir.Call, scope *FlowScope) (expectation, bool) {
+	if t := call.Type(); t == nil || !t.Equals(BoolType) {
+		return expectation{}, false
+	}
+	comp, method := extractCallTargetRuntime(call, scope)
+	if comp == nil || method == "" {
+		return expectation{}, false
+	}
+	return expectation{Mean: getMethodSuccessRateRuntime(comp, method, scope), Bool: true}, true
 }
 
 // expectDist gives each case its share of the total weight. A default case
@@ -95,7 +111,8 @@ func expectDist(d *ir.Dist, scope *FlowScope) (expectation, bool) {
 	return expectation{Mean: sum / total, Bool: isBool}, true
 }
 
-// expectRange gives a range's mean from its bounds' expectations (#201).
+// expectRange gives a range's mean from its bounds' and family arguments'
+// expectations (#201, #202).
 func expectRange(n *ir.Range, scope *FlowScope) (expectation, bool) {
 	low, lok := expect(n.Low, scope)
 	high, hok := expect(n.High, scope)
@@ -109,6 +126,19 @@ func expectRange(n *ir.Range, scope *FlowScope) (expectation, bool) {
 			return expectation{}, false
 		}
 		r.Mode, r.Triangular = mode.Mean, true
+	}
+	if n.Family != "" {
+		for _, a := range n.Args {
+			arg, ok := expect(a, scope)
+			if !ok {
+				return expectation{}, false
+			}
+			r.Args = append(r.Args, arg.Mean)
+		}
+		r.Family = core.Families[n.Family]
+		if r.Family.Check(r.Low, r.High, r.Args) != nil {
+			return expectation{}, false
+		}
 	}
 	return expectation{Mean: r.Mean()}, true
 }

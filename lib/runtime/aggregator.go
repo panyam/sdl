@@ -14,6 +14,10 @@ type Aggregator interface {
 	Eval(eval *SimpleEval, currTime *core.Duration, futures []Value) (result Value, returned bool)
 }
 
+// WaitAll waits for every future, and a gobatch future runs once per
+// iteration, each from the wait's start. The wait takes as long as the
+// slowest iteration, and fails if any iteration fails. The trace shows the
+// calls of a future's first iteration only.
 type WaitAll struct {
 	TimeoutValue       core.Duration
 	SuccessResultCodes []Value
@@ -34,10 +38,26 @@ func (t *WaitAll) Eval(eval *SimpleEval, currTime *core.Duration, futures []Valu
 			eval.Tracer.PushParentID(fval.TraceID)
 		}
 
-		// A very simplified evaluation of the "gobatch" block.
-		// It just evaluates the body once to get a representative latency and result.
 		var futureLatency core.Duration
-		res, ret := eval.runFuture(fval.Body, &futureLatency)
+		var res Value
+		succeeded := true
+		if cdf := batchCDFFor(eval, fval, t.SuccessResultCodes); cdf != nil {
+			futureLatency, succeeded = cdf.sampleAll(loopCount(fval), eval.Rand)
+		} else {
+			for i := range loopCount(fval) {
+				var latency core.Duration
+				r, ret := runIteration(eval, fval.Body, &latency, i > 0)
+				if !ret || !t.isSuccess(r) {
+					succeeded = false
+				}
+				if i == 0 || latency > futureLatency {
+					futureLatency = latency
+				}
+				if i == 0 {
+					res = r
+				}
+			}
+		}
 
 		// Emit exit event for the future
 		if eval.Tracer != nil && fval.TraceID > 0 {
@@ -46,19 +66,8 @@ func (t *WaitAll) Eval(eval *SimpleEval, currTime *core.Duration, futures []Valu
 			eval.Tracer.PopParent()
 		}
 
-		if !ret {
+		if !succeeded {
 			allFuturesSucceeded = false
-		} else {
-			isSuccess := false
-			for _, successCode := range t.SuccessResultCodes {
-				if res.Equals(&successCode) {
-					isSuccess = true
-					break
-				}
-			}
-			if !isSuccess {
-				allFuturesSucceeded = false
-			}
 		}
 
 		maxLatency = math.Max(maxLatency, futureLatency)
@@ -94,6 +103,37 @@ func (t *WaitAll) Eval(eval *SimpleEval, currTime *core.Duration, futures []Valu
 	return
 }
 
+// runIteration runs one iteration of a future's body. With untraced set, the
+// body's calls stay out of the trace.
+func runIteration(eval *SimpleEval, body ThunkValue, latency *core.Duration, untraced bool) (Value, bool) {
+	if untraced && eval.Tracer != nil {
+		tracer := eval.Tracer
+		eval.Tracer = nil
+		defer func() { eval.Tracer = tracer }()
+	}
+	return eval.runFuture(body, latency)
+}
+
+func (t *WaitAll) isSuccess(res Value) bool {
+	for _, code := range t.SuccessResultCodes {
+		if res.Equals(&code) {
+			return true
+		}
+	}
+	return false
+}
+
+// loopCount is the number of iterations a gobatch future runs, or 1 for a
+// go future.
+func loopCount(fval *FutureValue) int64 {
+	if !fval.LoopValue.IsNil() {
+		if n, err := fval.LoopValue.GetInt(); err == nil {
+			return n
+		}
+	}
+	return 1
+}
+
 // WaitAny returns at the first reply with a success code: a quorum of one.
 type WaitAny struct {
 	TimeoutValue       core.Duration
@@ -107,7 +147,8 @@ func (t *WaitAny) Eval(eval *SimpleEval, currTime *core.Duration, futures []Valu
 
 // WaitQuorum waits for Quorum replies with a success code. Every future
 // runs, and a gobatch future runs once per iteration, each from the wait's
-// start. The wait takes as long as the Quorum-th fastest success. If fewer
+// start. The trace shows the calls of a future's first iteration only. The
+// wait takes as long as the Quorum-th fastest success. If fewer
 // than Quorum can succeed, it fails when the reply that rules the quorum
 // out arrives, and returns InternalError.
 type WaitQuorum struct {
@@ -116,6 +157,20 @@ type WaitQuorum struct {
 }
 
 func (t *WaitQuorum) Eval(eval *SimpleEval, currTime *core.Duration, futures []Value) (result Value, returned bool) {
+	if len(futures) == 1 && t.Quorum >= 1 && futures[0].Type.Tag == TypeTagFuture {
+		fval := futures[0].Value.(*FutureValue)
+		if cdf := batchCDFFor(eval, fval, t.SuccessResultCodes); cdf != nil {
+			latency, ok := cdf.sampleQuorum(loopCount(fval), int64(t.Quorum), eval.Rand)
+			if ok {
+				result = t.successResult()
+			} else {
+				result = failureResult(t.SuccessResultCodes)
+			}
+			result.Time = latency
+			*currTime += latency
+			return
+		}
+	}
 	var successes, failures []float64
 	for _, futureVal := range futures {
 		if futureVal.Type.Tag != TypeTagFuture {
@@ -125,17 +180,12 @@ func (t *WaitQuorum) Eval(eval *SimpleEval, currTime *core.Duration, futures []V
 		if eval.Tracer != nil && fval.TraceID > 0 {
 			eval.Tracer.PushParentID(fval.TraceID)
 		}
-		count := int64(1)
-		if !fval.LoopValue.IsNil() {
-			if n, err := fval.LoopValue.GetInt(); err == nil {
-				count = n
-			}
-		}
+		count := loopCount(fval)
 		var slowest core.Duration
 		var last Value
-		for range count {
+		for i := range count {
 			var latency core.Duration
-			res, ret := eval.runFuture(fval.Body, &latency)
+			res, ret := runIteration(eval, fval.Body, &latency, i > 0)
 			if ret && t.isSuccess(res) {
 				successes = append(successes, latency)
 			} else {
@@ -155,11 +205,7 @@ func (t *WaitQuorum) Eval(eval *SimpleEval, currTime *core.Duration, futures []V
 	var latency core.Duration
 	if t.Quorum <= len(successes) {
 		latency = successes[t.Quorum-1]
-		if len(t.SuccessResultCodes) > 0 {
-			result = t.SuccessResultCodes[0]
-		} else {
-			result = BoolValue(true)
-		}
+		result = t.successResult()
 	} else {
 		// The quorum fails at the (n-k+1)-th failure, or when the last
 		// reply arrives if there were too few futures to reach it.
@@ -174,6 +220,32 @@ func (t *WaitQuorum) Eval(eval *SimpleEval, currTime *core.Duration, futures []V
 	result.Time = latency
 	*currTime += latency
 	return
+}
+
+func (t *WaitQuorum) successResult() Value {
+	if len(t.SuccessResultCodes) > 0 {
+		return t.SuccessResultCodes[0]
+	}
+	return BoolValue(true)
+}
+
+// batchCDFFor returns the CDF to sample a gobatch future from in one draw,
+// or nil when the batch must run every iteration: a tracer is attached, the
+// evaluator walks batches, the future isn't a batch, or its body can't be
+// summarized (#221).
+func batchCDFFor(eval *SimpleEval, fval *FutureValue, codes []Value) *batchCDF {
+	if eval.Tracer != nil || eval.WalkBatches || fval.LoopValue.IsNil() || loopCount(fval) < 1 {
+		return nil
+	}
+	code, ok := fval.Body.Stmt.(irCode)
+	if !ok || code.frame.self.Type == nil {
+		return nil
+	}
+	sum := componentOf(code.frame.self).batchSummaryFor(eval, code)
+	if sum == nil {
+		return nil
+	}
+	return sum.cdf(codes)
 }
 
 func (t *WaitQuorum) isSuccess(res Value) bool {

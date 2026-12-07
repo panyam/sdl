@@ -50,6 +50,14 @@ We rejected a `Range(...)` constructor and a `range` keyword. `..` is an operato
 
 The first family is `lognormal(median, p99)`. Both numbers can be read off a latency chart. The bounds cut it off, so a draw never leaves `low .. high`.
 
+"Cut off" means a draw outside the bounds is dropped and the rest of the curve is rescaled to fill the range (#202). `Quantile` maps p into the kept share of the curve, so a draw still takes one number from the RNG. The arguments describe the curve before the cut. Bounds well outside the curve's body move the median and p99 by a few percent, and a bound that cuts into the body moves them more:
+
+![5ms .. 500ms: the cut moves p50 from 20ms to 20.7ms; a clamp puts 3.6% of draws at exactly 5ms](jitter/lognormal-cut-5ms.svg)
+
+![15ms .. 500ms: the cut moves p50 to 28.5ms; a clamp puts 35% of draws at exactly 15ms](jitter/lognormal-cut-15ms.svg)
+
+We rejected clamping, which turns a draw below `low` into `low`. It keeps the median and p99 exact, but a tight `low` makes a spike at the floor that no real latency chart shows. `median < p99` is strict, since equal arguments give a curve of width zero, and the plain value says that.
+
 ### A dist can hold ranges (D3)
 
 ```
@@ -70,7 +78,7 @@ When any bucket is a `Range[T]`, every plain T bucket becomes the one-point rang
 - `using` families take float ranges only for now. `1 .. 5 using lognormal(2, 4)` is a compile error.
 - A bound can be any numeric expression, such as `self.Base * 0.8 .. self.Base * 1.2` or `X.y() .. Y.z()`. The bounds are evaluated each time the range expression runs, and a call in a bound adds its latency as any call does.
 - A bound must be a number. `dist { ... } .. 5` is a type error, and `(sample d) .. 5` works. Operators on a `dist` follow the same rule.
-- When the bounds are constants, inference checks `low <= high`, `low <= mode <= high`, and the family's own parameters, such as `low <= median <= p99 <= high` for `lognormal`. When a bound is computed, the runtime checks the same order and raises an error.
+- When the bounds are constants, inference checks `low <= high`, `low <= mode <= high`, and the family's own parameters, such as `low <= median < p99 <= high` for `lognormal`. When a bound is computed, the runtime checks the same order and raises an error.
 - Ranges hold numbers only. `true .. false` is a type error, and a discrete `dist` covers Bools and enums.
 - A `Range[T]` param accepts a plain T as its default or override, and the runtime stores the range `V .. V`. So `Hop(Lat = 10ms)` gives a fixed 10ms on a param declared `Range[Float]`. A `Range[int]` fits a `Range[float]` param and draws floats there. These are the only places a plain value becomes a range: dist buckets and range params.
 - The type is written `Range[Int]`, `Range[Float]` or `Range[Duration]`. `Duration` names Float, as duration literals already are.

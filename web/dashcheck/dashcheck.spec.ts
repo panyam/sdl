@@ -89,6 +89,27 @@ for (const theme of ['light', 'dark'] as Theme[]) {
       await shot(page, `workspace-${theme}`);
       expect(unexpected(errors)).toEqual([]);
     });
+
+    // A static page with two <sdl> blocks, each running its own worker (#133).
+    test('embedded sdl blocks', async ({ page }) => {
+      const errors = collectErrors(page);
+      await page.goto('/embed/demo.html');
+      const html = expect(page.locator('html'));
+      await (theme === 'dark' ? html.toHaveClass(/dark/) : html.not.toHaveClass(/dark/));
+      const blocks = page.locator('sdl');
+      await expect(blocks).toHaveCount(2);
+      for (const block of await blocks.all()) {
+        // A block starts when it scrolls into view, and polls metrics only while it shows.
+        await block.scrollIntoViewIfNeeded();
+        await expect(block).toHaveAttribute('data-state', 'running', { timeout: 30_000 });
+        await expect(block.locator('svg g.node').first()).toBeVisible();
+        await expect(block.locator('.sdl-block-placeholder')).toBeHidden();
+        await expect(block.locator('[data-latest]').first()).not.toHaveText('–', { timeout: 15_000 });
+      }
+      await page.evaluate(() => window.scrollTo(0, 0));
+      await page.screenshot({ path: `${SHOTS}/embed-${theme}.png`, fullPage: true });
+      expect(unexpected(errors)).toEqual([]);
+    });
   });
 }
 
@@ -217,6 +238,85 @@ test('heavy traffic leaves the main thread idle', async ({ page }) => {
   const before = await busy();
   await page.waitForTimeout(10_000);
   expect(await busy() - before).toBeLessThan(1.5);
+  await page.locator('[data-action="stop-all"]').click();
+  expect(unexpected(errors)).toEqual([]);
+});
+
+// A million calls a second keeps the worker's one thread busy, so no request gets an answer,
+// Stop all included. The page notices and offers a restart with generators stopped (#226).
+test('a stalled worker offers a restart', async ({ page }) => {
+  const errors = collectErrors(page);
+  await useTheme(page, 'light');
+  await startUberMVP(page, '1000000');
+  const banner = page.locator('.stall-banner');
+  await expect(banner).toBeVisible({ timeout: 10_000 });
+  await shot(page, 'stall-banner');
+
+  await banner.locator('[data-action="restart-stalled"]').click();
+  await expect(banner).toBeHidden({ timeout: 15_000 });
+  await expect(page.locator('button[data-name="baseline"]')).toHaveAttribute('data-enabled', 'false');
+  await expect(page.locator('input[data-name="baseline"]')).toHaveValue('1000000');
+  const ms = await page.evaluate(`(async () => {
+    const t = performance.now();
+    await window.workspaceViewerPage.simulation.stats();
+    return performance.now() - t;
+  })()`);
+  expect(ms).toBeLessThan(1000);
+  expect(unexpected(errors)).toEqual([]);
+});
+
+test('a stalled embedded block offers a restart', async ({ page }) => {
+  const errors = collectErrors(page);
+  await page.goto('/embed/demo.html');
+  const block = page.locator('sdl').first();
+  await expect(block).toHaveAttribute('data-state', 'running', { timeout: 30_000 });
+  const input = block.locator('input[data-name="baseline"]');
+  await input.fill('1000000');
+  await input.dispatchEvent('change');
+  await expect(block).toHaveAttribute('data-state', 'stalled', { timeout: 10_000 });
+  const banner = block.locator('.stall-banner');
+  await expect(banner).toBeVisible();
+
+  await banner.locator('[data-action="restart-stalled"]').click();
+  await expect(block).toHaveAttribute('data-state', 'running', { timeout: 15_000 });
+  await expect(banner).toBeHidden();
+  await expect(block.locator('button[data-name="baseline"]')).toHaveAttribute('data-enabled', 'false');
+  await expect(input).toHaveValue('1000000');
+  expect(unexpected(errors)).toEqual([]);
+});
+
+// UberModern asks for 100 and 1000 req/s. Before #214's outcome cache, the worker spent its
+// time in GC. getMetricPoints took 1 to 10s to answer every few calls (#216).
+test('uber modern traffic keeps the worker answering', async ({ page }) => {
+  const errors = collectErrors(page);
+  await useTheme(page, 'light');
+  await page.goto('/workspaces/uber/view');
+  await waitForWorkspace(page);
+
+  await page.locator('#workspace-toolbar select').selectOption('UberModern');
+  await expect(page.locator('[data-metric="location_lookup"]')).toBeVisible({ timeout: 15_000 });
+  await page.locator('.dv-default-tab-content', { hasText: /^Generators$/ }).click();
+  await page.locator('[data-action="start-all"]').click();
+
+  const replyTimes: number[] = [];
+  for (let i = 0; i < 20; i++) {
+    replyTimes.push(await page.evaluate(`(async () => {
+      const t = performance.now();
+      await Promise.race([
+        window.workspaceViewerPage.simulation.client.getMetricPoints({
+          workspaceId: 'uber', metricName: 'request_latency', after: 0, limit: 0,
+        }),
+        new Promise((resolve) => setTimeout(resolve, 5000)),
+      ]);
+      return Math.round(performance.now() - t);
+    })()`));
+    await page.waitForTimeout(1000);
+  }
+  expect(Math.max(...replyTimes), `reply times in ms: ${replyTimes}`).toBeLessThan(1000);
+  for (const metric of ['request_latency', 'location_lookup']) {
+    await expect(page.locator(`[data-metric="${metric}"] [data-latest]`)).toHaveText(/\d+(\.\d+)? ms/);
+  }
+
   await page.locator('[data-action="stop-all"]').click();
   expect(unexpected(errors)).toEqual([]);
 });

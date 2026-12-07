@@ -155,7 +155,7 @@ component Cache {
 }
 ```
 
-A default can use the params declared above it, as in `param Shards Int = self.Capacity / 100`. A parent's arguments apply before any default runs, so `Cache(Capacity = 5000)` gives `Shards` 50. A default that refers to its own param, or to one declared below it, is a compile error (#149).
+A default can use the params declared above it, as in `param Shards Int = self.Capacity / 100`. A parent's arguments apply before any default runs, so `Cache(Capacity = 5000)` gives `Shards` 50. A default that refers to its own param, or to one declared below it, is a compile error (#149). A default or a child's argument that reads a param follows it at runtime too: after `sdl set arch.cache.Capacity 8000`, `Shards` becomes 80, and `uses pool = ResourcePool(Size = self.Shards)` resizes. A value set by hand on `Shards` is replaced the next time `Capacity` changes (#224).
 
 ### Component Dependencies
 
@@ -455,7 +455,20 @@ delay(sample dist {
 })
 ```
 
-Flow analysis uses a range's mean: `(low + high) / 2`, or `(low + mode + high) / 3` for a triangle. A comparison against a sampled range splits 50/50, as it does for a `dist` of numbers. `designs/JITTER.md` has the design.
+A two-part range can draw from a named family instead of uniformly (#202):
+
+```sdl
+delay(sample 5ms .. 500ms using lognormal(20ms, 120ms))
+```
+
+- `lognormal(median, p99)` is a log-normal curve with the given median and 99th percentile. Both numbers can be read off a latency chart.
+- The bounds cut the curve off. Draws outside them are dropped and the rest of the curve is rescaled to fill the range. So the arguments describe the curve before the cut. Bounds well outside the curve's body leave the median and p99 close to the arguments. The range above draws a median near 20.7ms and a p99 near 121ms.
+- A bound that cuts into the body moves them further. `15ms .. 500ms` with the same curve draws a median near 28.5ms.
+- `lognormal` needs `0 < median`, `low <= median < p99 <= high`, and Float bounds, so write durations or floats. Constant arguments out of order are a compile error, and computed ones are an evaluation error.
+- `using` takes no three-part range, since the mode already names the triangle.
+- A family name means something only after `using`, so `let lognormal = 3` still works. An unknown name is a compile error that lists the known families.
+
+Flow analysis uses a range's mean: `(low + high) / 2`, `(low + mode + high) / 3` for a triangle, or the cut-off curve's mean for a family. A comparison against a sampled range splits 50/50, as it does for a `dist` of numbers. `designs/JITTER.md` has the design.
 
 ### Sample Expression
 ```sdl
@@ -576,7 +589,7 @@ let acks = gobatch 3 {
 let committed = wait acks using WaitQuorum(2, HttpStatusCode.Ok)
 ```
 
-`WaitAll` takes as long as the slowest future. `WaitQuorum(k, codes)` takes as long as the k-th fastest success, counting a `gobatch` future once per iteration, and returns `InternalError` at the reply that rules k successes out. `WaitAny` is `WaitQuorum` with k = 1 (#152). A `return` inside a `go` block gives the future its value, so it can have a different type than the method's.
+`WaitAll` takes as long as the slowest future, runs a `gobatch` future once per iteration, and fails if any iteration fails (#203). `WaitQuorum(k, codes)` takes as long as the k-th fastest success, counting a `gobatch` future once per iteration, and returns `InternalError` at the reply that rules k successes out. `WaitAny` is `WaitQuorum` with k = 1 (#152). A trace shows the calls of a `gobatch` future's first iteration only. An untraced wait samples a large batch in one draw from the distribution of one iteration, so `gobatch 1000000` costs about as much as `gobatch 10` (#221). The iterations count as independent, except that a value drawn outside the batch is shared by all of them. A `return` inside a `go` block gives the future its value, so it can have a different type than the method's.
 
 ## Probabilistic Modeling
 

@@ -1,0 +1,2 @@
+range_family_unknown.sdl:3:16: could not determine type for 'from' expression of sample expr
+range_family_unknown.sdl:3:42: unknown range family 'lognormel'; the known families are lognormal

@@ -243,19 +243,26 @@ func (e *SampleExpr) PrettyPrint(cp CodePrinter) {
 
 // RangeExpr is `low .. high` or `low .. mode .. high`: a sampled value that
 // draws uniformly between the bounds, or from a triangle peaking at Mode when
-// Mode is set (#201).
+// Mode is set (#201). `low .. high using name(args)` sets Family, and draws
+// from the named family cut off at the bounds (#202). The parser also accepts
+// Family on the three-part form so inference can reject it with a clear error.
 type RangeExpr struct {
 	ExprBase
-	Low  Expr
-	Mode Expr // nil for the two-part form
-	High Expr
+	Low    Expr
+	Mode   Expr // nil for the two-part form
+	High   Expr
+	Family *CallExpr // nil without `using`
 }
 
 func (r *RangeExpr) String() string {
+	out := fmt.Sprintf("%s .. %s", r.Low, r.High)
 	if r.Mode != nil {
-		return fmt.Sprintf("%s .. %s .. %s", r.Low, r.Mode, r.High)
+		out = fmt.Sprintf("%s .. %s .. %s", r.Low, r.Mode, r.High)
 	}
-	return fmt.Sprintf("%s .. %s", r.Low, r.High)
+	if r.Family != nil {
+		out += " using " + r.Family.String()
+	}
+	return out
 }
 func (r *RangeExpr) PrettyPrint(cp CodePrinter) {
 	cp.Print(r.String())

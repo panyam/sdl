@@ -1,6 +1,5 @@
 import { LCMComponent } from '@panyam/tsappkit';
 import { createDock, Dock, PanelDef } from '@panyam/tsappkit-dock';
-import { Graphviz } from "@hpcc-js/wasm-graphviz";
 import { WorkspaceViewerPageBase, PanelId, PresenterClient, DESIGNS_MOUNT } from './WorkspaceViewerPageBase';
 import type { SystemDiagram, Generator, Metric } from '../../../gen/sdl/v1/models/models_pb';
 import { TabbedEditor } from '../../components/tabbed-editor';
@@ -9,6 +8,8 @@ import { DesignSelector } from '../../components/design-selector';
 import { GeneratorsPanel } from '../../components/generators-panel';
 import { MetricsPanel } from '../../components/metrics-panel';
 import { createChartJsMetricChart } from '../../components/metric-chart';
+import { SystemDiagramView } from '../../components/system-diagram';
+import { StallBanner } from '../../components/stall-banner';
 
 // The workspace's panels, in Panels-menu order (#85).
 const PANELS: PanelDef[] = [
@@ -45,7 +46,6 @@ export class WorkspaceViewerPageDockView extends WorkspaceViewerPageBase {
     private dock: Dock | null = null;
     private panelHosts = new Map<string, HTMLElement>();
     private metricsVisibility: { dispose(): void } | null = null;
-    private graphviz: any = null;
 
     // Panel components
     private tabbedEditor: TabbedEditor | null = null;
@@ -53,12 +53,14 @@ export class WorkspaceViewerPageDockView extends WorkspaceViewerPageBase {
     private designSelector: DesignSelector | null = null;
     private generatorsPanel: GeneratorsPanel | null = null;
     private metricsPanel: MetricsPanel | null = null;
+    private stallBanner: StallBanner | null = null;
     private currentDesign: string | null = null;
     /** Whether the current worker has run traffic, so the next run needs a fresh one (#89). */
     private hasRun = false;
 
     // Panel containers
     private diagramContainer: HTMLElement | null = null;
+    private diagramView: SystemDiagramView | null = null;
     private editorContainer: HTMLElement | null = null;
     private flowRatesContainer: HTMLElement | null = null;
 
@@ -72,14 +74,6 @@ export class WorkspaceViewerPageDockView extends WorkspaceViewerPageBase {
             throw new Error('App container not found');
         }
 
-        // Initialize Graphviz for diagram rendering
-        try {
-            this.graphviz = await Graphviz.load();
-            console.log('[WorkspaceViewerPageDockView] Graphviz loaded');
-        } catch (error) {
-            console.error('[WorkspaceViewerPageDockView] Failed to load Graphviz:', error);
-        }
-
         // Create workspace toolbar with design selector
         const toolbar = document.createElement('div');
         toolbar.className = 'flex items-center gap-3 px-4 py-2 bg-gray-100 dark:bg-gray-800 border-b border-gray-200 dark:border-gray-700';
@@ -90,6 +84,9 @@ export class WorkspaceViewerPageDockView extends WorkspaceViewerPageBase {
         });
 
         appElement.appendChild(toolbar);
+
+        this.stallBanner = new StallBanner(() => this.restartStalled());
+        appElement.appendChild(this.stallBanner.el);
 
         // The dock fills the rest of #app below the toolbar.
         const dockviewContainer = document.createElement('div');
@@ -148,26 +145,16 @@ export class WorkspaceViewerPageDockView extends WorkspaceViewerPageBase {
     }
 
     protected renderDiagram(diagram: SystemDiagram): void {
-        if (!this.graphviz || !this.diagramContainer) return;
-
-        try {
-            // Convert diagram to DOT format
-            const dot = this.diagramToDot(diagram);
-
-            // Render with Graphviz
-            const svg = this.graphviz.dot(dot, 'svg');
-            this.diagramContainer.innerHTML = svg;
-
-            // Add click handlers to nodes
-            this.attachDiagramClickHandlers();
-        } catch (error) {
-            console.error('[WorkspaceViewerPageDockView] Failed to render diagram:', error);
-            this.diagramContainer.innerHTML = `<div class="p-4 text-red-500">Failed to render diagram: ${error}</div>`;
-        }
+        void this.diagramView?.render(diagram);
     }
 
     protected renderGenerators(generators: Generator[]): void {
         this.generatorsPanel?.render(generators);
+        this.simulation?.watchForStalls(generators.some(g => g.enabled));
+    }
+
+    protected showStall(stalled: boolean): void {
+        this.stallBanner?.show(stalled);
     }
 
     protected renderMetrics(metrics: Metric[]): void {
@@ -191,38 +178,11 @@ export class WorkspaceViewerPageDockView extends WorkspaceViewerPageBase {
     }
 
     protected highlightDiagramComponents(componentIds: string[]): void {
-        if (!this.diagramContainer) return;
-
-        // Clear existing highlights
-        this.clearDiagramHighlights();
-
-        // Highlight specified components
-        componentIds.forEach(id => {
-            const node = this.diagramContainer!.querySelector(`#${CSS.escape(id)}`);
-            if (node) {
-                node.classList.add('highlighted');
-                // Add visual highlight style
-                const ellipse = node.querySelector('ellipse, polygon');
-                if (ellipse) {
-                    (ellipse as SVGElement).style.stroke = '#3b82f6';
-                    (ellipse as SVGElement).style.strokeWidth = '3';
-                }
-            }
-        });
+        this.diagramView?.highlight(componentIds);
     }
 
     protected clearDiagramHighlights(): void {
-        if (!this.diagramContainer) return;
-
-        const highlighted = this.diagramContainer.querySelectorAll('.highlighted');
-        highlighted.forEach(node => {
-            node.classList.remove('highlighted');
-            const ellipse = node.querySelector('ellipse, polygon');
-            if (ellipse) {
-                (ellipse as SVGElement).style.stroke = '';
-                (ellipse as SVGElement).style.strokeWidth = '';
-            }
-        });
+        this.diagramView?.clearHighlights();
     }
 
     protected logToConsole(level: string, message: string): void {
@@ -309,7 +269,17 @@ export class WorkspaceViewerPageDockView extends WorkspaceViewerPageBase {
             }
         }
         this.hasRun = true;
+        this.simulation.watchForStalls(true);
         await this.callPresenter('start all generators', c => c.startAllGenerators({ workspaceId: this.workspaceId() }));
+    }
+
+    /** Replaces a worker that stopped answering, with every generator stopped (#226). */
+    private async restartStalled(): Promise<void> {
+        try {
+            await this.restartSimulation();
+        } catch (err) {
+            this.logToConsole('error', `Failed to restart the simulation: ${err}`);
+        }
     }
 
     /**
@@ -410,6 +380,7 @@ export class WorkspaceViewerPageDockView extends WorkspaceViewerPageBase {
 
         this.diagramContainer = this.panelHost('diagram');
         this.diagramContainer.innerHTML = '<div class="p-4 text-gray-500">Load an SDL file to see the system diagram</div>';
+        this.diagramView = new SystemDiagramView(this.diagramContainer, (id) => this.onDiagramComponentClicked(id));
 
         this.consolePanel = new ConsolePanel(this.panelHost('console'));
 
@@ -418,6 +389,7 @@ export class WorkspaceViewerPageDockView extends WorkspaceViewerPageBase {
             stopAll: () => this.callPresenter('stop all generators', c => c.stopAllGenerators({ workspaceId: this.workspaceId() })),
             start: (name) => {
                 this.hasRun = true;
+                this.simulation.watchForStalls(true);
                 return this.callPresenter(`start ${name}`, c => c.startGenerator({ workspaceId: this.workspaceId(), generatorName: name }));
             },
             stop: (name) => this.callPresenter(`stop ${name}`, c => c.stopGenerator({ workspaceId: this.workspaceId(), generatorName: name })),
@@ -449,59 +421,6 @@ export class WorkspaceViewerPageDockView extends WorkspaceViewerPageBase {
         }
         this.metricsVisibility = panel.api.onDidVisibilityChange((e) => this.metricsPanel?.setActive(e.isVisible));
         this.metricsPanel?.setActive(panel.api.isVisible);
-    }
-
-    // =========================================================================
-    // Diagram Helpers
-    // =========================================================================
-
-    private diagramToDot(diagram: SystemDiagram): string {
-        const lines: string[] = ['digraph G {'];
-        lines.push('  rankdir=TB;');
-        lines.push('  node [shape=box, style=filled, fillcolor="#e5e7eb"];');
-        lines.push('  edge [color="#6b7280"];');
-
-        // Add nodes
-        if (diagram.nodes) {
-            for (const node of diagram.nodes) {
-                const label = node.name || node.id || 'Unknown';
-                const color = node.type === 'service' ? '#dbeafe' : '#e5e7eb';
-                lines.push(`  "${node.id}" [label="${label}", fillcolor="${color}"];`);
-            }
-        }
-
-        // Add edges
-        if (diagram.edges) {
-            for (const edge of diagram.edges) {
-                const label = edge.label ? ` [label="${edge.label}"]` : '';
-                lines.push(`  "${edge.fromId}" -> "${edge.toId}"${label};`);
-            }
-        }
-
-        lines.push('}');
-        return lines.join('\n');
-    }
-
-    private attachDiagramClickHandlers(): void {
-        if (!this.diagramContainer) return;
-
-        const nodes = this.diagramContainer.querySelectorAll('.node');
-        nodes.forEach(node => {
-            node.addEventListener('click', () => {
-                const nodeId = node.id;
-                if (nodeId) {
-                    this.onDiagramComponentClicked(nodeId);
-                }
-            });
-
-            // Add hover effect
-            node.addEventListener('mouseenter', () => {
-                node.classList.add('hover');
-            });
-            node.addEventListener('mouseleave', () => {
-                node.classList.remove('hover');
-            });
-        });
     }
 
     // =========================================================================

@@ -48,7 +48,7 @@ component ApiGateway {
   param Window Float = 1s
 
   uses limiter = RateLimiter(LimitPerWindow = self.LimitPerWindow, Window = self.Window)
-  uses servers = ResourcePool(Size = self.Instances * self.Concurrency, AvgHoldTime = self.AddedLatency)
+  uses servers = ResourcePool(Size = self.Concurrency, Instances = self.Instances, AvgHoldTime = self.AddedLatency)
 
   method Handle() Bool {
     let allowed = self.limiter.Allow()
@@ -73,8 +73,8 @@ component ConnectionGateway {
   param PushersPerServer Int = 64
   param PushLatency Float = 5ms
 
-  uses connections = ResourcePool(Size = self.Servers * self.ConnectionsPerServer, AvgHoldTime = self.ConnectionTime)
-  uses pushers = ResourcePool(Size = self.Servers * self.PushersPerServer, AvgHoldTime = self.PushLatency)
+  uses connections = ResourcePool(Size = self.ConnectionsPerServer, Instances = self.Servers, AvgHoldTime = self.ConnectionTime)
+  uses pushers = ResourcePool(Size = self.PushersPerServer, Instances = self.Servers, AvgHoldTime = self.PushLatency)
 
   method Connect() Bool {
     return self.connections.Acquire()
@@ -115,7 +115,7 @@ component DnsServer {
   param Concurrency Int = 1000
   param AnswerLatency Float = 1ms
 
-  uses servers = ResourcePool(Size = self.ServersPerSite * self.Concurrency, AvgHoldTime = self.AnswerLatency)
+  uses servers = ResourcePool(Size = self.Concurrency, Instances = self.ServersPerSite, AvgHoldTime = self.AnswerLatency)
 
   method Resolve() Bool {
     let ok = self.servers.Acquire()
@@ -134,7 +134,7 @@ component MediaForwarder {
   param ForwardersPerServer Int = 256
   param ForwardingDelay Float = 2ms
 
-  uses forwarders = ResourcePool(Size = self.Servers * self.ForwardersPerServer, AvgHoldTime = self.ForwardingDelay)
+  uses forwarders = ResourcePool(Size = self.ForwardersPerServer, Instances = self.Servers, AvgHoldTime = self.ForwardingDelay)
 
   method Forward() Bool {
     let ok = self.forwarders.Acquire()
@@ -166,7 +166,7 @@ component ShardRouter {
   param BatchTimeout Float = 2ms
 
   uses batcher = Batcher(BatchSize = self.MaxBatch, Timeout = self.BatchTimeout)
-  uses copies = ResourcePool(Size = self.Shards * self.Replicas * self.ConcurrencyPerShard, AvgHoldTime = self.ShardLatency)
+  uses copies = ResourcePool(Size = self.ConcurrencyPerShard, Instances = self.Shards * self.Replicas, AvgHoldTime = self.ShardLatency)
 
   method Route() Bool {
     delay(self.AddedLatency)

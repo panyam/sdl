@@ -145,3 +145,5 @@ call 19 ret=RV(enum HttpStatusCode { Ok, Conflict, NotFound, Unauthorized, BadRe
 flows
 status=converged iterations=10
 rate arch.app.Shorten 5
+rate arch.db.Insert 5
+edge arch.app.Shorten -> arch.db.Insert 5

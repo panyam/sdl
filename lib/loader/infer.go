@@ -8,6 +8,7 @@ import (
 	"strings"
 
 	"github.com/panyam/goutils/fn"
+	"github.com/panyam/sdl/lib/core"
 	"github.com/panyam/sdl/lib/decl"
 	"github.com/panyam/sdl/lib/value"
 	// "log" // Uncomment for debugging
@@ -968,7 +969,56 @@ func (i *Inference) EvalForRangeExpr(expr *RangeExpr, scope *TypeScope) (*Type, 
 			return nil, i.Errorf(expr.Mode.Pos(), "range %s has its mode outside its bounds", expr.String())
 		}
 	}
+	if expr.Family != nil {
+		if !i.checkRangeFamily(expr, elem, consts, len(consts) == len(bounds), scope) {
+			return nil, false
+		}
+	}
 	return RangeType(elem), true
+}
+
+// checkRangeFamily checks `low .. high using name(args)` (#202): the name is
+// in core.Families, the arguments are numbers and match its parameters, and
+// the range is a Float range. With constant bounds and arguments it runs the
+// family's own check, such as low <= median < p99 <= high for lognormal.
+func (i *Inference) checkRangeFamily(expr *RangeExpr, elem *Type, bounds []float64, constBounds bool, scope *TypeScope) bool {
+	call := expr.Family
+	if expr.Mode != nil {
+		return i.Errorf(call.Pos(), "a triangle range takes no 'using'; drop the mode or the family")
+	}
+	name, ok := call.Function.(*IdentifierExpr)
+	if !ok || call.IsNamed {
+		return i.Errorf(call.Pos(), "'using' on a range takes a family and its arguments, such as lognormal(20ms, 120ms)")
+	}
+	family := core.Families[name.Value]
+	if family == nil {
+		return i.Errorf(name.Pos(), "unknown range family '%s'; the known families are %s", name.Value, core.FamilyNames())
+	}
+	if len(call.ArgList) != len(family.Params) {
+		return i.Errorf(call.Pos(), "%s takes %d arguments (%s), got %d", family.Name, len(family.Params), strings.Join(family.Params, ", "), len(call.ArgList))
+	}
+	args := make([]float64, 0, len(call.ArgList))
+	for k, a := range call.ArgList {
+		t, ok := i.EvalForExprType(a, scope)
+		if !ok || t == nil {
+			return false
+		}
+		if t = derefType(t); !t.Equals(FloatType) && !t.Equals(IntType) {
+			return i.Errorf(a.Pos(), "%s's %s must be an Int or a Float, got %s", family.Name, family.Params[k], t.String())
+		}
+		if c, ok := constantNumber(a); ok {
+			args = append(args, c)
+		}
+	}
+	if !elem.Equals(FloatType) {
+		return i.Errorf(expr.Pos(), "range %s has Int bounds, and 'using' takes a Float range; write the bounds as floats or durations", expr.String())
+	}
+	if constBounds && len(args) == len(call.ArgList) {
+		if err := family.Check(bounds[0], bounds[1], args); err != nil {
+			return i.Errorf(call.Pos(), "range %s: %v", expr.String(), err)
+		}
+	}
+	return true
 }
 
 // constantNumber gives the value of a numeric literal, negated or not.

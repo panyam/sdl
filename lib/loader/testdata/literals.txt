@@ -270,6 +270,8 @@
 2:23 RV(string: @stdlib/common.sdl)
 3:24 RV(string: @stdlib/common.sdl)
 == examples/twitter/services.sdl
+124:63 RV(int: 95)
+124:68 RV(int: 100)
 17:15 RV(string: timelines)
 17:55 RV(int: 50)
 18:15 RV(string: tweets)
@@ -282,7 +284,7 @@
 20:50 RV(string: latency)
 20:61 RV(string: p95)
 20:68 RV(float: 1)
-3:58 RV(string: @stdlib/common.sdl)
+3:52 RV(string: @stdlib/common.sdl)
 4:22 RV(string: ./dbs.sdl)
 84:13 RV(float: 0.01)
 84:7 RV(int: 89)
@@ -296,8 +298,6 @@
 90:7 RV(int: 40)
 91:14 RV(int: 1000000)
 91:7 RV(int: 10)
-92:14 RV(int: 100000000)
-92:7 RV(int: 1)
 == examples/uber/intermediate.sdl
 12:77 RV(string: @stdlib/common.sdl)
 152:35 RV(int: 50)

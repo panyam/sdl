@@ -1,0 +1,2 @@
+range_family_order.sdl:3:16: could not determine type for 'from' expression of sample expr
+range_family_order.sdl:3:42: range 5ms .. 100ms using lognormal(20ms, 120ms): lognormal needs low <= median < p99 <= high, got 0.005, 0.02, 0.12, 0.1

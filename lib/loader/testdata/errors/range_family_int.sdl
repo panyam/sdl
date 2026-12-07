@@ -1,0 +1,5 @@
+component Hop {
+    method Lat() Int {
+        return sample 1 .. 5 using lognormal(2, 4)
+    }
+}

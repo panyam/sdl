@@ -417,6 +417,9 @@ func (lk *linker) expr(e Expr) {
 		lk.expr(n.Low)
 		lk.expr(n.Mode)
 		lk.expr(n.High)
+		for _, a := range n.Args {
+			lk.expr(a)
+		}
 	case *Sample:
 		lk.expr(n.From)
 	case *Dist:

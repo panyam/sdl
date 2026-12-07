@@ -1,0 +1,123 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 470" width="760" height="470" font-family="system-ui, -apple-system, Segoe UI, sans-serif" font-size="12">
+<style>text{paint-order:stroke;stroke:#ffffff;stroke-width:3px;stroke-linejoin:round}</style>
+<rect width="760" height="470" fill="#ffffff"/>
+<text x="64" y="24" font-size="15" font-weight="600" fill="#191919">15ms .. 500ms using lognormal(20ms, 120ms)</text>
+<text x="64" y="42" fill="#666666">Share of draws per bin, log scale. The dashed line is the curve before the cut. Exact shares from the CDF, not sampled.</text>
+<text x="64" y="72" font-weight="600" fill="#191919">Cut off and rescale (what #202 does)</text>
+<line x1="64" x2="736" y1="191.7" y2="191.7" stroke="#e6e6e6"/>
+<text x="56" y="195.7" text-anchor="end" fill="#666666">2%</text>
+<line x1="64" x2="736" y1="163.4" y2="163.4" stroke="#e6e6e6"/>
+<text x="56" y="167.4" text-anchor="end" fill="#666666">4%</text>
+<line x1="64" x2="736" y1="135.2" y2="135.2" stroke="#e6e6e6"/>
+<text x="56" y="139.2" text-anchor="end" fill="#666666">6%</text>
+<line x1="64" x2="736" y1="106.9" y2="106.9" stroke="#e6e6e6"/>
+<text x="56" y="110.9" text-anchor="end" fill="#666666">8%</text>
+<rect x="64" y="78" width="245.2" height="142" fill="#f2f2f2"/>
+<text x="305.2" y="214" text-anchor="end" fill="#666666">below low</text>
+<rect x="306.9" y="130.3" width="11.4" height="89.7" fill="#257de0"><title>14.6ms-16.3ms: 6.34%</title></rect>
+<rect x="320.4" y="97.2" width="11.4" height="122.8" fill="#257de0"><title>16.3ms-18.2ms: 8.69%</title></rect>
+<rect x="333.8" y="95.0" width="11.4" height="125.0" fill="#257de0"><title>18.2ms-20.3ms: 8.84%</title></rect>
+<rect x="347.2" y="95.4" width="11.4" height="124.6" fill="#257de0"><title>20.3ms-22.7ms: 8.81%</title></rect>
+<rect x="360.7" y="98.3" width="11.4" height="121.7" fill="#257de0"><title>22.7ms-25.4ms: 8.61%</title></rect>
+<rect x="374.1" y="103.5" width="11.4" height="116.5" fill="#257de0"><title>25.4ms-28.3ms: 8.24%</title></rect>
+<rect x="387.6" y="110.8" width="11.4" height="109.2" fill="#257de0"><title>28.3ms-31.6ms: 7.72%</title></rect>
+<rect x="401.0" y="119.7" width="11.4" height="100.3" fill="#257de0"><title>31.6ms-35.3ms: 7.09%</title></rect>
+<rect x="414.4" y="129.8" width="11.4" height="90.2" fill="#257de0"><title>35.3ms-39.4ms: 6.38%</title></rect>
+<rect x="427.9" y="140.5" width="11.4" height="79.5" fill="#257de0"><title>39.4ms-44ms: 5.62%</title></rect>
+<rect x="441.3" y="151.3" width="11.4" height="68.7" fill="#257de0"><title>44ms-49.2ms: 4.86%</title></rect>
+<rect x="454.8" y="161.9" width="11.4" height="58.1" fill="#257de0"><title>49.2ms-54.9ms: 4.11%</title></rect>
+<rect x="468.2" y="171.9" width="11.4" height="48.1" fill="#257de0"><title>54.9ms-61.3ms: 3.41%</title></rect>
+<rect x="481.6" y="180.9" width="11.4" height="39.1" fill="#257de0"><title>61.3ms-68.5ms: 2.77%</title></rect>
+<rect x="495.1" y="188.9" width="11.4" height="31.1" fill="#257de0"><title>68.5ms-76.5ms: 2.20%</title></rect>
+<rect x="508.5" y="195.8" width="11.4" height="24.2" fill="#257de0"><title>76.5ms-85.4ms: 1.71%</title></rect>
+<rect x="522.0" y="201.5" width="11.4" height="18.5" fill="#257de0"><title>85.4ms-95.4ms: 1.31%</title></rect>
+<rect x="535.4" y="206.2" width="11.4" height="13.8" fill="#257de0"><title>95.4ms-107ms: 0.98%</title></rect>
+<rect x="548.8" y="209.9" width="11.4" height="10.1" fill="#257de0"><title>107ms-119ms: 0.72%</title></rect>
+<rect x="562.3" y="212.7" width="11.4" height="7.3" fill="#257de0"><title>119ms-133ms: 0.52%</title></rect>
+<rect x="575.7" y="214.9" width="11.4" height="5.1" fill="#257de0"><title>133ms-148ms: 0.36%</title></rect>
+<rect x="589.2" y="216.5" width="11.4" height="3.5" fill="#257de0"><title>148ms-166ms: 0.25%</title></rect>
+<rect x="602.6" y="217.6" width="11.4" height="2.4" fill="#257de0"><title>166ms-185ms: 0.17%</title></rect>
+<rect x="616.0" y="218.4" width="11.4" height="1.6" fill="#257de0"><title>185ms-207ms: 0.11%</title></rect>
+<rect x="629.5" y="219.0" width="11.4" height="1.0" fill="#257de0"><title>207ms-231ms: 0.07%</title></rect>
+<rect x="642.9" y="219.4" width="11.4" height="0.6" fill="#257de0"><title>231ms-258ms: 0.05%</title></rect>
+<rect x="656.4" y="219.6" width="11.4" height="0.4" fill="#257de0"><title>258ms-288ms: 0.03%</title></rect>
+<rect x="669.8" y="219.8" width="11.4" height="0.2" fill="#257de0"><title>288ms-321ms: 0.02%</title></rect>
+<rect x="683.2" y="219.9" width="11.4" height="0.1" fill="#257de0"><title>321ms-359ms: 0.01%</title></rect>
+<rect x="696.7" y="219.9" width="11.4" height="0.1" fill="#257de0"><title>359ms-401ms: 0.01%</title></rect>
+<rect x="710.1" y="220.0" width="11.4" height="0.0" fill="#257de0"><title>401ms-448ms: 0.00%</title></rect>
+<rect x="723.6" y="220.0" width="11.4" height="0.0" fill="#257de0"><title>448ms-500ms: 0.00%</title></rect>
+<polyline points="64.0,218.8 77.4,218.8 77.4,218.3 90.9,218.3 90.9,217.4 104.3,217.4 104.3,216.3 117.8,216.3 117.8,214.8 131.2,214.8 131.2,212.8 144.6,212.8 144.6,210.2 158.1,210.2 158.1,207.0 171.5,207.0 171.5,203.1 185.0,203.1 185.0,198.5 198.4,198.5 198.4,193.1 211.8,193.1 211.8,187.1 225.3,187.1 225.3,180.5 238.7,180.5 238.7,173.6 252.2,173.6 252.2,166.6 265.6,166.6 265.6,159.8 279.0,159.8 279.0,153.5 292.5,153.5 292.5,148.0 305.9,148.0 305.9,143.7 319.4,143.7 319.4,140.7 332.8,140.7 332.8,139.3 346.2,139.3 346.2,139.5 359.7,139.5 359.7,141.4 373.1,141.4 373.1,144.8 386.6,144.8 386.6,149.5 400.0,149.5 400.0,155.3 413.4,155.3 413.4,161.8 426.9,161.8 426.9,168.7 440.3,168.7 440.3,175.7 453.8,175.7 453.8,182.5 467.2,182.5 467.2,188.9 480.6,188.9 480.6,194.8 494.1,194.8 494.1,199.9 507.5,199.9 507.5,204.4 521.0,204.4 521.0,208.1 534.4,208.1 534.4,211.1 547.8,211.1 547.8,213.5 561.3,213.5 561.3,215.3 574.7,215.3 574.7,216.7 588.2,216.7 588.2,217.7 601.6,217.7 601.6,218.5 615.0,218.5 615.0,219.0 628.5,219.0 628.5,219.3 641.9,219.3 641.9,219.6 655.4,219.6 655.4,219.7 668.8,219.7 668.8,219.8 682.2,219.8 682.2,219.9 695.7,219.9 695.7,219.9 709.1,219.9 709.1,220.0 722.6,220.0 722.6,220.0 736.0,220.0" fill="none" stroke="#8a8a8a" stroke-width="1.5" stroke-dasharray="4 3"/>
+<line x1="64" x2="736" y1="220" y2="220" stroke="#666666"/>
+<line x1="387.3" x2="387.3" y1="78" y2="220" stroke="#191919" stroke-width="1" stroke-dasharray="2 2"/>
+<text x="391.3" y="110" fill="#191919">p50 28.5ms</text>
+<line x1="577.2" x2="577.2" y1="78" y2="220" stroke="#191919" stroke-width="1" stroke-dasharray="2 2"/>
+<text x="581.2" y="126" fill="#191919">p99 136ms</text>
+<text x="64" y="272" font-weight="600" fill="#191919">Clamp to the bound (rejected)</text>
+<line x1="64" x2="736" y1="391.7" y2="391.7" stroke="#e6e6e6"/>
+<text x="56" y="395.7" text-anchor="end" fill="#666666">2%</text>
+<line x1="64" x2="736" y1="363.4" y2="363.4" stroke="#e6e6e6"/>
+<text x="56" y="367.4" text-anchor="end" fill="#666666">4%</text>
+<line x1="64" x2="736" y1="335.2" y2="335.2" stroke="#e6e6e6"/>
+<text x="56" y="339.2" text-anchor="end" fill="#666666">6%</text>
+<line x1="64" x2="736" y1="306.9" y2="306.9" stroke="#e6e6e6"/>
+<text x="56" y="310.9" text-anchor="end" fill="#666666">8%</text>
+<rect x="64" y="278" width="245.2" height="142" fill="#f2f2f2"/>
+<text x="305.2" y="414" text-anchor="end" fill="#666666">below low</text>
+<rect x="306.9" y="362.1" width="11.4" height="57.9" fill="#f47230"><title>14.6ms-16.3ms: 4.10%</title></rect>
+<rect x="320.4" y="340.7" width="11.4" height="79.3" fill="#f47230"><title>16.3ms-18.2ms: 5.61%</title></rect>
+<rect x="333.8" y="339.3" width="11.4" height="80.7" fill="#f47230"><title>18.2ms-20.3ms: 5.71%</title></rect>
+<rect x="347.2" y="339.5" width="11.4" height="80.5" fill="#f47230"><title>20.3ms-22.7ms: 5.69%</title></rect>
+<rect x="360.7" y="341.4" width="11.4" height="78.6" fill="#f47230"><title>22.7ms-25.4ms: 5.56%</title></rect>
+<rect x="374.1" y="344.8" width="11.4" height="75.2" fill="#f47230"><title>25.4ms-28.3ms: 5.32%</title></rect>
+<rect x="387.6" y="349.5" width="11.4" height="70.5" fill="#f47230"><title>28.3ms-31.6ms: 4.99%</title></rect>
+<rect x="401.0" y="355.3" width="11.4" height="64.7" fill="#f47230"><title>31.6ms-35.3ms: 4.58%</title></rect>
+<rect x="414.4" y="361.8" width="11.4" height="58.2" fill="#f47230"><title>35.3ms-39.4ms: 4.12%</title></rect>
+<rect x="427.9" y="368.7" width="11.4" height="51.3" fill="#f47230"><title>39.4ms-44ms: 3.63%</title></rect>
+<rect x="441.3" y="375.7" width="11.4" height="44.3" fill="#f47230"><title>44ms-49.2ms: 3.14%</title></rect>
+<rect x="454.8" y="382.5" width="11.4" height="37.5" fill="#f47230"><title>49.2ms-54.9ms: 2.65%</title></rect>
+<rect x="468.2" y="388.9" width="11.4" height="31.1" fill="#f47230"><title>54.9ms-61.3ms: 2.20%</title></rect>
+<rect x="481.6" y="394.8" width="11.4" height="25.2" fill="#f47230"><title>61.3ms-68.5ms: 1.79%</title></rect>
+<rect x="495.1" y="399.9" width="11.4" height="20.1" fill="#f47230"><title>68.5ms-76.5ms: 1.42%</title></rect>
+<rect x="508.5" y="404.4" width="11.4" height="15.6" fill="#f47230"><title>76.5ms-85.4ms: 1.11%</title></rect>
+<rect x="522.0" y="408.1" width="11.4" height="11.9" fill="#f47230"><title>85.4ms-95.4ms: 0.85%</title></rect>
+<rect x="535.4" y="411.1" width="11.4" height="8.9" fill="#f47230"><title>95.4ms-107ms: 0.63%</title></rect>
+<rect x="548.8" y="413.5" width="11.4" height="6.5" fill="#f47230"><title>107ms-119ms: 0.46%</title></rect>
+<rect x="562.3" y="415.3" width="11.4" height="4.7" fill="#f47230"><title>119ms-133ms: 0.33%</title></rect>
+<rect x="575.7" y="416.7" width="11.4" height="3.3" fill="#f47230"><title>133ms-148ms: 0.23%</title></rect>
+<rect x="589.2" y="417.7" width="11.4" height="2.3" fill="#f47230"><title>148ms-166ms: 0.16%</title></rect>
+<rect x="602.6" y="418.5" width="11.4" height="1.5" fill="#f47230"><title>166ms-185ms: 0.11%</title></rect>
+<rect x="616.0" y="419.0" width="11.4" height="1.0" fill="#f47230"><title>185ms-207ms: 0.07%</title></rect>
+<rect x="629.5" y="419.3" width="11.4" height="0.7" fill="#f47230"><title>207ms-231ms: 0.05%</title></rect>
+<rect x="642.9" y="419.6" width="11.4" height="0.4" fill="#f47230"><title>231ms-258ms: 0.03%</title></rect>
+<rect x="656.4" y="419.7" width="11.4" height="0.3" fill="#f47230"><title>258ms-288ms: 0.02%</title></rect>
+<rect x="669.8" y="419.8" width="11.4" height="0.2" fill="#f47230"><title>288ms-321ms: 0.01%</title></rect>
+<rect x="683.2" y="419.9" width="11.4" height="0.1" fill="#f47230"><title>321ms-359ms: 0.01%</title></rect>
+<rect x="696.7" y="419.9" width="11.4" height="0.1" fill="#f47230"><title>359ms-401ms: 0.00%</title></rect>
+<rect x="710.1" y="420.0" width="11.4" height="0.0" fill="#f47230"><title>401ms-448ms: 0.00%</title></rect>
+<rect x="723.6" y="420.0" width="11.4" height="0.0" fill="#f47230"><title>448ms-500ms: 0.00%</title></rect>
+<rect x="306.2" y="280.0" width="6" height="140.0" fill="#f47230" rx="1"><title>exactly 15ms: 35.4%</title></rect>
+<text x="317.2" y="292" fill="#191919">35.4% of draws are exactly 15ms (bar clipped)</text>
+<polyline points="64.0,418.8 77.4,418.8 77.4,418.3 90.9,418.3 90.9,417.4 104.3,417.4 104.3,416.3 117.8,416.3 117.8,414.8 131.2,414.8 131.2,412.8 144.6,412.8 144.6,410.2 158.1,410.2 158.1,407.0 171.5,407.0 171.5,403.1 185.0,403.1 185.0,398.5 198.4,398.5 198.4,393.1 211.8,393.1 211.8,387.1 225.3,387.1 225.3,380.5 238.7,380.5 238.7,373.6 252.2,373.6 252.2,366.6 265.6,366.6 265.6,359.8 279.0,359.8 279.0,353.5 292.5,353.5 292.5,348.0 305.9,348.0 305.9,343.7 319.4,343.7 319.4,340.7 332.8,340.7 332.8,339.3 346.2,339.3 346.2,339.5 359.7,339.5 359.7,341.4 373.1,341.4 373.1,344.8 386.6,344.8 386.6,349.5 400.0,349.5 400.0,355.3 413.4,355.3 413.4,361.8 426.9,361.8 426.9,368.7 440.3,368.7 440.3,375.7 453.8,375.7 453.8,382.5 467.2,382.5 467.2,388.9 480.6,388.9 480.6,394.8 494.1,394.8 494.1,399.9 507.5,399.9 507.5,404.4 521.0,404.4 521.0,408.1 534.4,408.1 534.4,411.1 547.8,411.1 547.8,413.5 561.3,413.5 561.3,415.3 574.7,415.3 574.7,416.7 588.2,416.7 588.2,417.7 601.6,417.7 601.6,418.5 615.0,418.5 615.0,419.0 628.5,419.0 628.5,419.3 641.9,419.3 641.9,419.6 655.4,419.6 655.4,419.7 668.8,419.7 668.8,419.8 682.2,419.8 682.2,419.9 695.7,419.9 695.7,419.9 709.1,419.9 709.1,420.0 722.6,420.0 722.6,420.0 736.0,420.0" fill="none" stroke="#8a8a8a" stroke-width="1.5" stroke-dasharray="4 3"/>
+<line x1="64" x2="736" y1="420" y2="420" stroke="#666666"/>
+<line x1="344.2" x2="344.2" y1="278" y2="420" stroke="#191919" stroke-width="1" stroke-dasharray="2 2"/>
+<text x="348.2" y="310" fill="#191919">p50 20ms</text>
+<line x1="562.3" x2="562.3" y1="278" y2="420" stroke="#191919" stroke-width="1" stroke-dasharray="2 2"/>
+<text x="566.3" y="326" fill="#191919">p99 120ms</text>
+<line x1="64.0" x2="64.0" y1="420" y2="424" stroke="#666666"/>
+<text x="64.0" y="437" text-anchor="middle" fill="#666666">2ms</text>
+<line x1="175.5" x2="175.5" y1="420" y2="424" stroke="#666666"/>
+<text x="175.5" y="437" text-anchor="middle" fill="#666666">5ms</text>
+<line x1="259.9" x2="259.9" y1="420" y2="424" stroke="#666666"/>
+<text x="259.9" y="437" text-anchor="middle" fill="#666666">10ms</text>
+<line x1="344.2" x2="344.2" y1="420" y2="424" stroke="#666666"/>
+<text x="344.2" y="437" text-anchor="middle" fill="#666666">20ms</text>
+<line x1="455.8" x2="455.8" y1="420" y2="424" stroke="#666666"/>
+<text x="455.8" y="437" text-anchor="middle" fill="#666666">50ms</text>
+<line x1="540.1" x2="540.1" y1="420" y2="424" stroke="#666666"/>
+<text x="540.1" y="437" text-anchor="middle" fill="#666666">100ms</text>
+<line x1="624.5" x2="624.5" y1="420" y2="424" stroke="#666666"/>
+<text x="624.5" y="437" text-anchor="middle" fill="#666666">200ms</text>
+<line x1="736.0" x2="736.0" y1="420" y2="424" stroke="#666666"/>
+<text x="736.0" y="437" text-anchor="middle" fill="#666666">500ms</text>
+<text x="400.0" y="454" text-anchor="middle" fill="#666666">latency drawn</text>
+</svg>

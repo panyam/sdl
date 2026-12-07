@@ -20,7 +20,7 @@ The rules:
 
 - Names are the catalog's names, such as `KVStore` and `ShardRouter`. Leetcoach's problems already use them.
 - Every catalog parameter is a `param` with a default. Its name says the unit where one applies (`ServiceTime` in seconds, written as `20ms`; `HitRate` from 0 to 1). A problem overrides the ones its table gives.
-- Scale is a parameter rather than a component. Instances, shards, replicas and partitions size a `ResourcePool` or a queue, and the rate splits evenly across them. SDL has no arrays of components, and a pool of `Shards × ConcurrencyPerShard` slots under even load behaves the same as `Shards` pools under a split load. The catalog says the same thing: "Sharding, replication and region count are parameters of a component."
+- Scale is a parameter rather than a component. Instances, shards, replicas and partitions set a `ResourcePool`'s `Instances`, and its `Size` is the concurrency of each one, so the rate splits evenly across `Instances` separate queues (#224). That queues more than one queue of `Instances × Size` slots: at 50% load, 3 servers of 1 slot wait 10ms on average, and one queue of 3 slots waits 1.6ms. A pool that every server pulls from, such as `WorkerPool`'s queue, keeps one queue. SDL has no arrays of components, so every instance is identical. The catalog says the same thing: "Sharding, replication and region count are parameters of a component."
 - A hot key gets its own path. A sampled branch sends the hot share of traffic to a pool the size of one shard, so the hot shard saturates first, as it does in practice.
 - A pattern is self-contained. It models its own capacity and latency, and constructs only its own internals, such as its pools and indexes. A problem chains calls to wire patterns together (`if self.jobs.Submit() { return self.resize.Run() }`), so no pattern injects another component. Nothing checks a `uses` field's type until #130, and this keeps that question out of the library (#154).
 
@@ -166,7 +166,7 @@ component InferenceService {
 | Ticket | What's missing | Patterns it blocks |
 |---|---|---|
 | #27, #28 | Gauges: memory held, and levels that build up | `ModelServer` (GPU and KV-cache memory), `Log` (consumer lag), `Sandbox` (warm pool), `ConnectionGateway` (open connections) |
-| #202, #203 | Ranges (`8ms .. 12ms`, #201) give `delay()` jitter, but not long tails (`using lognormal(...)`, #202), and `WaitAll` over `gobatch n` uses one draw for all n (#203). Design in `designs/JITTER.md` | Optional everywhere; tail latency looks too clean without them |
+| #202 | Ranges (`8ms .. 12ms`, #201) give `delay()` jitter, but not long tails (`using lognormal(...)`, #202). Design in `designs/JITTER.md` | Optional everywhere; tail latency looks too clean without them |
 
 Every entry is built. The open tickets add detail to a pattern that already runs, such as a gauge for `Log`'s consumer lag.
 
@@ -238,7 +238,7 @@ With the stdlib's `Cache` and `Queue`, these cover all 123 leetcoach problems.
 
 A few patterns approximate what they can't model yet:
 - `Sandbox` uses a warm-hit share until #28 gives it a pool level.
-- The patterns use fixed delays, so every replica takes the same time, and a quorum differs from waiting for all only when a replica fails. A problem can give a replica a range (#201), but `WaitAll` takes one draw for all n until #203.
+- The patterns use fixed delays, so every replica takes the same time, and a quorum differs from waiting for all only when a replica fails. A problem can give a replica a range (#201), and `WaitAll` then takes the slowest of the n draws (#203).
 - `SearchIndex` runs a query on every shard by holding its slot for `Shards` times the per-shard latency, which keeps utilization exact without a loop.
 - `Fanout` has no cap param. A problem caps it by giving a `Size` dist whose largest case is the cap, since a `let` can't be reassigned and a comparison of a sampled count splits 50/50 in flow analysis.
 - `RelayTree` takes `ReceiversPerRegion` as well as `Children` and `Depth`, since SDL has no power operator to work it out.
