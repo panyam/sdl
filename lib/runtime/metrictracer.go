@@ -178,6 +178,19 @@ func (mt *MetricTracer) GetMetricByID(id string) *MetricConfig {
 	return nil
 }
 
+// Watches reports whether a metric counts calls to method on comp. A metric
+// with no resolved component counts that method on any instance.
+func (mt *MetricTracer) Watches(comp *ComponentInstance, method string) bool {
+	mt.seriesLock.RLock()
+	defer mt.seriesLock.RUnlock()
+	for _, m := range mt.seriesMap {
+		if (m.ResolvedComponent == nil || m.ResolvedComponent == comp) && slices.Contains(m.Methods, method) {
+			return true
+		}
+	}
+	return false
+}
+
 // Main Tracer interface methods
 func (mt *MetricTracer) Exit(ts core.Duration, duration core.Duration, comp *ComponentInstance, method *ir.Method, retVal value.Value, err error) {
 	// Only care about events on exit

@@ -106,7 +106,7 @@ func (t *WaitAll) Eval(eval *SimpleEval, currTime *core.Duration, futures []Valu
 // runIteration runs one iteration of a future's body. With untraced set, the
 // body's calls stay out of the trace.
 func runIteration(eval *SimpleEval, body ThunkValue, latency *core.Duration, untraced bool) (Value, bool) {
-	if untraced && eval.Tracer != nil {
+	if _, watcher := eval.Tracer.(Watcher); untraced && eval.Tracer != nil && !watcher {
 		tracer := eval.Tracer
 		eval.Tracer = nil
 		defer func() { eval.Tracer = tracer }()
@@ -230,11 +230,12 @@ func (t *WaitQuorum) successResult() Value {
 }
 
 // batchCDFFor returns the CDF to sample a gobatch future from in one draw,
-// or nil when the batch must run every iteration: a tracer is attached, the
-// evaluator walks batches, the future isn't a batch, or its body can't be
-// summarized (#221).
+// or nil when the batch must run every iteration: the tracer isn't a Watcher
+// or watches a call in the body, the evaluator walks batches, the future
+// isn't a batch, or its body can't be summarized (#221).
 func batchCDFFor(eval *SimpleEval, fval *FutureValue, codes []Value) *batchCDF {
-	if eval.Tracer != nil || eval.WalkBatches || fval.LoopValue.IsNil() || loopCount(fval) < 1 {
+	watcher, ok := eval.Tracer.(Watcher)
+	if (eval.Tracer != nil && !ok) || eval.WalkBatches || fval.LoopValue.IsNil() || loopCount(fval) < 1 {
 		return nil
 	}
 	code, ok := fval.Body.Stmt.(irCode)
@@ -242,7 +243,7 @@ func batchCDFFor(eval *SimpleEval, fval *FutureValue, codes []Value) *batchCDF {
 		return nil
 	}
 	sum := componentOf(code.frame.self).batchSummaryFor(eval, code)
-	if sum == nil {
+	if sum == nil || (watcher != nil && sum.watched(watcher)) {
 		return nil
 	}
 	return sum.cdf(codes)
