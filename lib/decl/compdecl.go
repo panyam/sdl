@@ -236,6 +236,12 @@ type UsesDecl struct {
 	Name          *IdentifierExpr
 	ComponentName *IdentifierExpr   // Type name of the dependency
 	Overrides     []*AssignmentStmt // When overrides are specified - the component is also instantiated otherwise it must be set in a system or in the enclosing component's uses decl
+
+	// List makes the field a List of ComponentName: `uses xs List[T]` for a
+	// reference, `uses xs = List[T](Count, overrides...)` to construct Count
+	// items that each get the overrides (#224).
+	List  bool
+	Count Expr
 }
 
 func (d *UsesDecl) Equals(another *UsesDecl) bool {

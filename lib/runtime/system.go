@@ -114,7 +114,7 @@ func (s *SystemInstance) FindComponent(fqn string) (out *ComponentInstance) {
 	if !ok {
 		return nil
 	}
-	comp, _ := value.Value.(*ComponentInstance)
+	comp, _ := instanceOK(value)
 	for _, part := range parts[1:] {
 		if comp == nil {
 			return nil
@@ -123,7 +123,7 @@ func (s *SystemInstance) FindComponent(fqn string) (out *ComponentInstance) {
 		if !ok {
 			return nil
 		}
-		comp, _ = value.Value.(*ComponentInstance)
+		comp, _ = instanceOK(value)
 	}
 	return comp
 }
@@ -159,7 +159,7 @@ func (s *SystemInstance) GetUninitializedComponents(env *Env[Value]) (items []*I
 					From:     i,
 					Pos:      pos,
 					Attrib:   dep.Name,
-					CompInst: depInst.Value.(*ComponentInstance),
+					CompInst: instanceIn(depInst),
 				})
 			}
 		}
@@ -176,7 +176,7 @@ func (s *SystemInstance) GetUninitializedComponents(env *Env[Value]) (items []*I
 			continue
 		}
 
-		compInst := compValue.Value.(*ComponentInstance)
+		compInst := instanceIn(compValue)
 		visit(&InitStmt{
 			Pos:      pos,
 			Attrib:   param.Name,
@@ -197,7 +197,7 @@ func (si *SystemInstance) AllComponents() []*ComponentInstance {
 	// Iterate through the system environment to find all components
 	bindings := si.Env.All()
 	for _, binding := range bindings {
-		if comp, ok := binding.Value.(*ComponentInstance); ok && comp != nil {
+		if comp, ok := instanceOK(binding); ok && comp != nil {
 			components = append(components, comp)
 		}
 	}

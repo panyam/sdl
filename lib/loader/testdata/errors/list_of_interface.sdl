@@ -1,0 +1,5 @@
+interface Store { method Get() Bool }
+component Farm {
+    uses stores = List[Store](3)
+    method Get() Bool { return true }
+}

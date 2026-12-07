@@ -285,8 +285,11 @@ type GoExpr struct {
 	ExprBase
 	// Can call a async/parallel on a statement or an expression
 	LoopExpr Expr // if a loop is proivded then it is a batch async call
-	Stmt     Stmt
-	Expr     Expr
+	// Var, when set, makes this `gobatch Var in LoopExpr`: one call for each
+	// item of the list LoopExpr gives (#224).
+	Var  *IdentifierExpr
+	Stmt Stmt
+	Expr Expr
 }
 
 func (p *GoExpr) String() string { return "go { ... }" }

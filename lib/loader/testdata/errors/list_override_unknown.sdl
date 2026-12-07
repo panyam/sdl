@@ -1,0 +1,5 @@
+component Disk { method Read() Bool { return true } }
+component Farm {
+    uses disks = List[Disk](3, Profile = "SSD")
+    method Read() Bool { return true }
+}

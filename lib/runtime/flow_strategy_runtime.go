@@ -144,7 +144,7 @@ func (s *RuntimeFlowStrategy) findComponentName(comp *ComponentInstance, system 
 	// Search through the system environment for this component instance
 	bindings := system.Env.All()
 	for name, value := range bindings {
-		if compValue, ok := value.Value.(*ComponentInstance); ok && compValue == comp {
+		if compValue, ok := instanceOK(value); ok && compValue == comp {
 			return name
 		}
 	}
@@ -152,10 +152,10 @@ func (s *RuntimeFlowStrategy) findComponentName(comp *ComponentInstance, system 
 	// If not found in system env, it might be a nested component
 	// Try to find it as a child of another component
 	for name, value := range bindings {
-		if parentComp, ok := value.Value.(*ComponentInstance); ok && parentComp != nil {
+		if parentComp, ok := instanceOK(value); ok && parentComp != nil {
 			// Check if this component is a child of the parent
 			for childName, childBinding := range parentComp.Fields() {
-				if childComp, ok := childBinding.Value.(*ComponentInstance); ok && childComp == comp {
+				if childComp, ok := instanceOK(childBinding); ok && childComp == comp {
 					// Return parent.child format for nested components
 					return fmt.Sprintf("%s.%s", name, childName)
 				}

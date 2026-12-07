@@ -1,0 +1,7 @@
+component Farm {
+    param N Int = 3
+    method Read() Bool {
+        for d in self.N { }
+        return true
+    }
+}

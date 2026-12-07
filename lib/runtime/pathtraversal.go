@@ -367,6 +367,9 @@ func (pt *PathTraversal) analyzeExpression(currentCompName string, currentComp *
 	case *ir.Index:
 		err = walk(e.Recv, e.Key)
 
+	case *ir.Len:
+		err = walk(e.X)
+
 	case *ir.Wait:
 		err = walk(e.Futures...)
 		for _, a := range e.Args {
@@ -418,6 +421,13 @@ func (pt *PathTraversal) createEdgeFromCall(currentCompName string, currentComp 
 		targetCompName = currentCompName
 		targetComp = currentComp
 		targetMethod = targetComp.Method(methodName)
+	} else if info := localComponent(call.Recv); info != nil {
+		// A local holding an item of a List of components (#224).
+		targetCompName = receiverName
+		targetComp, _ = pt.program.Component(info.Component)
+		if targetComp != nil {
+			targetMethod = targetComp.Method(methodName)
+		}
 	} else if receiverName != "" {
 		// Call to a dependency - find the component type from the uses fields
 		if f := currentComp.Field(receiverName); f != nil && f.Kind == ir.FieldUses {
@@ -462,6 +472,17 @@ func (pt *PathTraversal) createEdgeFromCall(currentCompName string, currentComp 
 // `self.m()` gives "self"; `self.dep.m()`, `dep.m()` and `local.m()` give the
 // field or local's name; a bare `m()` or a file-level function gives "".
 // Any longer receiver chain is an error, and the call is skipped.
+// localComponent returns the component type of a local receiver, such as
+// the d of `for d in self.disks`, or nil for any other receiver.
+func localComponent(recv ir.Expr) *ir.ComponentTypeInfo {
+	l, ok := recv.(*ir.LocalRef)
+	if !ok || l.Local.Type == nil {
+		return nil
+	}
+	info, _ := l.Local.Type.Info.(*ir.ComponentTypeInfo)
+	return info
+}
+
 func (pt *PathTraversal) extractCallTarget(call *ir.Call) (string, string, error) {
 	methodName := call.Method.Name
 	if i := strings.LastIndex(methodName, "."); i >= 0 {

@@ -54,6 +54,10 @@ func expect(e ir.Expr, scope *FlowScope) (expectation, bool) {
 		return expectCall(x, scope)
 	case *ir.Go, *ir.Wait:
 		return expectation{}, false
+	case *ir.Len:
+		if l := flowList(x.X, scope); l != nil {
+			return expectation{Mean: float64(l.Count)}, true
+		}
 	}
 	v, ok := staticValue(e, scope)
 	if !ok {

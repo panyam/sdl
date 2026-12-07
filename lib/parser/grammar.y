@@ -97,7 +97,7 @@ func yyerrok(lexer SDLLexer) {
 
 // --- Tokens ---
 // Keywords (assume lexer returns token type, parser might need pos for some)
-%token<node> SYSTEM USES AGGREGATOR METHOD ANALYZE EXPECT LET IF ELSE SAMPLE DISTRIBUTE DEFAULT RETURN DELAY WAIT GO GOBATCH USING SWITCH CASE FOR 
+%token<node> SYSTEM USES AGGREGATOR METHOD ANALYZE EXPECT LET IF ELSE SAMPLE DISTRIBUTE DEFAULT RETURN DELAY WAIT GO GOBATCH USING SWITCH CASE FOR IN 
 
 // Marking these as nodes so can be returned as Node for their locations
 %token<node> USE NATIVE INTERFACE LSQUARE RSQUARE LBRACE RBRACE OPTIONS ENUM COMPONENT PARAM IMPORT FROM AS
@@ -427,6 +427,46 @@ UsesDecl:
              Overrides: $6,
          }
     }
+    | USES IDENTIFIER IDENTIFIER LSQUARE IDENTIFIER RSQUARE {
+        if $3.Value != "List" {
+            SDLlex.(*Lexer).ErrorAt($3.Pos(), fmt.Sprintf("'uses %s %s[%s]': a dependency can only be a component or a List of components", $2.Value, $3.Value, $5.Value))
+            return 1
+        }
+        $$ = &UsesDecl{
+            NodeInfo: NewNodeInfo($1.(Node).Pos(), $6.(Node).End()),
+            Name: $2,
+            ComponentName: $5,
+            List: true,
+        }
+    }
+    | USES IDENTIFIER ASSIGN IDENTIFIER LSQUARE IDENTIFIER RSQUARE LPAREN Expression RPAREN {
+        if $4.Value != "List" {
+            SDLlex.(*Lexer).ErrorAt($4.Pos(), fmt.Sprintf("'uses %s = %s[%s](...)': only List[...] constructs several instances", $2.Value, $4.Value, $6.Value))
+            return 1
+        }
+        $$ = &UsesDecl{
+            NodeInfo: NewNodeInfo($1.(Node).Pos(), $10.(Node).End()),
+            Name: $2,
+            ComponentName: $6,
+            List: true,
+            Count: $9,
+            Overrides: []*AssignmentStmt{},
+        }
+    }
+    | USES IDENTIFIER ASSIGN IDENTIFIER LSQUARE IDENTIFIER RSQUARE LPAREN Expression COMMA AssignList RPAREN {
+        if $4.Value != "List" {
+            SDLlex.(*Lexer).ErrorAt($4.Pos(), fmt.Sprintf("'uses %s = %s[%s](...)': only List[...] constructs several instances", $2.Value, $4.Value, $6.Value))
+            return 1
+        }
+        $$ = &UsesDecl{
+            NodeInfo: NewNodeInfo($1.(Node).Pos(), $12.(Node).End()),
+            Name: $2,
+            ComponentName: $6,
+            List: true,
+            Count: $9,
+            Overrides: $11,
+        }
+    }
     | USES IDENTIFIER IDENTIFIER LPAREN AssignListOpt RPAREN {
         SDLlex.(*Lexer).ErrorAt($1.(Node).Pos(), fmt.Sprintf("'uses %s %s(...)' is the old form of an owned field: write 'uses %s = %s(...)'", $2.Value, $3.Value, $2.Value, $3.Value))
         return 1
@@ -569,6 +609,9 @@ BlockStmt:
 ForStmt: FOR Expression Stmt {
         $$ = &ForStmt{NodeInfo: NewNodeInfo($1.(Node).Pos(), $3.End()), Condition: $2, Body: $3 }
        }
+       | FOR IDENTIFIER IN Expression Stmt {
+        $$ = &ForStmt{NodeInfo: NewNodeInfo($1.(Node).Pos(), $5.End()), Var: $2, Condition: $4, Body: $5 }
+       }
        ;
 
 LetStmt:
@@ -693,6 +736,10 @@ GoExpr:
     | GO Expression {
         $$ = &GoExpr{  Expr: $2 }
         $$.(*GoExpr).NodeInfo = NewNodeInfo($1.(Node).Pos(), $2.End())
+    }
+    | GOBATCH IDENTIFIER IN Expression BlockStmt {
+        $$ = &GoExpr{  Var: $2, LoopExpr: $4, Stmt: $5 }
+        $$.(*GoExpr).NodeInfo = NewNodeInfo($1.(Node).Pos(), $5.End())
     }
     | GOBATCH Expression BlockStmt { // GO($1) ... BlockStmt($4)
         $$ = &GoExpr{  LoopExpr: $2, Stmt: $3 }
