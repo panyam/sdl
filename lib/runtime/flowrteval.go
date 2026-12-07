@@ -440,7 +440,7 @@ func trackLocal(local *ir.Local, value ir.Expr, scope *FlowScope) {
 	delete(scope.Items, local.Name)
 	if sample, ok := value.(*ir.Sample); ok {
 		if l := flowList(sample.From, scope); l != nil {
-			scope.Items[local.Name] = l.Item
+			scope.bindItem(local.Name, l.Item)
 			return
 		}
 	}
@@ -724,7 +724,7 @@ func flowList(e ir.Expr, scope *FlowScope) *ComponentList {
 // and `gobatch v in xs` do.
 func bindItem(v *ir.Local, xs ir.Expr, scope *FlowScope) {
 	if l := flowList(xs, scope); l != nil {
-		scope.Items[v.Name] = l.Item
+		scope.bindItem(v.Name, l.Item)
 	}
 }
 
@@ -741,4 +741,12 @@ func itemReceiver(recv ir.Expr, scope *FlowScope) *ComponentInstance {
 		}
 	}
 	return nil
+}
+
+// bindItem records that local name holds item, making Items on first use.
+func (fs *FlowScope) bindItem(name string, item *ComponentInstance) {
+	if fs.Items == nil {
+		fs.Items = map[string]*ComponentInstance{}
+	}
+	fs.Items[name] = item
 }

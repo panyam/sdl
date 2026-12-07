@@ -23,7 +23,8 @@ type FlowScope struct {
 	VariableOutcomes map[string]expectation
 
 	// Items holds the locals bound to the stored item of a List of
-	// components (#224).
+	// components (#224). It stays nil until a method binds one, so a push
+	// costs no map.
 	Items map[string]*ComponentInstance
 }
 
@@ -41,7 +42,6 @@ func NewFlowScope(sysEnv *Env[Value]) *FlowScope {
 		CallStack:        make([]*ComponentInstance, 0),
 		FlowEdges:        NewFlowEdgeMap(),
 		VariableOutcomes: make(map[string]expectation),
-		Items:            make(map[string]*ComponentInstance),
 	}
 }
 
@@ -57,7 +57,6 @@ func (fs *FlowScope) Push(component *ComponentInstance, method *ir.Method) *Flow
 		FlowEdges:        fs.FlowEdges, // Share flow edges with parent
 		CallStack:        append(fs.CallStack, component),
 		VariableOutcomes: make(map[string]expectation), // Fresh variable tracking per method
-		Items:            make(map[string]*ComponentInstance),
 	}
 }
 
