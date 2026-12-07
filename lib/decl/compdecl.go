@@ -233,7 +233,11 @@ func (p *ParamDecl) PrettyPrint(cp CodePrinter) {
 // UsesDecl represents `uses varName: ComponentType [{ overrides }];`
 type UsesDecl struct {
 	NodeInfo
-	Name          *IdentifierExpr
+	Name *IdentifierExpr
+	// Type is the dependency's type as written: `Disk`, or `List[Disk]`.
+	// The parser takes any type here, and inference rejects the ones a
+	// dependency can't have.
+	Type          *TypeDecl
 	ComponentName *IdentifierExpr   // Type name of the dependency
 	Overrides     []*AssignmentStmt // When overrides are specified - the component is also instantiated otherwise it must be set in a system or in the enclosing component's uses decl
 
@@ -242,6 +246,26 @@ type UsesDecl struct {
 	// items that each get the overrides (#224).
 	List  bool
 	Count Expr
+}
+
+// NewUsesOf makes the uses declaration for a field of type t. ComponentName
+// and List come from t's shape without judging it: `List[Disk]` gives Disk
+// and a list, and any other generic gives its first argument, which
+// inference then reports.
+func NewUsesOf(info NodeInfo, name *IdentifierExpr, t *TypeDecl, count Expr, overrides []*AssignmentStmt) *UsesDecl {
+	item := t
+	if len(t.Args) > 0 {
+		item = t.Args[0]
+	}
+	return &UsesDecl{
+		NodeInfo:      info,
+		Name:          name,
+		Type:          t,
+		ComponentName: &IdentifierExpr{ExprBase: ExprBase{NodeInfo: item.NodeInfo}, Value: item.Name},
+		Overrides:     overrides,
+		List:          t.Name == "List" && len(t.Args) > 0,
+		Count:         count,
+	}
 }
 
 func (d *UsesDecl) Equals(another *UsesDecl) bool {
@@ -257,11 +281,21 @@ func (u *UsesDecl) componentBodyItemNode() {}
 func (u *UsesDecl) String() string         { return fmt.Sprintf("uses %s: %s;", u.Name, u.ComponentName) }
 
 func (u *UsesDecl) PrettyPrint(cp CodePrinter) {
+	typeName := u.ComponentName.Value
+	if u.Type != nil {
+		typeName = u.Type.Source()
+	}
 	if u.Overrides == nil {
-		cp.Printf("uses %s %s\n", u.Name.Value, u.ComponentName.Value)
+		cp.Printf("uses %s %s\n", u.Name.Value, typeName)
 		return
 	}
-	cp.Printf("uses %s = %s(", u.Name.Value, u.ComponentName.Value)
+	cp.Printf("uses %s = %s(", u.Name.Value, typeName)
+	if u.Count != nil {
+		cp.Print(u.Count.String())
+		if len(u.Overrides) > 0 {
+			cp.Print(", ")
+		}
+	}
 	for idx, o := range u.Overrides {
 		if idx > 0 {
 			cp.Print(", ")

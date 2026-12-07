@@ -412,67 +412,24 @@ TypeDeclList:
     ;
 
 UsesDecl:
-    USES IDENTIFIER IDENTIFIER {
-        $$ = &UsesDecl{
-            NodeInfo: NewNodeInfo($1.(Node).Pos(), $3.End()),
-            Name: $2,
-            ComponentName: $3,
-         }
+    USES IDENTIFIER TypeDecl {
+        $$ = NewUsesOf(NewNodeInfo($1.(Node).Pos(), $3.End()), $2, $3, nil, nil)
     }
-    | USES IDENTIFIER ASSIGN IDENTIFIER LPAREN AssignListOpt RPAREN {
-        $$ = &UsesDecl{
-             NodeInfo: NewNodeInfo($1.(Node).Pos(), $7.End()),
-             Name: $2,
-             ComponentName: $4,
-             Overrides: $6,
-         }
+    | USES IDENTIFIER ASSIGN TypeDecl LPAREN AssignListOpt RPAREN {
+        $$ = NewUsesOf(NewNodeInfo($1.(Node).Pos(), $7.(Node).End()), $2, $4, nil, $6)
     }
-    | USES IDENTIFIER IDENTIFIER LSQUARE IDENTIFIER RSQUARE {
-        if $3.Value != "List" {
-            SDLlex.(*Lexer).ErrorAt($3.Pos(), fmt.Sprintf("'uses %s %s[%s]': a dependency can only be a component or a List of components", $2.Value, $3.Value, $5.Value))
-            return 1
-        }
-        $$ = &UsesDecl{
-            NodeInfo: NewNodeInfo($1.(Node).Pos(), $6.(Node).End()),
-            Name: $2,
-            ComponentName: $5,
-            List: true,
-        }
+    | USES IDENTIFIER ASSIGN TypeDecl LPAREN Expression RPAREN {
+        $$ = NewUsesOf(NewNodeInfo($1.(Node).Pos(), $7.(Node).End()), $2, $4, $6, []*AssignmentStmt{})
     }
-    | USES IDENTIFIER ASSIGN IDENTIFIER LSQUARE IDENTIFIER RSQUARE LPAREN Expression RPAREN {
-        if $4.Value != "List" {
-            SDLlex.(*Lexer).ErrorAt($4.Pos(), fmt.Sprintf("'uses %s = %s[%s](...)': only List[...] constructs several instances", $2.Value, $4.Value, $6.Value))
-            return 1
-        }
-        $$ = &UsesDecl{
-            NodeInfo: NewNodeInfo($1.(Node).Pos(), $10.(Node).End()),
-            Name: $2,
-            ComponentName: $6,
-            List: true,
-            Count: $9,
-            Overrides: []*AssignmentStmt{},
-        }
+    | USES IDENTIFIER ASSIGN TypeDecl LPAREN Expression COMMA AssignList RPAREN {
+        $$ = NewUsesOf(NewNodeInfo($1.(Node).Pos(), $9.(Node).End()), $2, $4, $6, $8)
     }
-    | USES IDENTIFIER ASSIGN IDENTIFIER LSQUARE IDENTIFIER RSQUARE LPAREN Expression COMMA AssignList RPAREN {
-        if $4.Value != "List" {
-            SDLlex.(*Lexer).ErrorAt($4.Pos(), fmt.Sprintf("'uses %s = %s[%s](...)': only List[...] constructs several instances", $2.Value, $4.Value, $6.Value))
-            return 1
-        }
-        $$ = &UsesDecl{
-            NodeInfo: NewNodeInfo($1.(Node).Pos(), $12.(Node).End()),
-            Name: $2,
-            ComponentName: $6,
-            List: true,
-            Count: $9,
-            Overrides: $11,
-        }
-    }
-    | USES IDENTIFIER IDENTIFIER LPAREN AssignListOpt RPAREN {
-        SDLlex.(*Lexer).ErrorAt($1.(Node).Pos(), fmt.Sprintf("'uses %s %s(...)' is the old form of an owned field: write 'uses %s = %s(...)'", $2.Value, $3.Value, $2.Value, $3.Value))
+    | USES IDENTIFIER TypeDecl LPAREN AssignListOpt RPAREN {
+        SDLlex.(*Lexer).ErrorAt($1.(Node).Pos(), fmt.Sprintf("'uses %s %s(...)' is the old form of an owned field: write 'uses %s = %s(...)'", $2.Value, $3.Source(), $2.Value, $3.Source()))
         return 1
     }
-    | USES IDENTIFIER ASSIGN IDENTIFIER {
-        SDLlex.(*Lexer).ErrorAt($4.Pos(), fmt.Sprintf("'uses %s = %s': only a constructor call constructs. Write 'uses %s = Type(...)' to own a new instance, or 'uses %s Type' to take a reference", $2.Value, $4.Value, $2.Value, $2.Value))
+    | USES IDENTIFIER ASSIGN TypeDecl {
+        SDLlex.(*Lexer).ErrorAt($4.Pos(), fmt.Sprintf("'uses %s = %s': only a constructor call constructs. Write 'uses %s = Type(...)' to own a new instance, or 'uses %s Type' to take a reference", $2.Value, $4.Source(), $2.Value, $2.Value))
         return 1
     }
     ;

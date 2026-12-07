@@ -715,6 +715,7 @@ func TestParseComponentLists(t *testing.T) {
 	comp := firstDecl(t, ast).(*ComponentDecl)
 	refs, _ := comp.GetDependency("refs")
 	assert.True(t, refs.List)
+	assert.Equal(t, "List[Disk]", refs.Type.Source())
 	assert.Equal(t, "Disk", refs.ComponentName.Value)
 	assert.Nil(t, refs.Count)
 	assert.Nil(t, refs.Overrides)
@@ -738,11 +739,8 @@ func TestParseComponentLists(t *testing.T) {
 	assert.Equal(t, "d", batch.Var.Value)
 	assert.Equal(t, "self.ssds", batch.LoopExpr.String())
 
-	for _, bad := range []string{
-		`component F { uses xs Set[Disk] }`,
-		`component F { uses xs = Set[Disk](3) }`,
-	} {
-		_, err := parseStringWithError(t, bad)
-		assert.Error(t, err, bad)
-	}
+	nested := firstDecl(t, parseString(t, `component F { uses xs = Map[Region, List[Disk]](3) }`)).(*ComponentDecl)
+	xs, _ := nested.GetDependency("xs")
+	assert.Equal(t, "Map[Region, List[Disk]]", xs.Type.Source())
+	assert.False(t, xs.List)
 }
