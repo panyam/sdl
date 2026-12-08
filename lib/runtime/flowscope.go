@@ -22,10 +22,10 @@ type FlowScope struct {
 	// being true, or a number's mean. Conditions and loop counts read it.
 	VariableOutcomes map[string]expectation
 
-	// Items holds the locals bound to the stored item of a List of
-	// components (#224). It stays nil until a method binds one, so a push
-	// costs no map.
-	Items map[string]*ComponentInstance
+	// Sampled holds, for each local set by `sample` or bound by `for x in
+	// xs`, the values it may hold and their chances (flowdist.go). It stays
+	// nil until a method samples something, so a push costs no map.
+	Sampled map[string]sampled
 }
 
 // NewFlowScope creates a new root flow scope

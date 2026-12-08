@@ -481,14 +481,10 @@ func (ci *ComponentInstance) NeighborsFromMethod(methodName string) []*NeighborM
 		return slices.Collect(maps.Values(neighbors))
 	}
 
-	// items maps the locals bound to an item of a List of components, by
-	// `let x = sample xs`, `for x in xs` or `gobatch x in xs` (#224).
-	items := map[*ir.Local]*ComponentInstance{}
-	bindItem := func(l *ir.Local, xs ir.Expr) {
-		if list := ci.listAt(xs); list != nil {
-			items[l] = list.Item
-		}
-	}
+	// picks follows the locals that `sample`, `for x in xs` or `gobatch x
+	// in xs` bind to components, the way flow analysis does, so a call on
+	// one reaches every component it may hold (#224).
+	picks := &FlowScope{CurrentComponent: ci}
 	nodes := []ir.Node{m.Body}
 	appendNode := func(n ir.Node) {
 		if n == nil {
@@ -499,8 +495,8 @@ func (ci *ComponentInstance) NeighborsFromMethod(methodName string) []*NeighborM
 	for i := 0; i < len(nodes); i++ {
 		switch n := nodes[i].(type) {
 		case *ir.Let:
-			if sample, ok := n.Value.(*ir.Sample); ok && len(n.Locals) == 1 {
-				bindItem(n.Locals[0], sample.From)
+			if len(n.Locals) == 1 {
+				trackSampled(n.Locals[0], n.Value, picks)
 			}
 			appendNode(n.Value)
 		case *ir.If:
@@ -511,7 +507,7 @@ func (ci *ComponentInstance) NeighborsFromMethod(methodName string) []*NeighborM
 			}
 		case *ir.For:
 			if n.Var != nil {
-				bindItem(n.Var, n.Cond.(*ir.Len).X)
+				bindItem(n.Var, n.Cond.(*ir.Len).X, picks)
 			}
 			appendNode(n.Body)
 		case *ir.Return:
@@ -536,20 +532,25 @@ func (ci *ComponentInstance) NeighborsFromMethod(methodName string) []*NeighborM
 			if self, ok := n.Recv.(*ir.SelfRef); n.Recv == nil || (ok && self.Implicit) {
 				break
 			}
-			targetComponent := ci
-			if l, ok := n.Recv.(*ir.LocalRef); ok && items[l.Local] != nil {
-				targetComponent = items[l.Local]
+			methodName := n.Method.Name[strings.LastIndex(n.Method.Name, ".")+1:]
+			addNeighbor := func(target *ComponentInstance) {
+				neighKey := fmt.Sprintf("%p:%s", target, methodName)
+				if neighbors[neighKey] == nil {
+					neighbors[neighKey] = &NeighborMethod{Component: target, MethodName: methodName}
+				}
+			}
+			if d := receiverChoices(n.Recv, picks); len(d) > 0 {
+				for _, c := range d {
+					addNeighbor(c.Inst)
+				}
 			} else {
+				targetComponent := ci
 				for _, part := range receiverFields(n.Recv) {
 					if next, ok := targetComponent.Get(part); ok && next.Type.Tag == value.TypeTagComponent {
 						targetComponent = instanceIn(next)
 					}
 				}
-			}
-			methodName := n.Method.Name[strings.LastIndex(n.Method.Name, ".")+1:]
-			neighKey := fmt.Sprintf("%p:%s", targetComponent, methodName)
-			if neighbors[neighKey] == nil {
-				neighbors[neighKey] = &NeighborMethod{Component: targetComponent, MethodName: methodName}
+				addNeighbor(targetComponent)
 			}
 		case *ir.Range:
 			appendNode(n.Low)
@@ -584,7 +585,7 @@ func (ci *ComponentInstance) NeighborsFromMethod(methodName string) []*NeighborM
 			appendNode(n.X)
 		case *ir.Go:
 			if n.Var != nil {
-				bindItem(n.Var, n.Loop.(*ir.Len).X)
+				bindItem(n.Var, n.Loop.(*ir.Len).X, picks)
 			}
 			if n.Loop != nil {
 				appendNode(n.Loop)

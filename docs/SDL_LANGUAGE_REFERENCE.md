@@ -267,7 +267,18 @@ component Farm {
 
 - `List[T](count, overrides...)` constructs `count` items. Each one gets the overrides. The count is an Int and can read params, so `sdl set farm.N 8` changes it while the system runs.
 - `sample xs` picks one item uniformly. `for x in xs` runs its body once for each item. `gobatch x in xs { ... }` makes one call for each item and gives a batch future to `wait`, as `gobatch n` does. `len(xs)` is the count.
-- An index such as `xs[0]` into a List of components is a compile error for now. Items differ only when an index or a skew singles one out, and that arrives with #224's later steps.
+- An index such as `xs[0]` into a List of components is a compile error for now. To send more traffic to some items, make them their own List and pick between the Lists:
+
+```sdl
+uses hot  = List[Shard](1)
+uses rest = List[Shard](15)
+
+method Get() Bool {
+    let run = sample dist { 50 => self.hot, 50 => self.rest }   // half the traffic goes to one shard
+    let s = sample run
+    return s.Get()
+}
+```
 - The items are identical, so the simulator keeps one and evaluates it at one item's rate. Everything an item owns, such as its pools and caches, sees that rate too. Flow analysis scales each call by the copies on each side: a `sample` sends one item 1/count of the calls, `for x in xs` sends every item all of them, and a shared reference that every item calls gets all of their calls.
 - A path through a List reaches the item: a metric or generator on `arch.farm.boxes.cpu` reads one item's pool. A generator on `arch.farm.boxes` spreads its rate over the items. The diagram labels the item `Box ×4`, and its rates are one item's.
 
@@ -384,6 +395,19 @@ return true
 return (success, data)
 return  // Void return
 ```
+
+### Routing on a sampled value
+
+Flow analysis follows a local set by `sample` from a `dist`, a param holding one, or an Int range. A test `x == k` or `x != k` gets the chance of `k`. Inside each branch, `x` holds only the values that lead there, and after the `if`, the values whose branch can fall through (#224):
+
+```sdl
+let r = sample dist { 60 => Region.US, 30 => Region.EU, 10 => Region.AP }
+if r == Region.US { return self.us.Get() }   // 60% of the calls
+if r == Region.EU { return self.eu.Get() }   // 30%: EU is 30 of the 40 left
+return self.ap.Get()                         // 10%
+```
+
+A `dist` of components or Lists works the same way: `let s = sample dist { 70 => self.a, 30 => self.b }` sends 70% of the calls on `s` to `a`.
 
 ### For Loop
 A `for` over an Int runs its body that many times. A `for` over a Bool checks the condition before each pass and stops when it's false. Locals can't be reassigned, so a Bool loop samples its condition fresh each time:
@@ -502,7 +526,7 @@ delay(sample 5ms .. 500ms using lognormal(20ms, 120ms))
 - `using` takes no three-part range, since the mode already names the triangle.
 - A family name means something only after `using`, so `let lognormal = 3` still works. An unknown name is a compile error that lists the known families.
 
-Flow analysis uses a range's mean: `(low + high) / 2`, `(low + mode + high) / 3` for a triangle, or the cut-off curve's mean for a family. A comparison against a sampled range splits 50/50, as it does for a `dist` of numbers. `designs/JITTER.md` has the design.
+Flow analysis uses a range's mean: `(low + high) / 2`, `(low + mode + high) / 3` for a triangle, or the cut-off curve's mean for a family. `x == k` and `x != k` on a local sampled from a `dist` or an Int range get the chance of `k` (see [Routing on a sampled value](#routing-on-a-sampled-value)). Other comparisons with a sampled value, such as `<`, split 50/50. `designs/JITTER.md` has the design.
 
 ### Sample Expression
 ```sdl

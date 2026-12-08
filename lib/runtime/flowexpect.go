@@ -39,6 +39,10 @@ func expect(e ir.Expr, scope *FlowScope) (expectation, bool) {
 	case *ir.Range:
 		return expectRange(x, scope)
 	case *ir.Binary:
+		if t, ok := asKeyTest(x, scope); ok {
+			yes, _ := t.split(scope)
+			return expectation{Mean: yes.chance(), Bool: true}, true
+		}
 		if x.Op == "&&" || x.Op == "||" {
 			l, lok := expect(x.Left, scope)
 			r, rok := expect(x.Right, scope)

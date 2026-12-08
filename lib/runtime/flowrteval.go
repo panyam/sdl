@@ -235,8 +235,12 @@ func analyzeForStatementRuntime(stmt *ir.For, inputRate float64, scope *FlowScop
 	if stmt.Var != nil {
 		bindItem(stmt.Var, stmt.Cond.(*ir.Len).X, scope)
 	}
-	// One pass at rate 1 measures p without counting any calls.
+	// One pass at rate 1 measures p without counting any calls. It may
+	// narrow sampled locals, so the counting pass starts from the same
+	// distributions.
+	before := scope.snapshotSampled()
 	p := analyzeStatementRuntime(stmt.Body, 0, scope, NewRateMap())
+	scope.Sampled = before
 
 	var iterations float64
 	if cond.Bool {
@@ -261,6 +265,15 @@ func analyzeCallExprRuntime(call *ir.Call, inputRate float64, scope *FlowScope, 
 	if inputRate <= 0 {
 		return
 	}
+	// A receiver that may be one of several components charges each its
+	// share.
+	if d := receiverChoices(call.Recv, scope); len(d) > 0 {
+		_, method := extractCallTargetRuntime(call, scope)
+		for _, c := range d {
+			chargeCall(c.Inst, method, inputRate*c.P*callScale(scope.CurrentComponent, c.Inst), scope, outflows)
+		}
+		return
+	}
 	// Extract the target component and method from the call
 	targetComp, targetMethod := extractCallTargetRuntime(call, scope)
 	inputRate *= callScale(scope.CurrentComponent, targetComp)
@@ -276,18 +289,7 @@ func analyzeCallExprRuntime(call *ir.Call, inputRate float64, scope *FlowScope, 
 
 	// Handle regular component method calls
 	if targetComp != nil && targetMethod != "" {
-		outflows.AddFlow(targetComp, targetMethod, inputRate)
-
-		// Record the flow edge if we have a current component context
-		if scope.CurrentComponent != nil && scope.CurrentMethod != nil && scope.FlowEdges != nil {
-			scope.FlowEdges.AddEdge(
-				scope.CurrentComponent,
-				scope.CurrentMethod.Name,
-				targetComp,
-				targetMethod,
-				inputRate,
-			)
-		}
+		chargeCall(targetComp, targetMethod, inputRate, scope, outflows)
 	}
 }
 
@@ -316,8 +318,8 @@ func extractCallTargetRuntime(call *ir.Call, scope *FlowScope) (*ComponentInstan
 		return scope.CurrentComponent, methodName
 	}
 
-	if inst := itemReceiver(call.Recv, scope); inst != nil {
-		return inst, methodName
+	if d := receiverChoices(call.Recv, scope); len(d) > 0 {
+		return mostLikely(d).Inst, methodName
 	}
 	componentPath := receiverPath(call.Recv)
 	if len(componentPath) == 0 {
@@ -399,14 +401,38 @@ func resolveComponentPath(path []string, scope *FlowScope) *ComponentInstance {
 func analyzeIfStatementRuntime(stmt *ir.If, inputRate float64, scope *FlowScope, outflows RateMap) float64 {
 	analyzeValueRuntime(stmt.Cond, inputRate, scope, outflows)
 	conditionProb, known := conditionProbability(stmt.Cond, scope)
+	// A test of a sampled local narrows it: each branch sees only the
+	// values that lead there, and the statements after the if see the
+	// values whose branch can fall through, weighted by how often it does.
+	test, narrows := asKeyTest(stmt.Cond, scope)
+	var yes, no sampled
+	if narrows {
+		yes, no = test.split(scope)
+	}
 	returned := 0.0
+	thenRet, elseRet := 0.0, 0.0
 	if stmt.Then != nil {
 		Debug("analyzeIfStatementRuntime: Then branch with rate %.2f (%.2f * %.2f)", inputRate*conditionProb, inputRate, conditionProb)
-		returned += conditionProb * analyzeStatementRuntime(stmt.Then, inputRate*conditionProb, scope, outflows)
+		if narrows {
+			scope.setSampled(test.local, yes.normalized())
+		}
+		thenRet = analyzeStatementRuntime(stmt.Then, inputRate*conditionProb, scope, outflows)
+		returned += conditionProb * thenRet
 	}
 	if stmt.Else != nil {
 		Debug("analyzeIfStatementRuntime: Else branch with rate %.2f (%.2f * %.2f)", inputRate*(1.0-conditionProb), inputRate, 1.0-conditionProb)
-		returned += (1 - conditionProb) * analyzeStatementRuntime(stmt.Else, inputRate*(1.0-conditionProb), scope, outflows)
+		if narrows {
+			scope.setSampled(test.local, no.normalized())
+		}
+		elseRet = analyzeStatementRuntime(stmt.Else, inputRate*(1.0-conditionProb), scope, outflows)
+		returned += (1 - conditionProb) * elseRet
+	}
+	if narrows {
+		after := append(yes.scaled(1-thenRet), no.scaled(1-elseRet)...).normalized()
+		if after == nil {
+			after = append(yes, no...)
+		}
+		scope.setSampled(test.local, after)
 	}
 	if !known {
 		return 0
@@ -437,13 +463,7 @@ func analyzeLetStatementRuntime(stmt *ir.Let, inputRate float64, scope *FlowScop
 // trackLocal records what a local holds: a call's success rate, or the
 // expectation of any other value, such as a sampled dist.
 func trackLocal(local *ir.Local, value ir.Expr, scope *FlowScope) {
-	delete(scope.Items, local.Name)
-	if sample, ok := value.(*ir.Sample); ok {
-		if l := flowList(sample.From, scope); l != nil {
-			scope.bindItem(local.Name, l.Item)
-			return
-		}
-	}
+	trackSampled(local, value, scope)
 	if call, ok := value.(*ir.Call); ok {
 		targetComp, targetMethod := extractCallTargetRuntime(call, scope)
 		if targetComp != nil && targetMethod != "" {
@@ -724,29 +744,27 @@ func flowList(e ir.Expr, scope *FlowScope) *ComponentList {
 // and `gobatch v in xs` do.
 func bindItem(v *ir.Local, xs ir.Expr, scope *FlowScope) {
 	if l := flowList(xs, scope); l != nil {
-		scope.bindItem(v.Name, l.Item)
+		scope.setSampled(v.Name, sampled{{V: l.Item.self, Inst: l.Item, P: 1}})
 	}
 }
 
-// itemReceiver returns the list item a call's receiver stands for: a local
-// bound to one, or `sample xs` itself. callScale then gives the call its
-// share.
-func itemReceiver(recv ir.Expr, scope *FlowScope) *ComponentInstance {
-	switch r := recv.(type) {
-	case *ir.LocalRef:
-		return scope.Items[r.Local.Name]
-	case *ir.Sample:
-		if l := flowList(r.From, scope); l != nil {
-			return l.Item
+// chargeCall adds rate to target.method, and records the edge from the
+// current method.
+func chargeCall(target *ComponentInstance, method string, rate float64, scope *FlowScope, outflows RateMap) {
+	outflows.AddFlow(target, method, rate)
+	if scope.CurrentComponent != nil && scope.CurrentMethod != nil && scope.FlowEdges != nil {
+		scope.FlowEdges.AddEdge(scope.CurrentComponent, scope.CurrentMethod.Name, target, method, rate)
+	}
+}
+
+// mostLikely is d's choice with the highest chance. A call's success rate
+// and a RateScaler read it when the receiver may be one of several.
+func mostLikely(d sampled) choice {
+	best := d[0]
+	for _, c := range d[1:] {
+		if c.P > best.P {
+			best = c
 		}
 	}
-	return nil
-}
-
-// bindItem records that local name holds item, making Items on first use.
-func (fs *FlowScope) bindItem(name string, item *ComponentInstance) {
-	if fs.Items == nil {
-		fs.Items = map[string]*ComponentInstance{}
-	}
-	fs.Items[name] = item
+	return best
 }
