@@ -3,7 +3,6 @@ package runtime
 import (
 	"fmt"
 
-	"github.com/panyam/sdl/lib/ir"
 	"github.com/panyam/sdl/lib/value"
 )
 
@@ -100,32 +99,6 @@ func (ci *ComponentInstance) TypeLabel() string {
 		return fmt.Sprintf("%s ×%d", ci.Component.Name, ci.list.Count)
 	}
 	return ci.Component.Name
-}
-
-// listAt returns the List of components that xs reads from ci, such as
-// self.disks, or nil when it reads something else.
-func (ci *ComponentInstance) listAt(xs ir.Expr) *ComponentList {
-	if _, ok := xs.(*ir.FieldRef); !ok {
-		return nil
-	}
-	path := receiverFields(xs)
-	if len(path) == 0 {
-		return nil
-	}
-	cur := ci
-	for i, name := range path {
-		v, ok := cur.Get(name)
-		if !ok {
-			return nil
-		}
-		if i == len(path)-1 {
-			return componentListOf(v)
-		}
-		if cur = instanceIn(v); cur == nil {
-			return nil
-		}
-	}
-	return nil
 }
 
 // ComponentIn returns the component instance a value holds, the way a path
