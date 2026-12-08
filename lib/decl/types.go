@@ -37,6 +37,18 @@ func (t *TypeDecl) String() string {
 	}
 }
 
+// Source spells t the way SDL writes it, as in List[Disk], for messages.
+func (t *TypeDecl) Source() string {
+	if len(t.Args) == 0 {
+		return t.Name
+	}
+	args := gfn.Map(t.Args, func(a *TypeDecl) string { return a.Source() })
+	if t.Name == "Tuple" {
+		return "(" + strings.Join(args, ", ") + ")"
+	}
+	return t.Name + "[" + strings.Join(args, ", ") + "]"
+}
+
 func (t *TypeDecl) PrettyPrint(cp CodePrinter) {
 	cp.Print(t.String())
 }

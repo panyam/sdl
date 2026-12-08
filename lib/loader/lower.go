@@ -301,7 +301,8 @@ func (lw *lowerer) layout() {
 					dep := lw.declRef(lw.facts.Uses.Of(it), it)
 					f = &ir.Field{
 						Slot: len(c.Fields), Name: it.Name.Value, Kind: ir.FieldUses, Component: dep,
-						Type: lw.typ(ComponentType(lw.facts.Uses.Of(it))), Construct: it.Overrides != nil, Span: lw.span(it),
+						Type: lw.typ(usesFieldType(it, lw.facts.Uses.Of(it))), Construct: it.Overrides != nil, Span: lw.span(it),
+						List: it.List,
 					}
 				default:
 					continue
@@ -376,6 +377,9 @@ func (lw *lowerer) lowerBodies() {
 				}
 			case *decl.UsesDecl:
 				field := lw.comp.Field(it.Name.Value)
+				if it.Count != nil {
+					field.Count = lw.expr(it.Count)
+				}
 				dep := lw.compSig(field.Component, it)
 				for _, o := range it.Overrides {
 					target := dep.Field(o.Var.Value)
@@ -687,6 +691,19 @@ func (lw *lowerer) base(n decl.Expr) ir.ExprBase {
 
 // --- Statements ---
 
+// local declares v as a new local of the method, in the innermost scope.
+func (lw *lowerer) local(v *decl.IdentifierExpr) *ir.Local {
+	local := &ir.Local{Slot: len(lw.method.Locals), Name: v.Value, Type: lw.typ(lw.facts.Types.Of(v)), Span: lw.span(v)}
+	lw.method.Locals = append(lw.method.Locals, local)
+	lw.scopes[len(lw.scopes)-1][v.Value] = local
+	return local
+}
+
+// lenOf is len(xs), the count a `for d in xs` or `gobatch d in xs` runs.
+func (lw *lowerer) lenOf(xs decl.Expr) ir.Expr {
+	return &ir.Len{ExprBase: ir.ExprBase{Span: lw.span(xs), T: value.IntType}, X: lw.expr(xs)}
+}
+
 func (lw *lowerer) push() { lw.scopes = append(lw.scopes, map[string]*ir.Local{}) }
 func (lw *lowerer) pop()  { lw.scopes = lw.scopes[:len(lw.scopes)-1] }
 
@@ -712,10 +729,7 @@ func (lw *lowerer) stmt(s decl.Stmt) ir.Stmt {
 		val := lw.expr(n.Value)
 		let := &ir.Let{StmtBase: sb, Value: val}
 		for _, v := range n.Variables {
-			local := &ir.Local{Slot: len(lw.method.Locals), Name: v.Value, Type: lw.typ(lw.facts.Types.Of(v)), Span: lw.span(v)}
-			lw.method.Locals = append(lw.method.Locals, local)
-			lw.scopes[len(lw.scopes)-1][v.Value] = local
-			let.Locals = append(let.Locals, local)
+			let.Locals = append(let.Locals, lw.local(v))
 		}
 		return let
 	case *decl.SetStmt:
@@ -735,7 +749,15 @@ func (lw *lowerer) stmt(s decl.Stmt) ir.Stmt {
 		}
 		return out
 	case *decl.ForStmt:
-		return &ir.For{StmtBase: sb, Cond: lw.expr(n.Condition), Body: lw.stmt(n.Body)}
+		if n.Var == nil {
+			return &ir.For{StmtBase: sb, Cond: lw.expr(n.Condition), Body: lw.stmt(n.Body)}
+		}
+		out := &ir.For{StmtBase: sb, Cond: lw.lenOf(n.Condition)}
+		lw.push()
+		out.Var = lw.local(n.Var)
+		out.Body = lw.stmt(n.Body)
+		lw.pop()
+		return out
 	case *decl.DelayStmt:
 		return &ir.Delay{StmtBase: sb, Duration: lw.expr(n.Duration)}
 	case *decl.SwitchStmt:
@@ -829,8 +851,14 @@ func (lw *lowerer) expr(e decl.Expr) ir.Expr {
 	case *decl.IndexExpr:
 		return &ir.Index{ExprBase: lw.base(n), Recv: lw.expr(n.Receiver), Key: lw.expr(n.Key)}
 	case *decl.GoExpr:
-		out := &ir.Go{ExprBase: lw.base(n), Loop: lw.expr(n.LoopExpr)}
+		out := &ir.Go{ExprBase: lw.base(n)}
 		lw.push()
+		if n.Var != nil {
+			out.Loop = lw.lenOf(n.LoopExpr)
+			out.Var = lw.local(n.Var)
+		} else if n.LoopExpr != nil {
+			out.Loop = lw.expr(n.LoopExpr)
+		}
 		if n.Expr != nil {
 			out.Body = lw.expr(n.Expr)
 		} else {
@@ -886,6 +914,9 @@ func (lw *lowerer) member(n *decl.MemberAccessExpr) ir.Expr {
 }
 
 func (lw *lowerer) call(n *decl.CallExpr) ir.Expr {
+	if fn, ok := n.Function.(*decl.IdentifierExpr); ok && fn.Value == "len" && len(n.ArgList) == 1 && lw.resolve("len", fn) == nil {
+		return &ir.Len{ExprBase: lw.base(n), X: lw.expr(n.ArgList[0])}
+	}
 	out := &ir.Call{ExprBase: lw.base(n)}
 	var sig *ir.MethodSig
 	switch fn := n.Function.(type) {
@@ -942,9 +973,10 @@ func (lw *lowerer) wait(n *decl.WaitExpr) ir.Expr {
 		out.Futures = append(out.Futures, lw.ident(f))
 	}
 	if n.AggregatorName != nil {
-		g, ok := lw.resolve(n.AggregatorName.Value, n.AggregatorName).(global)
+		name := n.AggregatorName.(*decl.IdentifierExpr)
+		g, ok := lw.resolve(name.Value, name).(global)
 		if !ok || g.kind != kindAggregator {
-			lw.fail(n.AggregatorName, "%s is not an aggregator", n.AggregatorName.Value)
+			lw.fail(name, "%s is not an aggregator", name.Value)
 		}
 		out.Aggregator = &g.ref
 	}

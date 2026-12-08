@@ -1,0 +1,1 @@
+list_wired_single.sdl:8:30: dependency 'farm': 'disks' is List[Component(Disk)], but the override gives Component(Disk)

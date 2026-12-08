@@ -6,9 +6,10 @@ set -uo pipefail
 cd "$(dirname "$0")/.."
 
 # Gzipped wasm ceiling in KiB: the size after #140 took out the protobuf
-# runtime (2496) plus about 5%. Lower it when a cut lands; raise it only with
-# a reason in the PR.
-WASM_GZ_CEILING_KIB=2620
+# runtime (2496) plus about 5%, raised to 2680 when lists of components
+# (#224) took the build from 2614 to 2630. Lower it when a cut lands; raise
+# it only with a reason in the PR.
+WASM_GZ_CEILING_KIB=2680
 
 WORKDIR="$(mktemp -d)"
 trap 'rm -rf "$WORKDIR"' EXIT

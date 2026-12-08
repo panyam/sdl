@@ -421,3 +421,44 @@ func TestDevEnvSavingABreakingDependencyStopsItsImporter(t *testing.T) {
 	assert.Contains(t, warnings[0].Message, a)
 	assert.Contains(t, warnings[0].Message, "Get")
 }
+
+func TestDevEnvSetMovesAListsCount(t *testing.T) {
+	dev := newTestDevEnv()
+	require.NoError(t, dev.LoadFile(testFixturePath("component_list.sdl")))
+	require.NoError(t, dev.Use("ListTest"))
+	_, _, _, err := dev.StartAllGenerators()
+	require.NoError(t, err)
+	defer dev.Close()
+	cpu := func() float64 {
+		for _, u := range dev.GetUtilization() {
+			if u.Component == "farm.boxes.cpu" {
+				return u.Infos[0].Utilization
+			}
+		}
+		t.Fatal("no utilization for farm.boxes.cpu")
+		return 0
+	}
+	assert.InDelta(t, 0.8, cpu(), 0.01)
+	require.NoError(t, dev.SetParameter("farm.N", int64(6)))
+	_, err = dev.EvaluateFlows("runtime")
+	require.NoError(t, err)
+	assert.InDelta(t, 0.4, cpu(), 0.01)
+
+	diagram, err := dev.GetSystemDiagram()
+	require.NoError(t, err)
+	var types []string
+	for _, n := range diagram.Nodes {
+		types = append(types, n.Type)
+	}
+	assert.Contains(t, types, "Box ×6")
+}
+
+// Utilization points are stamped with the simulation time, and the page
+// polls for points newer than the last one it has. A clock stuck at 0 would
+// stamp them all alike, so the page would only ever see the first (#234).
+func TestDevEnvSimulationTimeAdvances(t *testing.T) {
+	dev := newTestDevEnv()
+	dev.simulationStarted = true
+	dev.simulationStartTime = time.Now().Add(-3 * time.Second)
+	assert.InDelta(t, 3.0, dev.GetSimulationTime(), 0.5)
+}

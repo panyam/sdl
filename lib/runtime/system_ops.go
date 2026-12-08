@@ -40,7 +40,7 @@ func GetSystemUtilization(sys *SystemInstance) []*ComponentUtilization {
 		if varName == "self" {
 			continue
 		}
-		if compInst, ok := value.Value.(*ComponentInstance); ok {
+		if compInst, ok := instanceOK(value); ok {
 			compInst.collectUtilization(varName, &owned)
 		}
 	}
@@ -109,7 +109,7 @@ func (s *SystemInstance) ComponentPaths() map[*ComponentInstance]string {
 			if !ok {
 				continue
 			}
-			if child, ok := binding.Value.(*ComponentInstance); ok && child != nil {
+			if child, ok := instanceOK(binding); ok && child != nil {
 				walk(child, path+"."+dep.Name)
 			}
 		}
@@ -118,7 +118,7 @@ func (s *SystemInstance) ComponentPaths() map[*ComponentInstance]string {
 		if varName == "self" {
 			continue
 		}
-		if ci, ok := value.Value.(*ComponentInstance); ok && ci != nil {
+		if ci, ok := instanceOK(value); ok && ci != nil {
 			walk(ci, varName)
 		}
 	}

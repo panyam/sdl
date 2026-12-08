@@ -700,3 +700,77 @@ func TestParseRanges(t *testing.T) {
 	assert.Len(t, rng.Family.ArgList, 2)
 	assertPosition(t, rng, 47, 87)
 }
+
+func TestParseComponentLists(t *testing.T) {
+	ast := parseString(t, `component F {
+  uses refs List[Disk]
+  uses disks = List[Disk](self.N)
+  uses ssds = List[Disk](4, Profile = "SSD", Size = 2)
+  method M() Bool {
+    for d in self.disks { d.Read() }
+    let reads = gobatch d in self.ssds { return d.Read() }
+    return true
+  }
+}`)
+	comp := firstDecl(t, ast).(*ComponentDecl)
+	refs, _ := comp.GetDependency("refs")
+	assert.True(t, refs.List)
+	assert.Equal(t, "List[Disk]", refs.Type.Source())
+	assert.Equal(t, "Disk", refs.ComponentName.Value)
+	assert.Nil(t, refs.Count)
+	assert.Nil(t, refs.Overrides)
+
+	disks, _ := comp.GetDependency("disks")
+	assert.True(t, disks.List)
+	assert.Equal(t, "self.N", disks.Count.String())
+	assert.NotNil(t, disks.Overrides)
+	assert.Empty(t, disks.Overrides)
+
+	ssds, _ := comp.GetDependency("ssds")
+	assert.Equal(t, "4", ssds.Count.String())
+	require.Len(t, ssds.Overrides, 2)
+	assert.Equal(t, "Profile", ssds.Overrides[0].Var.Value)
+
+	m, _ := comp.GetMethod("M")
+	loop := m.Body.Statements[0].(*ForStmt)
+	assert.Equal(t, "d", loop.Var.Value)
+	assert.Equal(t, "self.disks", loop.Condition.String())
+	batch := m.Body.Statements[1].(*LetStmt).Value.(*GoExpr)
+	assert.Equal(t, "d", batch.Var.Value)
+	assert.Equal(t, "self.ssds", batch.LoopExpr.String())
+
+	nested := firstDecl(t, parseString(t, `component F { uses xs = Map[Region, List[Disk]](3) }`)).(*ComponentDecl)
+	xs, _ := nested.GetDependency("xs")
+	assert.Equal(t, "Map[Region, List[Disk]]", xs.Type.Source())
+	assert.False(t, xs.List)
+}
+
+func TestParseUsingNames(t *testing.T) {
+	ast := parseString(t, `component A {
+  method M() Bool {
+    let a = wait f using WaitAll(true)
+    let b = wait f using pkg.Quorum(required = 2)
+    let c = wait f using Any()
+    let d = sample 5ms .. 500ms using stats.lognormal(20ms, 120ms)
+    return true
+  }
+}`)
+	m, _ := firstDecl(t, ast).(*ComponentDecl).GetMethod("M")
+	let := func(i int) Expr { return m.Body.Statements[i].(*LetStmt).Value }
+
+	a := let(0).(*WaitExpr)
+	assert.Equal(t, "WaitAll", a.AggregatorName.(*IdentifierExpr).Value)
+	assert.Len(t, a.AggregatorArgs, 1)
+
+	b := let(1).(*WaitExpr)
+	assert.Equal(t, "pkg.Quorum", b.AggregatorName.(*MemberAccessExpr).String())
+	assert.Contains(t, b.AggregatorParams, "required")
+
+	c := let(2).(*WaitExpr)
+	assert.Equal(t, "Any", c.AggregatorName.(*IdentifierExpr).Value)
+	assert.Empty(t, c.AggregatorArgs)
+
+	rng := let(3).(*SampleExpr).FromExpr.(*RangeExpr)
+	assert.Equal(t, "stats.lognormal", rng.Family.Function.(*MemberAccessExpr).String())
+	assert.Len(t, rng.Family.ArgList, 2)
+}

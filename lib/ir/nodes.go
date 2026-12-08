@@ -163,6 +163,15 @@ type Go struct {
 	ExprBase
 	Loop Expr
 	Body Node
+	// Var, when set, makes this `gobatch Var in xs`: Loop is Len{xs}, and
+	// each call binds Var to an item of xs (#224).
+	Var *Local
+}
+
+// Len is the number of items in the List X gives.
+type Len struct {
+	ExprBase
+	X Expr
 }
 
 // Wait waits on Futures and combines them with Aggregator, or with the default
@@ -237,6 +246,9 @@ type For struct {
 	StmtBase
 	Cond Expr
 	Body Stmt
+	// Var, when set, makes this `for Var in xs`: Cond is Len{xs}, and each
+	// pass binds Var to an item of xs (#224).
+	Var *Local
 }
 
 // Delay advances simulated time by Duration.

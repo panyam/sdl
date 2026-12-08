@@ -41,6 +41,9 @@ func (b *BlockStmt) PrettyPrint(cp CodePrinter) {
 // ForStmt represents `for expression { stmt }`
 type ForStmt struct {
 	NodeInfo
+	// Var, when set, makes this `for Var in Condition`: the body runs once
+	// for each item of the list Condition gives (#224).
+	Var       *IdentifierExpr
 	Condition Expr
 	Body      Stmt
 }

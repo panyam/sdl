@@ -304,6 +304,8 @@ func (l *Lexer) scanIdentifierOrKeyword() (tok int, text string) {
 		return UNARY_OP, text
 	case "for":
 		return FOR, text
+	case "in":
+		return IN, text
 	default:
 		return IDENTIFIER, text
 	}

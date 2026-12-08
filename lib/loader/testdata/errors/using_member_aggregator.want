@@ -1,0 +1,1 @@
+using_member_aggregator.sdl:6:29: 'using self.WaitAll': qualified names aren't supported yet; import WaitAll and write WaitAll

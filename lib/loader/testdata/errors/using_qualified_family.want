@@ -1,0 +1,2 @@
+using_qualified_family.sdl:3:16: could not determine type for 'from' expression of sample expr
+using_qualified_family.sdl:3:42: 'using stats.lognormal': qualified names aren't supported yet; import lognormal and write lognormal

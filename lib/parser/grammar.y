@@ -97,7 +97,7 @@ func yyerrok(lexer SDLLexer) {
 
 // --- Tokens ---
 // Keywords (assume lexer returns token type, parser might need pos for some)
-%token<node> SYSTEM USES AGGREGATOR METHOD ANALYZE EXPECT LET IF ELSE SAMPLE DISTRIBUTE DEFAULT RETURN DELAY WAIT GO GOBATCH USING SWITCH CASE FOR 
+%token<node> SYSTEM USES AGGREGATOR METHOD ANALYZE EXPECT LET IF ELSE SAMPLE DISTRIBUTE DEFAULT RETURN DELAY WAIT GO GOBATCH USING SWITCH CASE FOR IN 
 
 // Marking these as nodes so can be returned as Node for their locations
 %token<node> USE NATIVE INTERFACE LSQUARE RSQUARE LBRACE RBRACE OPTIONS ENUM COMPONENT PARAM IMPORT FROM AS
@@ -143,7 +143,7 @@ func yyerrok(lexer SDLLexer) {
 %type <blockStmt>    BlockStmt
 %type <stmtList>     StmtList 
 %type <tupleExpr>         TupleExpr
-%type <expr>         Expression UnaryExpr PrimaryExpr LiteralExpr CallExpr MemberAccessExpr IndexExpr LeafExpr ParenExpr  WaitExpr
+%type <expr>         UsingName UsingCall Expression UnaryExpr PrimaryExpr LiteralExpr CallExpr MemberAccessExpr IndexExpr LeafExpr ParenExpr  WaitExpr
 %type <chainedExpr>         ChainedExpr
 %type <paramDecl>    ParamDecl MethodParamDecl
 %type <paramList>    MethodParamList MethodParamListOpt
@@ -412,27 +412,24 @@ TypeDeclList:
     ;
 
 UsesDecl:
-    USES IDENTIFIER IDENTIFIER {
-        $$ = &UsesDecl{
-            NodeInfo: NewNodeInfo($1.(Node).Pos(), $3.End()),
-            Name: $2,
-            ComponentName: $3,
-         }
+    USES IDENTIFIER TypeDecl {
+        $$ = NewUsesOf(NewNodeInfo($1.(Node).Pos(), $3.End()), $2, $3, nil, nil)
     }
-    | USES IDENTIFIER ASSIGN IDENTIFIER LPAREN AssignListOpt RPAREN {
-        $$ = &UsesDecl{
-             NodeInfo: NewNodeInfo($1.(Node).Pos(), $7.End()),
-             Name: $2,
-             ComponentName: $4,
-             Overrides: $6,
-         }
+    | USES IDENTIFIER ASSIGN TypeDecl LPAREN AssignListOpt RPAREN {
+        $$ = NewUsesOf(NewNodeInfo($1.(Node).Pos(), $7.(Node).End()), $2, $4, nil, $6)
     }
-    | USES IDENTIFIER IDENTIFIER LPAREN AssignListOpt RPAREN {
-        SDLlex.(*Lexer).ErrorAt($1.(Node).Pos(), fmt.Sprintf("'uses %s %s(...)' is the old form of an owned field: write 'uses %s = %s(...)'", $2.Value, $3.Value, $2.Value, $3.Value))
+    | USES IDENTIFIER ASSIGN TypeDecl LPAREN Expression RPAREN {
+        $$ = NewUsesOf(NewNodeInfo($1.(Node).Pos(), $7.(Node).End()), $2, $4, $6, []*AssignmentStmt{})
+    }
+    | USES IDENTIFIER ASSIGN TypeDecl LPAREN Expression COMMA AssignList RPAREN {
+        $$ = NewUsesOf(NewNodeInfo($1.(Node).Pos(), $9.(Node).End()), $2, $4, $6, $8)
+    }
+    | USES IDENTIFIER TypeDecl LPAREN AssignListOpt RPAREN {
+        SDLlex.(*Lexer).ErrorAt($1.(Node).Pos(), fmt.Sprintf("'uses %s %s(...)' is the old form of an owned field: write 'uses %s = %s(...)'", $2.Value, $3.Source(), $2.Value, $3.Source()))
         return 1
     }
-    | USES IDENTIFIER ASSIGN IDENTIFIER {
-        SDLlex.(*Lexer).ErrorAt($4.Pos(), fmt.Sprintf("'uses %s = %s': only a constructor call constructs. Write 'uses %s = Type(...)' to own a new instance, or 'uses %s Type' to take a reference", $2.Value, $4.Value, $2.Value, $2.Value))
+    | USES IDENTIFIER ASSIGN TypeDecl {
+        SDLlex.(*Lexer).ErrorAt($4.Pos(), fmt.Sprintf("'uses %s = %s': only a constructor call constructs. Write 'uses %s = Type(...)' to own a new instance, or 'uses %s Type' to take a reference", $2.Value, $4.Source(), $2.Value, $2.Value))
         return 1
     }
     ;
@@ -569,6 +566,9 @@ BlockStmt:
 ForStmt: FOR Expression Stmt {
         $$ = &ForStmt{NodeInfo: NewNodeInfo($1.(Node).Pos(), $3.End()), Condition: $2, Body: $3 }
        }
+       | FOR IDENTIFIER IN Expression Stmt {
+        $$ = &ForStmt{NodeInfo: NewNodeInfo($1.(Node).Pos(), $5.End()), Var: $2, Condition: $4, Body: $5 }
+       }
        ;
 
 LetStmt:
@@ -610,12 +610,12 @@ WaitExpr:
          $$ = &WaitExpr{  FutureNames: idents }
          $$.(*WaitExpr).NodeInfo = NewNodeInfo($1.Pos(), endNode.End())
     }
-    | WAIT CommaIdentifierList USING CallExpr { // WAIT($1) IDENTIFIER($2) ... 
+    | WAIT CommaIdentifierList USING UsingCall { // WAIT($1) IDENTIFIER($2) ... 
         idents := $2
         endNode := idents[len(idents)-1] // End at the last identifier in the list
         $$ = &WaitExpr{ 
           FutureNames: idents,
-          AggregatorName: $4.(*CallExpr).Function.(*IdentifierExpr),
+          AggregatorName: $4.(*CallExpr).Function,
           AggregatorArgs: $4.(*CallExpr).ArgList,
           AggregatorParams: $4.(*CallExpr).ArgMap,
         }
@@ -694,6 +694,10 @@ GoExpr:
         $$ = &GoExpr{  Expr: $2 }
         $$.(*GoExpr).NodeInfo = NewNodeInfo($1.(Node).Pos(), $2.End())
     }
+    | GOBATCH IDENTIFIER IN Expression BlockStmt {
+        $$ = &GoExpr{  Var: $2, LoopExpr: $4, Stmt: $5 }
+        $$.(*GoExpr).NodeInfo = NewNodeInfo($1.(Node).Pos(), $5.End())
+    }
     | GOBATCH Expression BlockStmt { // GO($1) ... BlockStmt($4)
         $$ = &GoExpr{  LoopExpr: $2, Stmt: $3 }
         $$.(*GoExpr).NodeInfo = NewNodeInfo($1.(Node).Pos(), $3.End())
@@ -724,13 +728,13 @@ Expression: ChainedExpr {
         $$ = &RangeExpr{Low: $1.UnchainedExpr, Mode: $3.UnchainedExpr, High: $5.UnchainedExpr}
         $$.(*RangeExpr).NodeInfo = NewNodeInfo($1.UnchainedExpr.Pos(), $5.UnchainedExpr.End())
     }
-    | ChainedExpr DOTDOT ChainedExpr USING CallExpr {
+    | ChainedExpr DOTDOT ChainedExpr USING UsingCall {
         $1.Unchain(nil)
         $3.Unchain(nil)
         $$ = &RangeExpr{Low: $1.UnchainedExpr, High: $3.UnchainedExpr, Family: $5.(*CallExpr)}
         $$.(*RangeExpr).NodeInfo = NewNodeInfo($1.UnchainedExpr.Pos(), $5.End())
     }
-    | ChainedExpr DOTDOT ChainedExpr DOTDOT ChainedExpr USING CallExpr {
+    | ChainedExpr DOTDOT ChainedExpr DOTDOT ChainedExpr USING UsingCall {
         $1.Unchain(nil)
         $3.Unchain(nil)
         $5.Unchain(nil)
@@ -847,6 +851,30 @@ MemberAccessExpr:
             Member: $3,
         }
         $$.(*MemberAccessExpr).NodeInfo = NewNodeInfo($1.Pos(), $3.End())
+    }
+    ;
+
+// UsingCall is the call after `using`: an aggregator or range family by
+// name, possibly qualified, with its arguments. Unlike CallExpr, the callee
+// is a name and nothing chains after the call, so `using f(x)(y)` and
+// `using self.pool.Agg()` don't parse as calls on values.
+UsingName:
+    IDENTIFIER { $$ = $1 }
+    | MemberAccessExpr { $$ = $1 }
+    ;
+
+UsingCall:
+    UsingName LPAREN RPAREN {
+        $$ = &CallExpr{ Function: $1 }
+        $$.(*CallExpr).NodeInfo = NewNodeInfo($1.Pos(), $3.End())
+    }
+    | UsingName LPAREN CommaSepExprList RPAREN {
+        $$ = &CallExpr{ Function: $1, ArgList: $3 }
+        $$.(*CallExpr).NodeInfo = NewNodeInfo($1.Pos(), $4.End())
+    }
+    | UsingName LPAREN KWArgList RPAREN {
+        $$ = &CallExpr{ Function: $1, IsNamed: true, ArgMap: $3 }
+        $$.(*CallExpr).NodeInfo = NewNodeInfo($1.Pos(), $4.End())
     }
     ;
 

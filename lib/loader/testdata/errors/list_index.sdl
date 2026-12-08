@@ -1,0 +1,8 @@
+component Disk { method Read() Bool { return true } }
+component Farm {
+    uses disks = List[Disk](3)
+    method Read() Bool {
+        let d = self.disks[0]
+        return d.Read()
+    }
+}

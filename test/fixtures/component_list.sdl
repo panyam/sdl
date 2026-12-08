@@ -1,0 +1,19 @@
+import ResourcePool from "@stdlib/common.sdl"
+
+component Box {
+  uses cpu = ResourcePool(Size = 1, AvgHoldTime = 10ms)
+  method Handle() Bool { return self.cpu.Acquire() }
+}
+
+component Farm {
+  param N Int = 3
+  uses boxes = List[Box](self.N)
+  method Handle() Bool {
+    let box = sample self.boxes
+    return box.Handle()
+  }
+}
+
+system ListTest(farm Farm) {
+  generator("load", farm.Handle, rate(240))
+}

@@ -1,0 +1,9 @@
+component Disk { method Read() Bool { return true } }
+component Farm {
+    uses disks List[Disk]
+    method Read() Bool { return true }
+}
+component Arch {
+    uses disk = Disk()
+    uses farm = Farm(disks = disk)
+}

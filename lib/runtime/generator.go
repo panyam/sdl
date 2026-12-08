@@ -45,6 +45,7 @@ type Generator struct {
 	nextVirtualTime core.Duration
 	timeMutex       sync.Mutex
 	GenFunc         func(iter int)
+	newTicker       func(time.Duration) *time.Ticker // tests stand in a slower clock
 }
 
 // RPS returns the effective requests per second.
@@ -90,6 +91,13 @@ func (g *Generator) Start() error {
 		return nil
 	}
 	g.Enabled = true
+	// A generator started late, or again after a stop, picks up at the
+	// simulation's clock rather than where it left off (#234).
+	if g.SimCtx != nil && g.SimCtx.IsSimulationStarted() {
+		g.timeMutex.Lock()
+		g.nextVirtualTime = max(g.nextVirtualTime, core.Duration(g.SimCtx.GetSimulationTime()))
+		g.timeMutex.Unlock()
+	}
 	g.stopped.Store(false)
 	g.failed.Store(false)
 	g.stopChan = make(chan bool)
@@ -104,52 +112,25 @@ func (g *Generator) run(stop <-chan bool, done chan<- struct{}) {
 		close(done)
 	}()
 
-	if g.Rate > 100 {
-		g.runBatched(stop)
-	} else {
-		g.runSimple(stop)
+	// Low rates tick once a call, high rates every 10ms with a batch per tick.
+	interval := 10 * time.Millisecond
+	if g.Rate <= 100 {
+		interval = time.Duration(float64(time.Second) / g.Rate)
 	}
-}
-
-func (g *Generator) runSimple(stop <-chan bool) {
-	interval := time.Duration(float64(time.Second) / g.Rate)
-	ticker := time.NewTicker(interval)
+	newTicker := time.NewTicker
+	if g.newTicker != nil {
+		newTicker = g.newTicker
+	}
+	ticker := newTicker(interval)
 	defer ticker.Stop()
 
-	log.Printf("Generator %s: Starting Simple execution at %v RPS", g.Name, g.Rate)
-
-	genFunc := g.GenFunc
-	if genFunc == nil {
-		genFunc = func(iter int) { g.executeAtVirtualTime(g.getNextVirtualTime()) }
-	}
-
-	for i := 0; ; i++ {
-		if i%100 == 0 {
-			log.Printf("Low RPS Generator %s: Processed %d iterations, Stopped: %t, Rate: %f, interval: %v", g.Name, i, g.stopped.Load(), g.Rate, interval)
-		}
-		select {
-		case <-stop:
-			return
-		case <-ticker.C:
-			genFunc(i)
-		}
-	}
-}
-
-func (g *Generator) runBatched(stop <-chan bool) {
-	batchInterval := 10 * time.Millisecond
-	ticker := time.NewTicker(batchInterval)
-	defer ticker.Stop()
-
-	eventsPerBatch := float64(g.Rate) * batchInterval.Seconds()
-
-	log.Printf("Generator %s: Starting batched execution at %v RPS (%.2f events per %v batch)",
-		g.Name, g.Rate, eventsPerBatch, batchInterval)
+	log.Printf("Generator %s: Starting at %v RPS, ticking every %v", g.Name, g.Rate, interval)
 
 	maxConcurrent := goruntime.NumCPU() * 2
 	sem := make(chan struct{}, maxConcurrent)
+	start := time.Now()
+	var made int64
 	batchCount := 0
-	eventAccumulator := 0.0
 
 	defer func() { log.Printf("Generator %s: Stopped after %d batches", g.Name, batchCount) }()
 
@@ -158,9 +139,11 @@ func (g *Generator) runBatched(stop <-chan bool) {
 		case <-stop:
 			return
 		case <-ticker.C:
-			eventAccumulator += eventsPerBatch
-			batchSize := int(eventAccumulator)
-			eventAccumulator -= float64(batchSize)
+			// A tick can arrive late or not at all, as in a browser worker,
+			// so the calls due come from the time elapsed, not the tick count (#234).
+			due := int64(time.Since(start).Seconds() * g.Rate)
+			batchSize := int(due - made)
+			made = due
 
 			if batchSize > 0 {
 				batchCount++
@@ -179,6 +162,10 @@ func (g *Generator) runBatched(stop <-chan bool) {
 					return
 				}
 				vTime := virtualTimes[i]
+				if g.GenFunc != nil {
+					g.GenFunc(i)
+					continue
+				}
 
 				select {
 				case <-stop:

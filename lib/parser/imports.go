@@ -92,6 +92,7 @@ var NewAssignmentStmt = decl.NewAssignmentStmt
 var NewAssignStmt = decl.NewAssignStmt
 var NewCompDecl = decl.NewCompDecl
 var NewUsesDecl = decl.NewUsesDecl
+var NewUsesOf = decl.NewUsesOf
 var NewMethodDecl = decl.NewMethodDecl
 var NewTypeDecl = decl.NewTypeDecl
 var NewParamDecl = decl.NewParamDecl

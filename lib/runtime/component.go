@@ -51,6 +51,11 @@ type ComponentInstance struct {
 	// Arrival rates for SDL components (native components handle their own)
 	arrivalRates map[string]float64
 
+	// owner is the instance that constructed this one, and list the List it
+	// is the stored item of. replicas reads both (#224).
+	owner *ComponentInstance
+	list  *ComponentList
+
 	id string
 }
 
@@ -116,6 +121,13 @@ func (ci *ComponentInstance) initialize(s *SimpleEval, set map[string]bool, curr
 		if f.Kind == ir.FieldUses && f.Construct && !set[f.Name] {
 			constructed = append(constructed, f)
 			ci.fields[f.Slot] = s.allocInstance(f.Component)
+			child := componentOf(ci.fields[f.Slot])
+			child.owner = ci
+			if f.List {
+				n, _ := s.Exec(f.Count, scope, currTime)
+				ci.fields[f.Slot] = listValue(f.Type, child, listCount(n))
+				child.list = componentListOf(ci.fields[f.Slot])
+			}
 		}
 	}
 	ci.constructed = constructed
@@ -181,6 +193,9 @@ func (ci *ComponentInstance) refreshDerived(name string, depth int) {
 		}
 	}
 	for _, f := range ci.constructed {
+		if l := componentListOf(ci.fields[f.Slot]); l != nil && readsSelfField(f.Count, name) {
+			l.Count = listCount(exec(f.Count))
+		}
 		child := componentOf(ci.fields[f.Slot])
 		for _, o := range f.Overrides {
 			if readsSelfField(o.Value, name) {
@@ -206,6 +221,8 @@ func readsSelfField(e ir.Expr, name string) bool {
 		return readsSelfField(e.From, name)
 	case *ir.Index:
 		return readsSelfField(e.Recv, name) || readsSelfField(e.Key, name)
+	case *ir.Len:
+		return readsSelfField(e.X, name)
 	case *ir.Call:
 		if e.Recv != nil && readsSelfField(e.Recv, name) {
 			return true
@@ -433,7 +450,7 @@ func (ci *ComponentInstance) collectUtilization(path string, out *[]ownedUtiliza
 			continue
 		}
 		binding := ci.fields[dep.Slot]
-		childComp, ok := binding.Value.(*ComponentInstance)
+		childComp, ok := instanceOK(binding)
 		if !ok || childComp == nil {
 			continue
 		}
@@ -464,6 +481,14 @@ func (ci *ComponentInstance) NeighborsFromMethod(methodName string) []*NeighborM
 		return slices.Collect(maps.Values(neighbors))
 	}
 
+	// items maps the locals bound to an item of a List of components, by
+	// `let x = sample xs`, `for x in xs` or `gobatch x in xs` (#224).
+	items := map[*ir.Local]*ComponentInstance{}
+	bindItem := func(l *ir.Local, xs ir.Expr) {
+		if list := ci.listAt(xs); list != nil {
+			items[l] = list.Item
+		}
+	}
 	nodes := []ir.Node{m.Body}
 	appendNode := func(n ir.Node) {
 		if n == nil {
@@ -474,6 +499,9 @@ func (ci *ComponentInstance) NeighborsFromMethod(methodName string) []*NeighborM
 	for i := 0; i < len(nodes); i++ {
 		switch n := nodes[i].(type) {
 		case *ir.Let:
+			if sample, ok := n.Value.(*ir.Sample); ok && len(n.Locals) == 1 {
+				bindItem(n.Locals[0], sample.From)
+			}
 			appendNode(n.Value)
 		case *ir.If:
 			appendNode(n.Cond)
@@ -482,6 +510,9 @@ func (ci *ComponentInstance) NeighborsFromMethod(methodName string) []*NeighborM
 				appendNode(n.Else)
 			}
 		case *ir.For:
+			if n.Var != nil {
+				bindItem(n.Var, n.Cond.(*ir.Len).X)
+			}
 			appendNode(n.Body)
 		case *ir.Return:
 			if n.Value != nil {
@@ -506,9 +537,13 @@ func (ci *ComponentInstance) NeighborsFromMethod(methodName string) []*NeighborM
 				break
 			}
 			targetComponent := ci
-			for _, part := range receiverFields(n.Recv) {
-				if next, ok := targetComponent.Get(part); ok && next.Type.Tag == value.TypeTagComponent {
-					targetComponent = next.Value.(*ComponentInstance)
+			if l, ok := n.Recv.(*ir.LocalRef); ok && items[l.Local] != nil {
+				targetComponent = items[l.Local]
+			} else {
+				for _, part := range receiverFields(n.Recv) {
+					if next, ok := targetComponent.Get(part); ok && next.Type.Tag == value.TypeTagComponent {
+						targetComponent = instanceIn(next)
+					}
 				}
 			}
 			methodName := n.Method.Name[strings.LastIndex(n.Method.Name, ".")+1:]
@@ -545,7 +580,12 @@ func (ci *ComponentInstance) NeighborsFromMethod(methodName string) []*NeighborM
 		case *ir.Index:
 			appendNode(n.Recv)
 			appendNode(n.Key)
+		case *ir.Len:
+			appendNode(n.X)
 		case *ir.Go:
+			if n.Var != nil {
+				bindItem(n.Var, n.Loop.(*ir.Len).X)
+			}
 			if n.Loop != nil {
 				appendNode(n.Loop)
 			}

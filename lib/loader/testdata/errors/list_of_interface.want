@@ -1,0 +1,1 @@
+list_of_interface.sdl:3:24: dependency 'stores': 'Store' is an interface, so it can't be constructed; declare a reference (uses stores List[Store]) for a parent to wire

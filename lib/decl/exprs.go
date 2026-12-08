@@ -285,8 +285,11 @@ type GoExpr struct {
 	ExprBase
 	// Can call a async/parallel on a statement or an expression
 	LoopExpr Expr // if a loop is proivded then it is a batch async call
-	Stmt     Stmt
-	Expr     Expr
+	// Var, when set, makes this `gobatch Var in LoopExpr`: one call for each
+	// item of the list LoopExpr gives (#224).
+	Var  *IdentifierExpr
+	Stmt Stmt
+	Expr Expr
 }
 
 func (p *GoExpr) String() string { return "go { ... }" }
@@ -297,8 +300,11 @@ func (e *GoExpr) PrettyPrint(cp CodePrinter) {
 // WaitExpr represents `delay durationExpr;`
 type WaitExpr struct {
 	ExprBase
-	FutureNames      []*IdentifierExpr // Must evaluate to Duration outcome
-	AggregatorName   *IdentifierExpr
+	FutureNames []*IdentifierExpr // Must evaluate to Duration outcome
+	// AggregatorName names the aggregator after `using`: an identifier, or
+	// a qualified name (a MemberAccessExpr) that inference rejects until
+	// SDL has namespaces.
+	AggregatorName   Expr
 	AggregatorArgs   []Expr          // positional, as in `using WaitAll(HttpStatusCode.Ok)`
 	AggregatorParams map[string]Expr // named
 }
