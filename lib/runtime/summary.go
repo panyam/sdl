@@ -54,9 +54,21 @@ type outcomePoint struct {
 // weights that sum to 1.
 type batchSummary struct {
 	points []outcomePoint
+	calls  []methodCall
 
 	mu   sync.Mutex
 	cdfs []codedCDF
+}
+
+// methodCall is a method on an instance that a summarized body calls.
+type methodCall struct {
+	comp   *ComponentInstance
+	method string
+}
+
+// watched reports whether w watches a call the body makes.
+func (b *batchSummary) watched(w Watcher) bool {
+	return slices.ContainsFunc(b.calls, func(c methodCall) bool { return w.Watches(c.comp, c.method) })
 }
 
 type codedCDF struct {
@@ -272,6 +284,7 @@ type alt struct {
 type summarizer struct {
 	eval  *SimpleEval
 	paths int
+	calls []methodCall
 }
 
 // summarize returns code's body as a distribution of outcomes, or nil when
@@ -285,7 +298,7 @@ func summarize(eval *SimpleEval, code irCode) (out *batchSummary) {
 	sm := &summarizer{eval: eval}
 	paths := sm.run(code.node, code.frame.self, []spath{{w: 1, locals: code.frame.locals}})
 	paths = sm.merge(paths)
-	out = &batchSummary{}
+	out = &batchSummary{calls: sm.calls}
 	total := 0.0
 	for _, p := range paths {
 		total += p.w
@@ -584,6 +597,11 @@ func (sm *summarizer) call(c *ir.Call, self Value, p spath) []alt {
 		compInst = componentOf(recv[0].v)
 	}
 	m := sm.eval.method(c, compInst)
+	if compInst != nil {
+		if call := (methodCall{compInst, m.Name}); !slices.Contains(sm.calls, call) {
+			sm.calls = append(sm.calls, call)
+		}
+	}
 	if m.Native {
 		if compInst == nil {
 			return sm.delay(c, self, p)

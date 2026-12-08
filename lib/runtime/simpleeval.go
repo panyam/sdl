@@ -32,6 +32,14 @@ type Tracer interface {
 	PopParent()
 }
 
+// A Watcher is a Tracer that needs only some calls, such as the metric
+// tracer. A wait samples a gobatch in one draw when nothing the batch calls is
+// watched, and traces every iteration when something is. A Tracer that isn't
+// a Watcher sees the first iteration of every batch (#221).
+type Watcher interface {
+	Watches(comp *ComponentInstance, method string) bool
+}
+
 // SimpleEval runs ir method bodies (#116). A method call gets a frame with
 // one slot per local (#117); fields are read from the instance's slots.
 type SimpleEval struct {
