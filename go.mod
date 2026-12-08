@@ -4,7 +4,7 @@ go 1.26.9
 
 require (
 	connectrpc.com/connect v1.19.1
-	github.com/panyam/goapplib v0.8.1
+	github.com/panyam/goapplib v0.8.6
 	github.com/panyam/goutils v0.1.17
 	github.com/panyam/servicekit v0.2.9
 	github.com/panyam/templar v0.1.5

@@ -21,11 +21,11 @@ importers:
         specifier: ^1.21.2
         version: 1.21.2
       '@panyam/tsappkit':
-        specifier: ^0.8.1
-        version: 0.8.1
+        specifier: ^0.8.6
+        version: 0.8.6
       '@panyam/tsappkit-dock':
-        specifier: ^0.8.1
-        version: 0.8.1(dockview-core@8.11.0)
+        specifier: ^0.8.6
+        version: 0.8.6(dockview-core@8.11.0)
       chart.js:
         specifier: ^4.4.0
         version: 4.5.1
@@ -369,13 +369,13 @@ packages:
     resolution: {integrity: sha512-oGB+UxlgWcgQkgwo8GcEGwemoTFt3FIO9ababBmaGwXIoBKZ+GTy0pP185beGg7Llih/NSHSV2XAs1lnznocSg==}
     engines: {node: '>= 8'}
 
-  '@panyam/tsappkit-dock@0.8.1':
-    resolution: {integrity: sha512-jMIFke619hYlLiZMySF7uAtNogoO40MiVbg1lVGsuMK0snCV9QnIhysU+NDrcyfikSL5rfCOsBJqUCSoBAvn/w==}
+  '@panyam/tsappkit-dock@0.8.6':
+    resolution: {integrity: sha512-Aq3zKaLf+TK9kwCDj0Kn5gmmjLD5XYz5Nhz6duMyxhEGYQ77I3zNUWfm/gGeNcqlaIV6OPe16IXeVIJZLpNMFg==}
     peerDependencies:
       dockview-core: '>=4.13.0 <9.0.0'
 
-  '@panyam/tsappkit@0.8.1':
-    resolution: {integrity: sha512-9j5OfjU7UJWD/+kkrVznIFsSTBU4JGHrlDOpMuqPE6q1/cop+bkqOMEiGu2ZdngpvfVaHV2sq+LmyV0qZ00vhg==}
+  '@panyam/tsappkit@0.8.6':
+    resolution: {integrity: sha512-xXHIdK+lJsnXtlncDJROio22N6BEdPNItArb/LJ5P9O67fmKzYuNlK0NwuRLPLW/fU0eZRot061lNbT0ujdjOw==}
     peerDependencies:
       ace-builds: ^1.0.0
     peerDependenciesMeta:
@@ -1522,11 +1522,11 @@ snapshots:
       '@nodelib/fs.scandir': 2.1.5
       fastq: 1.19.1
 
-  '@panyam/tsappkit-dock@0.8.1(dockview-core@8.11.0)':
+  '@panyam/tsappkit-dock@0.8.6(dockview-core@8.11.0)':
     dependencies:
       dockview-core: 8.11.0
 
-  '@panyam/tsappkit@0.8.1': {}
+  '@panyam/tsappkit@0.8.6': {}
 
   '@playwright/test@1.65.2':
     dependencies:
