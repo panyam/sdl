@@ -452,3 +452,13 @@ func TestDevEnvSetMovesAListsCount(t *testing.T) {
 	}
 	assert.Contains(t, types, "Box ×6")
 }
+
+// Utilization points are stamped with the simulation time, and the page
+// polls for points newer than the last one it has. A clock stuck at 0 would
+// stamp them all alike, so the page would only ever see the first (#234).
+func TestDevEnvSimulationTimeAdvances(t *testing.T) {
+	dev := newTestDevEnv()
+	dev.simulationStarted = true
+	dev.simulationStartTime = time.Now().Add(-3 * time.Second)
+	assert.InDelta(t, 3.0, dev.GetSimulationTime(), 0.5)
+}
