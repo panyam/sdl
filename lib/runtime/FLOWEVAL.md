@@ -135,6 +135,13 @@ func (fc *FlowContext) analyzeConditional(ifStmt *IfStmt, inputRate float64) map
 }
 ```
 
+### **Sampled values (#224, `flowdist.go`):**
+`FlowScope.Sampled` maps a local to the values a `sample` can give it, each with its chance. It covers a local sampled from a `dist`, a param holding one, an Int range, or a List.
+- `x == k` and `x != k` take the chance of `k`. Each `if` branch sees only the values that reach it, and the statements after the `if` see the values that fall through.
+- A call on a sampled local charges each component its chance times `callScale`.
+- Only Int, enum, component and List types are tracked. Tracking Bool cost up to 24% more allocations on the Flows benchmarks for no gain.
+- A loop's measuring pass snapshots `Sampled` and restores it afterwards.
+
 ### **Retry Analysis with Exponential Limiting:**
 ```go
 func (fc *FlowContext) computeExpectedRetries(successRate float64, maxRetries int) (float64, string) {
