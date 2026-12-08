@@ -5,6 +5,39 @@ All notable changes to SDL will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [v0.3.0] - 2026-12-08
+
+This release adds lists of components to SDL. Flow analysis now follows sampled values through ifs and calls, and it counts calls inside expressions. Embedded metrics now follow simulated time, and batches run faster under the metric tracer. It is a minor release for the new language features, and its 14 counted commits would make it minor anyway.
+
+### Breaking
+
+- `using` takes only a name, optionally dotted, with positional, named or no arguments. Forms like `f(x)(y)` after `using` no longer parse, and `wait f using self.WaitAll(true)` gives a type error instead of crashing the parser. Inference rejects a qualified name until SDL has namespaces.
+
+### Added
+
+- Lists of components: `uses boxes = List[Box](self.N, ...)` holds N instances, and `uses boxes List[Box]` takes a list a parent wires. `sample xs`, `for x in xs`, `gobatch x in xs` and `len(xs)` work on them. Flow analysis splits calls across the items, and changing the param that sets the count updates the count live (issue 224).
+- A `uses` field accepts any type, so a wrong shape such as `List[List[Disk]]` gets an inference error at its position instead of a syntax error (issue 224).
+
+### Changed
+
+- Flow analysis follows a value from `sample` on a dist, a param or an Int range. `x == k` gets k's chance, each if branch sees x narrowed to its values, and a call on a sampled component charges each choice its share. A router written with `if r == US` chains now splits 60/30/10 instead of 50/50/100 (issue 224).
+- Flow analysis counts calls in if conditions, operands and arguments, so a guarded tier no longer reads as idle. The right side of `&&` or `||` gets only the rate that passes the left (issue 231).
+- Embedded count and latency windows are spans of simulated time, and generators work out calls from elapsed time, so a throttled browser worker no longer runs charts at a tenth of real time (PR 234).
+- Under the metric tracer, a wait samples a batch in one draw when the batch calls no method a metric watches. A metric on a method inside a batch still counts every call (issue 221, PR 242).
+
+### Fixed
+
+- A `for` over an Int count of 0 runs no passes. It used to run until something returned (issue 224).
+- `DevEnv.GetSimulationTime` returns the time since the simulation started instead of 0, so utilization polls see new points (PR 234).
+- The embed's diagram shrinks to its block's width instead of scrolling behind a hidden macOS scrollbar (PR 234).
+
+### Dependencies
+
+- github.com/panyam/goapplib v0.8.1 -> v0.8.6
+- @panyam/tsappkit and @panyam/tsappkit-dock ^0.8.1 -> 0.8.6
+
+Full notes: [docs/releases/v0.3.0.md](docs/releases/v0.3.0.md)
+
 ## [v0.2.0] - 2026-12-06
 
 This is sdl's first release since v0.1.0. It carries over 150 commits, so it is a minor release by count as well as by content. The language gains ranges, interfaces, owned and reference fields, batching and a library of `@patterns`. The engine now runs on a resolved IR, the server speaks Connect on one port, and the editor marks errors as you type.
