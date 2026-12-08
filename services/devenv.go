@@ -74,7 +74,15 @@ func NewDevEnv(resolver loader.FileResolver) *DevEnv {
 func (d *DevEnv) GetTracer() runtime.Tracer         { return d.metricTracer }
 func (d *DevEnv) GetSimulationStartTime() time.Time { return d.simulationStartTime }
 func (d *DevEnv) IsSimulationStarted() bool         { return d.simulationStarted }
-func (d *DevEnv) GetSimulationTime() float64        { return 0 } // TODO: virtual time tracking
+
+// GetSimulationTime returns the seconds since the simulation started. The
+// generators keep their calls' simulated times in step with it (#234).
+func (d *DevEnv) GetSimulationTime() float64 {
+	if !d.simulationStarted {
+		return 0
+	}
+	return time.Since(d.simulationStartTime).Seconds()
+}
 
 // GeneratorFailed stops g, logs its failed call to the page's console,
 // shows g stopped (#120), and recomputes the flow rates without g's traffic,

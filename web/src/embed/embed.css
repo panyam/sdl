@@ -23,11 +23,13 @@ sdl {
   display: none !important;
 }
 
-/* A wide diagram scrolls at its own size rather than shrinking to fit. */
+/* A wide diagram shrinks to the block's width. macOS hides scrollbars, so a
+   scrolling one looked cut off (#234). */
 .sdl-block-diagram svg {
   display: block;
   margin: 0 auto;
-  max-width: none;
+  max-width: 100%;
+  height: auto;
 }
 
 @tailwind components;

@@ -2,6 +2,8 @@ package runtime
 
 import (
 	"context"
+	"math"
+	"slices"
 	"sync/atomic"
 	"time"
 
@@ -133,11 +135,37 @@ func (m *Metric) run() {
 	}
 
 	window := time.Duration(m.AggregationWindow) * time.Second
+	if window <= 0 {
+		window = 10 * time.Second
+	}
 	aggregationTicker := time.NewTicker(window)
 	defer aggregationTicker.Stop()
 
-	currentWindow := make([]float64, 0)
-	var currentWindowStart time.Time
+	// Windows are spans of simulated time, keyed by the index of the span a
+	// call started in, so a window holds the same calls however fast the
+	// simulation runs against the wall clock (#234).
+	type pending struct {
+		values []float64
+		start  time.Time
+	}
+	windows := map[int64]*pending{}
+	flushed, newest := int64(math.MinInt64), int64(math.MinInt64)
+	sawEvents := false
+
+	flushThrough := func(last int64) {
+		keys := make([]int64, 0, len(windows))
+		for k := range windows {
+			if k <= last {
+				keys = append(keys, k)
+			}
+		}
+		slices.Sort(keys)
+		for _, k := range keys {
+			m.flushAggregatedWindow(ctx, windows[k].values, windows[k].start)
+			delete(windows, k)
+			flushed = k
+		}
+	}
 
 	addEvent := func(evt *TraceEvent) {
 		if evt == nil || m.store == nil {
@@ -150,17 +178,33 @@ func (m *Metric) run() {
 			value = 1.0
 		}
 
-		if len(currentWindow) == 0 {
-			if m.simCtx != nil && m.simCtx.IsSimulationStarted() {
-				// Stamp at the call's start: its finish time runs ahead of the wall clock by its latency (#80).
-				callStart := evt.Timestamp - evt.Duration
-				currentWindowStart = m.simCtx.GetSimulationStartTime().Add(time.Duration(callStart * float64(time.Second)))
-			} else {
-				currentWindowStart = time.Now()
-			}
+		var at time.Time
+		if m.simCtx != nil && m.simCtx.IsSimulationStarted() {
+			// Stamp at the call's start: its finish time runs ahead of the wall clock by its latency (#80).
+			callStart := evt.Timestamp - evt.Duration
+			at = m.simCtx.GetSimulationStartTime().Add(time.Duration(callStart * float64(time.Second)))
+		} else {
+			at = time.Now()
 		}
+		k := at.UnixNano() / int64(window)
+		if k <= flushed {
+			// A call that starts in a window already written counts in the next one.
+			k = flushed + 1
+		}
+		w := windows[k]
+		if w == nil {
+			w = &pending{start: at}
+			windows[k] = w
+		}
+		w.values = append(w.values, value)
+		sawEvents = true
 
-		currentWindow = append(currentWindow, value)
+		// Calls arrive a little out of order, so a window is written once
+		// calls reach the window after it.
+		if k > newest {
+			newest = k
+			flushThrough(newest - 1)
+		}
 	}
 
 	for {
@@ -175,17 +219,16 @@ func (m *Metric) run() {
 					drained = true
 				}
 			}
-			if len(currentWindow) > 0 && m.store != nil {
-				m.flushAggregatedWindow(ctx, currentWindow, currentWindowStart)
-			}
+			flushThrough(math.MaxInt64)
 			return
 		case evt := <-m.eventChan:
 			addEvent(evt)
 		case <-aggregationTicker.C:
-			if len(currentWindow) > 0 && m.store != nil {
-				m.flushAggregatedWindow(ctx, currentWindow, currentWindowStart)
-				currentWindow = currentWindow[:0]
+			// With no calls for a window, traffic has stopped: write what's left.
+			if !sawEvents {
+				flushThrough(math.MaxInt64)
 			}
+			sawEvents = false
 		}
 	}
 }
