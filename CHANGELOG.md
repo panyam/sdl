@@ -5,6 +5,20 @@ All notable changes to SDL will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [v0.3.1] - 2026-12-09
+
+A dependency-only release that picks up new versions of its dependencies.
+
+Dependencies
+- github.com/panyam/goapplib v0.8.6 -> v0.8.22
+- github.com/panyam/gocurrent v0.1.4 -> v0.1.5
+- github.com/panyam/servicekit v0.2.9 -> v0.2.10
+- github.com/panyam/templar v0.1.5 -> v0.1.7
+- @panyam/tsappkit ^0.8.6 -> v0.8.22
+- @panyam/tsappkit-dock ^0.8.6 -> v0.8.22
+
+Full notes: [docs/releases/v0.3.1.md](docs/releases/v0.3.1.md)
+
 ## [v0.3.0] - 2026-12-08
 
 This release adds lists of components to SDL. Flow analysis now follows sampled values through ifs and calls, and it counts calls inside expressions. Embedded metrics now follow simulated time, and batches run faster under the metric tracer. It is a minor release for the new language features, and its 14 counted commits would make it minor anyway.

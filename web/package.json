@@ -1,6 +1,6 @@
 {
   "name": "sdl-web-dashboard",
-  "version": "0.3.0",
+  "version": "0.3.1",
   "description": "SDL Canvas Web Dashboard - TypeScript + Tailwind",
   "type": "module",
   "scripts": {
