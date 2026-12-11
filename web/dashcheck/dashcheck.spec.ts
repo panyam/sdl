@@ -388,9 +388,13 @@ test('editor marks SDL errors as you type', async ({ page }) => {
   const squiggles = editor.locator('.squiggly-error');
   await expect(squiggles).toHaveCount(0);
 
-  await editor.locator('.view-lines').click();
-  await page.keyboard.press('ControlOrMeta+End');
-  const typo = '\nbogus(';
+  // The typo goes at the very start of the design, where the parser reports it (1:1) on a line
+  // the editor has drawn. Typed mid-file, the error lands further down, often out of view, where
+  // Monaco draws no squiggle. Only plain keys: in Playwright's Chromium on macOS, Cmd shortcuts
+  // (Cmd+End, Cmd+Down, Cmd+A) don't reliably reach the editor (#245).
+  await editor.locator('.view-lines').click({ position: { x: 2, y: 2 } });
+  await page.keyboard.press('Home');
+  const typo = 'bogus ';
   await page.keyboard.type(typo);
   await expect(squiggles.first()).toBeVisible({ timeout: 5_000 });
 
