@@ -388,15 +388,15 @@ test('editor marks SDL errors as you type', async ({ page }) => {
   const squiggles = editor.locator('.squiggly-error');
   await expect(squiggles).toHaveCount(0);
 
+  // The typo replaces the whole design, so its error is on a line the editor renders. Typed
+  // mid-file, the parser reports it further down, often on a line out of view, where Monaco
+  // draws no squiggle; moving to the end of the document first was unreliable on macOS (#245).
   await editor.locator('.view-lines').click();
-  // Monaco's cursorBottom is Ctrl+End, but Cmd+DownArrow on a Mac, where Cmd+End does nothing and
-  // the typo would land wherever the click put the cursor (#245).
-  await page.keyboard.press(process.platform === 'darwin' ? 'Meta+ArrowDown' : 'Control+End');
-  const typo = '\nbogus(';
-  await page.keyboard.type(typo);
+  await page.keyboard.press('ControlOrMeta+A');
+  await page.keyboard.type('bogus(');
   await expect(squiggles.first()).toBeVisible({ timeout: 5_000 });
 
-  for (let i = 0; i < typo.length; i++) await page.keyboard.press('Backspace');
+  await page.keyboard.press('ControlOrMeta+Z');
   await expect(squiggles).toHaveCount(0, { timeout: 5_000 });
   expect(unexpected(errors)).toEqual([]);
 });
