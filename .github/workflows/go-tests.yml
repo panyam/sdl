@@ -7,7 +7,7 @@ on:
 
 jobs:
   test:
-    if: vars.CI_MODE != 'local'
+    if: vars.CI_MODE != 'local' || github.event.pull_request.head.repo.fork
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -32,7 +32,7 @@ jobs:
         run: make ci-go
 
   dashcheck:
-    if: vars.CI_MODE != 'local'
+    if: vars.CI_MODE != 'local' || github.event.pull_request.head.repo.fork
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
