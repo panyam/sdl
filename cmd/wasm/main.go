@@ -12,6 +12,7 @@ import (
 )
 
 func main() {
+	exposeRuntimeStats()
 	h := wasmhost.New("sdl")
 	h.Serve(presenterhost.Handler(h, loader.FetchFunc(wasmhost.Fetch)))
 }
