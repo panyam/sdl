@@ -59,11 +59,21 @@ type SimpleEval struct {
 // the same instant, such as the workers of a batch run, draw different
 // sequences (#201).
 func NewSimpleEval(fi *FileInstance, tracer Tracer) *SimpleEval {
-	return NewSimpleEvalWithSeed(fi, tracer, time.Now().UnixNano()+evalSeeds.Add(1))
+	return NewSimpleEvalWithSeed(fi, tracer, nextSeed())
 }
 
-// evalSeeds counts the unseeded evaluators made so far.
-var evalSeeds atomic.Int64
+// nextSeed gives each unseeded evaluator its own seed. evalBase, read once, makes them differ from
+// one process to the next, and evalSeeds makes them differ within one. Adding the clock read at
+// each call instead let two evaluators collide: one reads the clock 1ns later but takes a counter
+// value one lower.
+func nextSeed() int64 {
+	return evalBase + evalSeeds.Add(1)
+}
+
+var (
+	evalBase  = time.Now().UnixNano()
+	evalSeeds atomic.Int64
+)
 
 // NewSimpleEvalWithSeed creates an evaluator whose sampled outcomes come from
 // a fixed seed, so the same calls on the same system give the same results.

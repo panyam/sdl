@@ -271,3 +271,30 @@ func TestFlowExpectsAFamilyRangesMean(t *testing.T) {
 	_, ok = expect(n, scope)
 	assert.False(t, ok, "args out of order give no mean")
 }
+
+// Seeds come from a fixed base plus a counter, so no two unseeded evaluators share one, however
+// their creation interleaves.
+func TestNextSeedNeverRepeats(t *testing.T) {
+	const goroutines, each = 16, 5000
+	seeds := make([][]int64, goroutines)
+	var wg sync.WaitGroup
+	for g := range goroutines {
+		wg.Add(1)
+		go func() {
+			defer wg.Done()
+			for range each {
+				seeds[g] = append(seeds[g], nextSeed())
+			}
+		}()
+	}
+	wg.Wait()
+	seen := map[int64]bool{}
+	for _, s := range seeds {
+		for _, v := range s {
+			if seen[v] {
+				t.Fatalf("seed %d given twice", v)
+			}
+			seen[v] = true
+		}
+	}
+}
