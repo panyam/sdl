@@ -312,7 +312,11 @@ test('uber modern traffic keeps the worker answering', async ({ page }) => {
     })()`));
     await page.waitForTimeout(1000);
   }
-  expect(Math.max(...replyTimes), `reply times in ms: ${replyTimes}`).toBeLessThan(1000);
+  // The worker's GC and tick-gap numbers, so a failure says whether GC or a frozen thread held
+  // the replies (#245). Read after the loop, since a frozen worker can't answer either.
+  const stats = (await Promise.all(page.workers().map((w) => w.evaluate('globalThis.sdlRuntimeStats?.()'))))
+    .find(Boolean);
+  expect(Math.max(...replyTimes), `reply times in ms: ${replyTimes}; worker: ${stats}`).toBeLessThan(1000);
   for (const metric of ['request_latency', 'location_lookup']) {
     await expect(page.locator(`[data-metric="${metric}"] [data-latest]`)).toHaveText(/\d+(\.\d+)? ms/);
   }
