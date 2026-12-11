@@ -12,7 +12,9 @@ Maintained by /checkpoint: one thread per branch, pruned when the branch merges.
 - #130 follow-ups left: #192 (`&` intersections, waiting), #193 (path traces through the wired instance, P3), #189 (moves, waits on dynamic topology). #200 (natives that own `uses` and call SDL) waits on a second native needing it.
 - sdl is at v0.2.0; goapplib is at 0.8.1. #105 and #68 wait on their triggers.
 - GitHub lists 4 Go Dependabot alerts (grpc, x/net) for versions go.mod is already past; not rescanned since 2026-09-02.
-- This run: #242 merged (#221 step 2, first half: a wait samples a `gobatch` in one draw under the metric tracer unless a metric watches a call inside it; Twitter's timeline under metrics 35ms → 2µs). Dropped metric-fast-path-221.
+- local-ci: sdl runs `CI_MODE=local` on ci-actions v0.6.1 (#243), and devci watches main. `make tag-next` fails on every merge until dagbump defers sdl's direct npm publish (`sdl-web-dashboard`, 0.3.0 on npm) to `dagbump publish`. Until then sdl stays at v0.3.1. #245: two dashcheck tests fail on a loaded Mac.
+- This run: #244 merged (unseeded evaluators never share a seed); #243 merged (local-ci v0.6.1, tag-next).
+- Earlier: #242 merged (#221 step 2, first half: a wait samples a `gobatch` in one draw under the metric tracer unless a metric watches a call inside it; Twitter's timeline under metrics 35ms → 2µs). Dropped metric-fast-path-221.
 
 ## Across threads
 
