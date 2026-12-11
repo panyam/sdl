@@ -389,7 +389,9 @@ test('editor marks SDL errors as you type', async ({ page }) => {
   await expect(squiggles).toHaveCount(0);
 
   await editor.locator('.view-lines').click();
-  await page.keyboard.press('ControlOrMeta+End');
+  // Monaco's cursorBottom is Ctrl+End, but Cmd+DownArrow on a Mac, where Cmd+End does nothing and
+  // the typo would land wherever the click put the cursor (#245).
+  await page.keyboard.press(process.platform === 'darwin' ? 'Meta+ArrowDown' : 'Control+End');
   const typo = '\nbogus(';
   await page.keyboard.type(typo);
   await expect(squiggles.first()).toBeVisible({ timeout: 5_000 });
