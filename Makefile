@@ -255,3 +255,9 @@ audit:
 	@echo "=== Audit complete ==="
 
 .PHONY: audit
+
+# devci runs this after a green run on main, in a worktree detached at that commit. It tags
+# the next patch version without a GitHub release; `dagbump publish` makes the release later.
+# The flags are in dagbump's README, "Staged releases".
+tag-next:
+	go run github.com/panyam/devloop/cmd/dagbump@v0.8.4 release --next-patch --no-github-release --allow-lagging --branch $(LOCAL_CI_BRANCH)
