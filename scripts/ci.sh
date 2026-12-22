@@ -29,6 +29,7 @@ with_ports() {
 
 group_go() {
   scripts/local-ci check-workflows
+  scripts/local-ci check-binaries
 
   echo "=== Regenerate the parser and check it matches the committed one"
   (cd lib/parser && go run "$GOYACC" -o parser.go -p "SDL" grammar.y && rm -f y.output)
